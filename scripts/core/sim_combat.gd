@@ -33,6 +33,8 @@ static func step(sim: Sim) -> void:
 
 
 static func _fight(sim: Sim, e: Entity) -> void:
+	if e.def.is_heli() and (e.air_state != Entity.AirState.OUTBOUND or e.ammo <= 0):
+		return
 	var target := _current_target(sim, e)
 	if target == null:
 		if e.order == Entity.Order.ATTACK_MOVE and e.path.is_empty() and e.center_cell() != e.goal:
@@ -117,6 +119,8 @@ static func _fire(sim: Sim, e: Entity, target: Entity) -> void:
 		_apply_splash(sim, e, target.pos)
 	else:
 		sim.damage(target, amount)
+	if e.def.is_heli():
+		SimHeli.on_fired(e)
 
 
 static func _apply_splash(sim: Sim, e: Entity, at: Vector2i) -> void:

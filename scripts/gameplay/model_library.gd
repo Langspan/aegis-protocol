@@ -11,6 +11,8 @@ const ROLE_BY_DEF := {
 	"tanker": "fuel_tanker",
 	"f35": "stealth_fighter",
 	"su34": "fighter_alt",
+	"helipad": "helipad",
+	"attack_heli": "attack_helicopter",
 	"reaper": "attack_drone",
 	"scout_car": "recon",
 	"aa_soldier": "rocket_soldier",
@@ -44,6 +46,7 @@ const VEHICLE_LENGTH := {
 	"rocket_artillery": 2.3,
 	"howitzer": 2.7,
 	"tos1": 2.3,
+	"attack_heli": 2.8,
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [
@@ -51,6 +54,7 @@ const SQUAD_OFFSETS: Array[Vector3] = [
 ]
 const BUILDING_FILL := 0.9
 const DRONE_HEIGHT := 2.5
+const HELI_HEIGHT := 3.8
 const JET_HEIGHT := 6.0
 ## How far the Su-34 model's folded outer wings turn down for flight.
 const WING_UNFOLD := 1.75
@@ -86,12 +90,14 @@ static func texture_path(surface: String, map: String) -> String:
 static func flight_height(def: EntityDef) -> float:
 	if def.is_jet():
 		return JET_HEIGHT
+	if def.is_heli():
+		return HELI_HEIGHT
 	return DRONE_HEIGHT if def.is_air() else 0.0
 
 
-## Height of this entity right now: jets sit on the ground while parked.
+## Height of this entity right now: jets and helicopters sit on the ground while parked.
 static func height_of(e: Entity) -> float:
-	if e.def.is_jet() and e.air_state == Entity.AirState.DOCKED:
+	if (e.def.is_jet() or e.def.is_heli()) and e.air_state == Entity.AirState.DOCKED:
 		return 0.0
 	return flight_height(e.def)
 
@@ -104,6 +110,8 @@ static func build(def: EntityDef) -> Node3D:
 		root.add_child(_turret())
 	elif def.id == "airfield":
 		root.add_child(_airfield(def))
+	elif def.id == "helipad":
+		root.add_child(_helipad(def))
 	elif def.id == "sam_site":
 		root.add_child(_sam_site(def))
 	elif def.is_air():
@@ -231,6 +239,14 @@ static func _airfield(def: EntityDef) -> Node3D:
 	shelter.position.z = -span.y * 0.22
 	root.add_child(shelter)
 	return root
+
+
+## Landing pad raised slightly above the base slab so its painted markings stay visible.
+static func _helipad(def: EntityDef) -> Node3D:
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
+	var pad := _imported("helipad", "xz", span)
+	pad.position.y = 0.11
+	return pad
 
 
 ## Composes a SAM launcher trailer beside its tracking radar on the same pad.

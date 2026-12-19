@@ -99,10 +99,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 					say("Can't deploy here: find open, flat ground.")
 			"not_ready":
 				if mine:
-					say("That jet is still rearming.")
+					say("That aircraft is still rearming.")
 			"no_dock":
 				if mine:
-					say("No free parking: each Airfield holds two jets.")
+					say("No free parking: build another Airfield or Helipad.")
 			"defeated":
 				if not mine:
 					say("Enemy base destroyed!")

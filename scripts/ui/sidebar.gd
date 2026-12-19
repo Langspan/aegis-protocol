@@ -7,11 +7,11 @@ extends PanelContainer
 const WIDTH := 260.0
 const REFRESH_SECONDS := 0.2
 const SECTIONS := [
-	["Structures", "construction_yard", false],
-	["Defense", "construction_yard", true],
-	["Infantry", "barracks", false],
-	["Vehicles", "war_factory", false],
-	["Aircraft", "airfield", false],
+	["Structures", ["construction_yard"], false],
+	["Defense", ["construction_yard"], true],
+	["Infantry", ["barracks"], false],
+	["Vehicles", ["war_factory"], false],
+	["Aircraft", ["airfield", "helipad"], false],
 ]
 
 var game: Game
@@ -73,20 +73,22 @@ func _rebuild() -> void:
 		return
 	var faction := game.local_state().faction
 	for i in SECTIONS.size():
-		var producer := str(SECTIONS[i][1])
+		var producers: Array = SECTIONS[i][1]
 		var wants_defense: bool = SECTIONS[i][2]
-		for def in Rules.buildable_for(faction, producer):
-			if producer == "construction_yard" and Rules.is_defense(def) != wants_defense:
-				continue
-			var b := Button.new()
-			b.custom_minimum_size = Vector2(118, 44)
-			b.focus_mode = Control.FOCUS_NONE
-			b.tooltip_text = "%s\n%s" % [def.name_for(faction), def.description]
-			b.add_theme_font_size_override("font_size", 12)
-			b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
-			b.gui_input.connect(_on_button_input.bind(def.id))
-			_grids[i].add_child(b)
-			_buttons[def.id] = b
+		for producer_val: Variant in producers:
+			var producer := str(producer_val)
+			for def in Rules.buildable_for(faction, producer):
+				if producer == "construction_yard" and Rules.is_defense(def) != wants_defense:
+					continue
+				var b := Button.new()
+				b.custom_minimum_size = Vector2(118, 44)
+				b.focus_mode = Control.FOCUS_NONE
+				b.tooltip_text = "%s\n%s" % [def.name_for(faction), def.description]
+				b.add_theme_font_size_override("font_size", 12)
+				b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
+				b.gui_input.connect(_on_button_input.bind(def.id))
+				_grids[i].add_child(b)
+				_buttons[def.id] = b
 
 
 func _process(delta: float) -> void:

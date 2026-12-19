@@ -26,6 +26,9 @@ static func _unit_command(sim: Sim, cmd: Command) -> void:
 		if u.def.is_jet():
 			_jet_command(sim, u, cmd)
 			continue
+		if u.def.is_heli():
+			_heli_command(sim, u, cmd, spots[i])
+			continue
 		match cmd.type:
 			Command.Type.MOVE, Command.Type.ATTACK_MOVE:
 				var order := Entity.Order.MOVE
@@ -57,6 +60,35 @@ static func _jet_command(sim: Sim, u: Entity, cmd: Command) -> void:
 			sim.events.append({"type": "not_ready", "player": u.owner})
 	elif cmd.type == Command.Type.MOVE or cmd.type == Command.Type.STOP:
 		SimAir.recall(u)
+
+
+## Helicopters hover freely when armed, and return to their helipad when empty.
+static func _heli_command(sim: Sim, u: Entity, cmd: Command, spot: Vector2i) -> void:
+	if cmd.type == Command.Type.STOP:
+		if u.air_state == Entity.AirState.OUTBOUND:
+			stop(u)
+		elif u.air_state == Entity.AirState.RETURNING and u.ammo > 0:
+			u.air_state = Entity.AirState.OUTBOUND
+			stop(u)
+		return
+	if cmd.type == Command.Type.MOVE and SimHeli.is_home_cell(sim, u, cmd.cell):
+		SimHeli.recall(u)
+		return
+	if u.ammo <= 0:
+		sim.events.append({"type": "not_ready", "player": u.owner})
+		SimHeli.recall(u)
+		return
+	if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE:
+		var order := (
+			Entity.Order.ATTACK_MOVE if cmd.type == Command.Type.ATTACK_MOVE else Entity.Order.MOVE
+		)
+		u.air_state = Entity.AirState.OUTBOUND
+		move(sim, u, spot, order)
+	elif cmd.type == Command.Type.ATTACK:
+		var target := sim.get_entity(cmd.target_id)
+		if target != null and u.def.can_hit(target.def) and sim.are_enemies(u.owner, target.owner):
+			u.air_state = Entity.AirState.OUTBOUND
+			_attack(sim, u, cmd.target_id)
 
 
 static func move(sim: Sim, u: Entity, cell: Vector2i, order: Entity.Order) -> void:

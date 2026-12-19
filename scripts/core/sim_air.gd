@@ -55,7 +55,7 @@ static func recall(e: Entity) -> void:
 ## Gives a new jet a home airfield and a free parking spot. False if none is free.
 static func park(sim: Sim, e: Entity) -> bool:
 	for b in sim.buildings_of(e.owner):
-		if b.def.docks <= 0:
+		if b.def.id != e.def.produced_by or b.def.docks <= 0:
 			continue
 		var used := {}
 		for u in sim.units_of(e.owner):
@@ -74,7 +74,8 @@ static func park(sim: Sim, e: Entity) -> bool:
 static func free_docks(sim: Sim, player: int, queued: int) -> int:
 	var total := 0
 	for b in sim.buildings_of(player):
-		total += b.def.docks
+		if b.def.id == "airfield":
+			total += b.def.docks
 	for u in sim.units_of(player):
 		total -= 1 if u.def.is_jet() else 0
 	return total - queued

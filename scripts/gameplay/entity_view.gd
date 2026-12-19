@@ -16,6 +16,7 @@ var _slab: MeshInstance3D
 var _ring: MeshInstance3D
 var _animators: Array[AnimationPlayer] = []
 var _walking := false
+var _heli: HeliAnimator
 
 
 func setup(entity: Entity) -> void:
@@ -33,6 +34,9 @@ func setup(entity: Entity) -> void:
 	add_child(_ring)
 	add_child(_marker)
 	_find_animators(model)
+	if def.is_heli():
+		_heli = HeliAnimator.new()
+		_heli.setup(entity, model)
 	set_owner_id(entity.owner)
 	rotation.y = WorldSpace.yaw_for(entity.facing) if not def.is_building() else 0.0
 
@@ -84,6 +88,9 @@ func update_from(entity: Entity, alpha: float, delta: float) -> void:
 	var target := WorldSpace.yaw_for(entity.facing)
 	if def.is_jet():
 		_fly(entity, target, delta)
+		return
+	if _heli != null:
+		_heli.update(self, model, _marker, entity, target, delta)
 		return
 	rotation.y = lerp_angle(rotation.y, target, clampf(delta * TURN_SPEED, 0.0, 1.0))
 	var walking := entity.prev_pos != entity.pos

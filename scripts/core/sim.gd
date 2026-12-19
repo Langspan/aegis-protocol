@@ -60,6 +60,7 @@ func step() -> void:
 	SimEconomy.step(self)
 	SimHarvest.step(self)
 	SimAir.step(self)
+	SimHeli.step(self)
 	SimCombat.step(self)
 	SimMovement.step(self)
 	_remove_dead()
@@ -101,6 +102,9 @@ func spawn_unit(def_id: String, owner: int, cell: Vector2i) -> Entity:
 	e.facing = Vector2i(0, -1) if owner == 0 else Vector2i(0, 1)
 	if e.def.is_harvester:
 		e.order = Entity.Order.HARVEST
+	if e.def.is_heli():
+		e.ammo = e.def.max_ammo
+		e.air_state = Entity.AirState.OUTBOUND
 	return e
 
 

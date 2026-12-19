@@ -40,6 +40,7 @@ func think(sim: Sim) -> Array[Command]:
 	_deploy_mcv(sim, p, cmds)
 	_build_structures(sim, p, cmds)
 	_train_units(sim, p, cmds)
+	AiHelis.command(sim, player_id, _base_cell(sim, p), cmds)
 	_command_army(sim, p, cmds)
 	_command_jets(sim, cmds)
 	AiSpecials.command(sim, player_id, _strike_target(sim), cmds)
@@ -76,6 +77,9 @@ func _next_structure(sim: Sim, p: PlayerState) -> String:
 	var defense := _reactive_defense(sim, p)
 	if defense != "":
 		return defense
+	var heli_bld := AiHelis.next_structure(p)
+	if heli_bld != "":
+		return heli_bld
 	var seen := {}
 	for id in BUILD_ORDER:
 		seen[id] = seen.get(id, 0) + 1
@@ -122,6 +126,7 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		if p.meets_requirements(Rules.get_def(infantry)):
 			cmds.append(_queue(infantry))
 	_train_jet(sim, p, cmds)
+	AiHelis.train(sim, player_id, p, cmds)
 	var harvesters := 0
 	for u in sim.units_of(player_id):
 		harvesters += 1 if u.def.is_harvester else 0
@@ -193,6 +198,8 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		if u.def.is_demolition or u.def.is_infiltrator:
 			continue
 		if u.def.has_weapon() and not u.def.is_jet():
+			if u.def.is_heli():
+				continue
 			army.append(u.id)
 			if u.order == Entity.Order.IDLE:
 				idle.append(u.id)
@@ -228,7 +235,9 @@ func _rescue_economy(p: PlayerState, cmds: Array[Command]) -> bool:
 
 
 func _train_jet(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
-	var queued := p.queue(EntityDef.Category.AIRCRAFT).size()
+	if AiHelis.needs_heli(sim, player_id, p):
+		return
+	var queued := SimEconomy.queued_for(p.queue(EntityDef.Category.AIRCRAFT), "airfield")
 	if p.owned.get("airfield", 0) == 0 or SimAir.free_docks(sim, player_id, queued) <= 0:
 		return
 	for def in Rules.buildable_for(p.faction, "airfield"):

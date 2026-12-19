@@ -52,7 +52,7 @@ static func buildable_for(faction: String, producer: String) -> Array[EntityDef]
 
 
 static func queue_of(def: EntityDef) -> EntityDef.Category:
-	if def.is_jet():
+	if def.is_jet() or def.is_heli():
 		return EntityDef.Category.AIRCRAFT
 	if def.category == EntityDef.Category.AIRCRAFT:
 		return EntityDef.Category.VEHICLE
@@ -363,6 +363,7 @@ static func _aircraft() -> void:
 		def.splash = 1500
 		def.sight = 7
 		def.radius = 450
+	RulesHelis.register(_defs)
 
 
 static func _names(def: EntityDef, usa: String, russia: String) -> void:

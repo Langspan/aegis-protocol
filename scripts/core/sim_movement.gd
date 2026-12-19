@@ -23,6 +23,8 @@ static func step(sim: Sim) -> void:
 	for e: Entity in sim.entities.values():
 		if e.is_building() or e.dead or e.def.speed <= 0 or e.engaged:
 			continue
+		if e.def.is_jet() or (e.def.is_heli() and e.air_state != Entity.AirState.OUTBOUND):
+			continue
 		_follow_path(e)
 	_separate(sim)
 
