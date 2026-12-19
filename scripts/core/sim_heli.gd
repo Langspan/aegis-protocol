@@ -15,7 +15,7 @@ static func step(sim: Sim) -> void:
 			Entity.AirState.DOCKED:
 				_docked(e, home)
 			Entity.AirState.OUTBOUND:
-				if e.ammo <= 0:
+				if e.def.max_ammo > 0 and e.ammo <= 0:
 					recall(e)
 			Entity.AirState.RETURNING:
 				_returning(sim, e, home)
@@ -23,6 +23,8 @@ static func step(sim: Sim) -> void:
 
 ## Consumes one missile and sends the helicopter home to rearm when empty.
 static func on_fired(e: Entity) -> void:
+	if e.def.max_ammo <= 0:
+		return
 	e.ammo = maxi(e.ammo - 1, 0)
 	if e.ammo <= 0:
 		recall(e)
@@ -75,7 +77,7 @@ static func free_docks(sim: Sim, player: int, queued: int) -> int:
 		if b.def.id == "helipad":
 			total += b.def.docks
 	for u in sim.units_of(player):
-		total -= 1 if u.def.is_heli() else 0
+		total -= 1 if (u.def.is_heli() and u.def.max_ammo > 0) else 0
 	return total - queued
 
 
@@ -84,6 +86,8 @@ static func dock_pos(home: Entity) -> Vector2i:
 
 
 static func _home(sim: Sim, e: Entity) -> Entity:
+	if e.def.max_ammo <= 0:
+		return null
 	var home := sim.get_entity(e.home_id)
 	if home == null or home.owner != e.owner:
 		park(sim, e)

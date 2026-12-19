@@ -51,7 +51,11 @@ static func enqueue(sim: Sim, player: int, def_id: String) -> void:
 	if def.is_jet() and SimAir.free_docks(sim, player, queued_for(q, "airfield")) <= 0:
 		sim.events.append({"type": "no_dock", "player": player})
 		return
-	if def.is_heli() and SimHeli.free_docks(sim, player, queued_for(q, "helipad")) <= 0:
+	if (
+		def.is_heli()
+		and def.max_ammo > 0
+		and SimHeli.free_docks(sim, player, queued_for(q, "helipad")) <= 0
+	):
 		sim.events.append({"type": "no_dock", "player": player})
 		return
 	if q.size() < PlayerState.MAX_QUEUE:
@@ -61,7 +65,8 @@ static func enqueue(sim: Sim, player: int, def_id: String) -> void:
 static func queued_for(q: Array, producer: String) -> int:
 	var count := 0
 	for id: String in q:
-		if Rules.get_def(id).produced_by == producer:
+		var def := Rules.get_def(id)
+		if def.produced_by == producer and (not def.is_heli() or def.max_ammo > 0):
 			count += 1
 	return count
 
@@ -153,10 +158,13 @@ static func _deliver(sim: Sim, p: PlayerState, def: EntityDef) -> void:
 		return
 	if def.is_heli():
 		u.ammo = def.max_ammo
-		if SimHeli.park(sim, u):
+		if def.max_ammo > 0 and SimHeli.park(sim, u):
 			u.air_state = Entity.AirState.DOCKED
 			u.pos = SimHeli.dock_pos(sim.get_entity(u.home_id))
 			u.prev_pos = u.pos
+			return
+		if producer.rally != Pathing.NO_CELL:
+			SimOrders.move(sim, u, producer.rally, Entity.Order.MOVE)
 		return
 	if producer.rally != Pathing.NO_CELL and not def.is_harvester:
 		SimOrders.move(sim, u, producer.rally, Entity.Order.ATTACK_MOVE)

@@ -14,6 +14,10 @@ enum Type {
 	CANCEL,
 	PLACE,
 	SET_RALLY,
+	BOARD,
+	UNLOAD,
+	SELL,
+	REPAIR,
 }
 
 var type: Type = Type.MOVE

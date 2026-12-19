@@ -59,6 +59,10 @@ var splash: int = 0
 var stealth: bool = false
 ## How many aircraft an airfield or helipad can park and rearm.
 var docks: int = 0
+## How many infantry squads this vehicle or helicopter can carry.
+var carry_capacity: int = 0
+## Repairs friendly vehicles parked on or beside this building.
+var is_repair_depot: bool = false
 
 
 func name_for(side: String) -> String:

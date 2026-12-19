@@ -48,17 +48,30 @@ needs buildings from the tier before it, and every step costs oil money.
 | Victory | ✅ | Lose your Construction Yards and MCVs and you lose | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | Base defenses | ✅ | Guard turret, AT bunker, SAM site, point defense and walls in Defense tab | `test_guard_turret_shoots_enemy_tank`, `test_bunker_kills_approaching_tank`, `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks`, `test_point_defense_kills_drone` |
 | Walls | ✅ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | `test_wall_blocks_pathing_and_tanks_can_destroy_it` |
-| Repair and sell | ⬜ | Repair buildings for credits over time; sell for half back | ⬜ |
+| Repair and sell | ✅ | Repair Depot heals vehicles for credits; repair or sell buildings for half back | `test_repair_depot_heals_damaged_tank_and_charges_credits`, `test_selling_building_refunds_half_and_removes_it` |
 | Tech Center (tier 3 gate) | ✅ | Unlocks faction specials, artillery, SAM sites | `test_tech_center_gates_sam_site_and_specialists` |
 | Helicopters | ✅ | Hover, free movement, land at a Helipad to rearm | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_helipad_parks_one_heli_only` |
 | Artillery | ✅ | Long range, minimum range, splash damage, slow arcing shells (needs radar) | `test_artillery_hits_long_range_and_respects_min_range` |
-| Infantry transport | ⬜ | IFVs and transport helicopters carry a squad | ⬜ |
+| Infantry transport | ✅ | IFVs and transport helicopters carry a squad | `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_passengers_die_with_carrier`, `test_transport_heli_flies_squad_over_ridge` |
 | Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
 | Neutral oil derricks | ⬜ | Capture with an engineer for steady income | ⬜ |
 | Support powers | ⬜ | Recharging strikes (Tomahawk / Kinzhal) | ⬜ |
 | Superweapons | ⬜ | Tier 4, long cooldown, warning to the enemy | ⬜ |
 | Veterancy | ⬜ | Units that score kills get tougher and more accurate | ⬜ |
 | Wreckage and craters | ⬜ | Destroyed vehicles leave wrecks for a while | ⬜ |
+
+### Detail level (target: the Systemic War comp, see `docs/COMP_SYSTEMIC_WAR.md`)
+
+| Mechanic | Status | How it works | Test |
+|---|---|---|---|
+| Detail: vehicle models | ⬜ | Turret and gun nodes that aim at the target; recoil; tracks or wheels turn | ⬜ |
+| Detail: infantry squads | ⬜ | 6–8 animated soldiers per squad who run, kneel, aim and fire, and fall one by one as HP drops | ⬜ |
+| Weapon systems | ⬜ | Several weapons per unit (main gun + MG), each with damage, penetration, range, aim time, burst; armor value | ⬜ |
+| Suppression | ⬜ | Infantry under heavy fire get pinned: slower, less accurate | ⬜ |
+| Detail: map props and ground cover | ⬜ | Cars, hangars, fences, lamp posts, sandbags, grass and scrub | ⬜ |
+| Real-place maps | ⬜ | Hand-made maps inspired by real places (an airbase, a desert town, an oil terminal) | ⬜ |
+| Unit stats panel | ⬜ | Selected unit shows cost, armor, sight, speed and each weapon's numbers | ⬜ |
+
 
 ## 3. Units and buildings
 
@@ -78,7 +91,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ✅ | `bunker` | ✅ | `test_bunker_kills_approaching_tank` |
 | `war_factory` | War Factory | War Factory | 2 | Builds vehicles | ✅ | `war_factory` | ✅ | `test_ai_beats_a_passive_player` |
 | `radar` | Radar Station | Radar Station | 2 | Minimap; unlocks advanced units | ✅ | `radar` | ✅ | `test_ai_beats_a_passive_player` |
-| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ⬜ | `repair_depot` | 🟡 plain garage | ⬜ |
+| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ✅ | `repair_depot` | 🟡 plain garage | `test_repair_depot_heals_damaged_tank_and_charges_credits` |
 | `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only` |
 | `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ✅ | `helipad` | ✅ | `test_helipad_parks_one_heli_only` |
 | `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ✅ | `tech_center` | ✅ | `test_tech_center_gates_sam_site_and_specialists` |
@@ -106,7 +119,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
 | `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank` |
-| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle (transport later) | ✅ | `ifv` | ✅ | `test_ifv_beats_infantry_and_loses_to_tank` |
+| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle; carries one squad | ✅ | `ifv` | ✅ | `test_ifv_beats_infantry_and_loses_to_tank`, `test_squad_boards_ifv_rides_and_unloads_elsewhere` |
 | `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_light` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
 | `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ✅ | `aa_vehicle_us` | 🟡 8x8 gun vehicle | `test_mshorad_shoots_su34` |
@@ -123,7 +136,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player` |
 | `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ⬜ | `loitering_munition` | ⬜ | ⬜ |
 | `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ✅ | `attack_helicopter` | ✅ | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_aa_team_and_pantsir_shoot_helis` |
-| `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ⬜ | `transport_helicopter` | ✅ | ⬜ |
+| `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ✅ | `transport_helicopter` | ✅ | `test_transport_heli_flies_squad_over_ridge` |
 | `f35` | F-35A Lightning II (unique) | — | 3 | Stealth strike jet | ✅ | `stealth_fighter` | ✅ | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
 | `su34` | — | Su-34 Fullback (unique) | 3 | Armored strike jet, 3 bombs | ✅ | `fighter_alt` | ✅ | `test_ai_builds_an_airfield_and_strikes` |
 | `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ⬜ | `stealth_bomber` | ⬜ | ⬜ |

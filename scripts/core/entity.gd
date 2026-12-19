@@ -2,7 +2,7 @@
 class_name Entity
 extends RefCounted
 
-enum Order { IDLE, MOVE, ATTACK, ATTACK_MOVE, HARVEST, CAPTURE, DEPLOY }
+enum Order { IDLE, MOVE, ATTACK, ATTACK_MOVE, HARVEST, CAPTURE, DEPLOY, BOARD }
 enum HarvestState { SEEK, TO_WELL, PUMPING, TO_REFINERY, UNLOADING }
 enum AirState { DOCKED, OUTBOUND, PASS, RETURNING }
 
@@ -38,6 +38,10 @@ var home_id: int = -1
 var dock: int = 0
 ## Remaining ticks until a planted demolition charge destroys this building.
 var demolition_ticks: int = 0
+## Infantry squads currently riding inside this transport.
+var passengers: Array[Entity] = []
+## True while this building is actively self-repairing for credits.
+var repairing: bool = false
 
 
 func is_building() -> bool:

@@ -87,6 +87,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_issue_units(Command.Type.STOP, Vector2i.ZERO)
 		KEY_D:
 			_issue_units(Command.Type.DEPLOY, Vector2i.ZERO)
+		KEY_R:
+			var repair_b := _single_own_building()
+			if repair_b != null:
+				game.issue(Command.make(Command.Type.REPAIR, 0, [repair_b.id]))
+		KEY_X:
+			var sell_b := _single_own_building()
+			if sell_b != null:
+				game.issue(Command.make(Command.Type.SELL, 0, [sell_b.id]))
 		KEY_ESCAPE:
 			placing = ""
 			attack_move_armed = false
@@ -161,6 +169,9 @@ func _right_pressed() -> void:
 			game.issue(Command.make(Command.Type.SET_RALLY, 0, [building.id], cell))
 			notice.emit("Rally point set")
 		return
+	if target != null and _try_board(units, target, cell):
+		world.effects.play_sound("ack")
+		return
 	if target != null and _wants_attack(units, target):
 		var cmd := Command.make(Command.Type.ATTACK, 0, units)
 		cmd.target_id = target.id
@@ -170,6 +181,29 @@ func _right_pressed() -> void:
 	else:
 		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))
 	world.effects.play_sound("ack")
+
+
+func _try_board(units: Array[int], target: Entity, cell: Vector2i) -> bool:
+	if target.owner != game.local_player or target.def.carry_capacity <= 0:
+		return false
+	var boarders: Array[int] = []
+	var others: Array[int] = []
+	for id in units:
+		var u := game.sim.get_entity(id)
+		if u == null or u.id == target.id:
+			continue
+		if u.def.category == EntityDef.Category.INFANTRY:
+			boarders.append(id)
+		else:
+			others.append(id)
+	if boarders.is_empty():
+		return false
+	var cmd := Command.make(Command.Type.BOARD, 0, boarders)
+	cmd.target_id = target.id
+	game.issue(cmd)
+	if not others.is_empty():
+		game.issue(Command.make(Command.Type.MOVE, 0, others, cell))
+	return true
 
 
 func _wants_attack(units: Array[int], target: Entity) -> bool:

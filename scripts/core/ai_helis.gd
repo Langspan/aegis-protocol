@@ -24,7 +24,7 @@ static func train(sim: Sim, player_id: int, p: PlayerState, cmds: Array[Command]
 	if not needs_heli(sim, player_id, p):
 		return
 	for def in Rules.buildable_for(p.faction, "helipad"):
-		if def.is_heli():
+		if def.is_heli() and def.has_weapon():
 			var cmd := Command.make(Command.Type.QUEUE, player_id)
 			cmd.def_id = def.id
 			cmds.append(cmd)
@@ -37,7 +37,7 @@ static func command(sim: Sim, player_id: int, base_cell: Vector2i, cmds: Array[C
 		return
 	var ready: Array[int] = []
 	for u in sim.units_of(player_id):
-		if not u.def.is_heli():
+		if not u.def.is_heli() or not u.def.has_weapon():
 			continue
 		var armed_dock := u.air_state == Entity.AirState.DOCKED and u.ammo >= u.def.max_ammo
 		var idle_air := (

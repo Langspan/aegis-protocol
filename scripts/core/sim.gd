@@ -61,6 +61,7 @@ func step() -> void:
 	SimHarvest.step(self)
 	SimAir.step(self)
 	SimHeli.step(self)
+	SimSupport.step(self)
 	SimCombat.step(self)
 	SimMovement.step(self)
 	_remove_dead()
@@ -126,6 +127,7 @@ func damage(target: Entity, amount: int) -> void:
 		events.append(
 			{"type": "destroyed", "id": target.id, "pos": target.pos, "def": target.def.id}
 		)
+		SimSupport.kill_passengers(self, target)
 
 
 ## A number that changes if anything in the match differs. Lockstep peers
@@ -141,6 +143,9 @@ func state_hash() -> int:
 		parts.append_array(
 			[id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo, e.ammo, e.demolition_ticks]
 		)
+		parts.append_array([e.repairing, e.passengers.size()])
+		for p: Entity in e.passengers:
+			parts.append_array([p.id, p.hp])
 	return hash(parts)
 
 
@@ -170,6 +175,7 @@ func _remove_dead() -> void:
 	for id: int in entities.keys():
 		var e: Entity = entities[id]
 		if e.dead:
+			SimSupport.kill_passengers(self, e)
 			if e.is_building():
 				pathing.remove_building(e)
 			entities.erase(id)

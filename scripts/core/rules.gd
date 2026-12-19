@@ -70,6 +70,7 @@ static func _build() -> void:
 	_vehicles()
 	_aircraft()
 	RulesSpecials.register(_defs)
+	RulesSupport.register(_defs)
 
 
 static func _add(id: String, display_name: String, description: String) -> EntityDef:

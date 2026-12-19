@@ -21,6 +21,10 @@ var _credits := Label.new()
 var _power := Label.new()
 var _power_bar := ProgressBar.new()
 var _info := Label.new()
+var _actions := HBoxContainer.new()
+var _unload_btn := Button.new()
+var _repair_btn := Button.new()
+var _sell_btn := Button.new()
 var _grids: Array[GridContainer] = []
 var _buttons: Dictionary[String, Button] = {}
 var _refresh := 0.0
@@ -59,9 +63,26 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 		grid.columns = 2
 		list.add_child(grid)
 		_grids.append(grid)
+	_setup_actions(rows)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size.x = WIDTH - 20
 	rows.add_child(_info)
+
+
+func _setup_actions(rows: VBoxContainer) -> void:
+	for btn: Button in [_unload_btn, _repair_btn, _sell_btn]:
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.visible = false
+		_actions.add_child(btn)
+	_unload_btn.text = "Unload (D)"
+	_unload_btn.pressed.connect(_on_unload_pressed)
+	_repair_btn.text = "Repair (R)"
+	_repair_btn.pressed.connect(_on_repair_pressed)
+	_sell_btn.text = "Sell (X)"
+	_sell_btn.pressed.connect(_on_sell_pressed)
+	rows.add_child(_actions)
 
 
 func _rebuild() -> void:
@@ -108,6 +129,7 @@ func _process(delta: float) -> void:
 	_power_bar.modulate = Color.RED if p.low_power() else Color(0.5, 1.0, 0.5)
 	for id in _buttons:
 		_update_button(p, Rules.get_def(id), _buttons[id])
+	_refresh_selection(input.selected)
 
 
 func _update_button(p: PlayerState, def: EntityDef, b: Button) -> void:
@@ -147,21 +169,91 @@ func _on_button_input(event: InputEvent, def_id: String) -> void:
 
 
 func _on_selection_changed(ids: Array[int]) -> void:
+	_refresh_selection(ids)
+
+
+func _refresh_selection(ids: Array[int]) -> void:
+	_unload_btn.visible = false
+	_repair_btn.visible = false
+	_sell_btn.visible = false
 	if ids.is_empty():
 		_info.text = ""
 		return
+	var transports := _selected_transports(ids)
+	if not transports.is_empty():
+		_unload_btn.visible = true
+		var loaded := false
+		for id in transports:
+			var tr := game.sim.get_entity(id)
+			if tr != null and not tr.passengers.is_empty():
+				loaded = true
+				break
+		_unload_btn.disabled = not loaded
 	var first := game.sim.get_entity(ids[0])
 	if ids.size() > 1:
 		_info.text = "%d selected" % ids.size()
 	elif first != null:
-		var owner_name: String = Rules.FACTION_NAMES.get(game.sim.players[first.owner].faction, "")
+		var owner_faction := game.sim.players[first.owner].faction
+		var owner_name: String = Rules.FACTION_NAMES.get(owner_faction, "")
+		var extra := ""
+		if first.def.carry_capacity > 0:
+			if first.passengers.is_empty():
+				extra = "\nCargo: empty (0/%d)" % first.def.carry_capacity
+			else:
+				var cargo_name := first.passengers[0].def.name_for(owner_faction)
+				extra = "\nCargo: %s" % cargo_name
+		if first.repairing:
+			extra += "\nRepairing..."
 		_info.text = (
-			"%s (%s)\nHP %d / %d\n%s"
+			"%s (%s)\nHP %d / %d%s\n%s"
 			% [
-				first.def.name_for(game.sim.players[first.owner].faction),
+				first.def.name_for(owner_faction),
 				owner_name,
 				first.hp,
 				first.def.max_hp,
-				first.def.description
+				extra,
+				first.def.description,
 			]
 		)
+		if first.is_building() and first.owner == game.local_player and not game.spectating:
+			_repair_btn.visible = true
+			_repair_btn.disabled = first.hp >= first.def.max_hp
+			_repair_btn.text = "Stop (R)" if first.repairing else "Repair (R)"
+			_sell_btn.visible = true
+			_sell_btn.text = "Sell +$%d (X)" % Fx.div(first.def.cost, 2)
+
+
+func _selected_transports(ids: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	if game.spectating:
+		return out
+	for id in ids:
+		var e := game.sim.get_entity(id)
+		if e != null and e.owner == game.local_player and e.def.carry_capacity > 0:
+			out.append(id)
+	return out
+
+
+func _on_unload_pressed() -> void:
+	var transports := _selected_transports(input.selected)
+	if not transports.is_empty():
+		game.issue(Command.make(Command.Type.UNLOAD, 0, transports))
+		input.world.effects.play_sound("click")
+
+
+func _on_repair_pressed() -> void:
+	if input.selected.size() != 1:
+		return
+	var b := game.sim.get_entity(input.selected[0])
+	if b != null and b.is_building() and b.owner == game.local_player:
+		game.issue(Command.make(Command.Type.REPAIR, 0, [b.id]))
+		input.world.effects.play_sound("click")
+
+
+func _on_sell_pressed() -> void:
+	if input.selected.size() != 1:
+		return
+	var b := game.sim.get_entity(input.selected[0])
+	if b != null and b.is_building() and b.owner == game.local_player:
+		game.issue(Command.make(Command.Type.SELL, 0, [b.id]))
+		input.world.effects.play_sound("click")
