@@ -51,7 +51,8 @@ static func _follow_path(e: Entity) -> void:
 			e.order = Entity.Order.HARVEST if e.def.is_harvester else Entity.Order.IDLE
 		return
 	var waypoint := Fx.cell_center(e.path[0])
-	var moved := Fx.step_toward(e.pos, waypoint, e.def.speed)
+	var spd := Fx.div(e.def.speed, 2) if e.is_suppressed() else e.def.speed
+	var moved := Fx.step_toward(e.pos, waypoint, maxi(spd, 1))
 	if moved != e.pos:
 		e.facing = moved - e.pos
 	e.pos = moved

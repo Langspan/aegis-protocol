@@ -39,6 +39,8 @@ func begin_placement(def_id: String) -> void:
 func select(ids: Array[int]) -> void:
 	selected = ids.duplicate()
 	world.set_selection(selected)
+	if rts_camera != null:
+		rts_camera.set_follow_ids(selected)
 	selection_changed.emit(selected)
 
 
@@ -95,9 +97,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			var sell_b := _single_own_building()
 			if sell_b != null:
 				game.issue(Command.make(Command.Type.SELL, 0, [sell_b.id]))
+		KEY_C:
+			var cine := rts_camera.toggle_cinematic()
+			notice.emit("Cinematic camera (C to exit)" if cine else "RTS camera")
 		KEY_ESCAPE:
 			placing = ""
 			attack_move_armed = false
+			if rts_camera.is_cinematic():
+				rts_camera.set_cinematic(false)
+				notice.emit("RTS camera")
 		KEY_H, KEY_SPACE:
 			rts_camera.focus(WorldSpace.cell_center(game.local_state().start_cell))
 		_:

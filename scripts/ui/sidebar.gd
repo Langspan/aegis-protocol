@@ -6,6 +6,13 @@ extends PanelContainer
 
 const WIDTH := 260.0
 const REFRESH_SECONDS := 0.2
+const ARMOR_NAMES := {
+	EntityDef.Armor.NONE: "None",
+	EntityDef.Armor.LIGHT: "Light",
+	EntityDef.Armor.HEAVY: "Heavy",
+	EntityDef.Armor.STRUCTURE: "Structure",
+	EntityDef.Armor.AIR: "Air",
+}
 const SECTIONS := [
 	["Structures", ["construction_yard"], false],
 	["Defense", ["construction_yard"], true],
@@ -20,6 +27,7 @@ var minimap := Minimap.new()
 var _credits := Label.new()
 var _power := Label.new()
 var _power_bar := ProgressBar.new()
+var _info_scroll := ScrollContainer.new()
 var _info := Label.new()
 var _actions := HBoxContainer.new()
 var _unload_btn := Button.new()
@@ -64,9 +72,14 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 		list.add_child(grid)
 		_grids.append(grid)
 	_setup_actions(rows)
+	_info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_info_scroll.custom_minimum_size = Vector2(WIDTH - 12, 165)
+	_info_scroll.visible = false
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size.x = WIDTH - 20
-	rows.add_child(_info)
+	_info.custom_minimum_size.x = WIDTH - 24
+	_info.add_theme_font_size_override("font_size", 12)
+	_info_scroll.add_child(_info)
+	rows.add_child(_info_scroll)
 
 
 func _setup_actions(rows: VBoxContainer) -> void:
@@ -172,13 +185,59 @@ func _on_selection_changed(ids: Array[int]) -> void:
 	_refresh_selection(ids)
 
 
+func info_text() -> String:
+	return _info.text
+
+
+## Formats full stats and weapon table for one selected unit or building.
+static func format_unit_stats(e: Entity, owner_faction: String) -> String:
+	var def := e.def
+	var owner_name: String = Rules.FACTION_NAMES.get(owner_faction, "")
+	var lines: Array[String] = []
+	lines.append("%s (%s)" % [def.name_for(owner_faction), owner_name])
+	var hp_line := "HP %d / %d" % [e.hp, def.max_hp]
+	if e.is_suppressed():
+		hp_line += " | PINNED (%d%%)" % e.suppression_percent()
+	elif e.suppression > 0:
+		hp_line += " | Supp %d%%" % e.suppression_percent()
+	lines.append(hp_line)
+	var armor_label: String = ARMOR_NAMES.get(def.armor, "None")
+	lines.append("Cost $%d | Armor %d (%s)" % [def.cost, def.armor_value, armor_label])
+	var spd := Fx.div(def.speed, 2) if e.is_suppressed() else def.speed
+	lines.append("Sight %d | Speed %d" % [def.sight, spd])
+	if def.max_ammo > 0:
+		lines.append("Ammo %d / %d" % [e.ammo, def.max_ammo])
+	if def.carry_capacity > 0:
+		if e.passengers.is_empty():
+			lines.append("Cargo: empty (0/%d)" % def.carry_capacity)
+		else:
+			lines.append("Cargo: %s" % e.passengers[0].def.name_for(owner_faction))
+	if e.repairing:
+		lines.append("Repairing...")
+	if not def.weapons.is_empty():
+		lines.append("Weapons:")
+		for w: WeaponDef in def.weapons:
+			var dmg_text := "%dx%d" % [w.damage, w.burst] if w.burst > 1 else "%d" % w.damage
+			var rng_cells := float(w.weapon_range) / float(Fx.ONE)
+			var rate := float(w.burst * Rules.TICKS_PER_SECOND) / float(w.cycle_ticks())
+			lines.append("- %s" % w.name_for(owner_faction))
+			lines.append(
+				"  Dmg %s | Pen %d | Rng %.1f | %.1f/s" % [dmg_text, w.penetration, rng_cells, rate]
+			)
+	if def.description != "":
+		lines.append(def.description)
+	return "\n".join(lines)
+
+
 func _refresh_selection(ids: Array[int]) -> void:
 	_unload_btn.visible = false
 	_repair_btn.visible = false
 	_sell_btn.visible = false
 	if ids.is_empty():
 		_info.text = ""
+		_info_scroll.visible = false
 		return
+	_info_scroll.visible = true
 	var transports := _selected_transports(ids)
 	if not transports.is_empty():
 		_unload_btn.visible = true
@@ -194,27 +253,7 @@ func _refresh_selection(ids: Array[int]) -> void:
 		_info.text = "%d selected" % ids.size()
 	elif first != null:
 		var owner_faction := game.sim.players[first.owner].faction
-		var owner_name: String = Rules.FACTION_NAMES.get(owner_faction, "")
-		var extra := ""
-		if first.def.carry_capacity > 0:
-			if first.passengers.is_empty():
-				extra = "\nCargo: empty (0/%d)" % first.def.carry_capacity
-			else:
-				var cargo_name := first.passengers[0].def.name_for(owner_faction)
-				extra = "\nCargo: %s" % cargo_name
-		if first.repairing:
-			extra += "\nRepairing..."
-		_info.text = (
-			"%s (%s)\nHP %d / %d%s\n%s"
-			% [
-				first.def.name_for(owner_faction),
-				owner_name,
-				first.hp,
-				first.def.max_hp,
-				extra,
-				first.def.description,
-			]
-		)
+		_info.text = format_unit_stats(first, owner_faction)
 		if first.is_building() and first.owner == game.local_player and not game.spectating:
 			_repair_btn.visible = true
 			_repair_btn.disabled = first.hp >= first.def.max_hp

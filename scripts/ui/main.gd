@@ -17,6 +17,7 @@ func _ready() -> void:
 	var env: WorldEnvironment = $WorldEnvironment
 	WorldLook.apply(env.environment, $Sun)
 	world.bind(game)
+	rts_camera.bind(game)
 	input.setup(game, world, rts_camera)
 	sidebar.setup(game, input, rts_camera)
 	hud.setup(game, input)
@@ -34,10 +35,21 @@ func start(faction: String, aggression: int, map_seed: int, spectate: bool) -> v
 	rts_camera.bounds = Rect2(
 		0, 0, map.width * WorldSpace.CELL_SIZE, map.height * WorldSpace.CELL_SIZE
 	)
-	rts_camera.focus(WorldSpace.cell_center(game.local_state().start_cell) + Vector3(4, 0, -4))
+	var start_pos := WorldSpace.cell_center(game.local_state().start_cell)
+	var focus_pos := start_pos + Vector3(4, 0, -4)
+	rts_camera.focus(focus_pos)
+	if not spectate and DisplayServer.get_name() != "headless":
+		rts_camera.start_fly_in(_local_mcv_world(start_pos), focus_pos)
 	start_menu.visible = false
 	sidebar.visible = true
 	input.select([])
+
+
+func _local_mcv_world(fallback: Vector3) -> Vector3:
+	for u in game.sim.units_of(game.local_player):
+		if u.def.deploys_to != "":
+			return WorldSpace.to_world(u.pos)
+	return fallback
 
 
 func _show_menu() -> void:

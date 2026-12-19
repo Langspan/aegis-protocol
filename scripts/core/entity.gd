@@ -6,6 +6,10 @@ enum Order { IDLE, MOVE, ATTACK, ATTACK_MOVE, HARVEST, CAPTURE, DEPLOY, BOARD }
 enum HarvestState { SEEK, TO_WELL, PUMPING, TO_REFINERY, UNLOADING }
 enum AirState { DOCKED, OUTBOUND, PASS, RETURNING }
 
+const SUPPRESSION_MAX := 1000
+const SUPPRESSION_THRESHOLD := 500
+const SUPPRESSION_DECAY := 5
+
 var id: int = 0
 var def: EntityDef
 var owner: int = 0
@@ -42,6 +46,24 @@ var demolition_ticks: int = 0
 var passengers: Array[Entity] = []
 ## True while this building is actively self-repairing for credits.
 var repairing: bool = false
+## Accumulated suppression for infantry (0..SUPPRESSION_MAX). Pinned above SUPPRESSION_THRESHOLD.
+var suppression: int = 0
+## Independent combat state (target, cooldown, burst, aim) per weapon in def.weapons.
+var weapon_states: Array[WeaponState] = []
+
+
+func init_weapons() -> void:
+	weapon_states.clear()
+	for i: int in def.weapons.size():
+		weapon_states.append(WeaponState.new())
+
+
+func is_suppressed() -> bool:
+	return def.category == EntityDef.Category.INFANTRY and suppression >= SUPPRESSION_THRESHOLD
+
+
+func suppression_percent() -> int:
+	return Fx.div(suppression * 100, SUPPRESSION_MAX)
 
 
 func is_building() -> bool:

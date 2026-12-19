@@ -57,13 +57,14 @@ func setup(assets: VfxAssets) -> void:
 		_big_blasts.append(fx)
 	for i in LIGHT_POOL:
 		var light := OmniLight3D.new()
-		light.light_color = Color(1.0, 0.62, 0.24)
+		light.light_color = Color(1.0, 0.76, 0.46)
 		light.light_energy = 0.0
-		light.omni_range = 14.0
+		light.omni_range = 10.0
+		light.omni_attenuation = 2.0
 		light.shadow_enabled = false
 		light.visible = false
 		add_child(light)
-		_lights.append({"light": light, "age": 1.0, "life": 0.3, "peak": 8.0})
+		_lights.append({"light": light, "age": 1.0, "life": 0.3, "peak": 4.0})
 
 
 func clear_all() -> void:
@@ -142,7 +143,7 @@ func shot(from: Vector3, to: Vector3, target_height: float) -> void:
 ## A bomb hit: one huge fireball plus a ring of smaller ones.
 func bomb(at: Vector3) -> void:
 	_trigger_pool(_big_blasts, at, 1.25)
-	_flash_light(at + Vector3.UP * 2.2, 9.5, 22.0, 0.4)
+	_flash_light(at + Vector3.UP * 1.1, 4.4, 11.0, 0.32)
 	_wreckage.add_scorch(at, 8.2)
 	_shake_camera(at, 0.92)
 	for i in 2:
@@ -155,7 +156,7 @@ func bomb(at: Vector3) -> void:
 func blast(at: Vector3, big: bool, shake_strength := -1.0) -> void:
 	if big:
 		_trigger_pool(_big_blasts, at, 1.0)
-		_flash_light(at + Vector3.UP * 1.4, 6.8, 16.0, 0.32)
+		_flash_light(at + Vector3.UP * 0.9, 3.2, 9.0, 0.26)
 		var shake := shake_strength if shake_strength >= 0.0 else 0.48
 		if shake > 0.0:
 			_shake_camera(at, shake)
@@ -163,7 +164,7 @@ func blast(at: Vector3, big: bool, shake_strength := -1.0) -> void:
 			_wreckage.add_scorch(at, 4.8)
 	else:
 		_trigger_pool(_small_blasts, at, 0.8)
-		_flash_light(at + Vector3.UP * 0.8, 3.0, 8.0, 0.18)
+		_flash_light(at + Vector3.UP * 0.6, 1.8, 5.5, 0.15)
 	play_sound("explosion")
 
 

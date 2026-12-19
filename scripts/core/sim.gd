@@ -143,7 +143,9 @@ func state_hash() -> int:
 		parts.append_array(
 			[id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo, e.ammo, e.demolition_ticks]
 		)
-		parts.append_array([e.repairing, e.passengers.size()])
+		parts.append_array([e.repairing, e.passengers.size(), e.suppression])
+		for ws: WeaponState in e.weapon_states:
+			parts.append_array([ws.target_id, ws.cooldown, ws.burst_left, ws.aim_left])
 		for p: Entity in e.passengers:
 			parts.append_array([p.id, p.hp])
 	return hash(parts)
@@ -157,6 +159,7 @@ func _new_entity(def_id: String, owner: int) -> Entity:
 	assert(e.def != null, "unknown def " + def_id)
 	e.owner = owner
 	e.hp = e.def.max_hp
+	e.init_weapons()
 	entities[e.id] = e
 	return e
 

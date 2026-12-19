@@ -13,6 +13,8 @@ const ROLE_BY_DEF := {
 	"su34": "fighter_alt",
 	"helipad": "helipad",
 	"attack_heli": "attack_helicopter",
+	"transport_heli": "transport_helicopter",
+	"repair_depot": "repair_depot",
 	"reaper": "attack_drone",
 	"scout_car": "recon",
 	"aa_soldier": "rocket_soldier",
@@ -47,6 +49,7 @@ const VEHICLE_LENGTH := {
 	"howitzer": 2.7,
 	"tos1": 2.3,
 	"attack_heli": 2.8,
+	"transport_heli": 3.1,
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [
@@ -112,6 +115,8 @@ static func build(def: EntityDef) -> Node3D:
 		root.add_child(_airfield(def))
 	elif def.id == "helipad":
 		root.add_child(_helipad(def))
+	elif def.id == "repair_depot":
+		root.add_child(_repair_depot(def))
 	elif def.id == "sam_site":
 		root.add_child(_sam_site(def))
 	elif def.is_air():
@@ -220,7 +225,92 @@ static func _aircraft(def: EntityDef) -> Node3D:
 		var wing := model.find_child("Wing_Fold_" + side, true, false) as Node3D
 		if wing != null:
 			wing.rotation.z = WING_UNFOLD if side == "L" else -WING_UNFOLD
+	_tune_aircraft_materials(model, role)
 	return model
+
+
+## Gives military aircraft realistic matte/satin tactical paint so they read as grey
+## military airframes under the midday desert sun rather than glossy plastic toys.
+static func _tune_aircraft_materials(model: Node3D, role: String) -> void:
+	for child in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := child as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var dup: Mesh = null
+		for s in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(s) as StandardMaterial3D
+			if src == null:
+				continue
+			var tuned := _tuned_air_mat(src, role)
+			if tuned != null:
+				if dup == null:
+					dup = mi.mesh.duplicate() as Mesh
+				dup.surface_set_material(s, tuned)
+		if dup != null:
+			mi.mesh = dup
+
+
+static func _tuned_air_mat(src: StandardMaterial3D, role: String) -> StandardMaterial3D:
+	var mname := src.resource_name
+	var color := src.albedo_color
+	var rough := src.roughness
+	var metal := src.metallic
+	var spec_val := src.metallic_specular
+	if mname == "Aluminium" or mname == "Steel":
+		color = src.albedo_color.darkened(0.28)
+		rough = 0.5
+		metal = 0.55
+		spec_val = 0.35
+	else:
+		var spec := _air_paint_spec(role, mname)
+		if spec.is_empty():
+			return null
+		color = spec[0] as Color
+		rough = float(spec[1])
+		metal = float(spec[2])
+		spec_val = float(spec[3])
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.albedo_texture = src.albedo_texture
+	mat.normal_enabled = src.normal_enabled
+	mat.normal_texture = src.normal_texture
+	mat.transparency = src.transparency
+	mat.cull_mode = src.cull_mode
+	mat.roughness = rough
+	mat.metallic = metal
+	mat.metallic_specular = spec_val
+	return mat
+
+
+static func _air_paint_spec(role: String, mname: String) -> Array:
+	var table := {
+		"stealth_fighter":
+		{
+			"Paint_Charcoal": [Color(0.27, 0.29, 0.32), 0.58, 0.2, 0.32],
+			"Canopy_Gold": [Color(0.24, 0.2, 0.13, 0.68), 0.1, 0.35, 0.5],
+			"Paint_Yellow": [Color(0.36, 0.34, 0.28), 0.65, 0.1, 0.32],
+		},
+		"fighter_alt":
+		{
+			"Paint_Gull": [Color(0.37, 0.42, 0.48), 0.66, 0.14, 0.3],
+			"Paint_White": [Color(0.48, 0.52, 0.56), 0.7, 0.08, 0.28],
+			"Plastic_White": [Color(0.48, 0.52, 0.56), 0.7, 0.08, 0.28],
+			"Paint_DarkGrey": [Color(0.22, 0.25, 0.29), 0.64, 0.14, 0.32],
+			"Paint_Yellow": [Color(0.42, 0.39, 0.32), 0.66, 0.1, 0.32],
+		},
+		"attack_helicopter":
+		{
+			"Paint_Olive": [Color(0.34, 0.37, 0.32), 0.74, 0.1, 0.28],
+			"Paint_DarkGrey": [Color(0.23, 0.25, 0.28), 0.68, 0.14, 0.32],
+		},
+		"transport_helicopter":
+		{
+			"Paint_SeaGrey": [Color(0.38, 0.42, 0.46), 0.72, 0.1, 0.28],
+			"Paint_DarkGrey": [Color(0.23, 0.25, 0.28), 0.68, 0.14, 0.32],
+		},
+	}
+	var by_role: Dictionary = table.get(role, {})
+	return by_role.get(mname, [])
 
 
 ## A concrete apron with a hardened shelter at the back and two parking spots in front.
@@ -247,6 +337,23 @@ static func _helipad(def: EntityDef) -> Node3D:
 	var pad := _imported("helipad", "xz", span)
 	pad.position.y = 0.11
 	return pad
+
+
+## Concrete repair bay with yellow service markings in front and the workshop hall at the back.
+static func _repair_depot(def: EntityDef) -> Node3D:
+	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
+	var root := Node3D.new()
+	var pad := _box(Vector3(span.x - 0.5, 0.11, span.y - 0.5), Color(0.4, 0.42, 0.4))
+	root.add_child(pad)
+	for x: float in [-span.x * 0.25, span.x * 0.25]:
+		var stripe := _box(Vector3(0.14, 0.12, span.y * 0.42), Color(0.9, 0.78, 0.2))
+		stripe.position = Vector3(x, 0.0, span.y * 0.2)
+		root.add_child(stripe)
+	var hall := _imported("repair_depot", "xz", span.x * 0.72)
+	hall.rotation.y = 0.0
+	hall.position.z = -span.y * 0.22
+	root.add_child(hall)
+	return root
 
 
 ## Composes a SAM launcher trailer beside its tracking radar on the same pad.

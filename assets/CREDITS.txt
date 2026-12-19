@@ -764,6 +764,62 @@ All files: author vinish.dev, CC BY 4.0, full text in assets/licenses/CC-BY-4.0-
     Changes:      renamed only
 
 ------------------------------------------------------------------------------
+8. DESERT ROCK & SHRUB 3D MODELS - Poly Haven (CC0 1.0; credit optional)
+------------------------------------------------------------------------------
+Author:      Poly Haven (https://polyhaven.com); individual authors listed below
+License:     Creative Commons CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/  (site statement:
+             https://polyhaven.com/license, copied in assets/licenses/polyhaven-LICENSE.txt)
+
+  assets/models/props/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf
+  assets/models/props/namaqualand_boulder_02/namaqualand_boulder_02.bin
+  assets/models/props/namaqualand_boulder_02/textures/namaqualand_boulder_02_diff_1k.jpg
+  assets/models/props/namaqualand_boulder_02/textures/namaqualand_boulder_02_nor_gl_1k.jpg
+  assets/models/props/namaqualand_boulder_02/textures/namaqualand_boulder_02_arm_1k.jpg
+    "Namaqualand Boulder 02" by Greg Zaal (photography) and Rico Cilliers (modeling), Poly Haven
+    Source page:  https://polyhaven.com/a/namaqualand_boulder_02
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_02/ (1k glTF pack)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      none (1k glTF and textures unmodified)
+
+  assets/models/props/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf
+  assets/models/props/namaqualand_boulder_03/namaqualand_boulder_03.bin
+  assets/models/props/namaqualand_boulder_03/textures/namaqualand_boulder_03_diff_1k.jpg
+  assets/models/props/namaqualand_boulder_03/textures/namaqualand_boulder_03_nor_gl_1k.jpg
+  assets/models/props/namaqualand_boulder_03/textures/namaqualand_boulder_03_arm_1k.jpg
+    "Namaqualand Boulder 03" by Dario Barresi (photography) and Jenelle van Heerden (modeling), Poly Haven
+    Source page:  https://polyhaven.com/a/namaqualand_boulder_03
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_03/ (1k glTF pack)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      none (1k glTF and textures unmodified)
+
+  assets/models/props/namaqualand_boulders_01/namaqualand_boulders_01_1k.gltf
+  assets/models/props/namaqualand_boulders_01/namaqualand_boulders_01.bin
+  assets/models/props/namaqualand_boulders_01/textures/namaqualand_boulders_01_diff_1k.jpg
+  assets/models/props/namaqualand_boulders_01/textures/namaqualand_boulders_01_nor_gl_1k.jpg
+  assets/models/props/namaqualand_boulders_01/textures/namaqualand_boulders_01_arm_1k.jpg
+    "Namaqualand Boulders 01" by Greg Zaal (photography) and Jenelle van Heerden (modeling), Poly Haven
+    Source page:  https://polyhaven.com/a/namaqualand_boulders_01
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulders_01/ (1k glTF pack)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      none (1k glTF and textures unmodified)
+
+  assets/models/props/wild_rooibos_bush/wild_rooibos_bush_1k.gltf
+  assets/models/props/wild_rooibos_bush/wild_rooibos_bush.bin
+  assets/models/props/wild_rooibos_bush/textures/wild_rooibos_bush_diff_1k.png
+  assets/models/props/wild_rooibos_bush/textures/wild_rooibos_bush_nor_gl_1k.jpg
+  assets/models/props/wild_rooibos_bush/textures/wild_rooibos_bush_arm_1k.jpg
+    "Wild Rooibos Bush" by James Ray Cock (modeling) and Jenelle van Heerden (photography), Poly Haven
+    Source page:  https://polyhaven.com/a/wild_rooibos_bush
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wild_rooibos_bush/ (1k glTF pack + 1k Alpha PNG https://dl.polyhaven.org/file/ph-assets/Models/png/1k/wild_rooibos_bush/wild_rooibos_bush_alpha_1k.png)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      merged Poly Haven 1k diffuse JPG and 1k alpha PNG into RGBA PNG (wild_rooibos_bush_diff_1k.png) and set glTF foliage materials to alphaMode MASK (cutoff 0.45) so foliage cutouts render cleanly in Godot
+
+------------------------------------------------------------------------------
 9. WORLD MAP VECTOR DATA - Natural Earth (Public Domain; credit optional)
 ------------------------------------------------------------------------------
 Author:      Natural Earth (Tom Patterson, Nathaniel Vaughn Kelso, contributors)
@@ -784,3 +840,217 @@ Credit line: Made with Natural Earth. Free vector and raster map data @ naturale
                   (0.30-0.65 deg tolerance), rounded coordinates to 0.1 deg, packed into compact JSON
 
 ------------------------------------------------------------------------------
+10. STARTER ASSET PACK EXPANSION - vinish.dev, Grab3D, shooter-asset-library,
+    ambientCG, Poly Haven (2026-12-19)
+------------------------------------------------------------------------------
+
+10A. 3D MODELS - vinish.dev (CC BY 4.0 - attribution REQUIRED; same license as section 1)
+
+  assets/models/vehicles/apc_6x6.glb
+    "6x6 Armored Personnel Carrier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/apc-6x6.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/tracked_armored_carrier.glb
+    "Tracked Armored Carrier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/tracked-armored-carrier.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/armored_command_post.glb
+    "Armored Command Post" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/armored-command-post.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/covered_cargo_truck_4x4.glb
+    "Covered Cargo Truck 4x4" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-trucks-and-4x4s
+    Download URL: https://vinish-models.pages.dev/military-trucks-and-4x4s/covered-cargo-truck-4x4.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/tactical_utility_4x4.glb
+    "Tactical Utility 4x4" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-trucks-and-4x4s
+    Download URL: https://vinish-models.pages.dev/military-trucks-and-4x4s/tactical-utility-4x4.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/urban_combat_tank.glb
+    "Urban Combat Tank" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/tanks
+    Download URL: https://vinish-models.pages.dev/tanks/urban-combat-tank.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/infantry/desert_soldier.glb
+    "Desert Soldier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/soldiers
+    Download URL: https://vinish-models.pages.dev/soldiers/desert-soldier.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/infantry/field_officer.glb
+    "Field Officer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/soldiers
+    Download URL: https://vinish-models.pages.dev/soldiers/field-officer.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/infantry/radio_operator.glb
+    "Radio Operator" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/soldiers
+    Download URL: https://vinish-models.pages.dev/soldiers/radio-operator.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/buildings/ammunition_bunker.glb
+    "Ammunition Bunker" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/ammunition-bunker.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/buildings/container_command_post.glb
+    "Container Command Post" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/container-command-post.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/buildings/army_tent.glb
+    "Army Tent" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://models.vinish.dev/war-zone/army-tent.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/anti_tank_hedgehog.glb
+    "Anti-Tank Hedgehog" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://models.vinish.dev/war-zone/anti-tank-hedgehog.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/razor_wire_fence.glb
+    "Razor Wire Fence" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://models.vinish.dev/war-zone/razor-wire-fence.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+10B. 3D MODEL - Grab3D (CC0 1.0, public domain; credit optional)
+Statement: assets/licenses/grab3d-LICENSE.txt
+
+  assets/models/infantry/grab3d_soldier.glb
+    "Soldier (Rigged)" by Grab3D (https://grab3d.com/)
+    Source page:  https://grab3d.com/models/characters/soldier/
+    Download URL: https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      decimated in Blender (Collapse ratio 0.045: 278,969 tris / 13.2 MB ->
+                  12,553 tris / 2.08 MB), removed stray Icosphere widget, applied 0.01
+                  Armature scale to true metres (1.80 m tall), preserved 24-bone rig,
+                  walk/run animations and 1k PBR textures
+
+10C. 3D MODELS - shooter-asset-library / Quaternius (CC0 1.0; credit optional)
+Statement: assets/licenses/shooter-asset-library-LICENSE.txt
+
+  assets/models/props/lowpoly_assault_rifle.glb
+    "Guns50 Assault Rifle 1" by Quaternius, via Touhid-HZ/shooter-asset-library
+    Source page:  https://github.com/Touhid-HZ/shooter-asset-library
+    Download URL: https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/weapons/q-guns50-assaultrifle-1.glb
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      normalized scale in Blender to 0.88 m length (real-world metres), renamed
+
+  assets/models/props/lowpoly_carbine.glb
+    "Guns50 Bullpup 1" by Quaternius, via Touhid-HZ/shooter-asset-library
+    Source page:  https://github.com/Touhid-HZ/shooter-asset-library
+    Download URL: https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/weapons/q-guns50-bullpup-1.glb
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      normalized scale in Blender to 0.78 m length (real-world metres), renamed
+
+10D. 3D FOLIAGE - Poly Haven (CC0 1.0; credit optional; same statement as section 4)
+
+  assets/models/props/grass_medium_01.glb
+    "Grass Medium 01" by Rob Tuytel (photography) and Rico Cilliers (modeling), Poly Haven
+    Source page:  https://polyhaven.com/a/grass_medium_01
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_01/ (1k glTF pack)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      packed 1k glTF + bin + JPEG textures into a single self-contained GLB in Blender
+
+10E. 1K PBR MATERIAL & TERRAIN TEXTURES - ambientCG (CC0 1.0; credit optional; same statement as section 3)
+Changes: extracted Color, NormalGL (OpenGL), Roughness, and Metalness (where present) from 1K-JPG
+         zips, renamed, re-encoded with ffmpeg (JPEG q4; color/normal 4:4:4, scalar maps greyscale).
+
+  assets/textures/terrain/gravel_desert_albedo.jpg     (Gravel022_1K-JPG_Color.jpg)
+  assets/textures/terrain/gravel_desert_normal.jpg     (Gravel022_1K-JPG_NormalGL.jpg)
+  assets/textures/terrain/gravel_desert_roughness.jpg  (Gravel022_1K-JPG_Roughness.jpg)
+    "Gravel 022" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Gravel022
+    Download URL: https://ambientcg.com/get?file=Gravel022_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+
+  assets/textures/materials/corrugated_steel_albedo.jpg     (CorrugatedSteel005_1K-JPG_Color.jpg)
+  assets/textures/materials/corrugated_steel_normal.jpg     (CorrugatedSteel005_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/corrugated_steel_roughness.jpg  (CorrugatedSteel005_1K-JPG_Roughness.jpg)
+  assets/textures/materials/corrugated_steel_metalness.jpg  (CorrugatedSteel005_1K-JPG_Metalness.jpg)
+    "Corrugated Steel 005" by ambientCG
+    Source page:  https://ambientcg.com/view?id=CorrugatedSteel005
+    Download URL: https://ambientcg.com/get?file=CorrugatedSteel005_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+
+  assets/textures/materials/painted_metal_albedo.jpg     (Metal049A_1K-JPG_Color.jpg)
+  assets/textures/materials/painted_metal_normal.jpg     (Metal049A_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/painted_metal_roughness.jpg  (Metal049A_1K-JPG_Roughness.jpg)
+  assets/textures/materials/painted_metal_metalness.jpg  (Metal049A_1K-JPG_Metalness.jpg)
+    "Metal 049 A" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Metal049A
+    Download URL: https://ambientcg.com/get?file=Metal049A_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+
+  assets/textures/materials/weathered_concrete_albedo.jpg     (Concrete034_1K-JPG_Color.jpg)
+  assets/textures/materials/weathered_concrete_normal.jpg     (Concrete034_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/weathered_concrete_roughness.jpg  (Concrete034_1K-JPG_Roughness.jpg)
+    "Concrete 034" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Concrete034
+    Download URL: https://ambientcg.com/get?file=Concrete034_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+
+  assets/textures/materials/rust_metal_albedo.jpg     (Rust004_1K-JPG_Color.jpg)
+  assets/textures/materials/rust_metal_normal.jpg     (Rust004_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/rust_metal_roughness.jpg  (Rust004_1K-JPG_Roughness.jpg)
+  assets/textures/materials/rust_metal_metalness.jpg  (Rust004_1K-JPG_Metalness.jpg)
+    "Rust 004" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Rust004
+    Download URL: https://ambientcg.com/get?file=Rust004_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+
+

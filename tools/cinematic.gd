@@ -34,6 +34,7 @@ func _run() -> void:
 	main.add_child(cine_cam)
 	await _shoot_ai_battle(main, cine_cam, out_dir)
 	await _shoot_airstrike(main, cine_cam, out_dir)
+	await _shoot_pass2_showcase(main, cine_cam, out_dir)
 	main.queue_free()
 	await _frames(2)
 	ModelLibrary.clear_cache()
@@ -140,6 +141,74 @@ func _shoot_airstrike(main: Node, cine_cam: Camera3D, out_dir: String) -> void:
 	rts_cam.call("_apply_zoom")
 	await _frames(8)
 	await _shot(out_dir.path_join("cinematic_06_rts_aftermath.png"))
+
+
+func _shoot_pass2_showcase(main: Node, cine_cam: Camera3D, out_dir: String) -> void:
+	main.start("usa", 0, 7, true)
+	var game: Game = main.get_node("Game")
+	var sim := game.sim
+	var ui: CanvasLayer = main.get_node("UI")
+	var rts_cam: RtsCamera = main.get_node("RtsCamera")
+	var player_input: PlayerInput = main.get_node("UI/PlayerInput")
+	game.paused = true
+	ui.visible = false
+	var start_pos := WorldSpace.cell_center(game.local_state().start_cell)
+	var focus_pos := start_pos + Vector3(4.0, 0.0, -4.0)
+	rts_cam.camera.current = true
+	rts_cam.start_fly_in(start_pos, focus_pos, 3.5)
+	await _frames(22)
+	await _shot(out_dir.path_join("cinematic_09_mcv_flyin.png"))
+	rts_cam.cancel_fly_in()
+	var rock_spot := _find_rock_edge(sim.map)
+	cine_cam.current = true
+	_aim(cine_cam, rock_spot + Vector3(-8.5, 2.8, 9.0), rock_spot + Vector3(1.5, 0.9, -1.0))
+	await _frames(6)
+	await _shot(out_dir.path_join("cinematic_07_ridge_closeup.png"))
+	var air_center := Vector2i(32, 32)
+	var f35 := sim.spawn_unit("f35", 0, air_center + Vector2i(-3, 0))
+	var su34 := sim.spawn_unit("su34", 1, air_center + Vector2i(0, -1))
+	var heli := sim.spawn_unit("attack_heli", 0, air_center + Vector2i(3, 1))
+	for air: Entity in [f35, su34, heli]:
+		air.air_state = Entity.AirState.OUTBOUND
+		air.facing = Vector2i(Fx.ONE, 0)
+	var tanks: Array[int] = []
+	for offset: Vector2i in [Vector2i(-2, 4), Vector2i(0, 5), Vector2i(2, 4)]:
+		var tank := sim.spawn_unit("abrams", 0, air_center + offset)
+		tank.facing = Vector2i(Fx.ONE, -Fx.ONE)
+		tanks.append(tank.id)
+	game.step_once()
+	var air_w := WorldSpace.cell_center(air_center)
+	cine_cam.current = true
+	_aim(cine_cam, air_w + Vector3(-12.0, 7.2, 13.5), air_w + Vector3(0.0, 4.9, 0.0))
+	await _frames(6)
+	await _shot(out_dir.path_join("cinematic_08_aircraft_showcase.png"))
+	player_input.select(tanks)
+	rts_cam.camera.current = true
+	rts_cam.set_cinematic(true)
+	rts_cam.snap_cinematic()
+	await _frames(8)
+	await _shot(out_dir.path_join("cinematic_10_cine_follow_dof.png"))
+	rts_cam.set_cinematic(false)
+
+
+func _find_rock_edge(map: MapData) -> Vector3:
+	for y in range(10, map.height - 10):
+		for x in range(10, map.width - 10):
+			var c := Vector2i(x, y)
+			if map.terrain_at(c) != MapData.Terrain.ROCK:
+				continue
+			if map.terrain_at(c + Vector2i(0, 1)) != MapData.Terrain.GROUND:
+				continue
+			for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+				if map.terrain_at(c + offset) == MapData.Terrain.WATER:
+					return WorldSpace.cell_center(c)
+	for y in range(10, map.height - 10):
+		for x in range(10, map.width - 10):
+			var c := Vector2i(x, y)
+			if map.terrain_at(c) == MapData.Terrain.ROCK:
+				if map.terrain_at(c + Vector2i(0, 1)) == MapData.Terrain.GROUND:
+					return WorldSpace.cell_center(c)
+	return WorldSpace.cell_center(Vector2i(20, 20))
 
 
 func _stage_base(sim: Sim, player: int) -> void:

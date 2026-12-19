@@ -1,25 +1,18 @@
 #!/usr/bin/env bash
 # WHY: same gate as Claude and CI, so nothing broken reaches the public repo. Several agent
-# sessions share this checkout, so check HEAD plus only the committing session's own lines
-# (langspan check --mine); another session's half-done work must not block this commit or
-# hide inside it. Without LangSpan, or when it can't tell which session is committing, run
-# the full gate on the whole tree.
+# sessions share this checkout, so the gate runs on exactly what this commit contains (the
+# staged snapshot), not on the working tree: another session's half-done work can neither
+# block this commit nor hide inside it. `langspan commit --mine` stages only the committing
+# session's own lines, so this is the same check as `langspan check --mine`, and it also works
+# for a commit made by hand or when LangSpan can't attribute some lines.
 set -uo pipefail
 root="$(git rev-parse --show-toplevel)"
+snapshot="$(mktemp -d)"
+trap 'rm -rf "$snapshot"' EXIT
 
-if command -v langspan >/dev/null 2>&1; then
-  out="$(mktemp)"
-  trap 'rm -f "$out"' EXIT
-  session=()
-  # WHY: with several sessions active LangSpan can't guess which one is committing;
-  # `LANGSPAN_SESSION=<id> langspan commit --mine --session <id> ...` names it.
-  if [ -n "${LANGSPAN_SESSION:-}" ]; then session=(--session "$LANGSPAN_SESSION"); fi
-  langspan check --mine "${session[@]}" --root "$root" -- tools/check.sh 2>&1 | tee "$out"
-  code=${PIPESTATUS[0]}
-  # WHY: langspan reports "no session / several sessions" as a JSON error line with exit 0.
-  if ! grep -q '"level":"error"' "$out"; then
-    exit "$code"
-  fi
-  echo "pre-commit: LangSpan could not isolate this session's lines; running the full gate."
+git checkout-index --all --prefix="$snapshot/"
+if [ -d "$root/.godot" ]; then
+  # WHY: reuse the import cache so the snapshot check doesn't re-import every asset.
+  cp -R "$root/.godot" "$snapshot/.godot"
 fi
-exec "$root/tools/check.sh"
+cd "$snapshot" && exec tools/check.sh

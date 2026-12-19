@@ -20,6 +20,10 @@ var cost: int = 0
 var build_ticks: int = 150
 var max_hp: int = 100
 var armor: Armor = Armor.NONE
+## Numeric armor rating compared against weapon penetration (0 for infantry, ~100 for MBTs).
+var armor_value: int = 0
+## Weapons mounted on this unit or defense. Weapon 0 mirrors the legacy single-weapon fields.
+var weapons: Array[WeaponDef] = []
 ## Milli-cells per tick.
 var speed: int = 0
 ## In cells.
@@ -69,8 +73,33 @@ func name_for(side: String) -> String:
 	return names_by_faction.get(side, display_name)
 
 
+## Registers a weapon and keeps legacy single-weapon fields synced with weapon 0.
+func add_weapon(w: WeaponDef) -> void:
+	weapons.append(w)
+	if weapons.size() == 1:
+		damage = w.damage
+		warhead = w.warhead
+		weapon_range = w.weapon_range
+		min_range = w.min_range
+		reload_ticks = w.reload_ticks
+		splash = w.splash
+		hits_ground = w.hits_ground
+		hits_air = w.hits_air
+	else:
+		hits_ground = hits_ground or w.hits_ground
+		hits_air = hits_air or w.hits_air
+
+
+func max_weapon_range() -> int:
+	var best := weapon_range
+	for w: WeaponDef in weapons:
+		if w.weapon_range > best:
+			best = w.weapon_range
+	return best
+
+
 func has_weapon() -> bool:
-	return damage > 0 and weapon_range > 0
+	return not weapons.is_empty() or (damage > 0 and weapon_range > 0)
 
 
 func is_building() -> bool:
@@ -91,5 +120,10 @@ func is_air() -> bool:
 
 func can_hit(target: EntityDef) -> bool:
 	if not has_weapon():
+		return false
+	if not weapons.is_empty():
+		for w: WeaponDef in weapons:
+			if w.can_hit(target):
+				return true
 		return false
 	return hits_air if target.is_air() else hits_ground

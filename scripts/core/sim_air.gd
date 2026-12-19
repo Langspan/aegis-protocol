@@ -127,14 +127,21 @@ static func _drop_bomb(sim: Sim, e: Entity, at: Vector2i) -> void:
 	e.ammo -= 1
 	sim.events.append({"type": "bomb", "from": e.id, "pos": at})
 	var pct := sim.tuning.damage_percent
+	var bomb: WeaponDef = e.def.weapons[0] if not e.def.weapons.is_empty() else null
 	for other: Entity in sim.entities.values():
 		if other.dead or other.def.is_air() or not sim.are_enemies(e.owner, other.owner):
 			continue
 		var reach := e.def.splash + SimCombat.half_size(other)
 		if Fx.dist_sq(other.pos, at) > reach * reach:
 			continue
-		var armor_pct := Rules.damage_percent(e.def.warhead, other.def.armor)
-		sim.damage(other, maxi(Fx.div(e.def.damage * armor_pct * pct, 10000), 1))
+		if bomb != null:
+			var dmg := RulesWeapons.damage_for_weapon(bomb, other.def, pct)
+			if dmg > 0:
+				sim.damage(other, dmg)
+			SimWeapons.apply_suppression(sim, other, bomb.suppression)
+		else:
+			var armor_pct := Rules.damage_percent(e.def.warhead, other.def.armor)
+			sim.damage(other, maxi(Fx.div(e.def.damage * armor_pct * pct, 10000), 1))
 
 
 static func _fly(sim: Sim, e: Entity, dest: Vector2i) -> void:

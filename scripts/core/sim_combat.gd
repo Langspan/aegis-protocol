@@ -24,12 +24,13 @@ static func step(sim: Sim) -> void:
 		if e.dead:
 			continue
 		e.engaged = false
-		if e.cooldown > 0:
-			e.cooldown -= 1
+		if e.suppression > 0:
+			e.suppression = maxi(e.suppression - Entity.SUPPRESSION_DECAY, 0)
+		SimWeapons.tick_cooldowns(e)
 		if e.order == Entity.Order.CAPTURE:
 			_specialist(sim, e)
 		elif e.def.has_weapon() and not e.def.is_jet():
-			_fight(sim, e)
+			SimWeapons.fight(sim, e)
 
 
 static func _fight(sim: Sim, e: Entity) -> void:

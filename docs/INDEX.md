@@ -66,11 +66,11 @@ needs buildings from the tier before it, and every step costs oil money.
 |---|---|---|---|
 | Detail: vehicle models | ⬜ | Turret and gun nodes that aim at the target; recoil; tracks or wheels turn | ⬜ |
 | Detail: infantry squads | ⬜ | 6–8 animated soldiers per squad who run, kneel, aim and fire, and fall one by one as HP drops | ⬜ |
-| Weapon systems | ⬜ | Several weapons per unit (main gun + MG), each with damage, penetration, range, aim time, burst; armor value | ⬜ |
-| Suppression | ⬜ | Infantry under heavy fire get pinned: slower, less accurate | ⬜ |
+| Weapon systems | ✅ | Several weapons per unit (main gun + MG), each with damage, penetration, range, aim time, burst; armor value | `test_tank_mg_kills_infantry_while_main_gun_hits_vehicle`, `test_penetration_below_armor_does_little_or_no_damage` |
+| Suppression | ✅ | Infantry under heavy fire get pinned: slower, slower fire rate, decays out of fire | `test_suppressed_infantry_moves_slower_fires_slower_and_recovers` |
 | Detail: map props and ground cover | ⬜ | Cars, hangars, fences, lamp posts, sandbags, grass and scrub | ⬜ |
 | Real-place maps | ⬜ | Hand-made maps inspired by real places (an airbase, a desert town, an oil terminal) | ⬜ |
-| Unit stats panel | ⬜ | Selected unit shows cost, armor, sight, speed and each weapon's numbers | ⬜ |
+| Unit stats panel | ✅ | Selected unit shows cost, armor, sight, speed and each weapon's numbers | `test_unit_stats_panel_lists_stats_and_weapons` |
 
 
 ## 3. Units and buildings

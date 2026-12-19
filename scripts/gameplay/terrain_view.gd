@@ -1,16 +1,18 @@
-## Draws the map: desert ground with oases (drawn by the ground shader), rocks,
-## a few trees by the water, and pumpjacks on the wells.
+## Draws the map: desert ground with oases (drawn by the ground shader), realistic
+## desert rock ridges with sand-blended bases, sparse desert shrubs, and pumpjacks on wells.
 class_name TerrainView
 extends Node3D
 
 const GROUND_SHADER := "res://scripts/gameplay/ground.gdshader"
+const ROCK_SHADER := "res://scripts/gameplay/desert_rock.gdshader"
 const TEXTURE_TILES := 16.0
 ## Ground slot -> texture sets to try, first found wins (desert first, older sets as fallback).
 const SURFACES := {
 	"base": ["sand", "grass"], "patch": ["cracked_ground", "dirt"], "rock": ["desert_rock", "rock"]
 }
-const SAND := Color(0.82, 0.7, 0.52)
-const ROCK_TINT := Color(0.62, 0.5, 0.38)
+const SAND := Color(0.86, 0.8, 0.72)
+const ROCK_TINT := Color(0.72, 0.58, 0.44)
+const DESERT_ROCK_PALETTE := Color(1.02, 0.92, 0.8)
 
 var _map: MapData
 var _pumps: Dictionary[int, PumpjackView] = {}
@@ -19,6 +21,8 @@ var _pumps: Dictionary[int, PumpjackView] = {}
 func build(map: MapData) -> void:
 	_map = map
 	for child in get_children():
+		# WHY: detach immediately so newly added nodes keep exact names on rebuild.
+		remove_child(child)
 		child.queue_free()
 	_pumps.clear()
 	_add_ground()
@@ -99,54 +103,206 @@ func _near_well(cell: Vector2i) -> bool:
 	return false
 
 
-func _near_water(cell: Vector2i) -> bool:
+func _rock_neighbors(cell: Vector2i) -> int:
+	var count := 0
 	for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if _map.terrain_at(cell + offset) == MapData.Terrain.WATER:
-			return true
-	return false
+		if _map.terrain_at(cell + offset) == MapData.Terrain.ROCK:
+			count += 1
+	return count
 
 
 func _add_scatter() -> void:
-	var rocks: Array[Transform3D] = []
-	var trees: Array[Transform3D] = []
+	var rock_meshes := _prop_meshes("rock", BoxMesh.new())
+	var shrub_meshes := _prop_meshes("tree", BoxMesh.new())
+	var rock_batches: Array[Array] = []
+	var rock_colors: Array[Array] = []
+	for i in rock_meshes.size():
+		rock_batches.append([])
+		rock_colors.append([])
+	var shrub_batches: Array[Array] = []
+	for i in shrub_meshes.size():
+		shrub_batches.append([])
 	for y in _map.height:
 		for x in _map.width:
 			var c := Vector2i(x, y)
-			if _map.terrain_at(c) != MapData.Terrain.ROCK:
-				continue
-			var h := hash(c)
-			var basis := Basis(Vector3.UP, float(h % 628) / 100.0)
+			var t := _map.terrain_at(c)
 			var spot := WorldSpace.cell_center(c)
-			if h % 3 == 0 and _near_water(c):
-				trees.append(Transform3D(basis.scaled(Vector3.ONE * 0.45), spot))
-			else:
-				rocks.append(Transform3D(basis.scaled(Vector3(1.0, 1.4, 1.0)), spot))
-	_add_multimesh("Rocks", _prop_mesh("rock", BoxMesh.new()), rocks)
-	(get_node("Rocks") as MultiMeshInstance3D).material_override = ModelLibrary.flat(ROCK_TINT)
-	_add_multimesh("Trees", _prop_mesh("tree", BoxMesh.new()), trees)
+			var h := _cell_hash(x, y, 17)
+			if t == MapData.Terrain.WATER:
+				if h % 4 == 0:
+					_add_shore_shrub(shrub_batches, shrub_meshes, c, spot, h)
+				continue
+			if t != MapData.Terrain.ROCK:
+				continue
+			var neighbors := _rock_neighbors(c)
+			var variant := h % rock_meshes.size()
+			var mesh: Mesh = rock_meshes[variant]
+			rock_batches[variant].append(_rock_xform(mesh, spot, h, neighbors, 1.0))
+			rock_colors[variant].append(_rock_color(h))
+			# WHY: a smaller talus boulder beside half the ridge cells breaks the grid look.
+			var h2 := _cell_hash(x, y, 91)
+			if h2 % 10 < 5:
+				var sub_var := h2 % rock_meshes.size()
+				var angle := _hash_unit(h2, 3) * TAU
+				var dist := 0.55 + _hash_unit(h2, 7) * 0.45
+				var sub_spot := spot + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
+				rock_batches[sub_var].append(
+					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.58)
+				)
+				rock_colors[sub_var].append(_rock_color(h2))
+			if neighbors <= 2 and h2 % 5 == 0:
+				var sh_angle := _hash_unit(h2, 11) * TAU
+				var sh_spot := spot + Vector3(cos(sh_angle) * 1.1, 0.0, sin(sh_angle) * 1.1)
+				_add_shrub(shrub_batches, shrub_meshes, sh_spot, h2)
+	for i in rock_meshes.size():
+		var xforms: Array[Transform3D] = []
+		xforms.assign(rock_batches[i])
+		var cols: Array[Color] = []
+		cols.assign(rock_colors[i])
+		if xforms.is_empty():
+			continue
+		var mm := _add_multimesh("Rocks_%d" % i, rock_meshes[i], xforms, cols)
+		mm.material_override = _desert_rock_material(rock_meshes[i])
+	for i in shrub_meshes.size():
+		var xforms: Array[Transform3D] = []
+		xforms.assign(shrub_batches[i])
+		if xforms.is_empty():
+			continue
+		_add_multimesh("Shrubs_%d" % i, shrub_meshes[i], xforms, [])
 
 
-func _add_multimesh(node_name: String, mesh: Mesh, transforms: Array[Transform3D]) -> void:
+func _rock_xform(mesh: Mesh, spot: Vector3, h: int, neighbors: int, size_mul: float) -> Transform3D:
+	var aabb := mesh.get_aabb()
+	var horiz := maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
+	var base_scale := (WorldSpace.CELL_SIZE * 1.42) / horiz
+	var ridge_boost := 1.0 + float(neighbors) * 0.11
+	var sx := base_scale * size_mul * lerpf(0.84, 1.24, _hash_unit(h, 1))
+	var sy := base_scale * size_mul * ridge_boost * lerpf(0.75, 1.38, _hash_unit(h, 2))
+	var sz := base_scale * size_mul * lerpf(0.84, 1.24, _hash_unit(h, 3))
+	var yaw := _hash_unit(h, 4) * TAU
+	var pitch := lerpf(-0.18, 0.18, _hash_unit(h, 5))
+	var roll := lerpf(-0.18, 0.18, _hash_unit(h, 6))
+	var basis := Basis.from_euler(Vector3(pitch, yaw, roll)).scaled(Vector3(sx, sy, sz))
+	var jx := lerpf(-0.34, 0.34, _hash_unit(h, 7))
+	var jz := lerpf(-0.34, 0.34, _hash_unit(h, 8))
+	var sink := 0.28 * size_mul + absf(pitch) * 0.5 + absf(roll) * 0.5
+	var y_off := -aabb.position.y * sy - sink
+	return Transform3D(basis, spot + Vector3(jx, y_off, jz))
+
+
+func _add_shore_shrub(
+	batches: Array[Array], meshes: Array[Mesh], cell: Vector2i, spot: Vector3, h: int
+) -> void:
+	for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if _map.terrain_at(cell + offset) == MapData.Terrain.GROUND:
+			var edge := (
+				Vector3(float(offset.x), 0.0, float(offset.y)) * (WorldSpace.CELL_SIZE * 0.55)
+			)
+			_add_shrub(batches, meshes, spot + edge, h)
+			return
+
+
+func _add_shrub(batches: Array[Array], meshes: Array[Mesh], spot: Vector3, h: int) -> void:
+	var variant := h % meshes.size()
+	var mesh: Mesh = meshes[variant]
+	var aabb := mesh.get_aabb()
+	var height := maxf(aabb.size.y, 0.1)
+	var target_h := lerpf(0.65, 1.15, _hash_unit(h, 2))
+	var s := target_h / height
+	var yaw := _hash_unit(h, 4) * TAU
+	var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s)
+	var y_off := -aabb.position.y * s - 0.04
+	batches[variant].append(Transform3D(basis, spot + Vector3(0.0, y_off, 0.0)))
+
+
+func _rock_color(h: int) -> Color:
+	var value := lerpf(0.84, 1.12, _hash_unit(h, 9))
+	var warm := lerpf(-0.04, 0.05, _hash_unit(h, 10))
+	return Color(value + warm, value, value - warm * 0.8)
+
+
+func _desert_rock_material(mesh: Mesh) -> Material:
+	var orig := (
+		mesh.surface_get_material(0) as StandardMaterial3D if mesh.get_surface_count() > 0 else null
+	)
+	if orig == null or orig.albedo_texture == null:
+		return ModelLibrary.flat(ROCK_TINT)
+	var mat := ShaderMaterial.new()
+	mat.shader = load(ROCK_SHADER)
+	mat.set_shader_parameter("albedo_tex", orig.albedo_texture)
+	if orig.normal_texture != null:
+		mat.set_shader_parameter("normal_tex", orig.normal_texture)
+	if orig.roughness_texture != null:
+		mat.set_shader_parameter("arm_tex", orig.roughness_texture)
+	var sand := _texture("base", "albedo")
+	if sand != null:
+		mat.set_shader_parameter("sand_tex", sand)
+	var sand_norm := _texture("base", "normal")
+	if sand_norm != null:
+		mat.set_shader_parameter("sand_normal", sand_norm)
+	mat.set_shader_parameter("desert_tint", DESERT_ROCK_PALETTE)
+	mat.set_shader_parameter(
+		"map_world_size", Vector2(_map.width, _map.height) * WorldSpace.CELL_SIZE
+	)
+	mat.set_shader_parameter("ground_tiles", TEXTURE_TILES)
+	return mat
+
+
+func _add_multimesh(
+	node_name: String, mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color]
+) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not colors.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = transforms.size()
 	for i in transforms.size():
 		mm.set_instance_transform(i, transforms[i])
+		if i < colors.size():
+			mm.set_instance_color(i, colors[i])
 	var node := MultiMeshInstance3D.new()
 	node.name = node_name
 	node.multimesh = mm
 	add_child(node)
+	return node
 
 
-func _prop_mesh(role: String, fallback: Mesh) -> Mesh:
+func _prop_meshes(role: String, fallback: Mesh) -> Array[Mesh]:
 	var entry: Dictionary = ModelLibrary.manifest().get(role, {})
-	var path := str(entry.get("path", ""))
-	if path == "" or not ResourceLoader.exists(path):
-		return fallback
-	var scene: PackedScene = load(path)
-	var instance := scene.instantiate()
-	var meshes := instance.find_children("*", "MeshInstance3D", true, false)
-	var mesh: Mesh = fallback if meshes.is_empty() else (meshes[0] as MeshInstance3D).mesh
-	instance.free()
-	return mesh
+	var paths: Array[String] = []
+	var variants: Variant = entry.get("variants", [])
+	if variants is Array and not (variants as Array).is_empty():
+		for v: Variant in variants as Array:
+			paths.append(str(v))
+	else:
+		var single := str(entry.get("path", ""))
+		if single != "":
+			paths.append(single)
+	var out: Array[Mesh] = []
+	for path in paths:
+		if path == "" or not ResourceLoader.exists(path):
+			continue
+		var scene: PackedScene = load(path)
+		if scene == null:
+			continue
+		var instance := scene.instantiate()
+		for child in instance.find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			if mi != null and mi.mesh != null:
+				out.append(mi.mesh)
+		instance.free()
+	if out.is_empty():
+		out.append(fallback)
+	return out
+
+
+func _cell_hash(x: int, y: int, salt: int) -> int:
+	var v: int = (x * 73856093) ^ (y * 19349663) ^ (salt * 83492791)
+	v = ((v >> 16) ^ v) * 0x45d9f3b
+	v = (v >> 16) ^ v
+	return absi(v)
+
+
+func _hash_unit(h: int, shift: int) -> float:
+	var mixed := absi((h ^ (shift * 2654435761)) * 2246822519)
+	return float(mixed % 10000) / 10000.0

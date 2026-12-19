@@ -17,6 +17,7 @@ var _ring: MeshInstance3D
 var _fire: DamageFire
 var _vfx_assets: VfxAssets
 var _animators: Array[AnimationPlayer] = []
+var _wheels: Array[Node3D] = []
 var _walking := false
 var _heli: HeliAnimator
 
@@ -37,6 +38,12 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
 	add_child(_ring)
 	add_child(_marker)
 	_find_animators(model)
+	if def.is_jet():
+		for wheel_name: String in ["Wheel_Nose", "Wheel_L", "Wheel_R"]:
+			var wheel := model.find_child(wheel_name, true, false) as Node3D
+			if wheel != null:
+				_wheels.append(wheel)
+		_set_gear_visible(model.position.y < 0.5)
 	if def.is_heli():
 		_heli = HeliAnimator.new()
 		_heli.setup(entity, model)
@@ -113,7 +120,14 @@ func _fly(entity: Entity, yaw: float, delta: float) -> void:
 	var bank := clampf(-turn * BANK, -0.9, 0.9) if model.position.y > 0.5 else 0.0
 	model.rotation.z = lerp_angle(model.rotation.z, bank, clampf(delta * 4.0, 0.0, 1.0))
 	# WHY: in the air the jet's shadow marks its spot; a team disc there looks detached.
-	_marker.visible = model.position.y < 0.5
+	var on_ground := model.position.y < 0.5
+	_marker.visible = on_ground
+	_set_gear_visible(on_ground)
+
+
+func _set_gear_visible(shown: bool) -> void:
+	for wheel in _wheels:
+		wheel.visible = shown
 
 
 func _update_building_fire(entity: Entity) -> void:
