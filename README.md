@@ -5,6 +5,11 @@ A modern-military real-time strategy game built in the open with
 build a base, send fuel tankers to the oil fields, and take down the enemy
 base with tanks, infantry, drones, air defense and F-35 strikes.
 
+[![Aegis Protocol gameplay: an AI-vs-AI match with air strikes, tank battles and the cinematic camera](docs/media/gameplay.gif)](docs/media/gameplay.mp4)
+
+*A real AI-vs-AI match, nothing staged ([60 s video](docs/media/gameplay.mp4)). Recorded with
+`tools/record_match.gd`.*
+
 The **United States** vs **Russia** on a desert battlefield, with Iran planned
 as a third faction. Local skirmish against an AI for now. The
 simulation is deterministic, so multiplayer can be added later.
@@ -27,6 +32,28 @@ simulation is deterministic, so multiplayer can be added later.
 
 First moves: press **D** to deploy the MCV, then build a Power Plant, a
 Refinery, Barracks and a War Factory.
+
+## Built by a team of AI agents
+
+Almost all of this game is written by AI coding agents working together, with a human
+deciding what to build and what is fun:
+
+- **A lead agent** (Claude Code) keeps the plan in [`docs/INDEX.md`](docs/INDEX.md) — every
+  mechanic, unit and building, with its status, model and the test that proves it — and
+  hands out rows of it.
+- **Worker agents** (Antigravity running Gemini, plus Claude sub-agents for model sourcing)
+  each take one scope, such as base defenses, artillery, helicopters, weapon systems, the
+  cinematic look or campaign prototypes, and build it end to end with tests.
+- They all work **in one shared checkout at the same time**. [LangSpan](https://github.com/Langspan)
+  tracks which lines each agent wrote, warns agents before they edit the same code, and
+  `langspan commit --mine` commits only an agent's own lines.
+- **One gate for everyone:** `tools/check.sh` (format, lint, strict types, project rules,
+  headless tests, a lockstep determinism check and a balance sweep). The pre-commit hook runs
+  it on exactly what is being committed, so one agent's unfinished work can't block or slip
+  into another's commit. The lead agent reviews each worker's report and screenshots before
+  pushing.
+- **Prove it, don't claim it:** sim features come with headless tests; looks come with
+  rendered screenshots that the agent must look at; balance comes with AI-vs-AI sweeps.
 
 ## Develop
 
