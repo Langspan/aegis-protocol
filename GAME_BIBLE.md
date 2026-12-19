@@ -4,6 +4,16 @@ The living source of truth for what the game *is* and how it should *feel*.
 Every session reads this. Update it whenever we learn something about the fun,
 and after every major change (update "Current state" and "Current priorities").
 
+## Why this game (market gap, researched 2026-12-19)
+
+See `docs/MARKET.md`. In short, modern-warfare RTS games with real units exist
+(Broken Arrow, WARNO), but they are tactical wargames with no base building.
+Classic base-building RTS games are coming back (Tempest Rising and several
+Generals-style indies), but they use fictional factions. Almost nobody makes
+**classic C&C pacing (MCV, harvesting, build queues, superweapons) with real
+present-day militaries and a strong single-player skirmish against the AI.**
+That gap is what Aegis Protocol fills.
+
 ## Core fantasy
 
 You are the commander of a modern combined-arms task force dropped onto
@@ -84,8 +94,12 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 ## Audience and tone
 
 A realistic modern-warfare RTS for teens and adults, not a kids' game. The
-kid-friendly studio rule from Summit Scramble does not apply here. Factions are
-still being decided: real nations, or real-looking but fictional sides.
+kid-friendly studio rule from Summit Scramble does not apply here.
+
+**Decision (2026-12-19): real countries, real militaries, real aircraft.** The
+first matchup is the United States vs Iran, using real equipment and real names
+(F-35, Apache, Abrams, Shahed drones and so on). The current Meridian Accord and
+Bastion Coalition code factions are placeholders that will become these two.
 
 ## Look and sound rules
 
