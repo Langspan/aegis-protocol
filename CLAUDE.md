@@ -61,6 +61,16 @@ Godot's class cache knows it (otherwise "Identifier not declared" errors).
   `godot --headless --path . -s res://tools/asset_audit.gd` and ensure `meshes/generate_lods=true`
   (`tests/test_assets.gd` checks every manifest path and 20% AABB size match).
 
+## Vehicle quality rules
+
+- **No raw flat vehicles:** every vehicle role ships `<role>_hq.glb`, decimated `<role>_lod1.glb`
+  (~35–55% tris, wheels/tracks reduced aggressively), and `assets/models/vehicles/prefabs/<role>.tscn`
+  generated via `tools/blender/upgrade_vehicles.py` and shaded via `VehicleMaterials` (`vehicle_pbr.gdshader`).
+- **Textures & licensing:** keep CC0 PBR textures in `assets/textures/materials/` (1k default, 2k
+  hero tanks only); preserve original CC-BY attribution plus exact `"Changes:"` in `assets/CREDITS.txt`.
+- **Import pitfall:** never name a Blender/glTF mesh node `*_vehicle` (Godot converts `_vehicle`
+  into a `VehicleBody3D` rigidbody). Verify with `tests/test_vehicle_models.gd` and `scenes/vehicle_showcase.tscn`.
+
 ## Working with us
 
 - The user often prompts by voice. Work out the intent, make the change, then

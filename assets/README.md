@@ -50,3 +50,36 @@ assets/
 
 For RTS optimization guidelines (LODs, MultiMesh instancing, infantry VAT baking, geometry
 budgets, and Terrain3D notes), see `docs/ASSETS.md`.
+
+## Vehicle upgrade, LOD & MultiMesh pipeline
+
+All 21 vehicle models in `assets/models/vehicles/` have been upgraded without modifying the
+original CC BY 4.0 source GLBs:
+
+- **Blender headless pipeline (`tools/blender/upgrade_vehicles.py`):** bakes linear geometric
+  ambient occlusion (`R`), welded convex edge-wear (`G`), and normalized hull height (`B`) into
+  `COLOR_0`, normalizes ground origin (`min y = 0`) and PBR fallbacks, and writes:
+  - `assets/models/vehicles/<role>_hq.glb` (LOD0 — full silhouette + baked vertex channels)
+  - `assets/models/vehicles/<role>_lod1.glb` (LOD1 — ~35–53% tris; dense `Rubber` wheels and
+    `Track` links reduced to 20–24% while hull/turret/barrel silhouettes stay sharp at 56–75%)
+  - `assets/models/vehicles/prefabs/<role>.tscn` (ready-to-place Godot prefab with LOD0/LOD1)
+- **Shared PBR materials (`scripts/gameplay/vehicle_materials.gd` + `vehicle_pbr.gdshader`):**
+  all vehicles share one lean CC0 texture pool in `assets/textures/materials/` (2K `Metal046B`
+  only for hero tanks `tank_light`, `tank_heavy`, `tank_urban`; 1K maps for everything else)
+  using object-space triplanar projection, baked AO crevices, screen-space edge chipping, and
+  height/normal desert grime.
+- **Import rules:** never end a glTF node name with `_vehicle` (Godot's importer turns it into
+  a gravity-affected `VehicleBody3D`!). Keep `meshes/generate_lods=true` in `.import` files and
+  verify every vehicle role with `tests/test_vehicle_models.gd` and `scenes/vehicle_showcase.tscn`.
+- **LOD & MultiMesh suitability by vehicle class:**
+  - **Explicit visibility-range LODs:** LOD0 renders `0–42 m` (cinematic + default RTS zoom),
+    LOD1 renders `40–260 m` (zoomed-out RTS + distant battlefield) with `2 m` hysteresis.
+  - **High MultiMesh suitability** (shared cached `ShaderMaterial`s, rigid single-mesh hulls):
+    `tank_light`, `tank_heavy`, `tank_urban`, `ifv`, `apc_wheeled`, `apc_tracked`, `recon`,
+    `light_utility`, `fuel_tanker`, `harvester`, `cargo_truck` — ideal for batching 30+ units
+    at distant zoom via `MultiMeshInstance3D` (especially using `<role>_lod1.glb`).
+  - **Low MultiMesh need** (1–4 per match): `mcv`, `command_vehicle`, `howitzer_sp`,
+    `rocket_artillery`, `aa_vehicle`, `aa_vehicle_us`, `ballistic_launcher`, towed guns (`aa_gun`,
+    `howitzer`, `sam_launcher`) — normal `Node3D` instances with LOD0/LOD1 are plenty, and once
+    turret/barrel animation is added these benefit from separate turret child nodes anyway.
+

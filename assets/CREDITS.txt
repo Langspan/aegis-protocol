@@ -1053,4 +1053,116 @@ Changes: extracted Color, NormalGL (OpenGL), Roughness, and Metalness (where pre
     License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
     Downloaded:   2026-12-19
 
+------------------------------------------------------------------------------
+11. VEHICLE QUALITY UPGRADE - PBR TEXTURES & DERIVED VEHICLE GLBs (2026-12-19)
+------------------------------------------------------------------------------
+
+11A. SHARED VEHICLE PBR TEXTURES - ambientCG & Poly Haven (CC0 1.0; credit optional)
+Changes: extracted Color, NormalGL (OpenGL +Y), Roughness, Metalness/ARM maps,
+         renamed, re-encoded with ffmpeg (JPEG q4; color/normal 4:4:4, scalar greyscale).
+         2K maps are used only for hero tanks (tank_light, tank_heavy, tank_urban);
+         all other vehicles share 1K maps.
+
+  assets/textures/materials/armor_weathered_2k_albedo.jpg     (Metal046B_2K-JPG_Color.jpg)
+  assets/textures/materials/armor_weathered_2k_normal.jpg     (Metal046B_2K-JPG_NormalGL.jpg)
+  assets/textures/materials/armor_weathered_2k_roughness.jpg  (Metal046B_2K-JPG_Roughness.jpg)
+  assets/textures/materials/armor_weathered_2k_metallic.jpg   (Metal046B_2K-JPG_Metalness.jpg)
+    "Metal 046 B" (2K) by ambientCG (https://ambientcg.com)
+    Source page:  https://ambientcg.com/view?id=Metal046B
+    Download URL: https://ambientcg.com/get?file=Metal046B_2K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 4 maps, renamed, ffmpeg JPEG q4 re-encode (2048x2048 unchanged)
+
+  assets/textures/materials/dark_steel_1k_albedo.jpg     (Metal046B_1K-JPG_Color.jpg)
+  assets/textures/materials/dark_steel_1k_normal.jpg     (Metal046B_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/dark_steel_1k_roughness.jpg  (Metal046B_1K-JPG_Roughness.jpg)
+  assets/textures/materials/dark_steel_1k_metallic.jpg   (Metal046B_1K-JPG_Metalness.jpg)
+    "Metal 046 B" (1K) by ambientCG (https://ambientcg.com)
+    Source page:  https://ambientcg.com/view?id=Metal046B
+    Download URL: https://ambientcg.com/get?file=Metal046B_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 4 maps, renamed, ffmpeg JPEG q4 re-encode (1024x1024 unchanged)
+
+  assets/textures/materials/track_iron_1k_albedo.jpg     (Metal063_1K-JPG_Color.jpg)
+  assets/textures/materials/track_iron_1k_normal.jpg     (Metal063_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/track_iron_1k_roughness.jpg  (Metal063_1K-JPG_Roughness.jpg)
+  assets/textures/materials/track_iron_1k_metallic.jpg   (Metal063_1K-JPG_Metalness.jpg)
+    "Metal 063" (1K) by ambientCG (https://ambientcg.com)
+    Source page:  https://ambientcg.com/view?id=Metal063
+    Download URL: https://ambientcg.com/get?file=Metal063_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 4 maps, renamed, ffmpeg JPEG q4 re-encode (1024x1024 unchanged)
+
+  assets/textures/materials/rubber_1k_albedo.jpg     (Rubber004_1K-JPG_Color.jpg)
+  assets/textures/materials/rubber_1k_normal.jpg     (Rubber004_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/rubber_1k_roughness.jpg  (Rubber004_1K-JPG_Roughness.jpg)
+    "Rubber 004" (1K) by ambientCG (https://ambientcg.com)
+    Source page:  https://ambientcg.com/view?id=Rubber004
+    Download URL: https://ambientcg.com/get?file=Rubber004_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 3 maps, renamed, ffmpeg JPEG q4 re-encode (1024x1024 unchanged)
+
+  assets/textures/materials/desert_grime_1k_albedo.jpg     (Ground054_1K-JPG_Color.jpg)
+  assets/textures/materials/desert_grime_1k_normal.jpg     (Ground054_1K-JPG_NormalGL.jpg)
+  assets/textures/materials/desert_grime_1k_roughness.jpg  (Ground054_1K-JPG_Roughness.jpg)
+    "Ground 054" (1K) by ambientCG (https://ambientcg.com)
+    Source page:  https://ambientcg.com/view?id=Ground054
+    Download URL: https://ambientcg.com/get?file=Ground054_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 3 maps, renamed, ffmpeg JPEG q4 re-encode (1024x1024 unchanged)
+
+  assets/textures/materials/canvas_1k_albedo.jpg  (hessian_230_diff_1k.jpg)
+  assets/textures/materials/canvas_1k_normal.jpg  (hessian_230_nor_gl_1k.jpg)
+  assets/textures/materials/canvas_1k_arm.jpg     (hessian_230_arm_1k.jpg)
+    "Hessian 230" (1K) by colormass and Rico Cilliers, Poly Haven (https://polyhaven.com)
+    Source page:  https://polyhaven.com/a/hessian_230
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 3 maps, renamed, ffmpeg JPEG q4 re-encode (1024x1024 unchanged)
+
+11B. DERIVED UPGRADED VEHICLE GLBs & LOD1s - vinish.dev (CC BY 4.0 - attribution REQUIRED)
+Original author & license: vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). All original GLBs remain credited in
+sections 1, 7 and 10A above. Generated headlessly via Blender 5.3.1 using
+tools/blender/upgrade_vehicles.py (our original code) and shaded at runtime via
+scripts/gameplay/vehicle_pbr.gdshader + scripts/gameplay/vehicle_materials.gd.
+
+  assets/models/vehicles/{mcv,harvester,fuel_tanker,tank_light,tank_heavy,aa_vehicle,recon,ifv,rocket_artillery,howitzer_sp,aa_vehicle_us,sam_launcher,ballistic_launcher,aa_gun,howitzer,apc_wheeled,apc_tracked,command_vehicle,cargo_truck,light_utility,tank_urban}_{hq,lod1}.glb
+    Derived from the corresponding vinish.dev CC BY 4.0 vehicle GLBs listed in sections 1, 7 and 10A:
+      mcv <- communications_shelter_truck.glb
+      harvester <- military_dump_truck_6x6.glb
+      fuel_tanker <- military_fuel_tanker_6x6.glb
+      tank_light <- light_recon_tank.glb
+      tank_heavy <- modern_main_battle_tank.glb
+      aa_vehicle <- anti_aircraft_tank.glb
+      recon <- armored_scout_car.glb
+      ifv <- ifv.glb
+      rocket_artillery <- rocket_artillery.glb
+      howitzer_sp <- howitzer_sp.glb
+      aa_vehicle_us <- aa_vehicle_us.glb
+      sam_launcher <- towed_rocket_launcher.glb
+      ballistic_launcher <- rocket_on_erector_trailer.glb
+      aa_gun <- twin_anti_aircraft_gun.glb
+      howitzer <- towed_howitzer.glb
+      apc_wheeled <- apc_6x6.glb
+      apc_tracked <- tracked_armored_carrier.glb
+      command_vehicle <- armored_command_post.glb
+      cargo_truck <- covered_cargo_truck_4x4.glb
+      light_utility <- tactical_utility_4x4.glb
+      tank_urban <- urban_combat_tank.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Created:      2026-12-19 (Blender 5.3.1 headless via tools/blender/upgrade_vehicles.py)
+    Changes:      retextured with ambientCG Metal046B, Metal063, Rubber004, Ground054 and
+                  Poly Haven hessian_230 (CC0); stripped low-res 256px embedded maps; baked
+                  linear vertex AO, convex edge-wear and height masks into COLOR_0; created
+                  material-aware decimated LOD1 (~35-53% tris, heavily reducing wheels/tracks)
+                  and Godot prefab scenes under assets/models/vehicles/prefabs/
+
+
 

@@ -77,6 +77,7 @@ static func manifest() -> Dictionary:
 static func clear_cache() -> void:
 	_scenes.clear()
 	_manifest.clear()
+	VehicleMaterials.clear_cache()
 
 
 static func sound_path(key: String) -> String:
@@ -158,6 +159,7 @@ static func _imported(def_id: String, axis: String, target: float) -> Node3D:
 	model.scale = Vector3.ONE * (target / maxf(extent, 0.01))
 	if str(entry.get("forward", "")) == "+z":
 		model.rotation.y = PI
+	VehicleMaterials.enhance_imported(model, role, entry)
 	return model
 
 

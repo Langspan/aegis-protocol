@@ -279,6 +279,43 @@ license and changes. License texts are in `assets/licenses/`.
 - Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
   Reaper drone fallback, effects.
 
+### Vehicle model audit & quality status (2026-12-19)
+
+All 21 vehicle models under `assets/models/vehicles/` (all originally single-mesh `vinish.dev` CC BY 4.0
+GLBs with tiny 256–512 px embedded textures, no roughness/metallic/AO maps, glossy 0.25 metallic paint,
+and dense 23k–40k tri road-wheel/track geometry) were upgraded in Blender 5.3.1 (`tools/blender/upgrade_vehicles.py`)
+with baked geometric AO, convex edge-wear, height grime masks, shared CC0 ambientCG/Poly Haven PBR textures
+(`scripts/gameplay/vehicle_materials.gd` + `vehicle_pbr.gdshader`), explicit decimated LOD1 GLBs
+(`0–42 m` LOD0, `40–260 m` LOD1), and Godot prefabs (`assets/models/vehicles/prefabs/`). Verified in
+`scenes/vehicle_showcase.tscn` and `tests/test_vehicle_models.gd`.
+
+| Role | In-game unit(s) | Original GLB | HQ → LOD1 tris | Scale (`size_m`) | Status & quality notes | MultiMesh |
+|---|---|---|---|---|---|---|
+| `tank_heavy` | T-90M Proryv | `modern_main_battle_tank.glb` | 36.5k → 12.7k (35%) | 3.9×5.2×11.1 m | Upgraded (2K PBR); Western MBT silhouette — **recreate as T-90M** when AI 3D key available | High (LOD1) |
+| `tank_light` | M1A2 Abrams | `light_recon_tank.glb` | 23.2k → 8.3k (36%) | 2.8×4.0×5.6 m | Upgraded (2K PBR); light recon stand-in — **recreate as M1A2 Abrams** (top priority) | High (LOD1) |
+| `tank_urban` | (extra MBT) | `urban_combat_tank.glb` | 40.4k → 14.7k (36%) | 4.1×5.2×11.2 m | Upgraded (2K PBR); high-poly urban MBT, ready for variant/hero use | High (LOD1) |
+| `ifv` | M2 Bradley / BMP-3 | `ifv.glb` | 34.0k → 12.5k (37%) | 3.3×4.6×6.9 m | Upgraded (1K PBR); good generic tracked IFV; later split Bradley vs BMP-3 | High (LOD1) |
+| `aa_vehicle` | Pantsir-S1 | `anti_aircraft_tank.glb` | 33.8k → 12.0k (36%) | 3.5×3.8×6.8 m | Upgraded (1K PBR); tracked twin-gun Gepard stand-in — **recreate as 8x8 Pantsir-S1** | Low |
+| `aa_vehicle_us` | M-SHORAD Stryker | `aa_vehicle_us.glb` | 15.2k → 5.8k (38%) | 3.1×5.0×9.7 m | Upgraded (1K PBR); 8x8 gun MGS stand-in — **recreate with RIwP missile/gun turret** | Low |
+| `howitzer_sp` | 2S19 Msta-S | `howitzer_sp.glb` | 34.7k → 12.4k (36%) | 3.6×5.4×11.3 m | Upgraded (1K PBR); strong tracked SP artillery silhouette | Low |
+| `rocket_artillery` | M142 HIMARS (+ TOS-1A stand-in) | `rocket_artillery.glb` | 12.1k → 4.4k (36%) | 3.0×4.8×8.2 m | Upgraded (1K PBR); good HIMARS truck; **recreate tracked TOS-1A separately** | Low |
+| `recon` | JLTV / Tigr-M | `armored_scout_car.glb` | 7.6k → 2.9k (38%) | 2.6×3.8×5.6 m | Upgraded (1K PBR); clean 4x4 scout silhouette | High (LOD1) |
+| `fuel_tanker` | Fuel Tanker | `military_fuel_tanker_6x6.glb` | 14.1k → 5.5k (39%) | 3.0×4.7×8.4 m | Upgraded (1K PBR); realistic 6x6 tanker | High (LOD1) |
+| `mcv` | MCV | `communications_shelter_truck.glb` | 10.1k → 4.0k (39%) | 2.9×7.0×6.1 m | Upgraded (1K PBR); clear comms truck silhouette | Low |
+| `harvester` | (fallback) | `military_dump_truck_6x6.glb` | 13.0k → 5.0k (39%) | 3.0×4.5×7.9 m | Upgraded (1K PBR); clean 6x6 dump truck | Medium |
+| `ballistic_launcher` | Iskander-M (planned) | `rocket_on_erector_trailer.glb` | 7.9k → 3.3k (42%) | 3.1×6.3×8.0 m | Upgraded (1K PBR); weak towed-trailer stand-in — **recreate as 8x8 Iskander TEL** | Low |
+| `sam_launcher` | Patriot / S-400 pad | `towed_rocket_launcher.glb` | 7.4k → 3.7k (50%) | 2.5×2.4×4.8 m | Upgraded (1K PBR); good pad launcher | Low |
+| `aa_gun` | C-RAM / Tor-M2 | `twin_anti_aircraft_gun.glb` | 10.4k → 4.5k (43%) | 4.1×3.0×5.5 m | Upgraded (1K PBR + canvas); towed AA gun stand-in | Low |
+| `howitzer` | (towed artillery) | `towed_howitzer.glb` | 7.5k → 4.0k (53%) | 4.2×3.3×10.1 m | Upgraded (1K PBR); good static field gun | Low |
+| `apc_wheeled` | (extra APC) | `apc_6x6.glb` | 13.1k → 4.7k (36%) | 2.9×4.5×7.8 m | Upgraded (1K PBR); clean 6x6 APC | High (LOD1) |
+| `apc_tracked` | (extra APC) | `tracked_armored_carrier.glb` | 22.5k → 8.0k (36%) | 2.8×4.0×5.2 m | Upgraded (1K PBR); M113/MT-LB silhouette | High (LOD1) |
+| `command_vehicle` | (EW/HQ candidate) | `armored_command_post.glb` | 26.4k → 9.4k (36%) | 3.4×5.5×6.2 m | Upgraded (1K PBR); strong armored comms/EW stand-in | Low |
+| `cargo_truck` | (logistics prop) | `covered_cargo_truck_4x4.glb` | 11.0k → 4.4k (40%) | 2.9×4.6×6.6 m | Upgraded (1K PBR + canvas); clean 4x4 truck | High (LOD1) |
+| `light_utility` | (scout alt) | `tactical_utility_4x4.glb` | 10.8k → 4.4k (41%) | 2.6×3.8×5.7 m | Upgraded (1K PBR + tan canvas); JLTV-like 4x4 | High (LOD1) |
+
+- **Current limitations:** all upgraded vehicles remain single-mesh (no separate turret/barrel/wheel nodes yet); AI image-to-3D recreation (Meshy/Tripo/Rodin) is blocked until an API key is provided (PD/CC0 reference photo sets are staged outside the repo).
+- **Next 3 highest-impact vehicles to recreate/separate:** (1) **M1A2 Abrams** (replace `light_recon_tank` stand-in, split turret/barrel), (2) **T-90M Proryv** (distinct rounded ERA turret + 125mm gun, split turret/barrel), (3) **Pantsir-S1** (replace tracked gun tank with 8x8 missile+cannon truck).
+
 ## Words we've learned
 
 - **RTS**: real-time strategy; everyone plays at the same time, no turns.
