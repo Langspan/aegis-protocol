@@ -11,6 +11,7 @@ const BUILD_ORDER: Array[String] = [
 	"power_plant",
 	"war_factory",
 	"radar",
+	"airfield",
 	"guard_turret",
 	"power_plant",
 	"refinery",
@@ -18,6 +19,7 @@ const BUILD_ORDER: Array[String] = [
 	"power_plant",
 	"war_factory",
 ]
+const STRIKE_PRIORITY: Array[String] = ["power_plant", "refinery", "radar", "war_factory"]
 const DEFEND_RADIUS := 14
 const MAX_HARVESTERS := 4
 const MIN_RING := 3
@@ -38,6 +40,7 @@ func think(sim: Sim) -> Array[Command]:
 	_build_structures(sim, p, cmds)
 	_train_units(sim, p, cmds)
 	_command_army(sim, p, cmds)
+	_command_jets(sim, cmds)
 	return cmds
 
 
@@ -83,11 +86,14 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		var infantry := "rocket_soldier" if roll == 0 else "rifleman"
 		if p.meets_requirements(Rules.get_def(infantry)):
 			cmds.append(_queue(infantry))
-	if p.queue(EntityDef.Category.VEHICLE).size() >= 2 or p.owned.get("war_factory", 0) == 0:
-		return
+	_train_jet(sim, p, cmds)
 	var harvesters := 0
 	for u in sim.units_of(player_id):
 		harvesters += 1 if u.def.is_harvester else 0
+	if harvesters == 0 and _rescue_economy(p, cmds):
+		return
+	if p.queue(EntityDef.Category.VEHICLE).size() >= 2 or p.owned.get("war_factory", 0) == 0:
+		return
 	var refineries: int = p.owned.get("refinery", 0)
 	if harvesters < mini(refineries + 1, MAX_HARVESTERS):
 		cmds.append(_queue("tanker"))
@@ -113,7 +119,7 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	var army: Array[int] = []
 	var idle: Array[int] = []
 	for u in sim.units_of(player_id):
-		if u.def.has_weapon():
+		if u.def.has_weapon() and not u.def.is_jet():
 			army.append(u.id)
 			if u.order == Entity.Order.IDLE:
 				idle.append(u.id)
@@ -134,10 +140,65 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, target))
 
 
+## With no tankers left, nothing pays for the queued tanks: cancel them
+## (refunding what was paid) and build a tanker instead.
+func _rescue_economy(p: PlayerState, cmds: Array[Command]) -> bool:
+	var q := p.queue(EntityDef.Category.VEHICLE)
+	if p.owned.get("war_factory", 0) == 0 or q.has("tanker"):
+		return false
+	for id: String in q:
+		var cancel := Command.make(Command.Type.CANCEL, player_id)
+		cancel.def_id = id
+		cmds.append(cancel)
+	cmds.append(_queue("tanker"))
+	return true
+
+
+func _train_jet(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
+	var queued := p.queue(EntityDef.Category.AIRCRAFT).size()
+	if p.owned.get("airfield", 0) == 0 or SimAir.free_docks(sim, player_id, queued) <= 0:
+		return
+	for def in Rules.buildable_for(p.faction, "airfield"):
+		if def.is_jet():
+			cmds.append(_queue(def.id))
+			return
+
+
+## Ready jets strike the enemy's power, then its economy, then anything.
+func _command_jets(sim: Sim, cmds: Array[Command]) -> void:
+	if sim.tuning.ai_aggression <= 0:
+		return
+	var ready: Array[int] = []
+	for u in sim.units_of(player_id):
+		if u.def.is_jet() and u.air_state == Entity.AirState.DOCKED and u.ammo >= u.def.max_ammo:
+			ready.append(u.id)
+	if ready.is_empty():
+		return
+	var target := _strike_target(sim)
+	if target != null:
+		var cmd := Command.make(Command.Type.ATTACK, player_id, ready)
+		cmd.target_id = target.id
+		cmds.append(cmd)
+
+
+func _strike_target(sim: Sim) -> Entity:
+	var best: Entity = null
+	var best_rank := 99
+	for e: Entity in sim.entities.values():
+		if e.dead or not e.is_building() or not sim.are_enemies(player_id, e.owner):
+			continue
+		var rank := STRIKE_PRIORITY.find(e.def.id)
+		rank = STRIKE_PRIORITY.size() if rank < 0 else rank
+		if rank < best_rank:
+			best = e
+			best_rank = rank
+	return best
+
+
 func _threat_near_base(sim: Sim, p: PlayerState) -> Vector2i:
 	var base := _base_cell(sim, p)
 	for e: Entity in sim.entities.values():
-		if e.dead or e.is_building() or not sim.are_enemies(player_id, e.owner):
+		if e.dead or e.is_building() or e.def.is_jet() or not sim.are_enemies(player_id, e.owner):
 			continue
 		if Fx.dist_sq(e.center_cell(), base) <= DEFEND_RADIUS * DEFEND_RADIUS:
 			return e.center_cell()

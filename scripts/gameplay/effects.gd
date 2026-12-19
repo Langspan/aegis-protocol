@@ -55,9 +55,9 @@ func play_sound(key: String) -> void:
 			return
 
 
-func shot(from: Vector3, to: Vector3, air_target: bool) -> void:
+func shot(from: Vector3, to: Vector3, target_height: float) -> void:
 	var start := from + Vector3.UP * 0.6
-	var end := to + Vector3.UP * (ModelLibrary.DRONE_HEIGHT if air_target else 0.4)
+	var end := to + Vector3.UP * maxf(target_height, 0.4)
 	var length := start.distance_to(end)
 	if length < 0.01:
 		return
@@ -72,6 +72,15 @@ func shot(from: Vector3, to: Vector3, air_target: bool) -> void:
 	if _shot_budget >= 1.0:
 		_shot_budget -= 1.0
 		play_sound("shot")
+
+
+## A bomb hit: one huge fireball plus a ring of smaller ones.
+func bomb(at: Vector3) -> void:
+	blast(at, true)
+	for i in 4:
+		var angle := TAU * i / 4.0 + randf() * 0.6
+		blast(at + Vector3(cos(angle), 0, sin(angle)) * randf_range(1.0, 2.2), false)
+	play_sound("bomb")
 
 
 func blast(at: Vector3, big: bool) -> void:

@@ -9,11 +9,21 @@ const ROLE_BY_DEF := {
 	"bison_tank": "tank_heavy",
 	"flak_track": "aa_vehicle",
 	"tanker": "fuel_tanker",
+	"f35": "stealth_fighter",
+	"su34": "fighter_alt",
+	"kestrel_drone": "attack_drone",
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
 const VEHICLE_LENGTH := {
-	"mcv": 2.6, "tanker": 2.3, "sabre_tank": 2.0, "bison_tank": 2.6, "flak_track": 2.0
+	"mcv": 2.6,
+	"tanker": 2.3,
+	"sabre_tank": 2.0,
+	"bison_tank": 2.6,
+	"flak_track": 2.0,
+	"f35": 3.4,
+	"su34": 3.8,
+	"kestrel_drone": 1.6,
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [
@@ -21,6 +31,9 @@ const SQUAD_OFFSETS: Array[Vector3] = [
 ]
 const BUILDING_FILL := 0.9
 const DRONE_HEIGHT := 2.5
+const JET_HEIGHT := 6.0
+## How far the Su-34 model's folded outer wings turn down for flight.
+const WING_UNFOLD := 1.75
 
 static var _manifest: Dictionary = {}
 static var _scenes: Dictionary[String, PackedScene] = {}
@@ -51,7 +64,16 @@ static func texture_path(surface: String, map: String) -> String:
 
 
 static func flight_height(def: EntityDef) -> float:
+	if def.is_jet():
+		return JET_HEIGHT
 	return DRONE_HEIGHT if def.is_air() else 0.0
+
+
+## Height of this entity right now: jets sit on the ground while parked.
+static func height_of(e: Entity) -> float:
+	if e.def.is_jet() and e.air_state == Entity.AirState.DOCKED:
+		return 0.0
+	return flight_height(e.def)
 
 
 ## A new node showing `def`, facing -Z, sized for the map grid.
@@ -60,8 +82,10 @@ static func build(def: EntityDef) -> Node3D:
 	root.name = "Model"
 	if def.id == "guard_turret":
 		root.add_child(_turret())
+	elif def.id == "airfield":
+		root.add_child(_airfield(def))
 	elif def.is_air():
-		root.add_child(_drone())
+		root.add_child(_aircraft(def))
 	elif def.category == EntityDef.Category.INFANTRY:
 		var count := 1 if def.is_engineer else SQUAD_OFFSETS.size()
 		for i in count:
@@ -130,6 +154,36 @@ static func _turret() -> Node3D:
 	barrel.rotation.x = PI / 2.0
 	barrel.position = Vector3(0, 0.7, -0.7)
 	root.add_child(barrel)
+	return root
+
+
+static func _aircraft(def: EntityDef) -> Node3D:
+	var role: String = ROLE_BY_DEF.get(def.id, def.id)
+	if not manifest().has(role):
+		return _drone()
+	var model := _imported(def.id, "z", VEHICLE_LENGTH.get(def.id, 2.0))
+	for side: String in ["L", "R"]:
+		var wing := model.find_child("Wing_Fold_" + side, true, false) as Node3D
+		if wing != null:
+			wing.rotation.z = WING_UNFOLD if side == "L" else -WING_UNFOLD
+	return model
+
+
+## A concrete apron with a hardened shelter at the back and two parking spots in front.
+static func _airfield(def: EntityDef) -> Node3D:
+	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
+	var root := Node3D.new()
+	var apron := _box(Vector3(span.x - 0.6, 0.12, span.y - 0.6), Color(0.42, 0.42, 0.4))
+	root.add_child(apron)
+	for x: float in [-span.x / 4.0, span.x / 4.0]:
+		var line := _box(Vector3(0.12, 0.13, span.y * 0.45), Color(0.85, 0.75, 0.3))
+		line.position.x = x
+		line.position.z = span.y * 0.22
+		root.add_child(line)
+	var shelter := _imported("airfield", "xz", span.x * 0.6)
+	shelter.rotation.y = 0.0
+	shelter.position.z = -span.y * 0.22
+	root.add_child(shelter)
 	return root
 
 

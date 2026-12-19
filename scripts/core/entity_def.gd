@@ -5,7 +5,7 @@ extends RefCounted
 enum Kind { UNIT, BUILDING }
 enum Category { STRUCTURE, INFANTRY, VEHICLE, AIRCRAFT }
 enum Armor { NONE, LIGHT, HEAVY, STRUCTURE, AIR }
-enum Warhead { NONE, BULLET, ARMOR_PIERCING, HIGH_EXPLOSIVE, MISSILE }
+enum Warhead { NONE, BULLET, ARMOR_PIERCING, HIGH_EXPLOSIVE, MISSILE, BOMB }
 
 var id: String
 var display_name: String
@@ -41,6 +41,14 @@ var gives_radar: bool = false
 var free_unit: String = ""
 ## Collision radius for units, milli-cells.
 var radius: int = 300
+## Bombs a jet carries per sortie. Above zero means it flies sorties from an airfield.
+var max_ammo: int = 0
+## Bomb blast radius, milli-cells.
+var splash: int = 0
+## Enemy air defense must be twice as close to lock on.
+var stealth: bool = false
+## How many jets an airfield can park and rearm.
+var docks: int = 0
 
 
 func has_weapon() -> bool:
@@ -49,6 +57,10 @@ func has_weapon() -> bool:
 
 func is_building() -> bool:
 	return kind == Kind.BUILDING
+
+
+func is_jet() -> bool:
+	return max_ammo > 0
 
 
 func is_air() -> bool:

@@ -23,6 +23,9 @@ static func _unit_command(sim: Sim, cmd: Command) -> void:
 	var spots := _formation(sim, cmd.cell, units.size())
 	for i in units.size():
 		var u := units[i]
+		if u.def.is_jet():
+			_jet_command(sim, u, cmd)
+			continue
 		match cmd.type:
 			Command.Type.MOVE, Command.Type.ATTACK_MOVE:
 				var order := Entity.Order.MOVE
@@ -44,6 +47,16 @@ static func _unit_command(sim: Sim, cmd: Command) -> void:
 			Command.Type.SET_RALLY:
 				if u.is_building():
 					u.rally = cmd.cell
+
+
+## Jets only take strike orders; anything else (move, stop) sends them home.
+static func _jet_command(sim: Sim, u: Entity, cmd: Command) -> void:
+	var target := sim.get_entity(cmd.target_id)
+	if cmd.type == Command.Type.ATTACK and target != null:
+		if not SimAir.launch(sim, u, target):
+			sim.events.append({"type": "not_ready", "player": u.owner})
+	elif cmd.type == Command.Type.MOVE or cmd.type == Command.Type.STOP:
+		SimAir.recall(u)
 
 
 static func move(sim: Sim, u: Entity, cell: Vector2i, order: Entity.Order) -> void:

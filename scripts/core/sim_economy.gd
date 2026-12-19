@@ -3,7 +3,10 @@ class_name SimEconomy
 extends RefCounted
 
 const QUEUES: Array[int] = [
-	EntityDef.Category.STRUCTURE, EntityDef.Category.INFANTRY, EntityDef.Category.VEHICLE
+	EntityDef.Category.STRUCTURE,
+	EntityDef.Category.INFANTRY,
+	EntityDef.Category.VEHICLE,
+	EntityDef.Category.AIRCRAFT,
 ]
 const OIL_SEEP_TICKS := 450
 
@@ -42,6 +45,9 @@ static func enqueue(sim: Sim, player: int, def_id: String) -> void:
 	var category := Rules.queue_of(def)
 	var q := p.queue(category)
 	if category == EntityDef.Category.STRUCTURE and (not q.is_empty() or p.ready_structure != ""):
+		return
+	if def.is_jet() and SimAir.free_docks(sim, player, q.size()) <= 0:
+		sim.events.append({"type": "no_dock", "player": player})
 		return
 	if q.size() < PlayerState.MAX_QUEUE:
 		q.append(def_id)
@@ -126,5 +132,11 @@ static func _deliver(sim: Sim, p: PlayerState, def: EntityDef) -> void:
 		return
 	var u := sim.spawn_unit(def.id, p.id, exit_cell(producer))
 	sim.events.append({"type": "trained", "player": p.id, "id": u.id})
+	if def.is_jet():
+		u.ammo = def.max_ammo
+		if SimAir.park(sim, u):
+			u.pos = SimAir.dock_pos(sim.get_entity(u.home_id), u.dock)
+			u.prev_pos = u.pos
+		return
 	if producer.rally != Pathing.NO_CELL and not def.is_harvester:
 		SimOrders.move(sim, u, producer.rally, Entity.Order.ATTACK_MOVE)

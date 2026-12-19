@@ -10,6 +10,7 @@ const SECTIONS := [
 	["Structures", "construction_yard"],
 	["Infantry", "barracks"],
 	["Vehicles", "war_factory"],
+	["Aircraft", "airfield"],
 ]
 
 var game: Game

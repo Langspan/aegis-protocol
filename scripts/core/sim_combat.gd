@@ -17,7 +17,7 @@ static func step(sim: Sim) -> void:
 			e.cooldown -= 1
 		if e.order == Entity.Order.CAPTURE:
 			_engineer(sim, e)
-		elif e.def.has_weapon():
+		elif e.def.has_weapon() and not e.def.is_jet():
 			_fight(sim, e)
 
 
@@ -27,7 +27,7 @@ static func _fight(sim: Sim, e: Entity) -> void:
 		if e.order == Entity.Order.ATTACK_MOVE and e.path.is_empty() and e.center_cell() != e.goal:
 			e.path = SimMovement.plan(sim, e, e.goal)
 		return
-	var reach := e.def.weapon_range + _half_size(target)
+	var reach := _reach(e, target)
 	if Fx.dist_sq(e.pos, target.pos) <= reach * reach:
 		e.engaged = true
 		e.facing = target.pos - e.pos
@@ -64,7 +64,7 @@ static func _current_target(sim: Sim, e: Entity) -> Entity:
 		if other.dead or not sim.are_enemies(e.owner, other.owner) or not e.def.can_hit(other.def):
 			continue
 		var d := Fx.dist(e.pos, other.pos) - _half_size(other)
-		if d > scan:
+		if d > scan or (other.def.stealth and d > _reach(e, other)):
 			continue
 		var score := d + (BUILDING_PENALTY if other.is_building() else 0)
 		if best == null or score < best_score:
@@ -116,6 +116,18 @@ static func _engineer(sim: Sim, e: Entity) -> void:
 		b.owner = e.owner
 		b.rally = Pathing.NO_CELL
 	e.dead = true
+
+
+## How close `e` must be to fire at `target`. Stealth halves it.
+static func _reach(e: Entity, target: Entity) -> int:
+	var weapon := e.def.weapon_range
+	if target.def.stealth:
+		weapon = Fx.div(weapon, 2)
+	return weapon + _half_size(target)
+
+
+static func half_size(e: Entity) -> int:
+	return _half_size(e)
 
 
 static func _half_size(e: Entity) -> int:

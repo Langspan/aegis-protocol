@@ -59,6 +59,7 @@ func step() -> void:
 					issue(cmd)
 	SimEconomy.step(self)
 	SimHarvest.step(self)
+	SimAir.step(self)
 	SimCombat.step(self)
 	SimMovement.step(self)
 	_remove_dead()
@@ -131,7 +132,7 @@ func state_hash() -> int:
 		parts.append_array([p.credits, p.defeated, p.front(0), p.progress.get(0, 0)])
 	for id: int in entities:
 		var e: Entity = entities[id]
-		parts.append_array([id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo])
+		parts.append_array([id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo, e.ammo])
 	return hash(parts)
 
 

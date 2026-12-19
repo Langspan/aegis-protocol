@@ -16,6 +16,7 @@ const DAMAGE_TABLE := {
 	EntityDef.Warhead.ARMOR_PIERCING: [35, 90, 100, 70, 0],
 	EntityDef.Warhead.HIGH_EXPLOSIVE: [90, 70, 35, 80, 100],
 	EntityDef.Warhead.MISSILE: [30, 90, 100, 60, 100],
+	EntityDef.Warhead.BOMB: [100, 100, 70, 100, 0],
 }
 
 static var _defs: Dictionary[String, EntityDef] = {}
@@ -51,6 +52,8 @@ static func buildable_for(faction: String, producer: String) -> Array[EntityDef]
 
 
 static func queue_of(def: EntityDef) -> EntityDef.Category:
+	if def.is_jet():
+		return EntityDef.Category.AIRCRAFT
 	if def.category == EntityDef.Category.AIRCRAFT:
 		return EntityDef.Category.VEHICLE
 	return def.category
@@ -60,6 +63,7 @@ static func _build() -> void:
 	_structures()
 	_infantry()
 	_vehicles()
+	_aircraft()
 
 
 static func _add(id: String, display_name: String, description: String) -> EntityDef:
@@ -133,6 +137,13 @@ static func _structures() -> void:
 	turret.weapon_range = 6000
 	turret.reload_ticks = 20
 	turret.sight = 7
+	var airfield := _building("airfield", "Airfield", 1500, 15)
+	airfield.description = "Parks and rearms up to two strike jets."
+	airfield.max_hp = 900
+	airfield.power = -40
+	airfield.footprint = Vector2i(4, 4)
+	airfield.requires = ["radar"]
+	airfield.docks = 2
 
 
 static func _unit(id: String, display_name: String, cost: int, seconds: int) -> EntityDef:
@@ -220,6 +231,38 @@ static func _vehicles() -> void:
 		def.produced_by = "war_factory"
 		if def.requires.is_empty():
 			def.requires = ["war_factory"]
+		def.radius = 450
+
+
+static func _aircraft() -> void:
+	var f35 := _unit("f35", "F-35A Lightning II", 1800, 14)
+	f35.faction = "accord"
+	f35.description = (
+		"Stealth strike jet. Right-click a ground target: it bombs it twice and flies"
+		+ " home to rearm. Air defense must get close to lock on."
+	)
+	f35.max_hp = 260
+	f35.speed = 420
+	f35.stealth = true
+	f35.max_ammo = 2
+	_weapon(f35, 220, EntityDef.Warhead.BOMB, 1000, 1)
+	var su34 := _unit("su34", "Su-34 Fullback", 1600, 14)
+	su34.faction = "bastion"
+	su34.description = (
+		"Armored strike jet with three bombs per sortie. Right-click a ground target;"
+		+ " it flies home to rearm."
+	)
+	su34.max_hp = 400
+	su34.speed = 360
+	su34.max_ammo = 3
+	_weapon(su34, 160, EntityDef.Warhead.BOMB, 1000, 1)
+	for def: EntityDef in [f35, su34]:
+		def.category = EntityDef.Category.AIRCRAFT
+		def.armor = EntityDef.Armor.AIR
+		def.produced_by = "airfield"
+		def.requires = ["airfield"]
+		def.splash = 1500
+		def.sight = 7
 		def.radius = 450
 
 

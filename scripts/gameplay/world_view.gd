@@ -129,10 +129,14 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 		match ev["type"]:
 			"shot":
 				var target := game.sim.get_entity(int(ev["to"]))
-				var air := target != null and target.def.is_air()
+				var height := ModelLibrary.height_of(target) if target != null else 0.0
 				effects.shot(
-					WorldSpace.to_world(ev["from_pos"]), WorldSpace.to_world(ev["to_pos"]), air
+					WorldSpace.to_world(ev["from_pos"]), WorldSpace.to_world(ev["to_pos"]), height
 				)
+			"bomb":
+				effects.bomb(WorldSpace.to_world(ev["pos"]))
+			"launch":
+				effects.play_sound("jet")
 			"destroyed":
 				var def := Rules.get_def(str(ev["def"]))
 				var at := WorldSpace.to_world(ev["pos"], ModelLibrary.flight_height(def))

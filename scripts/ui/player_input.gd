@@ -235,7 +235,7 @@ func _update_ghost() -> void:
 
 func _screen_pos(e: Entity) -> Vector2:
 	var at := WorldSpace.lerp_world(e.prev_pos, e.pos, game.alpha)
-	at.y = ModelLibrary.flight_height(e.def)
+	at.y = ModelLibrary.height_of(e)
 	return rts_camera.camera.unproject_position(at)
 
 

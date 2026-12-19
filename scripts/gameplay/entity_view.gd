@@ -3,6 +3,9 @@ class_name EntityView
 extends Node3D
 
 const TURN_SPEED := 10.0
+const JET_TURN_SPEED := 3.0
+const CLIMB_SPEED := 3.0
+const BANK := 1.2
 
 var entity_id: int = 0
 var def: EntityDef
@@ -20,7 +23,7 @@ func setup(entity: Entity) -> void:
 	def = entity.def
 	name = "%s_%d" % [def.id, entity.id]
 	model = ModelLibrary.build(def)
-	model.position.y = ModelLibrary.flight_height(def)
+	model.position.y = ModelLibrary.height_of(entity)
 	add_child(model)
 	_marker = MeshInstance3D.new()
 	_ring = MeshInstance3D.new()
@@ -79,12 +82,27 @@ func update_from(entity: Entity, alpha: float, delta: float) -> void:
 		return
 	position = WorldSpace.lerp_world(entity.prev_pos, entity.pos, alpha)
 	var target := WorldSpace.yaw_for(entity.facing)
+	if def.is_jet():
+		_fly(entity, target, delta)
+		return
 	rotation.y = lerp_angle(rotation.y, target, clampf(delta * TURN_SPEED, 0.0, 1.0))
 	var walking := entity.prev_pos != entity.pos
 	if walking != _walking:
 		_walking = walking
 		for player in _animators:
 			_play(player, "walk" if walking else "idle")
+
+
+## Jets climb off the apron, bank into turns and settle back down to park.
+func _fly(entity: Entity, yaw: float, delta: float) -> void:
+	var turn := angle_difference(rotation.y, yaw)
+	rotation.y += turn * clampf(delta * JET_TURN_SPEED, 0.0, 1.0)
+	var height := ModelLibrary.height_of(entity)
+	model.position.y = move_toward(model.position.y, height, delta * CLIMB_SPEED)
+	var bank := clampf(-turn * BANK, -0.9, 0.9) if model.position.y > 0.5 else 0.0
+	model.rotation.z = lerp_angle(model.rotation.z, bank, clampf(delta * 4.0, 0.0, 1.0))
+	# WHY: in the air the jet's shadow marks its spot; a team disc there looks detached.
+	_marker.visible = model.position.y < 0.5
 
 
 func _radius() -> float:
