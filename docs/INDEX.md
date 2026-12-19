@@ -49,8 +49,8 @@ needs buildings from the tier before it, and every step costs oil money.
 | Base defenses | ✅ | Guard turret, AT bunker, SAM site, point defense and walls in Defense tab | `test_guard_turret_shoots_enemy_tank`, `test_bunker_kills_approaching_tank`, `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks`, `test_point_defense_kills_drone` |
 | Walls | ✅ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | `test_wall_blocks_pathing_and_tanks_can_destroy_it` |
 | Repair and sell | ⬜ | Repair buildings for credits over time; sell for half back | ⬜ |
-| Tech Center (tier 3 gate) | ⬜ | Unlocks faction specials, artillery, SAM sites | ⬜ |
-| Helicopters | ⬜ | Hover, free movement, land at a Helipad to rearm | ⬜ |
+| Tech Center (tier 3 gate) | ✅ | Unlocks faction specials, artillery, SAM sites | `test_tech_center_gates_sam_site_and_specialists` |
+| Helicopters | ✅ | Hover, free movement, land at a Helipad to rearm | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_helipad_parks_one_heli_only` |
 | Artillery | ✅ | Long range, minimum range, splash damage, slow arcing shells (needs radar) | `test_artillery_hits_long_range_and_respects_min_range` |
 | Infantry transport | ⬜ | IFVs and transport helicopters carry a squad | ⬜ |
 | Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
@@ -80,8 +80,8 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `radar` | Radar Station | Radar Station | 2 | Minimap; unlocks advanced units | ✅ | `radar` | ✅ | `test_ai_beats_a_passive_player` |
 | `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ⬜ | `repair_depot` | 🟡 plain garage | ⬜ |
 | `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only` |
-| `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ⬜ | `helipad` | ✅ | ⬜ |
-| `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ⬜ | `tech_center` | ✅ | ⬜ |
+| `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ✅ | `helipad` | ✅ | `test_helipad_parks_one_heli_only` |
+| `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ✅ | `tech_center` | ✅ | `test_tech_center_gates_sam_site_and_specialists` |
 | `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ✅ | `sam_launcher` + `sam_radar` | ✅ | `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks` |
 | `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ✅ | `aa_gun` | 🟡 | `test_point_defense_kills_drone` |
 | `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ⬜ | `command_center` | 🟡 radome | ⬜ |
@@ -122,7 +122,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 |---|---|---|---|---|---|---|---|---|
 | `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player` |
 | `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ⬜ | `loitering_munition` | ⬜ | ⬜ |
-| `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ⬜ | `attack_helicopter` | ✅ | ⬜ |
+| `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ✅ | `attack_helicopter` | ✅ | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_aa_team_and_pantsir_shoot_helis` |
 | `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ⬜ | `transport_helicopter` | ✅ | ⬜ |
 | `f35` | F-35A Lightning II (unique) | — | 3 | Stealth strike jet | ✅ | `stealth_fighter` | ✅ | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
 | `su34` | — | Su-34 Fullback (unique) | 3 | Armored strike jet, 3 bombs | ✅ | `fighter_alt` | ✅ | `test_ai_builds_an_airfield_and_strikes` |
