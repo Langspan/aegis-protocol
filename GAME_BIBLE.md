@@ -229,6 +229,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 |---|---|---|---|
 | 2026-12-19 | (AI vs AI only so far) | Economy feels slow: ~$600 banked at 5 min with 7 buildings | Not yet: wait for human play feedback |
 | 2026-12-19 | 😕 (AI vs AI) | After switching to oil wells, tankers got stuck when a refinery's dock or a well was blocked, so both sides went broke and stalemated | Tankers unload anywhere next to the refinery and skip unreachable wells; `tests/test_oil.gd` guards it. Matches now end in 4–7 min; Bastion wins 4 of 6 |
+| 2026-12-19 | 😀 (AI vs AI) | After adding tier-3 buildings/units, P1 won 9/9 (top-left `find_spot` put P1's refinery on its oil field and P0's behind its base) and seed 6 stalemated to 30:00 because exact waypoint matching deadlocked crowded tanks/tankers and broke AIs couldn't cancel non-vehicle queues | Added half-cell waypoint arrival tolerance (`SimMovement`), center-scored fair placement + full-queue economy rescue (`AiPlanner`), and stalled-AI army commit; `tests/test_balance.gd` guards it. Seeds 1–10 now end in 4:01–13:23 (median ~7:17) with 0 stalemates (USA 6–4 Russia), zero stat changes |
 
 ## Asset sources and credits
 

@@ -20,7 +20,9 @@ const BUILD_ORDER: Array[String] = [
 	"power_plant",
 	"war_factory",
 ]
-const STRIKE_PRIORITY: Array[String] = ["power_plant", "refinery", "radar", "war_factory"]
+const STRIKE_PRIORITY: Array[String] = [
+	"power_plant", "refinery", "radar", "war_factory", "construction_yard"
+]
 const DEFEND_RADIUS := 14
 const MAX_HARVESTERS := 4
 const MIN_RING := 3
@@ -72,8 +74,9 @@ func _build_structures(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 
 
 func _next_structure(sim: Sim, p: PlayerState) -> String:
-	if p.power_made - p.power_used < 20 and p.owned.get("construction_yard", 0) > 0:
-		return "power_plant"
+	var econ := AiPlanner.next_economy_structure(sim, player_id, p)
+	if econ != "":
+		return econ
 	var defense := _reactive_defense(sim, p)
 	if defense != "":
 		return defense
@@ -120,6 +123,8 @@ func _enemy_has_armor(sim: Sim) -> bool:
 
 
 func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
+	if AiPlanner.rescue_economy(sim, player_id, p, cmds):
+		return
 	var reserve := 600 if p.owned.get("war_factory", 0) == 0 else 0
 	if p.queue(EntityDef.Category.INFANTRY).size() < 2 and p.credits > reserve + 100:
 		var infantry := AiSpecials.pick_infantry(sim, p, player_id, _enemy_has_air(sim))
@@ -210,9 +215,10 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		return
 	var aggression := sim.tuning.ai_aggression
 	var wave := 14 - aggression
-	if aggression > 0 and army.size() >= wave:
+	var stalled := army.size() > 0 and AiPlanner.is_stalled(sim, player_id, p)
+	if aggression > 0 and (army.size() >= wave or stalled):
 		attacking = true
-	elif army.size() <= Fx.div(wave, 3):
+	elif army.size() <= Fx.div(wave, 3) and not stalled:
 		attacking = false
 	if attacking and not idle.is_empty():
 		var target := _enemy_target(sim)
@@ -308,18 +314,7 @@ func _base_cell(sim: Sim, p: PlayerState) -> Vector2i:
 
 ## A free spot near the base, leaving a one-cell lane around every building.
 func find_spot(sim: Sim, def: EntityDef) -> Vector2i:
-	var p := sim.players[player_id]
-	var center := _base_cell(sim, p)
-	if def.id == "refinery":
-		var well := SimHarvest.nearest_well(sim, center)
-		if well != Pathing.NO_CELL:
-			center = Vector2i(Fx.div(center.x + well.x, 2), Fx.div(center.y + well.y, 2))
-	var own := sim.buildings_of(player_id)
-	for r in range(MIN_RING, MAX_RING):
-		for c in Pathing.ring(center, r):
-			if sim.pathing.can_place(def, c, own) and _has_lane(sim, def, c):
-				return c
-	return Pathing.NO_CELL
+	return AiPlanner.find_spot(sim, player_id, def, _base_cell(sim, sim.players[player_id]))
 
 
 func _has_lane(sim: Sim, def: EntityDef, cell: Vector2i) -> bool:

@@ -5,6 +5,7 @@ extends RefCounted
 const NEIGHBORS: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1)
 ]
+const WAYPOINT_REACH := 500
 
 
 ## Cells to walk through to reach `cell` (air units fly straight there).
@@ -52,7 +53,8 @@ static func _follow_path(e: Entity) -> void:
 	if moved != e.pos:
 		e.facing = moved - e.pos
 	e.pos = moved
-	if e.pos == waypoint:
+	# WHY: exact equality deadlocks crowded units that separation nudges off cell center.
+	if Fx.dist_sq(e.pos, waypoint) <= WAYPOINT_REACH * WAYPOINT_REACH:
 		e.path.remove_at(0)
 
 
