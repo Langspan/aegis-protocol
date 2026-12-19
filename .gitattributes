@@ -5,3 +5,6 @@
 *.ogg binary
 *.wav binary
 *.glb binary
+*.bin binary
+*.hdr binary
+*.exr binary
