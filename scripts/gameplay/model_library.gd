@@ -1,0 +1,148 @@
+## Builds the 3D look of every unit and building: imported models from
+## assets/models/manifest.json where we have them, simple shapes otherwise.
+class_name ModelLibrary
+extends RefCounted
+
+const MANIFEST := "res://assets/models/manifest.json"
+const ROLE_BY_DEF := {
+	"sabre_tank": "tank_light",
+	"bison_tank": "tank_heavy",
+	"flak_track": "aa_vehicle",
+}
+const VEHICLE_LENGTH := {
+	"mcv": 2.6, "harvester": 2.3, "sabre_tank": 2.0, "bison_tank": 2.6, "flak_track": 2.0
+}
+const INFANTRY_HEIGHT := 1.0
+const SQUAD_OFFSETS: Array[Vector3] = [
+	Vector3(0, 0, -0.25), Vector3(-0.3, 0, 0.2), Vector3(0.3, 0, 0.2)
+]
+const BUILDING_FILL := 0.9
+const DRONE_HEIGHT := 2.5
+
+static var _manifest: Dictionary = {}
+static var _scenes: Dictionary[String, PackedScene] = {}
+
+
+static func manifest() -> Dictionary:
+	if _manifest.is_empty() and ResourceLoader.exists(MANIFEST):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+		_manifest = parsed if parsed is Dictionary else {}
+	return _manifest
+
+
+## Drops cached scenes so nothing is held at exit (used by tests).
+static func clear_cache() -> void:
+	_scenes.clear()
+	_manifest.clear()
+
+
+static func sound_path(key: String) -> String:
+	var sounds: Dictionary = manifest().get("sounds", {})
+	return str(sounds.get(key, ""))
+
+
+static func texture_path(surface: String, map: String) -> String:
+	var textures: Dictionary = manifest().get("textures", {})
+	var entry: Dictionary = textures.get(surface, {})
+	return str(entry.get(map, ""))
+
+
+static func flight_height(def: EntityDef) -> float:
+	return DRONE_HEIGHT if def.is_air() else 0.0
+
+
+## A new node showing `def`, facing -Z, sized for the map grid.
+static func build(def: EntityDef) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Model"
+	if def.id == "guard_turret":
+		root.add_child(_turret())
+	elif def.is_air():
+		root.add_child(_drone())
+	elif def.category == EntityDef.Category.INFANTRY:
+		var count := 1 if def.is_engineer else SQUAD_OFFSETS.size()
+		for i in count:
+			var soldier := _imported(def.id, "y", INFANTRY_HEIGHT)
+			soldier.position = SQUAD_OFFSETS[i] if count > 1 else Vector3.ZERO
+			root.add_child(soldier)
+	elif def.is_building():
+		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
+		root.add_child(_imported(def.id, "xz", span))
+	else:
+		root.add_child(_imported(def.id, "z", VEHICLE_LENGTH.get(def.id, 2.0)))
+	return root
+
+
+static func _imported(def_id: String, axis: String, target: float) -> Node3D:
+	var role: String = ROLE_BY_DEF.get(def_id, def_id)
+	var entry: Dictionary = manifest().get(role, {})
+	var path := str(entry.get("path", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return _box(Vector3(target, target * 0.5, target), Color(0.5, 0.55, 0.45))
+	if not _scenes.has(path):
+		_scenes[path] = load(path)
+	var model: Node3D = _scenes[path].instantiate()
+	var size: Array = entry.get("size_m", [1.0, 1.0, 1.0])
+	var extent := float(size[2])
+	if axis == "y":
+		extent = float(size[1])
+	elif axis == "xz":
+		extent = maxf(float(size[0]), float(size[2]))
+	model.scale = Vector3.ONE * (target / maxf(extent, 0.01))
+	if str(entry.get("forward", "")) == "+z":
+		model.rotation.y = PI
+	return model
+
+
+static func _box(size: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position.y = size.y / 2.0
+	node.material_override = flat(color)
+	return node
+
+
+static func _cylinder(radius: float, height: float, color: Color) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = flat(color)
+	return node
+
+
+static func _turret() -> Node3D:
+	var root := Node3D.new()
+	root.add_child(_box(Vector3(1.6, 0.4, 1.6), Color(0.55, 0.55, 0.52)))
+	var head := _cylinder(0.55, 0.5, Color(0.35, 0.4, 0.32))
+	head.position.y = 0.65
+	root.add_child(head)
+	var barrel := _cylinder(0.08, 1.2, Color(0.2, 0.2, 0.2))
+	barrel.rotation.x = PI / 2.0
+	barrel.position = Vector3(0, 0.7, -0.7)
+	root.add_child(barrel)
+	return root
+
+
+static func _drone() -> Node3D:
+	var root := Node3D.new()
+	root.add_child(_box(Vector3(0.5, 0.18, 0.8), Color(0.3, 0.32, 0.35)))
+	for x: float in [-0.45, 0.45]:
+		for z: float in [-0.45, 0.45]:
+			var rotor := _cylinder(0.25, 0.03, Color(0.15, 0.15, 0.15, 0.7))
+			rotor.position = Vector3(x, 0.2, z)
+			root.add_child(rotor)
+	return root
+
+
+static func flat(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.8
+	if color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return mat

@@ -1,0 +1,72 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/gameplay/game.gd" id="2_game"]
+[ext_resource type="Script" path="res://scripts/gameplay/world_view.gd" id="3_world"]
+[ext_resource type="Script" path="res://scripts/gameplay/rts_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/ui/player_input.gd" id="5_input"]
+[ext_resource type="Script" path="res://scripts/ui/sidebar.gd" id="6_sidebar"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/ui/start_menu.gd" id="8_start"]
+[ext_resource type="Script" path="res://scripts/ui/debug_menu.gd" id="9_debug"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.35, 0.5, 0.7, 1)
+sky_horizon_color = Color(0.7, 0.75, 0.8, 1)
+ground_horizon_color = Color(0.5, 0.5, 0.45, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+tonemap_mode = 2
+ssao_enabled = true
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 30, 0)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Game" type="Node" parent="."]
+script = ExtResource("2_game")
+
+[node name="WorldView" type="Node3D" parent="."]
+script = ExtResource("3_world")
+
+[node name="RtsCamera" type="Node3D" parent="."]
+script = ExtResource("4_cam")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="PlayerInput" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("5_input")
+
+[node name="Hud" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("7_hud")
+
+[node name="Sidebar" type="PanelContainer" parent="UI"]
+script = ExtResource("6_sidebar")
+
+[node name="DebugMenu" type="PanelContainer" parent="UI"]
+script = ExtResource("9_debug")
+
+[node name="StartMenu" type="PanelContainer" parent="UI"]
+script = ExtResource("8_start")

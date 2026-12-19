@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# WHY: same gate as Claude and CI, so nothing broken reaches the public repo.
+exec "$(git rev-parse --show-toplevel)/tools/check.sh"

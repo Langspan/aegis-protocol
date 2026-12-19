@@ -1,0 +1,13 @@
+## Live-tunable match numbers, all integers so the sim stays deterministic.
+## The debug menu builds a slider per field. In multiplayer these become
+## match settings agreed before the game starts.
+class_name SimTuning
+extends Resource
+
+@export_range(1000, 20000) var starting_credits: int = 5000
+@export_range(25, 400) var income_percent: int = 100
+@export_range(25, 400) var build_speed_percent: int = 100
+@export_range(25, 400) var damage_percent: int = 100
+@export_range(0, 10) var ai_aggression: int = 5
+@export_range(0, 3) var starting_units: int = 2
+@export_range(0, 1) var ore_regrows: int = 1

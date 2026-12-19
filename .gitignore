@@ -1,0 +1,28 @@
+# Godot 4 generated files
+.godot/
+.nomedia
+/android/
+*.translation
+
+# Exports / builds
+/builds/
+/export/
+export_credentials.cfg
+
+# Mono / .NET (if ever used)
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS / editor junk
+.DS_Store
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Local Claude Code settings (personal, not shared)
+.claude/settings.local.json
+
+# Private names that must never be committed (checked by tools/check_project.py)
+.private-words

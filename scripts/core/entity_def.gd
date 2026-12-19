@@ -1,0 +1,61 @@
+## Static stats for one kind of unit or building. Built once by Rules.
+class_name EntityDef
+extends RefCounted
+
+enum Kind { UNIT, BUILDING }
+enum Category { STRUCTURE, INFANTRY, VEHICLE, AIRCRAFT }
+enum Armor { NONE, LIGHT, HEAVY, STRUCTURE, AIR }
+enum Warhead { NONE, BULLET, ARMOR_PIERCING, HIGH_EXPLOSIVE, MISSILE }
+
+var id: String
+var display_name: String
+var description: String
+var kind: Kind = Kind.UNIT
+var category: Category = Category.INFANTRY
+## Empty means both factions can build it.
+var faction: String = ""
+var cost: int = 0
+var build_ticks: int = 150
+var max_hp: int = 100
+var armor: Armor = Armor.NONE
+## Milli-cells per tick.
+var speed: int = 0
+## In cells.
+var sight: int = 5
+## In milli-cells.
+var weapon_range: int = 0
+var damage: int = 0
+var warhead: Warhead = Warhead.NONE
+var reload_ticks: int = 15
+var hits_ground: bool = true
+var hits_air: bool = false
+## Positive produces power, negative consumes it.
+var power: int = 0
+var footprint := Vector2i.ONE
+var requires: Array[String] = []
+var produced_by: String = ""
+var is_harvester: bool = false
+var is_engineer: bool = false
+var deploys_to: String = ""
+var gives_radar: bool = false
+var free_unit: String = ""
+## Collision radius for units, milli-cells.
+var radius: int = 300
+
+
+func has_weapon() -> bool:
+	return damage > 0 and weapon_range > 0
+
+
+func is_building() -> bool:
+	return kind == Kind.BUILDING
+
+
+func is_air() -> bool:
+	return category == Category.AIRCRAFT
+
+
+func can_hit(target: EntityDef) -> bool:
+	if not has_weapon():
+		return false
+	return hits_air if target.is_air() else hits_ground

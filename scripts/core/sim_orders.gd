@@ -1,0 +1,113 @@
+## Turns Commands into entity orders. Validates everything, because in
+## multiplayer a Command may come from someone else's machine.
+class_name SimOrders
+extends RefCounted
+
+
+static func apply(sim: Sim, cmd: Command) -> void:
+	match cmd.type:
+		Command.Type.QUEUE:
+			SimEconomy.enqueue(sim, cmd.player, cmd.def_id)
+		Command.Type.CANCEL:
+			SimEconomy.cancel(sim, cmd.player, cmd.def_id)
+		Command.Type.PLACE:
+			SimEconomy.place(sim, cmd.player, cmd.def_id, cmd.cell)
+		_:
+			_unit_command(sim, cmd)
+
+
+static func _unit_command(sim: Sim, cmd: Command) -> void:
+	var units := _owned_units(sim, cmd)
+	if units.is_empty():
+		return
+	var spots := _formation(sim, cmd.cell, units.size())
+	for i in units.size():
+		var u := units[i]
+		match cmd.type:
+			Command.Type.MOVE, Command.Type.ATTACK_MOVE:
+				var order := Entity.Order.MOVE
+				if cmd.type == Command.Type.ATTACK_MOVE:
+					order = Entity.Order.ATTACK_MOVE
+				move(sim, u, spots[i], order)
+			Command.Type.ATTACK:
+				_attack(sim, u, cmd.target_id)
+			Command.Type.STOP:
+				stop(u)
+			Command.Type.DEPLOY:
+				_deploy(sim, u)
+			Command.Type.HARVEST:
+				if u.def.is_harvester:
+					u.order = Entity.Order.HARVEST
+					u.ore_cell = cmd.cell
+					u.harvest_state = Entity.HarvestState.TO_ORE
+					u.path = sim.pathing.find_path(u.center_cell(), cmd.cell)
+			Command.Type.SET_RALLY:
+				if u.is_building():
+					u.rally = cmd.cell
+
+
+static func move(sim: Sim, u: Entity, cell: Vector2i, order: Entity.Order) -> void:
+	u.order = order
+	u.target_id = -1
+	u.goal = cell
+	u.path = SimMovement.plan(sim, u, cell)
+
+
+static func stop(u: Entity) -> void:
+	u.order = Entity.Order.HARVEST if u.def.is_harvester else Entity.Order.IDLE
+	u.path.clear()
+	u.target_id = -1
+
+
+static func _attack(sim: Sim, u: Entity, target_id: int) -> void:
+	var target := sim.get_entity(target_id)
+	if target == null:
+		return
+	if u.def.is_engineer and target.is_building():
+		u.order = Entity.Order.CAPTURE
+	elif u.def.can_hit(target.def) and sim.are_enemies(u.owner, target.owner):
+		u.order = Entity.Order.ATTACK
+	else:
+		return
+	u.target_id = target_id
+	u.repath_in = 0
+
+
+static func _deploy(sim: Sim, u: Entity) -> void:
+	if u.def.deploys_to == "":
+		return
+	var def := Rules.get_def(u.def.deploys_to)
+	var top_left := (
+		u.center_cell() - Vector2i(Fx.div(def.footprint.x, 2), Fx.div(def.footprint.y, 2))
+	)
+	for y in def.footprint.y:
+		for x in def.footprint.x:
+			var c := top_left + Vector2i(x, y)
+			if not sim.pathing.is_walkable(c) or sim.map.ore_at(c) > 0:
+				sim.events.append({"type": "cant_deploy", "player": u.owner})
+				return
+	u.dead = true
+	sim.spawn_building(u.def.deploys_to, u.owner, top_left)
+
+
+static func _owned_units(sim: Sim, cmd: Command) -> Array[Entity]:
+	var out: Array[Entity] = []
+	for id in cmd.unit_ids:
+		var e := sim.get_entity(id)
+		var wants_building := cmd.type == Command.Type.SET_RALLY
+		if e != null and e.owner == cmd.player and e.is_building() == wants_building:
+			out.append(e)
+	return out
+
+
+## Distinct walkable target cells around `center`, one per unit.
+static func _formation(sim: Sim, center: Vector2i, count: int) -> Array[Vector2i]:
+	var taken := {}
+	var out: Array[Vector2i] = []
+	for i in count:
+		var c := sim.pathing.nearest_walkable(center, taken)
+		if c == Pathing.NO_CELL:
+			c = center
+		taken[c] = true
+		out.append(c)
+	return out

@@ -1,0 +1,234 @@
+## Every unit and building in the game, plus the damage table.
+## Balance lives here; GAME_BIBLE.md explains the intent behind the numbers.
+class_name Rules
+extends RefCounted
+
+const TICKS_PER_SECOND := 15
+const FACTIONS: Array[String] = ["accord", "bastion"]
+const FACTION_NAMES := {"accord": "Meridian Accord", "bastion": "Bastion Coalition"}
+const ORE_BUNDLE_VALUE := 35
+const HARVESTER_CAPACITY := 20
+const BUILD_RADIUS := 4
+
+## Percent damage by [warhead][armor]. Armor order: NONE, LIGHT, HEAVY, STRUCTURE, AIR.
+const DAMAGE_TABLE := {
+	EntityDef.Warhead.BULLET: [100, 50, 20, 15, 60],
+	EntityDef.Warhead.ARMOR_PIERCING: [35, 90, 100, 70, 0],
+	EntityDef.Warhead.HIGH_EXPLOSIVE: [90, 70, 35, 80, 100],
+	EntityDef.Warhead.MISSILE: [30, 90, 100, 60, 100],
+}
+
+static var _defs: Dictionary[String, EntityDef] = {}
+
+
+static func get_def(id: String) -> EntityDef:
+	if _defs.is_empty():
+		_build()
+	return _defs.get(id)
+
+
+static func all_ids() -> Array[String]:
+	if _defs.is_empty():
+		_build()
+	var out: Array[String] = []
+	out.assign(_defs.keys())
+	return out
+
+
+static func damage_percent(warhead: EntityDef.Warhead, armor: EntityDef.Armor) -> int:
+	var row: Array = DAMAGE_TABLE.get(warhead, [0, 0, 0, 0, 0])
+	return row[armor]
+
+
+## Defs a faction may build from a producer, in sidebar order.
+static func buildable_for(faction: String, producer: String) -> Array[EntityDef]:
+	var out: Array[EntityDef] = []
+	for id in all_ids():
+		var def := get_def(id)
+		if def.produced_by == producer and (def.faction == "" or def.faction == faction):
+			out.append(def)
+	return out
+
+
+static func queue_of(def: EntityDef) -> EntityDef.Category:
+	if def.category == EntityDef.Category.AIRCRAFT:
+		return EntityDef.Category.VEHICLE
+	return def.category
+
+
+static func _build() -> void:
+	_structures()
+	_infantry()
+	_vehicles()
+
+
+static func _add(id: String, display_name: String, description: String) -> EntityDef:
+	var def := EntityDef.new()
+	def.id = id
+	def.display_name = display_name
+	def.description = description
+	_defs[id] = def
+	return def
+
+
+static func _building(id: String, display_name: String, cost: int, seconds: int) -> EntityDef:
+	var def := _add(id, display_name, "")
+	def.kind = EntityDef.Kind.BUILDING
+	def.category = EntityDef.Category.STRUCTURE
+	def.armor = EntityDef.Armor.STRUCTURE
+	def.cost = cost
+	def.build_ticks = seconds * TICKS_PER_SECOND
+	def.produced_by = "construction_yard"
+	def.sight = 6
+	return def
+
+
+static func _structures() -> void:
+	var yard := _building("construction_yard", "Construction Yard", 0, 0)
+	yard.description = "Builds every other structure. Lose it and its MCVs and you lose."
+	yard.produced_by = ""
+	yard.max_hp = 1500
+	yard.power = 10
+	yard.footprint = Vector2i(3, 3)
+	var plant := _building("power_plant", "Power Plant", 300, 8)
+	plant.description = "Makes power. Low power slows production and shuts off radar."
+	plant.max_hp = 400
+	plant.power = 100
+	plant.footprint = Vector2i(2, 2)
+	plant.requires = ["construction_yard"]
+	var refinery := _building("refinery", "Refinery", 2000, 18)
+	refinery.description = "Harvesters unload ore here for credits. Comes with a harvester."
+	refinery.max_hp = 900
+	refinery.power = -40
+	refinery.footprint = Vector2i(3, 3)
+	refinery.requires = ["power_plant"]
+	refinery.free_unit = "harvester"
+	var barracks := _building("barracks", "Barracks", 400, 10)
+	barracks.description = "Trains infantry."
+	barracks.max_hp = 500
+	barracks.power = -20
+	barracks.footprint = Vector2i(2, 2)
+	barracks.requires = ["power_plant"]
+	var factory := _building("war_factory", "War Factory", 2000, 18)
+	factory.description = "Builds vehicles and drones."
+	factory.max_hp = 1000
+	factory.power = -30
+	factory.footprint = Vector2i(3, 3)
+	factory.requires = ["refinery"]
+	var radar := _building("radar", "Radar Station", 1000, 12)
+	radar.description = "Turns on the minimap while power is OK. Unlocks advanced units."
+	radar.max_hp = 600
+	radar.power = -40
+	radar.footprint = Vector2i(2, 2)
+	radar.requires = ["refinery"]
+	radar.gives_radar = true
+	radar.sight = 10
+	var turret := _building("guard_turret", "Guard Turret", 600, 8)
+	turret.description = "Automatic cannon that defends the base."
+	turret.max_hp = 500
+	turret.power = -20
+	turret.requires = ["barracks"]
+	turret.damage = 40
+	turret.warhead = EntityDef.Warhead.ARMOR_PIERCING
+	turret.weapon_range = 6000
+	turret.reload_ticks = 20
+	turret.sight = 7
+
+
+static func _unit(id: String, display_name: String, cost: int, seconds: int) -> EntityDef:
+	var def := _add(id, display_name, "")
+	def.cost = cost
+	def.build_ticks = seconds * TICKS_PER_SECOND
+	return def
+
+
+static func _infantry() -> void:
+	for def: EntityDef in [
+		_unit("rifleman", "Rifle Squad", 100, 4),
+		_unit("rocket_soldier", "Rocket Team", 300, 6),
+		_unit("engineer", "Engineer", 500, 7),
+	]:
+		def.category = EntityDef.Category.INFANTRY
+		def.produced_by = "barracks"
+		def.requires = ["barracks"]
+		def.speed = 55
+		def.radius = 180
+	var rifle := get_def("rifleman")
+	rifle.description = "Cheap and quick. Strong against infantry and drones."
+	rifle.max_hp = 50
+	_weapon(rifle, 12, EntityDef.Warhead.BULLET, 4500, 12)
+	rifle.hits_air = true
+	var rocket := get_def("rocket_soldier")
+	rocket.description = "Anti-tank and anti-air missiles. Weak against infantry."
+	rocket.max_hp = 45
+	_weapon(rocket, 55, EntityDef.Warhead.MISSILE, 5500, 30)
+	rocket.hits_air = true
+	var engineer := get_def("engineer")
+	engineer.description = "Captures enemy buildings or fully repairs your own."
+	engineer.max_hp = 25
+	engineer.is_engineer = true
+
+
+static func _vehicles() -> void:
+	var harvester := _unit("harvester", "Harvester", 1400, 12)
+	harvester.description = "Collects ore and brings it to a Refinery."
+	harvester.is_harvester = true
+	harvester.max_hp = 600
+	harvester.speed = 80
+	var mcv := _unit("mcv", "Mobile Construction Vehicle", 3000, 25)
+	mcv.description = "Deploys into a Construction Yard (D key)."
+	mcv.deploys_to = "construction_yard"
+	mcv.max_hp = 700
+	mcv.speed = 60
+	mcv.requires = ["war_factory", "radar"]
+	var sabre := _unit("sabre_tank", "Sabre MBT", 800, 10)
+	sabre.faction = "accord"
+	sabre.description = "Fast main battle tank with an accurate gun."
+	sabre.max_hp = 420
+	sabre.speed = 115
+	_weapon(sabre, 55, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20)
+	var bison := _unit("bison_tank", "Bison Heavy Tank", 950, 12)
+	bison.faction = "bastion"
+	bison.description = "Slow, tough tank with a big gun."
+	bison.max_hp = 650
+	bison.speed = 80
+	_weapon(bison, 85, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30)
+	var drone := _unit("kestrel_drone", "Kestrel Drone", 600, 8)
+	drone.faction = "accord"
+	drone.category = EntityDef.Category.AIRCRAFT
+	drone.description = "Fast flying scout drone. Only rifles, rockets and flak can hit it."
+	drone.armor = EntityDef.Armor.AIR
+	drone.max_hp = 140
+	drone.speed = 190
+	drone.sight = 8
+	drone.requires = ["war_factory", "radar"]
+	_weapon(drone, 22, EntityDef.Warhead.MISSILE, 4000, 18)
+	var flak := _unit("flak_track", "Flak Track", 650, 8)
+	flak.faction = "bastion"
+	flak.description = "Rapid-fire anti-air cannon. Also shreds infantry."
+	flak.armor = EntityDef.Armor.LIGHT
+	flak.max_hp = 320
+	flak.speed = 105
+	_weapon(flak, 16, EntityDef.Warhead.HIGH_EXPLOSIVE, 6500, 8)
+	flak.hits_air = true
+	for id: String in [
+		"harvester", "mcv", "sabre_tank", "bison_tank", "kestrel_drone", "flak_track"
+	]:
+		var def := get_def(id)
+		if def.category == EntityDef.Category.INFANTRY:
+			def.category = EntityDef.Category.VEHICLE
+		if def.armor == EntityDef.Armor.NONE:
+			def.armor = EntityDef.Armor.HEAVY
+		def.produced_by = "war_factory"
+		if def.requires.is_empty():
+			def.requires = ["war_factory"]
+		def.radius = 450
+
+
+static func _weapon(
+	def: EntityDef, damage: int, warhead: EntityDef.Warhead, weapon_range: int, reload: int
+) -> void:
+	def.damage = damage
+	def.warhead = warhead
+	def.weapon_range = weapon_range
+	def.reload_ticks = reload

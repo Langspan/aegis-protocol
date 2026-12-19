@@ -1,0 +1,25 @@
+vinish.dev Free 3D Models - license statement
+=============================================
+The vinish.dev GLB files do not ship with a separate license file. This file
+records the license terms as published by the author (retrieved 2026-12-19).
+
+Source: https://vinish.dev/free-3d-models/ (each category page, e.g.
+https://vinish.dev/free-3d-models/tanks)
+
+Published statement (quoted from the category pages):
+  "Made in code by vinish.dev, free under CC BY 4.0."
+  "Can I use them in a paid game or video? Yes. They are CC BY 4.0: free for
+   commercial use, just credit vinish.dev."
+  "Can I use these models in a commercial game? Yes. CC BY 4.0 allows
+   commercial use. Put the credit line in your credits or about screen."
+  "Can I change the models? Yes. You may edit, recolour or cut them up. Keep
+   the credit and mention that you changed them."
+
+Embedded in every GLB (asset.copyright / asset.extras), e.g.:
+  copyright:  "Light Recon Tank" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+  license:    CC BY 4.0
+  licenseUrl: https://creativecommons.org/licenses/by/4.0/
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Full legal code: CC-BY-4.0-legalcode.txt in this folder, or
+https://creativecommons.org/licenses/by/4.0/legalcode

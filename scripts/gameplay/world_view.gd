@@ -1,0 +1,145 @@
+## Shows the Sim in 3D: keeps one EntityView per entity and turns sim
+## events into effects. Read-only: it never changes the Sim.
+class_name WorldView
+extends Node3D
+
+const ORE_REFRESH_FRAMES := 20
+const PICK_PADDING := 0.4
+
+var game: Game
+var terrain := TerrainView.new()
+var effects := Effects.new()
+var _units := Node3D.new()
+var _views: Dictionary[int, EntityView] = {}
+var _selected: Dictionary[int, bool] = {}
+var _ghost: MeshInstance3D
+var _ghost_ok := ModelLibrary.flat(Color(0.3, 1.0, 0.4, 0.45))
+var _ghost_bad := ModelLibrary.flat(Color(1.0, 0.25, 0.2, 0.45))
+var _frame := 0
+
+
+func _ready() -> void:
+	terrain.name = "Terrain"
+	effects.name = "Effects"
+	_units.name = "Entities"
+	add_child(terrain)
+	add_child(_units)
+	add_child(effects)
+	_ghost = MeshInstance3D.new()
+	_ghost.mesh = BoxMesh.new()
+	_ghost.visible = false
+	add_child(_ghost)
+
+
+func bind(game_node: Game) -> void:
+	game = game_node
+	game.match_started.connect(_on_match_started)
+	game.sim_events.connect(_on_sim_events)
+
+
+func view_of(id: int) -> EntityView:
+	return _views.get(id)
+
+
+func set_selection(ids: Array[int]) -> void:
+	for id in _selected:
+		if _views.has(id):
+			_views[id].set_selected(false)
+	_selected.clear()
+	for id in ids:
+		_selected[id] = true
+		if _views.has(id):
+			_views[id].set_selected(true)
+
+
+func show_ghost(def: EntityDef, cell: Vector2i, valid: bool) -> void:
+	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
+	(_ghost.mesh as BoxMesh).size = Vector3(span.x, 0.6, span.y)
+	_ghost.position = Vector3(cell.x, 0, cell.y) * WorldSpace.CELL_SIZE
+	_ghost.position += Vector3(span.x / 2.0, 0.3, span.y / 2.0)
+	_ghost.material_override = _ghost_ok if valid else _ghost_bad
+	_ghost.visible = true
+
+
+func hide_ghost() -> void:
+	_ghost.visible = false
+
+
+## The entity under a ground point, or -1. Units win over buildings.
+func entity_at(point: Vector3) -> int:
+	var best := -1
+	var best_d := INF
+	var cell := WorldSpace.to_cell(point)
+	for e: Entity in game.sim.entities.values():
+		if e.dead:
+			continue
+		if e.is_building():
+			if best == -1 and Rect2i(e.cell, e.def.footprint).has_point(cell):
+				best = e.id
+			continue
+		var at := WorldSpace.lerp_world(e.prev_pos, e.pos, game.alpha)
+		var d := Vector2(at.x - point.x, at.z - point.z).length()
+		if d < EntityView.entity_radius(e.def) + PICK_PADDING and d < best_d:
+			best = e.id
+			best_d = d
+	return best
+
+
+func _on_match_started() -> void:
+	for view: EntityView in _views.values():
+		view.queue_free()
+	_views.clear()
+	_selected.clear()
+	terrain.build(game.sim.map)
+
+
+func _process(delta: float) -> void:
+	if game == null or not game.is_running():
+		return
+	var sim := game.sim
+	for id: int in _views.keys():
+		if sim.get_entity(id) == null:
+			_views[id].queue_free()
+			_views.erase(id)
+	for e: Entity in sim.entities.values():
+		if e.dead:
+			continue
+		var view: EntityView = _views.get(e.id)
+		if view == null:
+			view = _create_view(e)
+		view.update_from(e, game.alpha, delta)
+	_frame += 1
+	if _frame % ORE_REFRESH_FRAMES == 0:
+		terrain.refresh_ore()
+
+
+func _create_view(e: Entity) -> EntityView:
+	var view := EntityView.new()
+	view.setup(e)
+	view.position = WorldSpace.to_world(e.pos)
+	_units.add_child(view)
+	_views[e.id] = view
+	view.set_selected(_selected.has(e.id))
+	return view
+
+
+func _on_sim_events(events: Array[Dictionary]) -> void:
+	var local := game.local_player
+	for ev in events:
+		match ev["type"]:
+			"shot":
+				var target := game.sim.get_entity(int(ev["to"]))
+				var air := target != null and target.def.is_air()
+				effects.shot(
+					WorldSpace.to_world(ev["from_pos"]), WorldSpace.to_world(ev["to_pos"]), air
+				)
+			"destroyed":
+				var def := Rules.get_def(str(ev["def"]))
+				var at := WorldSpace.to_world(ev["pos"], ModelLibrary.flight_height(def))
+				effects.blast(at, def.is_building() or def.category == EntityDef.Category.VEHICLE)
+			"built":
+				if int(ev["player"]) == local:
+					effects.play_sound("place")
+			"ready":
+				if int(ev["player"]) == local:
+					effects.play_sound("complete")

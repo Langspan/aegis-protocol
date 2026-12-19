@@ -1,0 +1,187 @@
+## The whole match as plain data, advanced in fixed ticks. Deterministic:
+## the same seed and the same Commands always give the same game. Views read
+## it; players and AIs only change it through issue(Command).
+class_name Sim
+extends RefCounted
+
+const AI_THINK_INTERVAL := 15
+
+var tick: int = 0
+var map: MapData
+var tuning := SimTuning.new()
+var pathing := Pathing.new()
+var rng := RandomNumberGenerator.new()
+var players: Array[PlayerState] = []
+var entities: Dictionary[int, Entity] = {}
+var ais: Dictionary[int, AiController] = {}
+## Things that happened this tick, for the view (shots, deaths, ...).
+var events: Array[Dictionary] = []
+var winner: int = -1
+var _pending: Array[Command] = []
+var _next_id: int = 1
+
+
+func setup(map_seed: int, factions: Array[String], ai_flags: Array[bool]) -> void:
+	rng.seed = map_seed
+	map = MapData.generate(map_seed)
+	pathing.setup(map)
+	for i in factions.size():
+		var p := PlayerState.new()
+		p.id = i
+		p.team = i
+		p.faction = factions[i]
+		p.is_ai = ai_flags[i]
+		p.credits = tuning.starting_credits
+		p.start_cell = map.starts[i]
+		players.append(p)
+		if p.is_ai:
+			ais[i] = AiController.new(i)
+		spawn_unit("mcv", i, p.start_cell)
+		for n in tuning.starting_units:
+			spawn_unit("rifleman", i, p.start_cell + Vector2i(2 + n, 2))
+	SimEconomy.refresh_owned(self)
+
+
+func issue(cmd: Command) -> void:
+	cmd.tick = maxi(cmd.tick, tick)
+	_pending.append(cmd)
+
+
+func step() -> void:
+	events.clear()
+	for e: Entity in entities.values():
+		e.prev_pos = e.pos
+	_apply_commands()
+	if tick % AI_THINK_INTERVAL == 0:
+		for pid in ais:
+			if not players[pid].defeated:
+				for cmd in ais[pid].think(self):
+					issue(cmd)
+	SimEconomy.step(self)
+	SimHarvest.step(self)
+	SimCombat.step(self)
+	SimMovement.step(self)
+	_remove_dead()
+	SimEconomy.refresh_owned(self)
+	_check_victory()
+	tick += 1
+
+
+func get_entity(id: int) -> Entity:
+	var e: Entity = entities.get(id)
+	return null if e == null or e.dead else e
+
+
+func are_enemies(a: int, b: int) -> bool:
+	return players[a].team != players[b].team
+
+
+func buildings_of(player: int) -> Array[Entity]:
+	var out: Array[Entity] = []
+	for e: Entity in entities.values():
+		if e.owner == player and e.is_building() and not e.dead:
+			out.append(e)
+	return out
+
+
+func units_of(player: int) -> Array[Entity]:
+	var out: Array[Entity] = []
+	for e: Entity in entities.values():
+		if e.owner == player and not e.is_building() and not e.dead:
+			out.append(e)
+	return out
+
+
+func spawn_unit(def_id: String, owner: int, cell: Vector2i) -> Entity:
+	var e := _new_entity(def_id, owner)
+	var free := cell if e.def.is_air() else pathing.nearest_walkable(cell)
+	e.pos = Fx.cell_center(cell if free == Pathing.NO_CELL else free)
+	e.prev_pos = e.pos
+	e.facing = Vector2i(0, -1) if owner == 0 else Vector2i(0, 1)
+	if e.def.is_harvester:
+		e.order = Entity.Order.HARVEST
+	return e
+
+
+func spawn_building(def_id: String, owner: int, cell: Vector2i) -> Entity:
+	var e := _new_entity(def_id, owner)
+	e.cell = cell
+	e.pos = Vector2i(cell.x * Fx.ONE, cell.y * Fx.ONE) + e.def.footprint * Fx.div(Fx.ONE, 2)
+	e.prev_pos = e.pos
+	pathing.add_building(e)
+	SimMovement.push_out_of(self, e)
+	events.append({"type": "built", "id": e.id, "player": owner})
+	return e
+
+
+func damage(target: Entity, amount: int) -> void:
+	target.hp -= amount
+	if target.hp <= 0 and not target.dead:
+		target.dead = true
+		events.append(
+			{"type": "destroyed", "id": target.id, "pos": target.pos, "def": target.def.id}
+		)
+
+
+## A number that changes if anything in the match differs. Lockstep peers
+## compare these to detect desyncs.
+func state_hash() -> int:
+	var parts: Array = [tick, map.total_ore()]
+	for p in players:
+		parts.append_array([p.credits, p.defeated, p.front(0), p.progress.get(0, 0)])
+	for id: int in entities:
+		var e: Entity = entities[id]
+		parts.append_array([id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo])
+	return hash(parts)
+
+
+func _new_entity(def_id: String, owner: int) -> Entity:
+	var e := Entity.new()
+	e.id = _next_id
+	_next_id += 1
+	e.def = Rules.get_def(def_id)
+	assert(e.def != null, "unknown def " + def_id)
+	e.owner = owner
+	e.hp = e.def.max_hp
+	entities[e.id] = e
+	return e
+
+
+func _apply_commands() -> void:
+	var later: Array[Command] = []
+	for cmd in _pending:
+		if cmd.tick > tick:
+			later.append(cmd)
+		elif cmd.player >= 0 and cmd.player < players.size() and not players[cmd.player].defeated:
+			SimOrders.apply(self, cmd)
+	_pending = later
+
+
+func _remove_dead() -> void:
+	for id: int in entities.keys():
+		var e: Entity = entities[id]
+		if e.dead:
+			if e.is_building():
+				pathing.remove_building(e)
+			entities.erase(id)
+
+
+func _check_victory() -> void:
+	if winner >= 0:
+		return
+	for p in players:
+		if p.defeated:
+			continue
+		var has_mcv := false
+		for u in units_of(p.id):
+			has_mcv = has_mcv or u.def.deploys_to != ""
+		if p.owned.get("construction_yard", 0) == 0 and not has_mcv:
+			p.defeated = true
+			events.append({"type": "defeated", "player": p.id})
+	var alive_teams := {}
+	for p in players:
+		if not p.defeated:
+			alive_teams[p.team] = p.id
+	if alive_teams.size() == 1:
+		winner = alive_teams.values()[0]
+		events.append({"type": "victory", "player": winner})

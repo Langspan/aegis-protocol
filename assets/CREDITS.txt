@@ -1,0 +1,282 @@
+AEGIS PROTOCOL - THIRD-PARTY ASSET CREDITS
+==========================================
+Every third-party file under assets/ is listed below with its source, author,
+license, download date and the changes we made. Full license texts are in
+assets/licenses/. Download date for everything: 2026-12-19.
+
+------------------------------------------------------------------------------
+1. 3D MODELS - vinish.dev Free 3D Models  (CC BY 4.0 - attribution REQUIRED)
+------------------------------------------------------------------------------
+Author:      vinish.dev (Vinish Kapoor)
+License:     Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+Library:     https://vinish.dev/free-3d-models/
+Notes:       The license and credit line are also embedded in each GLB's
+             asset.copyright / asset.extras fields (left intact).
+Changes:     None to geometry, materials or metadata. Each GLB was downloaded
+             individually and renamed (file name only). Original file name =
+             last segment of the download URL.
+             Godot's importer extracts the textures embedded in each GLB into
+             files named <model>_<material>.jpg next to the GLB (plus .import
+             files). Those JPGs are part of the same vinish.dev models and are
+             covered by the same CC BY 4.0 credit.
+Required credit line (shown in-game credits screen):
+  3D models by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+
+Per-file credits:
+
+  assets/models/vehicles/communications_shelter_truck.glb
+    "Communications Shelter Truck" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-trucks-and-4x4s
+    Download URL: https://vinish-models.pages.dev/military-trucks-and-4x4s/communications-shelter-truck.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/military_dump_truck_6x6.glb
+    "Military Dump Truck 6x6" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-trucks-and-4x4s
+    Download URL: https://vinish-models.pages.dev/military-trucks-and-4x4s/military-dump-truck-6x6.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/light_recon_tank.glb
+    "Light Recon Tank" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/tanks
+    Download URL: https://vinish-models.pages.dev/tanks/light-recon-tank.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/modern_main_battle_tank.glb
+    "Modern Main Battle Tank" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/tanks
+    Download URL: https://vinish-models.pages.dev/tanks/modern-main-battle-tank.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/anti_aircraft_tank.glb
+    "Anti-Aircraft Tank" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/tanks
+    Download URL: https://vinish-models.pages.dev/tanks/anti-aircraft-tank.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/armored_scout_car.glb
+    "Armored Scout Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/armored-scout-car.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/infantry/infantry_soldier.glb
+    "Infantry Soldier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/soldiers
+    Download URL: https://vinish-models.pages.dev/soldiers/infantry-soldier.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/infantry/combat_engineer.glb
+    "Combat Engineer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/soldiers
+    Download URL: https://vinish-models.pages.dev/soldiers/combat-engineer.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/infantry/paratrooper.glb
+    "Paratrooper" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/soldiers
+    Download URL: https://vinish-models.pages.dev/soldiers/paratrooper.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/steel_frame_shed.glb
+    "Steel Frame Shed" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/factories-and-warehouses
+    Download URL: https://vinish-models.pages.dev/factories-and-warehouses/steel-frame-shed.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/hyperboloid_cooling_tower.glb
+    "Hyperboloid Cooling Tower" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/power-plants
+    Download URL: https://vinish-models.pages.dev/power-plants/hyperboloid-cooling-tower.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/tank_battery.glb
+    "Tank Battery" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/oil-and-gas
+    Download URL: https://vinish-models.pages.dev/oil-and-gas/tank-battery.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/prefab_barracks.glb
+    "Prefab Barracks" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/prefab-barracks.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/aircraft_shelter.glb
+    "Aircraft Shelter" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/aircraft-shelter.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/radar_mast.glb
+    "Radar Mast" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/radar-mast.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/crystal_cluster.glb
+    "Crystal Cluster" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/rocks
+    Download URL: https://vinish-models.pages.dev/rocks/crystal-cluster.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/low_poly_boulder.glb
+    "Low Poly Boulder" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/low-poly-nature
+    Download URL: https://vinish-models.pages.dev/low-poly-nature/low-poly-boulder.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/low_poly_oak_tree.glb
+    "Low Poly Oak Tree" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/low-poly-nature
+    Download URL: https://vinish-models.pages.dev/low-poly-nature/low-poly-oak-tree.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+------------------------------------------------------------------------------
+2. SOUNDS - Kenney (CC0 1.0, public domain dedication; credit optional)
+------------------------------------------------------------------------------
+Author:      Kenney (www.kenney.nl)
+License:     Creative Commons CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Pack license files: assets/licenses/kenney-*-LICENSE.txt (copied verbatim)
+Changes:     extracted single .ogg from the pack zip and renamed; audio untouched.
+
+
+  assets/sounds/shot_cannon.ogg
+    From pack "Sci-Fi Sounds" by Kenney, file Audio/explosionCrunch_000.ogg
+    Source page:  https://kenney.nl/assets/sci-fi-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
+  assets/sounds/explosion.ogg
+    From pack "Sci-Fi Sounds" by Kenney, file Audio/lowFrequency_explosion_000.ogg
+    Source page:  https://kenney.nl/assets/sci-fi-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
+  assets/sounds/building_place.ogg
+    From pack "Impact Sounds" by Kenney, file Audio/impactPlate_heavy_000.ogg
+    Source page:  https://kenney.nl/assets/impact-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
+  assets/sounds/ui_click.ogg
+    From pack "Interface Sounds" by Kenney, file Audio/click_001.ogg
+    Source page:  https://kenney.nl/assets/interface-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
+  assets/sounds/unit_ack.ogg
+    From pack "Interface Sounds" by Kenney, file Audio/bong_001.ogg
+    Source page:  https://kenney.nl/assets/interface-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
+  assets/sounds/construction_complete.ogg
+    From pack "Interface Sounds" by Kenney, file Audio/confirmation_002.ogg
+    Source page:  https://kenney.nl/assets/interface-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
+------------------------------------------------------------------------------
+3. TERRAIN TEXTURES - ambientCG (CC0 1.0; credit optional)
+------------------------------------------------------------------------------
+Author:      ambientCG (Lennart Demes), https://ambientcg.com
+License:     Creative Commons CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/  (site statement:
+             https://docs.ambientcg.com/license/)
+Changes:     took the 1K-JPG download, kept only the Color and NormalGL maps,
+             renamed, and re-encoded the JPEGs with ffmpeg (quality ~q3, 4:4:4)
+             to save space. Resolution unchanged (1024x1024).
+
+
+  assets/textures/terrain/grass_albedo.jpg  (Grass004_1K-JPG_Color.jpg)
+  assets/textures/terrain/grass_normal.jpg  (Grass004_1K-JPG_NormalGL.jpg, OpenGL convention)
+    "Grass 004" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Grass004
+    Download URL: https://ambientcg.com/get?file=Grass004_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 2 maps, renamed, JPEG re-encoded
+
+  assets/textures/terrain/dirt_albedo.jpg  (Ground054_1K-JPG_Color.jpg)
+  assets/textures/terrain/dirt_normal.jpg  (Ground054_1K-JPG_NormalGL.jpg, OpenGL convention)
+    "Ground 054" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Ground054
+    Download URL: https://ambientcg.com/get?file=Ground054_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 2 maps, renamed, JPEG re-encoded
+
+  assets/textures/terrain/concrete_albedo.jpg  (Concrete031_1K-JPG_Color.jpg)
+  assets/textures/terrain/concrete_normal.jpg  (Concrete031_1K-JPG_NormalGL.jpg, OpenGL convention)
+    "Concrete 031" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Concrete031
+    Download URL: https://ambientcg.com/get?file=Concrete031_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 2 maps, renamed, JPEG re-encoded
+
+  assets/textures/terrain/rock_albedo.jpg  (Rock030_1K-JPG_Color.jpg)
+  assets/textures/terrain/rock_normal.jpg  (Rock030_1K-JPG_NormalGL.jpg, OpenGL convention)
+    "Rock 030" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Rock030
+    Download URL: https://ambientcg.com/get?file=Rock030_1K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 2 maps, renamed, JPEG re-encoded
+
+------------------------------------------------------------------------------
+LICENSE FILES (assets/licenses/)
+------------------------------------------------------------------------------
+  CC-BY-4.0-legalcode.txt          full CC BY 4.0 legal code (creativecommons.org)
+  CC0-1.0-legalcode.txt            full CC0 1.0 legal code (creativecommons.org)
+  vinish-dev-LICENSE.txt           vinish.dev license statement (no license file ships with the GLBs)
+  ambientcg-LICENSE.txt            ambientCG license statement (no license file ships in the zips)
+  kenney-sci-fi-sounds-LICENSE.txt     copied from pack zip
+  kenney-impact-sounds-LICENSE.txt     copied from pack zip
+  kenney-interface-sounds-LICENSE.txt  copied from pack zip

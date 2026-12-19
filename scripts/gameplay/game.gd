@@ -1,0 +1,71 @@
+## Runs a local skirmish: owns the Sim and steps it at a fixed rate.
+## The only way in is issue(Command): swap this node for a network session
+## later and nothing else has to change.
+class_name Game
+extends Node
+
+signal match_started
+signal sim_events(events: Array[Dictionary])
+signal match_over(winner: int)
+
+const MAX_STEPS_PER_FRAME := 6
+const OTHER_FACTION := {"accord": "bastion", "bastion": "accord"}
+
+var sim: Sim
+var tuning := SimTuning.new()
+var local_player: int = 0
+var spectating := false
+var paused := false
+var speed := 1.0
+var alpha := 0.0
+var _accumulator := 0.0
+
+
+func start_match(map_seed: int, faction: String, spectate := false) -> void:
+	sim = Sim.new()
+	sim.tuning = tuning
+	spectating = spectate
+	var factions: Array[String] = [faction, OTHER_FACTION.get(faction, "bastion")]
+	sim.setup(map_seed, factions, [spectate, true])
+	_accumulator = 0.0
+	paused = false
+	match_started.emit()
+
+
+func is_running() -> bool:
+	return sim != null
+
+
+func local_state() -> PlayerState:
+	return sim.players[local_player]
+
+
+func issue(cmd: Command) -> void:
+	if sim == null or spectating:
+		return
+	cmd.player = local_player
+	sim.issue(cmd)
+
+
+func step_once() -> void:
+	sim.step()
+	if not sim.events.is_empty():
+		sim_events.emit(sim.events.duplicate())
+	for e in sim.events:
+		if e["type"] == "victory":
+			match_over.emit(int(e["player"]))
+
+
+func _process(delta: float) -> void:
+	if sim == null or paused:
+		return
+	var step := 1.0 / Rules.TICKS_PER_SECOND
+	_accumulator += delta * speed
+	var steps := 0
+	while _accumulator >= step and steps < MAX_STEPS_PER_FRAME:
+		step_once()
+		_accumulator -= step
+		steps += 1
+	if steps == MAX_STEPS_PER_FRAME:
+		_accumulator = 0.0
+	alpha = clampf(_accumulator / step, 0.0, 1.0)

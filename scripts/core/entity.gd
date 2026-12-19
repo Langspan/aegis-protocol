@@ -1,0 +1,50 @@
+## One unit or building in the simulation. Plain data; systems change it.
+class_name Entity
+extends RefCounted
+
+enum Order { IDLE, MOVE, ATTACK, ATTACK_MOVE, HARVEST, CAPTURE, DEPLOY }
+enum HarvestState { SEEK, TO_ORE, MINING, TO_REFINERY, UNLOADING }
+
+var id: int = 0
+var def: EntityDef
+var owner: int = 0
+var hp: int = 0
+var pos := Vector2i.ZERO
+var prev_pos := Vector2i.ZERO
+var facing := Vector2i(0, 1)
+var order: Order = Order.IDLE
+var goal := Vector2i.ZERO
+var path: Array[Vector2i] = []
+var target_id: int = -1
+var cooldown: int = 0
+var repath_in: int = 0
+var harvest_state: HarvestState = HarvestState.SEEK
+var cargo: int = 0
+var ore_cell := Vector2i(-1, -1)
+var work_ticks: int = 0
+## Top-left cell for buildings.
+var cell := Vector2i.ZERO
+var rally := Vector2i(-1, -1)
+var dead: bool = false
+## True while firing this tick, so the unit holds still.
+var engaged: bool = false
+
+
+func is_building() -> bool:
+	return def.is_building()
+
+
+func center_cell() -> Vector2i:
+	return Fx.to_cell(pos)
+
+
+func hp_percent() -> int:
+	return Fx.div(hp * 100, maxi(def.max_hp, 1))
+
+
+func footprint_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in def.footprint.y:
+		for x in def.footprint.x:
+			out.append(cell + Vector2i(x, y))
+	return out

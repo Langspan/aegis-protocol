@@ -1,0 +1,258 @@
+## Mouse and keyboard RTS controls for the local player. Turns clicks into
+## Commands; never touches the Sim directly.
+## Left: select / drag box / place. Right: move, attack, harvest, rally.
+## A: attack-move. S: stop. D: deploy. Ctrl+1-9: save group, 1-9: recall.
+class_name PlayerInput
+extends Control
+
+signal selection_changed(ids: Array[int])
+signal notice(text: String)
+
+const DRAG_MIN := 6.0
+const BAR_WIDTH := 34.0
+
+var game: Game
+var world: WorldView
+var rts_camera: RtsCamera
+var selected: Array[int] = []
+var placing: String = ""
+var attack_move_armed := false
+var _groups: Dictionary[int, Array] = {}
+var _drag_from := Vector2.ZERO
+var _dragging := false
+var _mouse := Vector2.ZERO
+
+
+func setup(game_node: Game, world_view: WorldView, cam: RtsCamera) -> void:
+	game = game_node
+	world = world_view
+	rts_camera = cam
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+func begin_placement(def_id: String) -> void:
+	placing = def_id
+	attack_move_armed = false
+
+
+func select(ids: Array[int]) -> void:
+	selected = ids.duplicate()
+	world.set_selection(selected)
+	selection_changed.emit(selected)
+
+
+func _process(_delta: float) -> void:
+	if game == null or not game.is_running():
+		return
+	var alive: Array[int] = []
+	for id in selected:
+		if game.sim.get_entity(id) != null:
+			alive.append(id)
+	if alive.size() != selected.size():
+		select(alive)
+	if placing != "" and game.local_state().ready_structure != placing:
+		placing = ""
+	_update_ghost()
+	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if game == null or not game.is_running():
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_mouse = motion.position
+	var button := event as InputEventMouseButton
+	if button == null:
+		return
+	_mouse = button.position
+	if button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			_left_pressed()
+		elif _dragging:
+			_left_released(button.shift_pressed)
+	elif button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+		_right_pressed()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or game == null or not game.is_running():
+		return
+	match key.keycode:
+		KEY_A:
+			attack_move_armed = not _own_units().is_empty()
+		KEY_S:
+			_issue_units(Command.Type.STOP, Vector2i.ZERO)
+		KEY_D:
+			_issue_units(Command.Type.DEPLOY, Vector2i.ZERO)
+		KEY_ESCAPE:
+			placing = ""
+			attack_move_armed = false
+		KEY_H, KEY_SPACE:
+			rts_camera.focus(WorldSpace.cell_center(game.local_state().start_cell))
+		_:
+			_group_key(key)
+
+
+func _group_key(key: InputEventKey) -> void:
+	var digit := key.keycode - KEY_0
+	if digit < 1 or digit > 9:
+		return
+	if key.ctrl_pressed or key.meta_pressed:
+		_groups[digit] = _own_units()
+		notice.emit("Group %d saved" % digit)
+	elif _groups.has(digit):
+		var ids: Array[int] = []
+		ids.assign(_groups[digit])
+		select(ids)
+
+
+func _left_pressed() -> void:
+	if placing != "":
+		var cell := _placement_cell()
+		var cmd := Command.make(Command.Type.PLACE, 0, [], cell)
+		cmd.def_id = placing
+		game.issue(cmd)
+		placing = ""
+		return
+	if attack_move_armed:
+		attack_move_armed = false
+		_issue_units(Command.Type.ATTACK_MOVE, _mouse_cell())
+		return
+	_dragging = true
+	_drag_from = _mouse
+
+
+func _left_released(additive: bool) -> void:
+	_dragging = false
+	var ids: Array[int] = selected.duplicate() if additive else []
+	if _drag_from.distance_to(_mouse) > DRAG_MIN:
+		var box := Rect2(_drag_from, _mouse - _drag_from).abs()
+		for e: Entity in game.sim.entities.values():
+			if e.owner == game.local_player and not e.is_building() and not e.dead:
+				if box.has_point(_screen_pos(e)) and not ids.has(e.id):
+					ids.append(e.id)
+	else:
+		var id := world.entity_at(rts_camera.ground_point(_mouse))
+		if id >= 0 and ids.has(id):
+			ids.erase(id)
+		elif id >= 0:
+			var e := game.sim.get_entity(id)
+			if e.owner != game.local_player or not additive:
+				ids.clear()
+			ids.append(id)
+	select(ids)
+
+
+func _right_pressed() -> void:
+	if placing != "" or attack_move_armed:
+		placing = ""
+		attack_move_armed = false
+		return
+	var cell := _mouse_cell()
+	var target_id := world.entity_at(rts_camera.ground_point(_mouse))
+	var target := game.sim.get_entity(target_id) if target_id >= 0 else null
+	var units := _own_units()
+	if units.is_empty():
+		var building := _single_own_building()
+		if building != null:
+			game.issue(Command.make(Command.Type.SET_RALLY, 0, [building.id], cell))
+			notice.emit("Rally point set")
+		return
+	if target != null and _wants_attack(units, target):
+		var cmd := Command.make(Command.Type.ATTACK, 0, units)
+		cmd.target_id = target.id
+		game.issue(cmd)
+	elif game.sim.map.ore_at(cell) > 0 and _all_harvesters(units):
+		game.issue(Command.make(Command.Type.HARVEST, 0, units, cell))
+	else:
+		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))
+	world.effects.play_sound("ack")
+
+
+func _wants_attack(units: Array[int], target: Entity) -> bool:
+	var enemy := game.sim.are_enemies(game.local_player, target.owner)
+	for id in units:
+		var u := game.sim.get_entity(id)
+		if u.def.is_engineer and target.is_building():
+			return true
+		if enemy and u.def.can_hit(target.def):
+			return true
+	return false
+
+
+func _all_harvesters(units: Array[int]) -> bool:
+	for id in units:
+		if not game.sim.get_entity(id).def.is_harvester:
+			return false
+	return true
+
+
+func _own_units() -> Array[int]:
+	var out: Array[int] = []
+	for id in selected:
+		var e := game.sim.get_entity(id)
+		if e != null and e.owner == game.local_player and not e.is_building():
+			out.append(id)
+	return out
+
+
+func _single_own_building() -> Entity:
+	if selected.size() != 1:
+		return null
+	var e := game.sim.get_entity(selected[0])
+	return e if e != null and e.is_building() and e.owner == game.local_player else null
+
+
+func _issue_units(type: Command.Type, cell: Vector2i) -> void:
+	var units := _own_units()
+	if not units.is_empty():
+		game.issue(Command.make(type, 0, units, cell))
+
+
+func _mouse_cell() -> Vector2i:
+	return WorldSpace.to_cell(rts_camera.ground_point(_mouse))
+
+
+func _placement_cell() -> Vector2i:
+	var def := Rules.get_def(placing)
+	var half := Vector2(def.footprint) * WorldSpace.CELL_SIZE / 2.0
+	var p := rts_camera.ground_point(_mouse) - Vector3(half.x, 0, half.y)
+	return WorldSpace.to_cell(p + Vector3.ONE * WorldSpace.CELL_SIZE / 2.0)
+
+
+func _update_ghost() -> void:
+	if placing == "":
+		world.hide_ghost()
+		return
+	var cell := _placement_cell()
+	var def := Rules.get_def(placing)
+	var ok := game.sim.pathing.can_place(def, cell, game.sim.buildings_of(game.local_player))
+	world.show_ghost(def, cell, ok)
+
+
+func _screen_pos(e: Entity) -> Vector2:
+	var at := WorldSpace.lerp_world(e.prev_pos, e.pos, game.alpha)
+	at.y = ModelLibrary.flight_height(e.def)
+	return rts_camera.camera.unproject_position(at)
+
+
+func _draw() -> void:
+	if game == null or not game.is_running():
+		return
+	for e: Entity in game.sim.entities.values():
+		if e.dead or (not selected.has(e.id) and e.hp >= e.def.max_hp):
+			continue
+		var top := _screen_pos(e) - Vector2(BAR_WIDTH / 2.0, 28.0)
+		var frac := float(e.hp) / e.def.max_hp
+		draw_rect(Rect2(top, Vector2(BAR_WIDTH, 5)), Color(0, 0, 0, 0.6))
+		var color := Color.GREEN if frac > 0.5 else (Color.YELLOW if frac > 0.25 else Color.RED)
+		draw_rect(Rect2(top, Vector2(BAR_WIDTH * frac, 5)), color)
+	if _dragging and _drag_from.distance_to(_mouse) > DRAG_MIN:
+		var box := Rect2(_drag_from, _mouse - _drag_from).abs()
+		draw_rect(box, Color(0.4, 1.0, 0.4, 0.12))
+		draw_rect(box, Color(0.4, 1.0, 0.4), false, 1.5)
+	if attack_move_armed:
+		draw_string(get_theme_default_font(), _mouse + Vector2(14, 0), "ATTACK-MOVE")

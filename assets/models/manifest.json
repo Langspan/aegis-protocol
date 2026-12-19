@@ -1,0 +1,208 @@
+{
+  "mcv": {
+    "path": "res://assets/models/vehicles/communications_shelter_truck.glb",
+    "size_m": [
+      2.85,
+      7.028,
+      6.104
+    ],
+    "forward": "+z",
+    "notes": "6x6-ish truck with shelter box; tall folded antenna mast makes Y extent ~7 m. Real-world metres. Bounds min [-1.4, 0.0, -2.812] max [1.45, 7.028, 3.292]; 10137 tris; 761 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "harvester": {
+    "path": "res://assets/models/vehicles/military_dump_truck_6x6.glb",
+    "size_m": [
+      3.0,
+      4.498,
+      7.894
+    ],
+    "forward": "+z",
+    "notes": "Dump truck used as ore harvester. Real-world metres. Bounds min [-1.5, 0.0, -3.602] max [1.5, 4.498, 4.292]; 12952 tris; 954 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "tank_light": {
+    "path": "res://assets/models/vehicles/light_recon_tank.glb",
+    "size_m": [
+      2.8,
+      4.037,
+      5.586
+    ],
+    "forward": "+z",
+    "notes": "Single mesh node (turret not separate). Antenna raises Y to ~4 m; hull ~2 m. Bounds min [-1.4, 0.0, -2.566] max [1.4, 4.037, 3.02]; 23246 tris; 1671 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "tank_heavy": {
+    "path": "res://assets/models/vehicles/modern_main_battle_tank.glb",
+    "size_m": [
+      3.9,
+      5.167,
+      11.052
+    ],
+    "forward": "+z",
+    "notes": "Single mesh node (turret not separate). Gun barrel extends to +z 7.2; ~36k tris, heaviest asset. Bounds min [-1.95, 0.0, -3.832] max [1.95, 5.167, 7.22]; 36505 tris; 2538 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "aa_vehicle": {
+    "path": "res://assets/models/vehicles/anti_aircraft_tank.glb",
+    "size_m": [
+      3.5,
+      3.777,
+      6.83
+    ],
+    "forward": "+z",
+    "notes": "Tracked AA with twin autocannons + radar dish. Single mesh node. Bounds min [-1.76, 0.0, -3.403] max [1.74, 3.777, 3.428]; 33772 tris; 2353 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "recon": {
+    "path": "res://assets/models/vehicles/armored_scout_car.glb",
+    "size_m": [
+      2.55,
+      3.799,
+      5.552
+    ],
+    "forward": "+z",
+    "notes": "4x4 scout car with MG turret; antenna raises Y to 3.8 m. Bounds min [-1.275, 0.0, -2.85] max [1.275, 3.799, 2.702]; 7640 tris; 564 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "rifleman": {
+    "path": "res://assets/models/infantry/infantry_soldier.glb",
+    "size_m": [
+      1.344,
+      1.834,
+      0.449
+    ],
+    "forward": "+z",
+    "notes": "Rigged; animations Idle, Walk, Run. No weapon in hands. 1.83 m tall. Bounds min [-0.662, 0.0, -0.269] max [0.681, 1.834, 0.18]; 17460 tris; 1486 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y. Size is bind pose with arms out."
+  },
+  "engineer": {
+    "path": "res://assets/models/infantry/combat_engineer.glb",
+    "size_m": [
+      1.215,
+      1.723,
+      0.313
+    ],
+    "forward": "+z",
+    "notes": "Rigged; animations Idle, Walk, Run. Bounds min [-0.598, 0.0, -0.146] max [0.617, 1.723, 0.166]; 16808 tris; 1425 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y. Size is bind pose with arms out."
+  },
+  "rocket_soldier": {
+    "path": "res://assets/models/infantry/paratrooper.glb",
+    "size_m": [
+      1.359,
+      1.855,
+      0.548
+    ],
+    "forward": "+z",
+    "notes": "Rigged; animations Idle, Walk, Run. Stand-in (no launcher in model). Bounds min [-0.67, 0.0, -0.314] max [0.689, 1.855, 0.234]; 17740 tris; 1521 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y. Size is bind pose with arms out."
+  },
+  "construction_yard": {
+    "path": "res://assets/models/structures/steel_frame_shed.glb",
+    "size_m": [
+      36.0,
+      7.808,
+      24.0
+    ],
+    "forward": "unknown",
+    "notes": "Open-sided yellow steel portal frame shed. Real-world metres (36 x 24 m): scale to footprint. Bounds min [-18.0, -0.0, -11.0] max [18.0, 7.808, 13.0]; 9550 tris; 472 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "power_plant": {
+    "path": "res://assets/models/structures/hyperboloid_cooling_tower.glb",
+    "size_m": [
+      124.0,
+      130.2,
+      124.0
+    ],
+    "forward": "unknown",
+    "notes": "REAL-WORLD SCALE 124 x 130 x 124 m: must be scaled down heavily (~0.08) to fit a footprint. Rotationally symmetric. Bounds min [-62.0, -0.0, -62.0] max [62.0, 130.2, 62.0]; 9792 tris; 408 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "refinery": {
+    "path": "res://assets/models/structures/tank_battery.glb",
+    "size_m": [
+      24.0,
+      7.719,
+      12.0
+    ],
+    "forward": "unknown",
+    "notes": "Four storage tanks in a berm with walkway. 24 x 12 m. Bounds min [-12.0, 0.0, -6.0] max [12.0, 7.719, 6.0]; 9315 tris; 337 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "barracks": {
+    "path": "res://assets/models/structures/prefab_barracks.glb",
+    "size_m": [
+      13.25,
+      4.33,
+      6.72
+    ],
+    "forward": "unknown",
+    "notes": "Long prefab hut; door at +x end. 13.25 x 6.7 m. Bounds min [-6.25, 0.0, -3.36] max [7.0, 4.33, 3.36]; 3912 tris; 245 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "war_factory": {
+    "path": "res://assets/models/structures/aircraft_shelter.glb",
+    "size_m": [
+      18.0,
+      7.67,
+      27.0
+    ],
+    "forward": "+z",
+    "notes": "Arched concrete hangar with doors and apron; apron/door side is +z (z max 17). 18 x 27 m. Bounds min [-9.0, 0.0, -10.0] max [9.0, 7.67, 17.0]; 2627 tris; 137 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+  },
+  "radar": {
+    "path": "res://assets/models/structures/radar_mast.glb",
+    "size_m": [
+      6.547,
+      14.582,
+      3.2
+    ],
+    "forward": "unknown",
+    "notes": "Lattice mast ~14.6 m with antenna and equipment hut. Antenna is part of a single mesh (no separate node to spin). Bounds min [-2.077, 0.0, -1.6] max [4.47, 14.582, 1.6]; 4208 tris; 177 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "ore": {
+    "path": "res://assets/models/props/crystal_cluster.glb",
+    "size_m": [
+      2.337,
+      0.944,
+      2.353
+    ],
+    "forward": "unknown",
+    "notes": "Crystal cluster on rock, ~2.3 m wide. Bounds min [-1.075, 0.0, -1.2] max [1.261, 0.944, 1.154]; 4352 tris; 265 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "rock": {
+    "path": "res://assets/models/props/low_poly_boulder.glb",
+    "size_m": [
+      2.114,
+      1.039,
+      1.669
+    ],
+    "forward": "unknown",
+    "notes": "160 tris, untextured flat colours; cheap to instance. Bounds min [-1.057, 0.0, -0.835] max [1.057, 1.039, 0.835]; 160 tris; 12 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "tree": {
+    "path": "res://assets/models/props/low_poly_oak_tree.glb",
+    "size_m": [
+      5.158,
+      6.094,
+      4.584
+    ],
+    "forward": "unknown",
+    "notes": "698 tris, untextured flat colours; cheap to instance. Bounds min [-2.579, 0.0, -2.292] max [2.579, 6.094, 2.292]; 698 tris; 50 KB. glTF Y-up; origin at ground (min y=0)."
+  },
+  "sounds": {
+    "shot": "res://assets/sounds/shot_cannon.ogg",
+    "explosion": "res://assets/sounds/explosion.ogg",
+    "place": "res://assets/sounds/building_place.ogg",
+    "click": "res://assets/sounds/ui_click.ogg",
+    "ack": "res://assets/sounds/unit_ack.ogg",
+    "complete": "res://assets/sounds/construction_complete.ogg"
+  },
+  "textures": {
+    "grass": {
+      "albedo": "res://assets/textures/terrain/grass_albedo.jpg",
+      "normal": "res://assets/textures/terrain/grass_normal.jpg"
+    },
+    "dirt": {
+      "albedo": "res://assets/textures/terrain/dirt_albedo.jpg",
+      "normal": "res://assets/textures/terrain/dirt_normal.jpg"
+    },
+    "concrete": {
+      "albedo": "res://assets/textures/terrain/concrete_albedo.jpg",
+      "normal": "res://assets/textures/terrain/concrete_normal.jpg"
+    },
+    "rock": {
+      "albedo": "res://assets/textures/terrain/rock_albedo.jpg",
+      "normal": "res://assets/textures/terrain/rock_normal.jpg"
+    }
+  }
+}
