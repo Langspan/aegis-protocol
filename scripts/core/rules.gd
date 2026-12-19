@@ -255,6 +255,14 @@ static func _vehicles() -> void:
 	scout.sight = 9
 	_weapon(scout, 14, EntityDef.Warhead.BULLET, 4500, 8)
 	_names(scout, "JLTV", "Tigr-M")
+	var ifv := _unit("ifv", "IFV", 600, 8)
+	ifv.description = "Fast autocannon vehicle. Good vs infantry and light armor; loses to tanks."
+	ifv.armor = EntityDef.Armor.LIGHT
+	ifv.max_hp = 300
+	ifv.speed = 135
+	ifv.sight = 6
+	_weapon(ifv, 18, EntityDef.Warhead.HIGH_EXPLOSIVE, 5000, 10)
+	_names(ifv, "M2 Bradley", "BMP-3")
 	var abrams := _unit("abrams", "M1A2 Abrams", 800, 10)
 	abrams.faction = "usa"
 	abrams.description = "US main battle tank: fast, with an accurate 120 mm gun."
@@ -288,7 +296,31 @@ static func _vehicles() -> void:
 	flak.speed = 105
 	_weapon(flak, 16, EntityDef.Warhead.HIGH_EXPLOSIVE, 6500, 8)
 	flak.hits_air = true
-	for id: String in ["tanker", "mcv", "scout_car", "abrams", "t90m", "reaper", "pantsir"]:
+	var mshorad := _unit("mshorad", "M-SHORAD Stryker", 650, 8)
+	mshorad.faction = "usa"
+	mshorad.description = "US mobile air defense: autocannon and Stingers. Hits jets and drones."
+	mshorad.armor = EntityDef.Armor.LIGHT
+	mshorad.max_hp = 290
+	mshorad.speed = 120
+	mshorad.sight = 7
+	_weapon(mshorad, 16, EntityDef.Warhead.HIGH_EXPLOSIVE, 7000, 8)
+	mshorad.hits_air = true
+	var himars := _unit("rocket_artillery", "M142 HIMARS", 1200, 14)
+	himars.description = "Long-range precision rockets. Huge range and splash; minimum range."
+	_arty(himars, "usa", 240, 105, 4000, 1600)
+	_weapon(himars, 130, EntityDef.Warhead.HIGH_EXPLOSIVE, 16000, 75)
+	var msta := _unit("howitzer", "2S19 Msta-S", 1150, 14)
+	msta.description = "Self-propelled howitzer. Long-range heavy shells with wide splash."
+	_arty(msta, "russia", 340, 75, 4000, 2000)
+	_weapon(msta, 140, EntityDef.Warhead.HIGH_EXPLOSIVE, 15000, 80)
+	var tos1 := _unit("tos1", "TOS-1A Solntsepyok", 1350, 15)
+	tos1.description = "Thermobaric rockets. Shorter range, huge blast vs infantry and bases."
+	_arty(tos1, "russia", 440, 70, 3000, 3000)
+	tos1.armor = EntityDef.Armor.HEAVY
+	_weapon(tos1, 175, EntityDef.Warhead.HIGH_EXPLOSIVE, 8000, 90)
+	var ids := ["tanker", "mcv", "scout_car", "ifv", "abrams", "t90m", "reaper"]
+	ids.append_array(["mshorad", "pantsir", "rocket_artillery", "howitzer", "tos1"])
+	for id: String in ids:
 		var def := get_def(id)
 		if def.category == EntityDef.Category.INFANTRY:
 			def.category = EntityDef.Category.VEHICLE
@@ -343,3 +375,14 @@ static func _weapon(
 	def.warhead = warhead
 	def.weapon_range = weapon_range
 	def.reload_ticks = reload
+
+
+static func _arty(def: EntityDef, side: String, hp: int, spd: int, min_r: int, blast: int) -> void:
+	def.faction = side
+	def.armor = EntityDef.Armor.LIGHT
+	def.max_hp = hp
+	def.speed = spd
+	def.sight = 7
+	def.min_range = min_r
+	def.splash = blast
+	def.requires = ["war_factory", "radar"]

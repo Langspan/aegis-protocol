@@ -146,16 +146,45 @@ func _enemy_has_air(sim: Sim) -> bool:
 
 func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 	var options: Array[String] = []
+	var artillery: Array[String] = []
+	var has_radar: bool = int(p.owned.get("radar", 0)) > 0
+	var arty_count := _count_artillery(sim, p)
 	for def in Rules.buildable_for(p.faction, "war_factory"):
-		if def.has_weapon() and p.meets_requirements(def):
+		if not def.has_weapon() or not p.meets_requirements(def):
+			continue
+		if def.min_range > 0:
+			if has_radar and arty_count < 2:
+				artillery.append(def.id)
+		else:
 			options.append(def.id)
 	if options.is_empty():
 		return "tanker"
 	options.sort()
+	artillery.sort()
+	var aa := "mshorad" if p.faction == "usa" else "pantsir"
+	if _enemy_has_air(sim) and options.has(aa) and sim.rng.randi_range(0, 3) == 0:
+		return aa
+	if not artillery.is_empty() and sim.rng.randi_range(0, 4) == 0:
+		return artillery[sim.rng.randi_range(0, artillery.size() - 1)]
 	var main_tank := "abrams" if p.faction == "usa" else "t90m"
-	if sim.rng.randi_range(0, 2) > 0 and options.has(main_tank):
-		return main_tank
-	return options[sim.rng.randi_range(0, options.size() - 1)]
+	var roll := sim.rng.randi_range(0, 4)
+	var choice := options[sim.rng.randi_range(0, options.size() - 1)]
+	if roll < 3 and options.has(main_tank):
+		choice = main_tank
+	elif roll == 3 and options.has("ifv"):
+		choice = "ifv"
+	return choice
+
+
+func _count_artillery(sim: Sim, p: PlayerState) -> int:
+	var count := 0
+	for u in sim.units_of(player_id):
+		if u.def.min_range > 0:
+			count += 1
+	for id: String in p.queue(EntityDef.Category.VEHICLE):
+		if Rules.get_def(id).min_range > 0:
+			count += 1
+	return count
 
 
 func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:

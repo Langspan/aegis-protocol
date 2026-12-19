@@ -27,6 +27,8 @@ static func _fight(sim: Sim, e: Entity) -> void:
 		if e.order == Entity.Order.ATTACK_MOVE and e.path.is_empty() and e.center_cell() != e.goal:
 			e.path = SimMovement.plan(sim, e, e.goal)
 		return
+	if _too_close(e, target):
+		return
 	var reach := _reach(e, target)
 	if Fx.dist_sq(e.pos, target.pos) <= reach * reach:
 		e.engaged = true
@@ -53,7 +55,11 @@ static func _current_target(sim: Sim, e: Entity) -> Entity:
 	if e.is_building():
 		scan = e.def.weapon_range
 	var current := sim.get_entity(e.target_id)
-	if current != null and Fx.dist(e.pos, current.pos) <= scan + _half_size(current):
+	if (
+		current != null
+		and Fx.dist(e.pos, current.pos) <= scan + _half_size(current)
+		and not _too_close(e, current)
+	):
 		return current
 	e.target_id = -1
 	if (sim.tick + e.id) % SCAN_EVERY != 0:
@@ -64,7 +70,7 @@ static func _current_target(sim: Sim, e: Entity) -> Entity:
 		if other.dead or not sim.are_enemies(e.owner, other.owner) or not e.def.can_hit(other.def):
 			continue
 		var d := Fx.dist(e.pos, other.pos) - _half_size(other)
-		if d > scan or (other.def.stealth and d > _reach(e, other)):
+		if d > scan or (other.def.stealth and d > _reach(e, other)) or _too_close(e, other):
 			continue
 		var score := d + (BUILDING_PENALTY if other.is_building() else 0)
 		if best == null or score < best_score:
@@ -91,10 +97,26 @@ static func _fire(sim: Sim, e: Entity, target: Entity) -> void:
 				"from_pos": e.pos,
 				"to_pos": target.pos,
 				"warhead": e.def.warhead,
+				"arc": e.def.min_range > 0,
+				"splash": e.def.splash,
 			}
 		)
 	)
-	sim.damage(target, amount)
+	if e.def.splash > 0:
+		_apply_splash(sim, e, target.pos)
+	else:
+		sim.damage(target, amount)
+
+
+static func _apply_splash(sim: Sim, e: Entity, at: Vector2i) -> void:
+	for other: Entity in sim.entities.values():
+		if other.dead or not sim.are_enemies(e.owner, other.owner) or not e.def.can_hit(other.def):
+			continue
+		var reach := e.def.splash + _half_size(other)
+		if Fx.dist_sq(other.pos, at) <= reach * reach:
+			var pct := Rules.damage_percent(e.def.warhead, other.def.armor)
+			var dmg := maxi(Fx.div(e.def.damage * pct * sim.tuning.damage_percent, 10000), 1)
+			sim.damage(other, dmg)
 
 
 static func _engineer(sim: Sim, e: Entity) -> void:
@@ -124,6 +146,13 @@ static func _reach(e: Entity, target: Entity) -> int:
 	if target.def.stealth:
 		weapon = Fx.div(weapon, 2)
 	return weapon + _half_size(target)
+
+
+static func _too_close(e: Entity, target: Entity) -> bool:
+	if e.def.min_range <= 0:
+		return false
+	var limit := e.def.min_range + _half_size(target)
+	return Fx.dist_sq(e.pos, target.pos) < limit * limit
 
 
 static func half_size(e: Entity) -> int:

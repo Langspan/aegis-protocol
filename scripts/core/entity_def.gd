@@ -26,6 +26,8 @@ var speed: int = 0
 var sight: int = 5
 ## In milli-cells.
 var weapon_range: int = 0
+## Minimum firing range in milli-cells (0 means no minimum).
+var min_range: int = 0
 var damage: int = 0
 var warhead: Warhead = Warhead.NONE
 var reload_ticks: int = 15

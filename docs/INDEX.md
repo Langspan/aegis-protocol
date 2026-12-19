@@ -51,7 +51,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Repair and sell | ⬜ | Repair buildings for credits over time; sell for half back | ⬜ |
 | Tech Center (tier 3 gate) | ⬜ | Unlocks faction specials, artillery, SAM sites | ⬜ |
 | Helicopters | ⬜ | Hover, free movement, land at a Helipad to rearm | ⬜ |
-| Artillery | ⬜ | Long range, minimum range, slow shells, needs a spotter for full range | ⬜ |
+| Artillery | ✅ | Long range, minimum range, splash damage, slow arcing shells (needs radar) | `test_artillery_hits_long_range_and_respects_min_range` |
 | Infantry transport | ⬜ | IFVs and transport helicopters carry a squad | ⬜ |
 | Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
 | Neutral oil derricks | ⬜ | Capture with an engineer for steady income | ⬜ |
@@ -106,14 +106,14 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
 | `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank` |
-| `ifv` | M2 Bradley | BMP-3 | 2 | Carries a squad, autocannon + ATGM | ⬜ | `ifv` | ✅ | ⬜ |
+| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle (transport later) | ✅ | `ifv` | ✅ | `test_ifv_beats_infantry_and_loses_to_tank` |
 | `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_light` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
-| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ⬜ | `aa_vehicle_us` | 🟡 8x8 gun vehicle | ⬜ |
+| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ✅ | `aa_vehicle_us` | 🟡 8x8 gun vehicle | `test_mshorad_shoots_su34` |
 | `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range` |
-| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ⬜ | `rocket_artillery` | ✅ | ⬜ |
-| `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ⬜ | `howitzer_sp` | ✅ | ⬜ |
-| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ⬜ | `thermobaric_launcher` | 🟡 rocket truck | ⬜ |
+| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ✅ | `rocket_artillery` | ✅ | `test_artillery_hits_long_range_and_respects_min_range` |
+| `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ✅ | `howitzer_sp` | ✅ | `test_howitzer_bombards_at_long_range_with_splash` |
+| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ✅ | `thermobaric_launcher` | 🟡 rocket truck | `test_tos1_flattens_infantry_with_huge_splash` |
 | `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ⬜ | `ew_truck` | ⬜ | ⬜ |
 
 ### Aircraft

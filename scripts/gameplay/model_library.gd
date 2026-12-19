@@ -14,6 +14,11 @@ const ROLE_BY_DEF := {
 	"reaper": "attack_drone",
 	"scout_car": "recon",
 	"aa_soldier": "rocket_soldier",
+	"ifv": "ifv",
+	"mshorad": "aa_vehicle_us",
+	"rocket_artillery": "rocket_artillery",
+	"howitzer": "howitzer_sp",
+	"tos1": "thermobaric_launcher",
 	"wall": "wall_barrier",
 	"sam_site": "sam_launcher",
 	"point_defense": "aa_gun",
@@ -30,6 +35,11 @@ const VEHICLE_LENGTH := {
 	"su34": 3.8,
 	"reaper": 1.6,
 	"scout_car": 1.8,
+	"ifv": 2.1,
+	"mshorad": 2.3,
+	"rocket_artillery": 2.3,
+	"howitzer": 2.7,
+	"tos1": 2.3,
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [
