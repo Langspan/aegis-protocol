@@ -69,6 +69,7 @@ static func _build() -> void:
 	_infantry()
 	_vehicles()
 	_aircraft()
+	RulesSpecials.register(_defs)
 
 
 static func _add(id: String, display_name: String, description: String) -> EntityDef:
@@ -182,7 +183,7 @@ static func _defenses() -> void:
 	sam.max_hp = 650
 	sam.power = -40
 	sam.footprint = Vector2i(2, 2)
-	sam.requires = ["radar"]
+	sam.requires = ["tech_center"]
 	sam.sight = 14
 	sam.hits_air = true
 	sam.hits_ground = false

@@ -178,6 +178,10 @@ func _wants_attack(units: Array[int], target: Entity) -> bool:
 		var u := game.sim.get_entity(id)
 		if u.def.is_engineer and target.is_building():
 			return true
+		if enemy and u.def.is_demolition and target.is_building():
+			return true
+		if enemy and u.def.is_infiltrator and SimCombat.can_infiltrate(target):
+			return true
 		if enemy and u.def.can_hit(target.def):
 			return true
 	return false

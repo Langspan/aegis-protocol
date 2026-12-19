@@ -17,6 +17,8 @@ static func step(sim: Sim) -> void:
 			continue
 		for category in QUEUES:
 			_advance(sim, p, category)
+		if p.blackout_ticks > 0:
+			p.blackout_ticks -= 1
 	if sim.tuning.oil_seeps == 1 and sim.tick > 0 and sim.tick % OIL_SEEP_TICKS == 0:
 		sim.map.seep_oil()
 

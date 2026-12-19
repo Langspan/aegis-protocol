@@ -36,6 +36,8 @@ var ammo: int = 0
 ## The airfield a jet lands at, and which parking spot (dock) it uses there.
 var home_id: int = -1
 var dock: int = 0
+## Remaining ticks until a planted demolition charge destroys this building.
+var demolition_ticks: int = 0
 
 
 func is_building() -> bool:

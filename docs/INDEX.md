@@ -95,9 +95,9 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `rocket_soldier` | ✅ | `test_armor_matters` |
 | `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `sniper` + `aa_launcher_prop` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks` |
 | `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `engineer` | ✅ | `test_engineer_captures_enemy_building` |
-| `sniper` | Sniper Team | Sniper Team | 2 | Long-range anti-infantry, hidden while still | ⬜ | `sniper` + `sniper_rifle_prop` | ✅ | ⬜ |
-| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ⬜ | `special_forces` | ✅ | ⬜ |
-| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ⬜ | `special_forces` | ✅ | ⬜ |
+| `sniper` | Sniper Team (M2010) | Sniper Team (SV-98) | 2 | Long-range anti-infantry marksmen | ✅ | `sniper` + `sniper_rifle_prop` | ✅ | `test_sniper_kills_rifle_squad_before_it_can_get_in_range` |
+| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ✅ | `special_forces` | ✅ | `test_delta_destroys_enemy_war_factory_with_demolition_charge` |
+| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ✅ | `special_forces` | ✅ | `test_spetsnaz_steals_half_of_enemy_credits_from_refinery`, `test_spetsnaz_blackouts_enemy_power_for_sixty_seconds` |
 
 ### Vehicles
 

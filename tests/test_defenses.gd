@@ -83,7 +83,7 @@ func test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks() -> void:
 	var def := Rules.get_def("sam_site")
 	check_eq(def.name_for("usa"), "Patriot Battery", "US SAM name")
 	check_eq(def.name_for("russia"), "S-400 Triumf", "Russian SAM name")
-	check(def.requires.has("radar"), "SAM requires radar")
+	check(def.requires.has("tech_center"), "SAM requires tech_center")
 	var mid := _find_open_center(sim, 4)
 	sim.spawn_building("sam_site", 0, mid)
 	var jet := sim.spawn_unit("su34", 1, mid + Vector2i(0, 11))
@@ -127,7 +127,18 @@ func test_defense_models_and_ai_reactive_defenses() -> void:
 	_clear_units(sim)
 	sim.players[0].credits = 20000
 	var ai := AiController.new(0)
-	for id: String in ["power_plant", "power_plant", "barracks", "refinery", "radar", "airfield"]:
+	var buildings: Array[String] = [
+		"power_plant",
+		"power_plant",
+		"power_plant",
+		"barracks",
+		"refinery",
+		"war_factory",
+		"radar",
+		"airfield",
+		"tech_center",
+	]
+	for id: String in buildings:
 		sim.spawn_building(id, 0, ai.find_spot(sim, Rules.get_def(id)))
 		SimEconomy.refresh_owned(sim)
 	var drone := sim.spawn_unit("reaper", 1, Vector2i(32, 32))

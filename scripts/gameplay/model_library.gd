@@ -22,6 +22,10 @@ const ROLE_BY_DEF := {
 	"wall": "wall_barrier",
 	"sam_site": "sam_launcher",
 	"point_defense": "aa_gun",
+	"tech_center": "tech_center",
+	"sniper": "sniper",
+	"delta": "special_forces",
+	"spetsnaz": "special_forces",
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
@@ -105,9 +109,12 @@ static func build(def: EntityDef) -> Node3D:
 	elif def.is_air():
 		root.add_child(_aircraft(def))
 	elif def.category == EntityDef.Category.INFANTRY:
-		var count := 1 if def.is_engineer else SQUAD_OFFSETS.size()
+		var solo := def.is_engineer or def.is_demolition or def.is_infiltrator
+		var count := 1 if solo else (2 if def.id == "sniper" else SQUAD_OFFSETS.size())
 		for i in count:
 			var soldier := _imported(def.id, "y", INFANTRY_HEIGHT)
+			if def.id == "sniper":
+				_attach_prop(soldier, "sniper_rifle_prop")
 			soldier.position = SQUAD_OFFSETS[i] if count > 1 else Vector3.ZERO
 			root.add_child(soldier)
 	elif def.is_building():
@@ -139,6 +146,27 @@ static func _imported(def_id: String, axis: String, target: float) -> Node3D:
 	if str(entry.get("forward", "")) == "+z":
 		model.rotation.y = PI
 	return model
+
+
+static func _attach_prop(soldier: Node3D, prop_role: String) -> void:
+	var entry: Dictionary = manifest().get(prop_role, {})
+	var path := str(entry.get("path", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	if not _scenes.has(path):
+		_scenes[path] = load(path)
+	var prop: Node3D = _scenes[path].instantiate()
+	var skels := soldier.find_children("*", "Skeleton3D", true, false)
+	if not skels.is_empty():
+		var skel := skels[0] as Skeleton3D
+		if skel.find_bone("Wrist.R") >= 0:
+			var att := BoneAttachment3D.new()
+			att.bone_name = "Wrist.R"
+			att.add_child(prop)
+			skel.add_child(att)
+			return
+	prop.position = Vector3(0.15, 1.1, 0.25)
+	soldier.add_child(prop)
 
 
 static func _box(size: Vector3, color: Color) -> MeshInstance3D:

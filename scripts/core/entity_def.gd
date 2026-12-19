@@ -40,6 +40,10 @@ var requires: Array[String] = []
 var produced_by: String = ""
 var is_harvester: bool = false
 var is_engineer: bool = false
+## Plants a timed demolition charge on an enemy building (destroys it after a short fuse).
+var is_demolition: bool = false
+## Infiltrates an enemy power plant (blackout) or refinery (credit theft).
+var is_infiltrator: bool = false
 var deploys_to: String = ""
 var gives_radar: bool = false
 var free_unit: String = ""

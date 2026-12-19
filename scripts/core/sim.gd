@@ -129,10 +129,14 @@ func damage(target: Entity, amount: int) -> void:
 func state_hash() -> int:
 	var parts: Array = [tick, map.total_oil()]
 	for p in players:
-		parts.append_array([p.credits, p.defeated, p.front(0), p.progress.get(0, 0)])
+		parts.append_array(
+			[p.credits, p.defeated, p.front(0), p.progress.get(0, 0), p.blackout_ticks]
+		)
 	for id: int in entities:
 		var e: Entity = entities[id]
-		parts.append_array([id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo, e.ammo])
+		parts.append_array(
+			[id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo, e.ammo, e.demolition_ticks]
+		)
 	return hash(parts)
 
 

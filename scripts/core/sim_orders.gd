@@ -76,9 +76,14 @@ static func _attack(sim: Sim, u: Entity, target_id: int) -> void:
 	var target := sim.get_entity(target_id)
 	if target == null:
 		return
+	var enemy := sim.are_enemies(u.owner, target.owner)
 	if u.def.is_engineer and target.is_building():
 		u.order = Entity.Order.CAPTURE
-	elif u.def.can_hit(target.def) and sim.are_enemies(u.owner, target.owner):
+	elif enemy and u.def.is_demolition and target.is_building():
+		u.order = Entity.Order.CAPTURE
+	elif enemy and u.def.is_infiltrator and SimCombat.can_infiltrate(target):
+		u.order = Entity.Order.CAPTURE
+	elif enemy and u.def.can_hit(target.def):
 		u.order = Entity.Order.ATTACK
 	else:
 		return

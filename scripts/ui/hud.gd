@@ -76,6 +76,21 @@ func _on_events(events: Array[Dictionary]) -> void:
 					say("Unit ready.")
 			"captured":
 				say("Building captured!" if mine else "One of our buildings was captured!")
+			"c4_planted":
+				say(
+					"Demolition charge planted!" if mine else "Warning: C4 planted on our building!"
+				)
+			"infiltrated":
+				if str(ev.get("kind", "")) == "power":
+					say("Enemy power grid sabotaged!" if mine else "Spetsnaz sabotaged our power!")
+				else:
+					var stolen := int(ev.get("amount", 0))
+					var msg := (
+						"Stolen $%d from enemy Refinery!" % stolen
+						if mine
+						else "Spetsnaz stole $%d from our Refinery!" % stolen
+					)
+					say(msg)
 			"cant_place":
 				if mine:
 					say("Can't build there: build next to your base, on open ground.")

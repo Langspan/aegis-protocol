@@ -15,6 +15,7 @@ const BUILD_ORDER: Array[String] = [
 	"guard_turret",
 	"power_plant",
 	"refinery",
+	"tech_center",
 	"guard_turret",
 	"power_plant",
 	"war_factory",
@@ -41,6 +42,7 @@ func think(sim: Sim) -> Array[Command]:
 	_train_units(sim, p, cmds)
 	_command_army(sim, p, cmds)
 	_command_jets(sim, cmds)
+	AiSpecials.command(sim, player_id, _strike_target(sim), cmds)
 	return cmds
 
 
@@ -116,10 +118,7 @@ func _enemy_has_armor(sim: Sim) -> bool:
 func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	var reserve := 600 if p.owned.get("war_factory", 0) == 0 else 0
 	if p.queue(EntityDef.Category.INFANTRY).size() < 2 and p.credits > reserve + 100:
-		var roll := sim.rng.randi_range(0, 2)
-		var infantry := "rocket_soldier" if roll == 0 else "rifleman"
-		if roll == 1 and _enemy_has_air(sim):
-			infantry = "aa_soldier"
+		var infantry := AiSpecials.pick_infantry(sim, p, player_id, _enemy_has_air(sim))
 		if p.meets_requirements(Rules.get_def(infantry)):
 			cmds.append(_queue(infantry))
 	_train_jet(sim, p, cmds)
@@ -191,6 +190,8 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	var army: Array[int] = []
 	var idle: Array[int] = []
 	for u in sim.units_of(player_id):
+		if u.def.is_demolition or u.def.is_infiltrator:
+			continue
 		if u.def.has_weapon() and not u.def.is_jet():
 			army.append(u.id)
 			if u.order == Entity.Order.IDLE:

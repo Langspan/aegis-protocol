@@ -6,9 +6,20 @@ const REPATH_TICKS := 15
 const SCAN_EVERY := 5
 const BUILDING_PENALTY := 2500
 const ENGINEER_REACH := 900
+const DEMOLITION_FUSE_TICKS := 45
+const BLACKOUT_TICKS := 60 * Rules.TICKS_PER_SECOND
+
+
+static func can_infiltrate(target: Entity) -> bool:
+	return target.is_building() and (target.def.id == "power_plant" or target.def.id == "refinery")
 
 
 static func step(sim: Sim) -> void:
+	for e: Entity in sim.entities.values():
+		if not e.dead and e.demolition_ticks > 0:
+			e.demolition_ticks -= 1
+			if e.demolition_ticks == 0:
+				sim.damage(e, e.hp)
 	for e: Entity in sim.entities.values():
 		if e.dead:
 			continue
@@ -16,7 +27,7 @@ static func step(sim: Sim) -> void:
 		if e.cooldown > 0:
 			e.cooldown -= 1
 		if e.order == Entity.Order.CAPTURE:
-			_engineer(sim, e)
+			_specialist(sim, e)
 		elif e.def.has_weapon() and not e.def.is_jet():
 			_fight(sim, e)
 
@@ -119,7 +130,7 @@ static func _apply_splash(sim: Sim, e: Entity, at: Vector2i) -> void:
 			sim.damage(other, dmg)
 
 
-static func _engineer(sim: Sim, e: Entity) -> void:
+static func _specialist(sim: Sim, e: Entity) -> void:
 	var b := sim.get_entity(e.target_id)
 	if b == null:
 		e.order = Entity.Order.IDLE
@@ -130,6 +141,15 @@ static func _engineer(sim: Sim, e: Entity) -> void:
 			e.path = SimMovement.plan(sim, e, b.center_cell())
 			e.repath_in = REPATH_TICKS
 		return
+	if e.def.is_demolition:
+		_demolish(sim, e, b)
+	elif e.def.is_infiltrator:
+		_infiltrate(sim, e, b)
+	else:
+		_engineer(sim, e, b)
+
+
+static func _engineer(sim: Sim, e: Entity, b: Entity) -> void:
 	if b.owner == e.owner:
 		b.hp = b.def.max_hp
 		sim.events.append({"type": "repaired", "id": b.id, "player": e.owner})
@@ -137,6 +157,55 @@ static func _engineer(sim: Sim, e: Entity) -> void:
 		sim.events.append({"type": "captured", "id": b.id, "player": e.owner, "from": b.owner})
 		b.owner = e.owner
 		b.rally = Pathing.NO_CELL
+	e.dead = true
+
+
+static func _demolish(sim: Sim, e: Entity, b: Entity) -> void:
+	if sim.are_enemies(e.owner, b.owner) and b.demolition_ticks == 0:
+		b.demolition_ticks = DEMOLITION_FUSE_TICKS
+		var ev := {
+			"type": "c4_planted",
+			"id": b.id,
+			"player": e.owner,
+			"from": b.owner,
+			"pos": b.pos,
+		}
+		sim.events.append(ev)
+	e.order = Entity.Order.IDLE
+	e.target_id = -1
+	e.path.clear()
+
+
+static func _infiltrate(sim: Sim, e: Entity, b: Entity) -> void:
+	if not sim.are_enemies(e.owner, b.owner) or not can_infiltrate(b):
+		e.order = Entity.Order.IDLE
+		e.target_id = -1
+		e.path.clear()
+		return
+	var victim := sim.players[b.owner]
+	if b.def.id == "power_plant":
+		victim.blackout_ticks = BLACKOUT_TICKS
+		var ev := {
+			"type": "infiltrated",
+			"kind": "power",
+			"id": b.id,
+			"player": e.owner,
+			"from": b.owner,
+		}
+		sim.events.append(ev)
+	elif b.def.id == "refinery":
+		var stolen := Fx.div(victim.credits, 2)
+		victim.credits -= stolen
+		sim.players[e.owner].credits += stolen
+		var ev := {
+			"type": "infiltrated",
+			"kind": "credits",
+			"id": b.id,
+			"player": e.owner,
+			"from": b.owner,
+			"amount": stolen,
+		}
+		sim.events.append(ev)
 	e.dead = true
 
 

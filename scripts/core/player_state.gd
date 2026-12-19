@@ -23,10 +23,12 @@ var paid: Dictionary[int, int] = {}
 var ready_structure: String = ""
 ## Building counts by def id, refreshed every tick.
 var owned: Dictionary[String, int] = {}
+## Remaining ticks of forced low power after Spetsnaz sabotage.
+var blackout_ticks: int = 0
 
 
 func low_power() -> bool:
-	return power_used > power_made
+	return blackout_ticks > 0 or power_used > power_made
 
 
 func has_radar() -> bool:
