@@ -1,0 +1,30 @@
+# Campaign: the world war layer (decided 2026-12-19)
+
+Decided with the user after the Systemic War comp (`docs/COMP_SYSTEMIC_WAR.md`):
+
+- **Structure: the campaign wraps skirmish.** A turn-based strategic world map. Moving an
+  army into an enemy-held place starts a real-time Aegis battle (base building, oil, the
+  full roster) on a map of that place. The battle result changes the world map. Skirmish
+  mode stays exactly as it is.
+- **Whole world**, several theaters (Middle East, Eastern Europe, East Asia, ...).
+- **Many nations**, each with its own real roster. 150+ unique units in total.
+
+## The strategic layer
+
+| System | What it means here | Feeds the battle |
+|---|---|---|
+| World map | Real cities, oil fields, ports, airbases and borders as nodes, joined by real **roads and rail** | Each node has a battle map (real-place maps; seeded until hand-made) |
+| Logistics | Armies move along roads and rail; rail is fast and carries more; supply flows from depots along the network and can be cut | Starting credits, reinforcements, units allowed in |
+| Economy | Each nation: GDP, oil income, industry (what it can build domestically), imports that can be cut by sanctions/blockade, war debt | Unit availability and cost |
+| Production | Factories turn money into units over turns; some units need imports or allies | Which units you bring |
+| Diplomacy | Relations, alliances, sanctions, an escalation ladder from pressure to open war; nuclear powers end the game if pushed too far | Who fights whom, allied reinforcements |
+| Armies | Real formations (brigades/divisions) made of the roster units, with experience | The force you start the battle with |
+
+## Order of work (each step playable, each with tests)
+
+1. Prototypes in `prototypes/campaign/` (3 variants of map + logistics feel), pick the fun one.
+2. Campaign sim in `scripts/campaign/` (deterministic integer data like the battle sim, its
+   own Commands, save/load), world map view, battle hand-off and result hand-back.
+3. Nations and roster scale-up toward 150+ units (data-driven roster, national variants).
+4. Economy, production, then diplomacy.
+5. Real-place battle maps for key nodes.

@@ -182,3 +182,18 @@ with radar dish, a real Stinger/Igla launcher, missile silo. Build these in code
 (simple shapes, like the pumpjack) or hand-check OpenGameArt's "Stealth bomber"
 (node 81193), which the asset agent could not open.
 Look at every model at once: `godot --path . -s res://tools/model_sheet.gd -- <out.png>`.
+
+## 6. Campaign layer (see `docs/CAMPAIGN.md`)
+
+| Mechanic | Status | How it works | Test |
+|---|---|---|---|
+| Campaign prototypes | 🔨 | 3 variants of world map + logistics in `prototypes/campaign/` | ⬜ |
+| Campaign sim | ⬜ | Deterministic turn-based world state, Commands, save/load | ⬜ |
+| World map view | ⬜ | Globe/world map with nations, cities, roads, rail, armies | ⬜ |
+| Battle hand-off | ⬜ | Attacking a node starts an Aegis battle; the result updates the map | ⬜ |
+| Road and rail logistics | ⬜ | Movement and supply along the network; cutting lines starves armies | ⬜ |
+| National economy | ⬜ | GDP, oil income, industry, imports, sanctions | ⬜ |
+| Production | ⬜ | Factories build units over turns | ⬜ |
+| Diplomacy | ⬜ | Relations, alliances, sanctions, escalation ladder | ⬜ |
+| Nations | ⬜ | Many nations with real rosters (150+ units total) | ⬜ |
+

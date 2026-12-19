@@ -126,6 +126,11 @@ directions, and Russia's Geran-2 (its version of Iran's Shahed) keeps drone
 swarms in the game. **Iran comes third** as an asymmetric missiles, drones and
 irregular-forces faction. (Done: the code factions are now `usa` and `russia`.)
 
+**Campaign (decided 2026-12-19):** a turn-based world map of real places, nations, roads and
+rail, economy and diplomacy wraps the real-time battles: moving into an enemy-held place starts
+an Aegis battle there. Whole world, many nations, 150+ units. Skirmish stays as it is.
+Design: `docs/CAMPAIGN.md`.
+
 **Economy (decided 2026-12-19):** oil fields with pumpjacks and fuel tanker
 trucks, not crystals. Tankers pump crude at a well and haul it to a refinery.
 
