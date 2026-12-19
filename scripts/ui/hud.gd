@@ -7,8 +7,8 @@ signal play_again
 const MESSAGE_SECONDS := 4.0
 const MAX_MESSAGES := 6
 const HELP := (
-	"Left: select / drag box   Right: move, attack, harvest   A: attack-move   S: stop\n"
-	+ "D: deploy MCV   Ctrl+1-9: group   1-9: recall   Space: home   Arrows/edge: scroll   F1: debug"
+	"Left: select / drag box   Right: move, attack, board   A: attack-move   S: stop\n"
+	+ "D: deploy/unload   R: repair   X: sell   Ctrl+1-9: group   Space: home   F1: debug"
 )
 
 var game: Game
@@ -97,6 +97,12 @@ func _on_events(events: Array[Dictionary]) -> void:
 			"cant_deploy":
 				if mine:
 					say("Can't deploy here: find open, flat ground.")
+			"cant_unload":
+				if mine:
+					say("Can't unload here: move over open ground.")
+			"sold":
+				if mine:
+					say("Building sold for $%d." % int(ev.get("refund", 0)))
 			"not_ready":
 				if mine:
 					say("That aircraft is still rearming.")

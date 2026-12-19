@@ -50,6 +50,14 @@ static func _unit_command(sim: Sim, cmd: Command) -> void:
 			Command.Type.SET_RALLY:
 				if u.is_building():
 					u.rally = cmd.cell
+			Command.Type.BOARD:
+				_board(sim, u, cmd.target_id)
+			Command.Type.UNLOAD:
+				SimSupport.unload(sim, u)
+			Command.Type.SELL:
+				SimSupport.sell(sim, cmd.player, u)
+			Command.Type.REPAIR:
+				SimSupport.toggle_repair(u)
 
 
 ## Jets only take strike orders; anything else (move, stop) sends them home.
@@ -64,17 +72,25 @@ static func _jet_command(sim: Sim, u: Entity, cmd: Command) -> void:
 
 ## Helicopters hover freely when armed, and return to their helipad when empty.
 static func _heli_command(sim: Sim, u: Entity, cmd: Command, spot: Vector2i) -> void:
+	if cmd.type == Command.Type.DEPLOY or cmd.type == Command.Type.UNLOAD:
+		if u.def.carry_capacity > 0:
+			SimSupport.unload(sim, u)
+		return
 	if cmd.type == Command.Type.STOP:
 		if u.air_state == Entity.AirState.OUTBOUND:
 			stop(u)
-		elif u.air_state == Entity.AirState.RETURNING and u.ammo > 0:
+		elif u.air_state == Entity.AirState.RETURNING and (u.def.max_ammo == 0 or u.ammo > 0):
 			u.air_state = Entity.AirState.OUTBOUND
 			stop(u)
 		return
-	if cmd.type == Command.Type.MOVE and SimHeli.is_home_cell(sim, u, cmd.cell):
+	if (
+		u.def.max_ammo > 0
+		and cmd.type == Command.Type.MOVE
+		and SimHeli.is_home_cell(sim, u, cmd.cell)
+	):
 		SimHeli.recall(u)
 		return
-	if u.ammo <= 0:
+	if u.def.max_ammo > 0 and u.ammo <= 0:
 		sim.events.append({"type": "not_ready", "player": u.owner})
 		SimHeli.recall(u)
 		return
@@ -123,7 +139,19 @@ static func _attack(sim: Sim, u: Entity, target_id: int) -> void:
 	u.repath_in = 0
 
 
+static func _board(sim: Sim, u: Entity, target_id: int) -> void:
+	var carrier := sim.get_entity(target_id)
+	if not SimSupport.can_board(u, carrier):
+		return
+	u.order = Entity.Order.BOARD
+	u.target_id = target_id
+	u.repath_in = 0
+
+
 static func _deploy(sim: Sim, u: Entity) -> void:
+	if u.def.carry_capacity > 0:
+		SimSupport.unload(sim, u)
+		return
 	if u.def.deploys_to == "":
 		return
 	var def := Rules.get_def(u.def.deploys_to)
@@ -133,7 +161,11 @@ static func _deploy(sim: Sim, u: Entity) -> void:
 	for y in def.footprint.y:
 		for x in def.footprint.x:
 			var c := top_left + Vector2i(x, y)
-			if not sim.pathing.is_walkable(c) or sim.map.oil_at(c) > 0:
+			if (
+				not sim.pathing.is_walkable(c)
+				or sim.pathing.building_at.has(c)
+				or sim.map.oil_at(c) > 0
+			):
 				sim.events.append({"type": "cant_deploy", "player": u.owner})
 				return
 	u.dead = true
@@ -144,7 +176,11 @@ static func _owned_units(sim: Sim, cmd: Command) -> Array[Entity]:
 	var out: Array[Entity] = []
 	for id in cmd.unit_ids:
 		var e := sim.get_entity(id)
-		var wants_building := cmd.type == Command.Type.SET_RALLY
+		var wants_building := (
+			cmd.type == Command.Type.SET_RALLY
+			or cmd.type == Command.Type.SELL
+			or cmd.type == Command.Type.REPAIR
+		)
 		if e != null and e.owner == cmd.player and e.is_building() == wants_building:
 			out.append(e)
 	return out

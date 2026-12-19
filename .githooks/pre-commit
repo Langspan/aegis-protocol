@@ -10,7 +10,11 @@ root="$(git rev-parse --show-toplevel)"
 if command -v langspan >/dev/null 2>&1; then
   out="$(mktemp)"
   trap 'rm -f "$out"' EXIT
-  langspan check --mine --root "$root" -- tools/check.sh 2>&1 | tee "$out"
+  session=()
+  # WHY: with several sessions active LangSpan can't guess which one is committing;
+  # `LANGSPAN_SESSION=<id> langspan commit --mine --session <id> ...` names it.
+  if [ -n "${LANGSPAN_SESSION:-}" ]; then session=(--session "$LANGSPAN_SESSION"); fi
+  langspan check --mine "${session[@]}" --root "$root" -- tools/check.sh 2>&1 | tee "$out"
   code=${PIPESTATUS[0]}
   # WHY: langspan reports "no session / several sessions" as a JSON error line with exit 0.
   if ! grep -q '"level":"error"' "$out"; then

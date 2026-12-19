@@ -31,6 +31,8 @@ static func step(sim: Sim) -> void:
 
 
 static func push_out_of(sim: Sim, building: Entity) -> void:
+	if building.def.is_repair_depot:
+		return
 	var cells := {}
 	for c in building.footprint_cells():
 		cells[c] = true
