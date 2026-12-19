@@ -26,6 +26,7 @@ needs buildings from the tier before it, and every step costs oil money.
 
 | Mechanic | Status | How it works | Test |
 |---|---|---|---|
+| Faction names for shared units | ✅ | Same unit, each side's real name (Stinger / Igla) | `test_shared_units_use_each_sides_name` |
 | Deterministic sim (lockstep-ready) | ✅ | Integer sim, 15 ticks/s, orders only through Commands | `test_same_seed_and_commands_give_the_same_game` |
 | Mirrored fair maps | ✅ | Seeded, point-symmetric, every well and base reachable | `test_map_is_mirrored_and_reachable` |
 | MCV deploy | ✅ | MCV unpacks into the Construction Yard | `test_mcv_deploys_into_construction_yard` |
@@ -34,8 +35,8 @@ needs buildings from the tier before it, and every step costs oil money.
 | Tech tree prerequisites | ✅ | Each def lists the buildings it needs | `test_cannot_build_without_prerequisites_or_far_away` |
 | Build radius | ✅ | New buildings must touch your base | `test_cannot_build_without_prerequisites_or_far_away` |
 | Production queues | ✅ | One queue per category, pay as it builds, cancel refunds | `test_build_power_and_refinery_then_harvest_for_credits` |
-| Power | ✅ | Low power halves production and turns off radar | ⬜ needs a test |
-| Rally points | ✅ | New units drive to the building's rally point | ⬜ needs a test |
+| Power | ✅ | Low power halves production and turns off radar | `test_low_power_halves_production` |
+| Rally points | ✅ | New units drive to the building's rally point | `test_rally_point_sends_new_units_there` |
 | Armor and warheads | ✅ | Damage % table: bullets, AP, HE, missiles, bombs vs 5 armor types | `test_armor_matters` |
 | Attack, attack-move, auto-targeting | ✅ | Units pick the nearest enemy they can hit | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | Engineers | ✅ | Capture enemy buildings, fully repair your own | `test_engineer_captures_enemy_building` |
@@ -45,7 +46,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Splash damage | ✅ | Bombs hit everything near the impact | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
 | Skirmish AI | ✅ | Builds, trains, defends, attacks in waves, uses jets | `test_ai_beats_a_passive_player`, `test_ai_builds_an_airfield_and_strikes` |
 | Victory | ✅ | Lose your Construction Yards and MCVs and you lose | `test_tanks_destroy_a_building_and_the_owner_loses` |
-| Base defenses | 🔨 | Turrets now; SAM sites, walls, bunkers next | ⬜ needs a test per defense |
+| Base defenses | 🔨 | Turrets now; SAM sites, walls, bunkers next | `test_guard_turret_shoots_enemy_tank` (one per new defense) |
 | Walls | ⬜ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | ⬜ |
 | Repair and sell | ⬜ | Repair buildings for credits over time; sell for half back | ⬜ |
 | Tech Center (tier 3 gate) | ⬜ | Unlocks faction specials, artillery, SAM sites | ⬜ |
@@ -72,7 +73,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `power_plant` | Power Plant | Power Plant | 1 | +100 power | ✅ | `power_plant` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `refinery` | Refinery | Refinery | 1 | Turns crude into credits, comes with a tanker | ✅ | `refinery` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `barracks` | Barracks | Barracks | 1 | Trains infantry | ✅ | `barracks` | ✅ | `test_cannot_build_without_prerequisites_or_far_away` |
-| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `guard_turret` | 🟡 | ⬜ |
+| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `guard_turret` | 🟡 | `test_guard_turret_shoots_enemy_tank` |
 | `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ⬜ | `wall_barrier` | ⬜ | ⬜ |
 | `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ⬜ | `bunker` | ⬜ | ⬜ |
 | `war_factory` | War Factory | War Factory | 2 | Builds vehicles | ✅ | `war_factory` | ✅ | `test_ai_beats_a_passive_player` |
@@ -92,7 +93,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 |---|---|---|---|---|---|---|---|---|
 | `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `rifleman` | ✅ | `test_ai_beats_a_passive_player` |
 | `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `rocket_soldier` | ✅ | `test_armor_matters` |
-| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | 🔨 | `aa_soldier` | ⬜ | ⬜ |
+| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `aa_soldier` | 🟡 `rocket_soldier` | `test_aa_team_shoots_aircraft_but_not_tanks` |
 | `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `engineer` | ✅ | `test_engineer_captures_enemy_building` |
 | `sniper` | Sniper Team | Sniper Team | 2 | Long-range anti-infantry, hidden while still | ⬜ | `sniper` | ⬜ | ⬜ |
 | `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ⬜ | `special_forces` | ⬜ | ⬜ |
@@ -104,7 +105,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 |---|---|---|---|---|---|---|---|---|
 | `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
-| `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | 🔨 | `recon` | ✅ | ⬜ |
+| `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank` |
 | `ifv` | M2 Bradley | BMP-3 | 2 | Carries a squad, autocannon + ATGM | ⬜ | `ifv` | ⬜ | ⬜ |
 | `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_light` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
@@ -159,5 +160,4 @@ claim whole rows (stats + test + AI together), keep edits to your own unit's blo
 before you start. Model sourcing never conflicts: each asset agent writes only to its own
 `assets/models/incoming/<group>/` folder, and the lead session merges those into the manifest.
 
-Good first rows for a new agent: missing tests in section 2 (Power, Rally points, Guard Turret),
-then `aa_soldier` and `scout_car` (models already exist), then `wall`.
+Good first rows for a new agent: `wall`, then `ifv` (model in `assets/models/incoming/vehicles/`).

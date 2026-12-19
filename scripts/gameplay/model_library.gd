@@ -12,6 +12,8 @@ const ROLE_BY_DEF := {
 	"f35": "stealth_fighter",
 	"su34": "fighter_alt",
 	"reaper": "attack_drone",
+	"scout_car": "recon",
+	"aa_soldier": "rocket_soldier",
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
@@ -24,6 +26,7 @@ const VEHICLE_LENGTH := {
 	"f35": 3.4,
 	"su34": 3.8,
 	"reaper": 1.6,
+	"scout_car": 1.8,
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [

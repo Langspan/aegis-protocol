@@ -9,6 +9,8 @@ enum Warhead { NONE, BULLET, ARMOR_PIERCING, HIGH_EXPLOSIVE, MISSILE, BOMB }
 
 var id: String
 var display_name: String
+## Faction id -> the name that side uses (e.g. "Stinger Team" / "Igla Team").
+var names_by_faction: Dictionary[String, String] = {}
 var description: String
 var kind: Kind = Kind.UNIT
 var category: Category = Category.INFANTRY
@@ -49,6 +51,10 @@ var splash: int = 0
 var stealth: bool = false
 ## How many jets an airfield can park and rearm.
 var docks: int = 0
+
+
+func name_for(side: String) -> String:
+	return names_by_faction.get(side, display_name)
 
 
 func has_weapon() -> bool:

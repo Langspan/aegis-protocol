@@ -70,7 +70,7 @@ func _rebuild() -> void:
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(118, 44)
 			b.focus_mode = Control.FOCUS_NONE
-			b.tooltip_text = "%s\n%s" % [def.display_name, def.description]
+			b.tooltip_text = "%s\n%s" % [def.name_for(faction), def.description]
 			b.add_theme_font_size_override("font_size", 12)
 			b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
 			b.gui_input.connect(_on_button_input.bind(def.id))
@@ -100,11 +100,12 @@ func _process(delta: float) -> void:
 func _update_button(p: PlayerState, def: EntityDef, b: Button) -> void:
 	var category := Rules.queue_of(def)
 	var q := p.queue(category)
-	var label := "%s\n$%d" % [def.display_name, def.cost]
+	var title := def.name_for(p.faction)
+	var label := "%s\n$%d" % [title, def.cost]
 	if p.ready_structure == def.id:
-		label = "%s\nREADY - place" % def.display_name
+		label = "%s\nREADY - place" % title
 	elif not q.is_empty() and q[0] == def.id:
-		label = "%s\n%d%%" % [def.display_name, p.progress_percent(category)]
+		label = "%s\n%d%%" % [title, p.progress_percent(category)]
 	var waiting := q.count(def.id)
 	if waiting > 1:
 		label += "  x%d" % waiting
@@ -144,7 +145,7 @@ func _on_selection_changed(ids: Array[int]) -> void:
 		_info.text = (
 			"%s (%s)\nHP %d / %d\n%s"
 			% [
-				first.def.display_name,
+				first.def.name_for(game.sim.players[first.owner].faction),
 				owner_name,
 				first.hp,
 				first.def.max_hp,

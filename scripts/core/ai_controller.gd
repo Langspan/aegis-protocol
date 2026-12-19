@@ -84,6 +84,8 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	if p.queue(EntityDef.Category.INFANTRY).size() < 2 and p.credits > reserve + 100:
 		var roll := sim.rng.randi_range(0, 2)
 		var infantry := "rocket_soldier" if roll == 0 else "rifleman"
+		if roll == 1 and _enemy_has_air(sim):
+			infantry = "aa_soldier"
 		if p.meets_requirements(Rules.get_def(infantry)):
 			cmds.append(_queue(infantry))
 	_train_jet(sim, p, cmds)
@@ -99,6 +101,13 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		cmds.append(_queue("tanker"))
 		return
 	cmds.append(_queue(_pick_vehicle(sim, p)))
+
+
+func _enemy_has_air(sim: Sim) -> bool:
+	for e: Entity in sim.entities.values():
+		if not e.dead and e.def.is_air() and sim.are_enemies(player_id, e.owner):
+			return true
+	return false
 
 
 func _pick_vehicle(sim: Sim, p: PlayerState) -> String:

@@ -158,6 +158,7 @@ static func _infantry() -> void:
 		_unit("rifleman", "Rifle Squad", 100, 4),
 		_unit("rocket_soldier", "Rocket Team", 300, 6),
 		_unit("engineer", "Engineer", 500, 7),
+		_unit("aa_soldier", "Anti-Air Team", 400, 7),
 	]:
 		def.category = EntityDef.Category.INFANTRY
 		def.produced_by = "barracks"
@@ -174,10 +175,20 @@ static func _infantry() -> void:
 	rocket.max_hp = 45
 	_weapon(rocket, 55, EntityDef.Warhead.MISSILE, 5500, 30)
 	rocket.hits_air = true
+	var aa := get_def("aa_soldier")
+	aa.description = "Shoulder-fired anti-air missiles. Can't hit ground targets."
+	aa.max_hp = 45
+	_weapon(aa, 70, EntityDef.Warhead.MISSILE, 7000, 40)
+	aa.hits_air = true
+	aa.hits_ground = false
+	_names(rifle, "Rifle Squad (M4)", "Motor Rifle Squad (AK-12)")
+	_names(rocket, "Javelin Team", "Kornet Team")
+	_names(aa, "Stinger Team", "Igla Team")
 	var engineer := get_def("engineer")
 	engineer.description = "Captures enemy buildings or fully repairs your own."
 	engineer.max_hp = 25
 	engineer.is_engineer = true
+	_names(engineer, "Combat Engineer", "Sapper")
 
 
 static func _vehicles() -> void:
@@ -192,6 +203,14 @@ static func _vehicles() -> void:
 	mcv.max_hp = 700
 	mcv.speed = 60
 	mcv.requires = ["war_factory", "radar"]
+	var scout := _unit("scout_car", "Scout Car", 500, 6)
+	scout.description = "Fast armored car with a machine gun. Sees far; good for scouting and raids."
+	scout.armor = EntityDef.Armor.LIGHT
+	scout.max_hp = 220
+	scout.speed = 160
+	scout.sight = 9
+	_weapon(scout, 14, EntityDef.Warhead.BULLET, 4500, 8)
+	_names(scout, "JLTV", "Tigr-M")
 	var abrams := _unit("abrams", "M1A2 Abrams", 800, 10)
 	abrams.faction = "usa"
 	abrams.description = "US main battle tank: fast, with an accurate 120 mm gun."
@@ -225,7 +244,7 @@ static func _vehicles() -> void:
 	flak.speed = 105
 	_weapon(flak, 16, EntityDef.Warhead.HIGH_EXPLOSIVE, 6500, 8)
 	flak.hits_air = true
-	for id: String in ["tanker", "mcv", "abrams", "t90m", "reaper", "pantsir"]:
+	for id: String in ["tanker", "mcv", "scout_car", "abrams", "t90m", "reaper", "pantsir"]:
 		var def := get_def(id)
 		if def.category == EntityDef.Category.INFANTRY:
 			def.category = EntityDef.Category.VEHICLE
@@ -267,6 +286,10 @@ static func _aircraft() -> void:
 		def.splash = 1500
 		def.sight = 7
 		def.radius = 450
+
+
+static func _names(def: EntityDef, usa: String, russia: String) -> void:
+	def.names_by_faction = {"usa": usa, "russia": russia}
 
 
 static func _weapon(
