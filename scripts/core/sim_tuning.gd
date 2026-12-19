@@ -10,4 +10,4 @@ extends Resource
 @export_range(25, 400) var damage_percent: int = 100
 @export_range(0, 10) var ai_aggression: int = 5
 @export_range(0, 3) var starting_units: int = 2
-@export_range(0, 1) var ore_regrows: int = 1
+@export_range(0, 1) var oil_seeps: int = 0

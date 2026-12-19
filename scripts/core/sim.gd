@@ -126,7 +126,7 @@ func damage(target: Entity, amount: int) -> void:
 ## A number that changes if anything in the match differs. Lockstep peers
 ## compare these to detect desyncs.
 func state_hash() -> int:
-	var parts: Array = [tick, map.total_ore()]
+	var parts: Array = [tick, map.total_oil()]
 	for p in players:
 		parts.append_array([p.credits, p.defeated, p.front(0), p.progress.get(0, 0)])
 	for id: int in entities:

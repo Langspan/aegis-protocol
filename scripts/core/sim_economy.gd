@@ -5,7 +5,7 @@ extends RefCounted
 const QUEUES: Array[int] = [
 	EntityDef.Category.STRUCTURE, EntityDef.Category.INFANTRY, EntityDef.Category.VEHICLE
 ]
-const ORE_REGROW_TICKS := 450
+const OIL_SEEP_TICKS := 450
 
 
 static func step(sim: Sim) -> void:
@@ -14,8 +14,8 @@ static func step(sim: Sim) -> void:
 			continue
 		for category in QUEUES:
 			_advance(sim, p, category)
-	if sim.tuning.ore_regrows == 1 and sim.tick > 0 and sim.tick % ORE_REGROW_TICKS == 0:
-		sim.map.regrow_ore()
+	if sim.tuning.oil_seeps == 1 and sim.tick > 0 and sim.tick % OIL_SEEP_TICKS == 0:
+		sim.map.seep_oil()
 
 
 static func refresh_owned(sim: Sim) -> void:

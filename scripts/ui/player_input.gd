@@ -165,7 +165,7 @@ func _right_pressed() -> void:
 		var cmd := Command.make(Command.Type.ATTACK, 0, units)
 		cmd.target_id = target.id
 		game.issue(cmd)
-	elif game.sim.map.ore_at(cell) > 0 and _all_harvesters(units):
+	elif game.sim.map.oil_at(cell) > 0 and _all_harvesters(units):
 		game.issue(Command.make(Command.Type.HARVEST, 0, units, cell))
 	else:
 		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))

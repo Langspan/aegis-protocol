@@ -3,7 +3,7 @@ class_name Entity
 extends RefCounted
 
 enum Order { IDLE, MOVE, ATTACK, ATTACK_MOVE, HARVEST, CAPTURE, DEPLOY }
-enum HarvestState { SEEK, TO_ORE, MINING, TO_REFINERY, UNLOADING }
+enum HarvestState { SEEK, TO_WELL, PUMPING, TO_REFINERY, UNLOADING }
 
 var id: int = 0
 var def: EntityDef
@@ -20,7 +20,9 @@ var cooldown: int = 0
 var repath_in: int = 0
 var harvest_state: HarvestState = HarvestState.SEEK
 var cargo: int = 0
-var ore_cell := Vector2i(-1, -1)
+var well_cell := Vector2i(-1, -1)
+## A well this tanker could not reach last time, so it tries others first.
+var skip_cell := Vector2i(-1, -1)
 var work_ticks: int = 0
 ## Top-left cell for buildings.
 var cell := Vector2i.ZERO

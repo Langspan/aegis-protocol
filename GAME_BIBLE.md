@@ -44,11 +44,13 @@ Shared: Rifle Squad, Rocket Team, Engineer, Harvester, MCV and every structure.
 
 ## Resource system
 
-- **Ore** fields (purple crystals) sit near each base plus a rich contested field
-  in the middle. Each cell holds 6–12 bundles and slowly regrows (one bundle
-  every 30 s, up to its starting amount; `SimTuning.ore_regrows`).
-- A **Harvester** carries 20 bundles × $35 = $700 a trip and unloads at the nearest
-  **Refinery**. Harvesters are automatic: idle harvesters go and harvest by themselves.
+- **Oil fields**: each base has two fields and there's a contested field in the
+  middle. A field is 5 **wells**, each with a pumpjack holding 70–110 loads of
+  crude. Wells run dry and don't refill (optional slow seep: `SimTuning.oil_seeps`).
+  Pumpjacks block movement and building.
+- A **Fuel Tanker** pumps 20 loads × $35 = $700 a trip at a well and unloads
+  next to the nearest **Refinery**. Tankers are automatic, spread across wells,
+  and skip wells they can't reach.
 - **Credits are paid as production progresses**, not up front. With no money,
   production pauses. Cancelling refunds what was paid.
 - **Power**: Power Plants make +100 power and the Construction Yard +10. Other
@@ -96,10 +98,16 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 A realistic modern-warfare RTS for teens and adults, not a kids' game. The
 kid-friendly studio rule from Summit Scramble does not apply here.
 
-**Decision (2026-12-19): real countries, real militaries, real aircraft.** The
-first matchup is the United States vs Iran, using real equipment and real names
-(F-35, Apache, Abrams, Shahed drones and so on). The current Meridian Accord and
-Bastion Coalition code factions are placeholders that will become these two.
+**Decision (2026-12-19): real countries, real militaries, real aircraft.**
+The first matchup is the **United States vs Russia**: both have real air forces
+and layered air defense, so the strike-vs-air-defense fight works in both
+directions, and Russia's Geran-2 (its version of Iran's Shahed) keeps drone
+swarms in the game. **Iran comes third** as an asymmetric missiles, drones and
+irregular-forces faction. The current Meridian Accord and Bastion Coalition code
+factions are placeholders that will become the US and Russia.
+
+**Economy (decided 2026-12-19):** oil fields with pumpjacks and fuel tanker
+trucks, not crystals. Tankers pump crude at a well and haul it to a refinery.
 
 **Naming fallback:** use real names for now. If trademarks or a store ever
 make that a problem, switch to generalized names that everyone will still
@@ -186,6 +194,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | Date | Fun 😀 or not 😕 | What happened | What we changed |
 |---|---|---|---|
 | 2026-12-19 | (AI vs AI only so far) | Economy feels slow: ~$600 banked at 5 min with 7 buildings | Not yet: wait for human play feedback |
+| 2026-12-19 | 😕 (AI vs AI) | After switching to oil wells, tankers got stuck when a refinery's dock or a well was blocked, so both sides went broke and stalemated | Tankers unload anywhere next to the refinery and skip unreachable wells; `tests/test_oil.gd` guards it. Matches now end in 4–7 min; Bastion wins 4 of 6 |
 
 ## Asset sources and credits
 

@@ -38,8 +38,8 @@ static func _unit_command(sim: Sim, cmd: Command) -> void:
 			Command.Type.HARVEST:
 				if u.def.is_harvester:
 					u.order = Entity.Order.HARVEST
-					u.ore_cell = cmd.cell
-					u.harvest_state = Entity.HarvestState.TO_ORE
+					u.well_cell = cmd.cell
+					u.harvest_state = Entity.HarvestState.TO_WELL
 					u.path = sim.pathing.find_path(u.center_cell(), cmd.cell)
 			Command.Type.SET_RALLY:
 				if u.is_building():
@@ -83,7 +83,7 @@ static func _deploy(sim: Sim, u: Entity) -> void:
 	for y in def.footprint.y:
 		for x in def.footprint.x:
 			var c := top_left + Vector2i(x, y)
-			if not sim.pathing.is_walkable(c) or sim.map.ore_at(c) > 0:
+			if not sim.pathing.is_walkable(c) or sim.map.oil_at(c) > 0:
 				sim.events.append({"type": "cant_deploy", "player": u.owner})
 				return
 	u.dead = true

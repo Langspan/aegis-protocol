@@ -18,7 +18,7 @@ func test_map_is_mirrored_and_reachable() -> void:
 		for i in 200:
 			var c := Vector2i(i * 7 % 64, i * 13 % 64)
 			check_eq(map.terrain_at(c), map.terrain_at(map.mirror(c)), "terrain mirrors at %s" % c)
-		check(map.total_ore() > 100, "map has ore")
+		check(map.total_oil() > 1000, "map has oil")
 
 
 func test_mcv_deploys_into_construction_yard() -> void:
@@ -35,7 +35,7 @@ func test_build_power_and_refinery_then_harvest_for_credits() -> void:
 	check(SimHelpers.build(sim, 0, "power_plant") != null, "power plant placed")
 	check_eq(sim.players[0].power_made, 110, "power made")
 	check(SimHelpers.build(sim, 0, "refinery") != null, "refinery placed")
-	var harvester := SimHelpers.first_unit(sim, 0, "harvester")
+	var harvester := SimHelpers.first_unit(sim, 0, "tanker")
 	check(harvester != null, "free harvester")
 	var before := sim.players[0].credits
 	SimHelpers.run(sim, 1200)

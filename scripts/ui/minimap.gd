@@ -62,10 +62,11 @@ func _draw() -> void:
 	var map := game.sim.map
 	var px := SIZE / map.width
 	draw_texture_rect(_terrain, Rect2(Vector2.ZERO, Vector2(SIZE, SIZE)), false)
-	for i in map.ore.size():
-		if map.ore[i] > 0:
+	for i in map.oil.size():
+		if map.oil_max[i] > 0:
 			var cell := Vector2(i % map.width, Fx.div(i, map.width))
-			draw_rect(Rect2(cell * px, Vector2(px, px)), Color(0.9, 0.75, 0.2))
+			var color := Color(0.05, 0.05, 0.05) if map.oil[i] > 0 else Color(0.35, 0.3, 0.25)
+			draw_rect(Rect2(cell * px - Vector2.ONE, Vector2(px + 2, px + 2)), color)
 	for e: Entity in game.sim.entities.values():
 		var color := WorldSpace.player_color(e.owner)
 		var at := Vector2(e.pos) / Fx.ONE * px

@@ -3,7 +3,7 @@
 class_name WorldView
 extends Node3D
 
-const ORE_REFRESH_FRAMES := 20
+const WELL_REFRESH_FRAMES := 20
 const PICK_PADDING := 0.4
 
 var game: Game
@@ -109,8 +109,8 @@ func _process(delta: float) -> void:
 			view = _create_view(e)
 		view.update_from(e, game.alpha, delta)
 	_frame += 1
-	if _frame % ORE_REFRESH_FRAMES == 0:
-		terrain.refresh_ore()
+	if _frame % WELL_REFRESH_FRAMES == 0:
+		terrain.refresh_wells()
 
 
 func _create_view(e: Entity) -> EntityView:

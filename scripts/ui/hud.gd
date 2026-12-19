@@ -78,7 +78,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 				say("Building captured!" if mine else "One of our buildings was captured!")
 			"cant_place":
 				if mine:
-					say("Can't build there: build next to your base, off the ore.")
+					say("Can't build there: build next to your base, on open ground.")
 			"cant_deploy":
 				if mine:
 					say("Can't deploy here: find open, flat ground.")

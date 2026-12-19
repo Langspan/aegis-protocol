@@ -78,7 +78,7 @@ func can_place(def: EntityDef, cell: Vector2i, own_buildings: Array[Entity]) -> 
 	for y in def.footprint.y:
 		for x in def.footprint.x:
 			var c := cell + Vector2i(x, y)
-			if not is_walkable(c) or map.ore_at(c) > 0:
+			if not is_walkable(c) or map.oil_at(c) > 0:
 				return false
 	for b in own_buildings:
 		var near := Rect2i(b.cell, b.def.footprint).grow(Rules.BUILD_RADIUS)

@@ -6,7 +6,7 @@ extends RefCounted
 const TICKS_PER_SECOND := 15
 const FACTIONS: Array[String] = ["accord", "bastion"]
 const FACTION_NAMES := {"accord": "Meridian Accord", "bastion": "Bastion Coalition"}
-const ORE_BUNDLE_VALUE := 35
+const OIL_BARREL_VALUE := 35
 const HARVESTER_CAPACITY := 20
 const BUILD_RADIUS := 4
 
@@ -97,12 +97,12 @@ static func _structures() -> void:
 	plant.footprint = Vector2i(2, 2)
 	plant.requires = ["construction_yard"]
 	var refinery := _building("refinery", "Refinery", 2000, 18)
-	refinery.description = "Harvesters unload ore here for credits. Comes with a harvester."
+	refinery.description = "Fuel tankers unload crude oil here for credits. Comes with a tanker."
 	refinery.max_hp = 900
 	refinery.power = -40
 	refinery.footprint = Vector2i(3, 3)
 	refinery.requires = ["power_plant"]
-	refinery.free_unit = "harvester"
+	refinery.free_unit = "tanker"
 	var barracks := _building("barracks", "Barracks", 400, 10)
 	barracks.description = "Trains infantry."
 	barracks.max_hp = 500
@@ -170,8 +170,8 @@ static func _infantry() -> void:
 
 
 static func _vehicles() -> void:
-	var harvester := _unit("harvester", "Harvester", 1400, 12)
-	harvester.description = "Collects ore and brings it to a Refinery."
+	var harvester := _unit("tanker", "Fuel Tanker", 1400, 12)
+	harvester.description = "Pumps crude at oil wells and hauls it to a Refinery."
 	harvester.is_harvester = true
 	harvester.max_hp = 600
 	harvester.speed = 80
@@ -211,9 +211,7 @@ static func _vehicles() -> void:
 	flak.speed = 105
 	_weapon(flak, 16, EntityDef.Warhead.HIGH_EXPLOSIVE, 6500, 8)
 	flak.hits_air = true
-	for id: String in [
-		"harvester", "mcv", "sabre_tank", "bison_tank", "kestrel_drone", "flak_track"
-	]:
+	for id: String in ["tanker", "mcv", "sabre_tank", "bison_tank", "kestrel_drone", "flak_track"]:
 		var def := get_def(id)
 		if def.category == EntityDef.Category.INFANTRY:
 			def.category = EntityDef.Category.VEHICLE

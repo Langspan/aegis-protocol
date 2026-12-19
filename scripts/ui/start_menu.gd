@@ -29,7 +29,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 40)
 	rows.add_child(title)
 	var tagline := Label.new()
-	tagline.text = "Build a base. Harvest ore. Win with combined arms."
+	tagline.text = "Build a base. Pump oil. Win with combined arms."
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(tagline)
 	for faction in Rules.FACTIONS:

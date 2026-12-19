@@ -1,4 +1,4 @@
-## The skirmish map: terrain, ore and start spots. Generated from a seed and
+## The skirmish map: terrain, oil and start spots. Generated from a seed and
 ## mirrored (point symmetry) so both players get a fair map.
 class_name MapData
 extends RefCounted
@@ -7,15 +7,18 @@ enum Terrain { GROUND, ROCK, WATER }
 
 const SIZE := 64
 const START_CLEARANCE := 7
-const ORE_PER_CELL_MIN := 6
-const ORE_PER_CELL_MAX := 12
+const OIL_PER_WELL_MIN := 70
+const OIL_PER_WELL_MAX := 110
+const WELL_LAYOUT: Array[Vector2i] = [
+	Vector2i(0, 0), Vector2i(3, 0), Vector2i(-2, 2), Vector2i(1, 3), Vector2i(-1, -3)
+]
 
 var width: int = SIZE
 var height: int = SIZE
 var seed_used: int = 0
 var terrain := PackedByteArray()
-var ore := PackedInt32Array()
-var ore_max := PackedInt32Array()
+var oil := PackedInt32Array()
+var oil_max := PackedInt32Array()
 var starts: Array[Vector2i] = [Vector2i(10, 53), Vector2i(53, 10)]
 
 
@@ -44,30 +47,35 @@ func terrain_at(cell: Vector2i) -> Terrain:
 	return terrain[index(cell)] as Terrain
 
 
+## Wells hold a pumpjack, so nothing drives through them.
 func is_passable(cell: Vector2i) -> bool:
-	return terrain_at(cell) == Terrain.GROUND
+	return terrain_at(cell) == Terrain.GROUND and oil_max[index(cell)] == 0
 
 
-func ore_at(cell: Vector2i) -> int:
-	return ore[index(cell)] if in_bounds(cell) else 0
+func is_well(cell: Vector2i) -> bool:
+	return in_bounds(cell) and oil_max[index(cell)] > 0
 
 
-func take_ore(cell: Vector2i) -> bool:
-	if ore_at(cell) <= 0:
+func oil_at(cell: Vector2i) -> int:
+	return oil[index(cell)] if in_bounds(cell) else 0
+
+
+func take_oil(cell: Vector2i) -> bool:
+	if oil_at(cell) <= 0:
 		return false
-	ore[index(cell)] -= 1
+	oil[index(cell)] -= 1
 	return true
 
 
-func regrow_ore() -> void:
-	for i in ore.size():
-		if ore[i] < ore_max[i]:
-			ore[i] += 1
+func seep_oil() -> void:
+	for i in oil.size():
+		if oil[i] < oil_max[i]:
+			oil[i] += 1
 
 
-func total_ore() -> int:
+func total_oil() -> int:
 	var total := 0
-	for amount in ore:
+	for amount in oil:
 		total += amount
 	return total
 
@@ -82,10 +90,10 @@ func _build(map_seed: int) -> void:
 	rng.seed = map_seed
 	terrain.resize(width * height)
 	terrain.fill(Terrain.GROUND)
-	ore.resize(width * height)
-	ore.fill(0)
-	ore_max.resize(width * height)
-	ore_max.fill(0)
+	oil.resize(width * height)
+	oil.fill(0)
+	oil_max.resize(width * height)
+	oil_max.fill(0)
 	_border()
 	for i in 3:
 		var pond := Vector2i(rng.randi_range(14, 28), rng.randi_range(14, 40))
@@ -95,9 +103,9 @@ func _build(map_seed: int) -> void:
 		_blob(rng, rock, Terrain.ROCK, rng.randi_range(4, 12))
 	_clear_around(starts[0], START_CLEARANCE)
 	_clear_around(mirror(starts[0]), START_CLEARANCE)
-	_ore_field(rng, starts[0] + Vector2i(9, -2), 2)
-	_ore_field(rng, starts[0] + Vector2i(1, -10), 2)
-	_ore_field(rng, Vector2i(31, 31), 2)
+	_oil_field(rng, starts[0] + Vector2i(9, -2), 2)
+	_oil_field(rng, starts[0] + Vector2i(1, -10), 2)
+	_oil_field(rng, Vector2i(31, 31), 2)
 
 
 func _border() -> void:
@@ -132,17 +140,15 @@ func _clear_around(center: Vector2i, radius: int) -> void:
 				terrain[index(c)] = Terrain.GROUND
 
 
-func _ore_field(rng: RandomNumberGenerator, center: Vector2i, radius: int) -> void:
-	for y in range(-radius - 1, radius + 2):
-		for x in range(-radius - 1, radius + 2):
-			if x * x + y * y > radius * radius + 1:
-				continue
-			var amount := rng.randi_range(ORE_PER_CELL_MIN, ORE_PER_CELL_MAX)
-			for c: Vector2i in [center + Vector2i(x, y), mirror(center + Vector2i(x, y))]:
-				if in_bounds(c):
-					terrain[index(c)] = Terrain.GROUND
-					ore[index(c)] = amount
-					ore_max[index(c)] = amount
+func _oil_field(rng: RandomNumberGenerator, center: Vector2i, radius: int) -> void:
+	_clear_around(center, radius + 2)
+	_clear_around(mirror(center), radius + 2)
+	for offset in WELL_LAYOUT:
+		var amount := rng.randi_range(OIL_PER_WELL_MIN, OIL_PER_WELL_MAX)
+		for c: Vector2i in [center + offset, mirror(center + offset)]:
+			if in_bounds(c):
+				oil[index(c)] = amount
+				oil_max[index(c)] = amount
 
 
 func _is_fair() -> bool:
@@ -158,7 +164,14 @@ func _is_fair() -> bool:
 				frontier.append(n)
 	if not reached.has(starts[1]):
 		return false
-	for i in ore.size():
-		if ore[i] > 0 and not reached.has(Vector2i(i % width, Fx.div(i, width))):
+	for i in oil.size():
+		if oil[i] > 0 and not _touches(reached, Vector2i(i % width, Fx.div(i, width))):
 			return false
 	return true
+
+
+func _touches(reached: Dictionary, cell: Vector2i) -> bool:
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if reached.has(cell + d):
+			return true
+	return false

@@ -10,7 +10,7 @@ const ROLE_BY_DEF := {
 	"flak_track": "aa_vehicle",
 }
 const VEHICLE_LENGTH := {
-	"mcv": 2.6, "harvester": 2.3, "sabre_tank": 2.0, "bison_tank": 2.6, "flak_track": 2.0
+	"mcv": 2.6, "tanker": 2.3, "sabre_tank": 2.0, "bison_tank": 2.6, "flak_track": 2.0
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [

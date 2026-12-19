@@ -90,7 +90,7 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		harvesters += 1 if u.def.is_harvester else 0
 	var refineries: int = p.owned.get("refinery", 0)
 	if harvesters < mini(refineries + 1, MAX_HARVESTERS):
-		cmds.append(_queue("harvester"))
+		cmds.append(_queue("tanker"))
 		return
 	cmds.append(_queue(_pick_vehicle(sim, p)))
 
@@ -101,7 +101,7 @@ func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 		if def.has_weapon() and p.meets_requirements(def):
 			options.append(def.id)
 	if options.is_empty():
-		return "harvester"
+		return "tanker"
 	options.sort()
 	var main_tank := "sabre_tank" if p.faction == "accord" else "bison_tank"
 	if sim.rng.randi_range(0, 2) > 0 and options.has(main_tank):
@@ -168,9 +168,9 @@ func find_spot(sim: Sim, def: EntityDef) -> Vector2i:
 	var p := sim.players[player_id]
 	var center := _base_cell(sim, p)
 	if def.id == "refinery":
-		var ore := SimHarvest.nearest_ore(sim, center)
-		if ore != Pathing.NO_CELL:
-			center = Vector2i(Fx.div(center.x + ore.x, 2), Fx.div(center.y + ore.y, 2))
+		var well := SimHarvest.nearest_well(sim, center)
+		if well != Pathing.NO_CELL:
+			center = Vector2i(Fx.div(center.x + well.x, 2), Fx.div(center.y + well.y, 2))
 	var own := sim.buildings_of(player_id)
 	for r in range(MIN_RING, MAX_RING):
 		for c in Pathing.ring(center, r):
@@ -184,7 +184,7 @@ func _has_lane(sim: Sim, def: EntityDef, cell: Vector2i) -> bool:
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
 			var c := Vector2i(x, y)
-			if sim.pathing.building_at.has(c) or sim.map.ore_at(c) > 0:
+			if sim.pathing.building_at.has(c) or sim.map.oil_at(c) > 0:
 				return false
 	return true
 
