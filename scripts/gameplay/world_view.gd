@@ -9,6 +9,8 @@ const PICK_PADDING := 0.4
 var game: Game
 var terrain := TerrainView.new()
 var effects := Effects.new()
+var _vfx := VfxAssets.new()
+var _atmosphere := BattleAtmosphere.new()
 var _units := Node3D.new()
 var _views: Dictionary[int, EntityView] = {}
 var _selected: Dictionary[int, bool] = {}
@@ -22,9 +24,13 @@ func _ready() -> void:
 	terrain.name = "Terrain"
 	effects.name = "Effects"
 	_units.name = "Entities"
+	_atmosphere.name = "Atmosphere"
 	add_child(terrain)
 	add_child(_units)
 	add_child(effects)
+	add_child(_atmosphere)
+	effects.setup(_vfx)
+	_atmosphere.setup(_vfx)
 	_ghost = MeshInstance3D.new()
 	_ghost.mesh = BoxMesh.new()
 	_ghost.visible = false
@@ -90,6 +96,7 @@ func _on_match_started() -> void:
 		view.queue_free()
 	_views.clear()
 	_selected.clear()
+	effects.clear_all()
 	terrain.build(game.sim.map)
 
 
@@ -115,7 +122,7 @@ func _process(delta: float) -> void:
 
 func _create_view(e: Entity) -> EntityView:
 	var view := EntityView.new()
-	view.setup(e)
+	view.setup(e, _vfx)
 	view.position = WorldSpace.to_world(e.pos)
 	_units.add_child(view)
 	_views[e.id] = view
@@ -128,11 +135,22 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 	for ev in events:
 		match ev["type"]:
 			"shot":
-				var target := game.sim.get_entity(int(ev["to"]))
-				var height := ModelLibrary.height_of(target) if target != null else 0.0
-				effects.shot(
-					WorldSpace.to_world(ev["from_pos"]), WorldSpace.to_world(ev["to_pos"]), height
-				)
+				var from_w := WorldSpace.to_world(ev["from_pos"])
+				var to_w := WorldSpace.to_world(ev["to_pos"])
+				if bool(ev.get("arc", false)):
+					effects.artillery_shot(from_w, to_w, int(ev.get("splash", 0)) >= 2500)
+				else:
+					var shooter := game.sim.get_entity(int(ev.get("from", -1)))
+					var target := game.sim.get_entity(int(ev["to"]))
+					var from_h := ModelLibrary.height_of(shooter) if shooter != null else 0.0
+					var to_h := ModelLibrary.height_of(target) if target != null else 0.0
+					var muzzle := (
+						EntityView.entity_radius(shooter.def) * 0.85 if shooter != null else 0.5
+					)
+					var warhead: EntityDef.Warhead = (
+						int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
+					)
+					effects.fire_shot(from_w, to_w, to_h, warhead, muzzle, from_h + 0.65)
 			"bomb":
 				effects.bomb(WorldSpace.to_world(ev["pos"]))
 			"launch":
@@ -140,7 +158,21 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 			"destroyed":
 				var def := Rules.get_def(str(ev["def"]))
 				var at := WorldSpace.to_world(ev["pos"], ModelLibrary.flight_height(def))
-				effects.blast(at, def.is_building() or def.category == EntityDef.Category.VEHICLE)
+				var old_view: EntityView = _views.get(int(ev.get("id", -1)))
+				var yaw := old_view.rotation.y if old_view != null else randf() * TAU
+				if def.is_building():
+					effects.blast(at, true, 0.72)
+					var crater := (
+						maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * 1.15
+					)
+					effects.scorch(at, crater)
+				elif def.category == EntityDef.Category.VEHICLE:
+					effects.blast(at, true, 0.38)
+					effects.wreck(def, at, yaw)
+				elif def.is_air():
+					effects.blast(at, true, 0.3)
+				else:
+					effects.blast(at, false, 0.0)
 			"built":
 				if int(ev["player"]) == local:
 					effects.play_sound("place")

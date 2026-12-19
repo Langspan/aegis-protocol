@@ -8,6 +8,10 @@ const PITCH_DEG := -55.0
 const MIN_ZOOM := 14.0
 const MAX_ZOOM := 70.0
 const ZOOM_STEP := 1.12
+const SHAKE_RADIUS := 60.0
+const SHAKE_DECAY := 2.2
+const SHAKE_MAX_OFFSET := 0.85
+const SHAKE_MAX_ROLL := 0.02
 
 @export var pan_speed := 40.0
 @export var edge_scroll := true
@@ -16,6 +20,8 @@ var zoom := 34.0
 var bounds := Rect2(0, 0, 128, 128)
 var camera := Camera3D.new()
 var _dragging := false
+var _shake_trauma := 0.0
+var _shake_phase := 0.0
 
 
 func _ready() -> void:
@@ -28,6 +34,16 @@ func _ready() -> void:
 func focus(world: Vector3) -> void:
 	position = Vector3(world.x, 0.0, world.z)
 	_clamp()
+
+
+## Adds distance-attenuated trauma shake for a nearby blast.
+func shake(world_pos: Vector3, strength: float) -> void:
+	var focus_pt := Vector3(position.x, 0.0, position.z)
+	var dist := Vector2(world_pos.x - focus_pt.x, world_pos.z - focus_pt.z).length()
+	var atten := clampf(1.0 - dist / SHAKE_RADIUS, 0.0, 1.0)
+	if atten <= 0.0:
+		return
+	_shake_trauma = minf(_shake_trauma + strength * atten * atten, 1.0)
 
 
 func ground_point(screen: Vector2) -> Vector3:
@@ -52,6 +68,10 @@ func _process(delta: float) -> void:
 		var speed := pan_speed * (zoom / 34.0) * delta
 		position += Vector3(move.x, 0.0, move.y).limit_length(1.0) * speed
 		_clamp()
+	if _shake_trauma > 0.0:
+		_shake_phase += delta * 42.0
+		_shake_trauma = maxf(_shake_trauma - delta * SHAKE_DECAY, 0.0)
+		_apply_zoom()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -73,8 +93,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _apply_zoom() -> void:
 	var pitch := deg_to_rad(PITCH_DEG)
-	camera.position = Vector3(0.0, -sin(pitch) * zoom, cos(pitch) * zoom)
-	camera.rotation = Vector3(pitch, 0.0, 0.0)
+	var base_pos := Vector3(0.0, -sin(pitch) * zoom, cos(pitch) * zoom)
+	var base_rot := Vector3(pitch, 0.0, 0.0)
+	if _shake_trauma > 0.0:
+		var mag := _shake_trauma * _shake_trauma
+		var ox := sin(_shake_phase * 1.13) * cos(_shake_phase * 0.47) * SHAKE_MAX_OFFSET * mag
+		var oy := cos(_shake_phase * 1.37) * sin(_shake_phase * 0.61) * SHAKE_MAX_OFFSET * mag
+		var roll := sin(_shake_phase * 0.91) * SHAKE_MAX_ROLL * mag
+		camera.position = base_pos + Vector3(ox, oy, 0.0)
+		camera.rotation = base_rot + Vector3(0.0, 0.0, roll)
+	else:
+		camera.position = base_pos
+		camera.rotation = base_rot
 
 
 func _clamp() -> void:

@@ -14,14 +14,17 @@ var model: Node3D
 var _marker: MeshInstance3D
 var _slab: MeshInstance3D
 var _ring: MeshInstance3D
+var _fire: DamageFire
+var _vfx_assets: VfxAssets
 var _animators: Array[AnimationPlayer] = []
 var _walking := false
 var _heli: HeliAnimator
 
 
-func setup(entity: Entity) -> void:
+func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
 	entity_id = entity.id
 	def = entity.def
+	_vfx_assets = vfx_assets
 	name = "%s_%d" % [def.id, entity.id]
 	model = ModelLibrary.build(def)
 	model.position.y = ModelLibrary.height_of(entity)
@@ -83,6 +86,7 @@ func set_selected(selected: bool) -> void:
 func update_from(entity: Entity, alpha: float, delta: float) -> void:
 	set_owner_id(entity.owner)
 	if def.is_building():
+		_update_building_fire(entity)
 		return
 	position = WorldSpace.lerp_world(entity.prev_pos, entity.pos, alpha)
 	var target := WorldSpace.yaw_for(entity.facing)
@@ -110,6 +114,22 @@ func _fly(entity: Entity, yaw: float, delta: float) -> void:
 	model.rotation.z = lerp_angle(model.rotation.z, bank, clampf(delta * 4.0, 0.0, 1.0))
 	# WHY: in the air the jet's shadow marks its spot; a team disc there looks detached.
 	_marker.visible = model.position.y < 0.5
+
+
+func _update_building_fire(entity: Entity) -> void:
+	var max_hp := maxi(entity.def.max_hp, 1)
+	var ratio := float(entity.hp) / float(max_hp)
+	var level := 2 if ratio < 0.25 else (1 if ratio < 0.5 else 0)
+	if level == 0:
+		if _fire != null:
+			_fire.set_level(0)
+		return
+	if _fire == null and _vfx_assets != null:
+		_fire = DamageFire.new()
+		_fire.setup(_vfx_assets, def.footprint)
+		add_child(_fire)
+	if _fire != null:
+		_fire.set_level(level)
 
 
 func _radius() -> float:
