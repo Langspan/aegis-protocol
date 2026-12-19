@@ -1,3 +1,21 @@
 #!/usr/bin/env bash
-# WHY: same gate as Claude and CI, so nothing broken reaches the public repo.
-exec "$(git rev-parse --show-toplevel)/tools/check.sh"
+# WHY: same gate as Claude and CI, so nothing broken reaches the public repo. Several agent
+# sessions share this checkout, so check HEAD plus only the committing session's own lines
+# (langspan check --mine); another session's half-done work must not block this commit or
+# hide inside it. Without LangSpan, or when it can't tell which session is committing, run
+# the full gate on the whole tree.
+set -uo pipefail
+root="$(git rev-parse --show-toplevel)"
+
+if command -v langspan >/dev/null 2>&1; then
+  out="$(mktemp)"
+  trap 'rm -f "$out"' EXIT
+  langspan check --mine --root "$root" -- tools/check.sh 2>&1 | tee "$out"
+  code=${PIPESTATUS[0]}
+  # WHY: langspan reports "no session / several sessions" as a JSON error line with exit 0.
+  if ! grep -q '"level":"error"' "$out"; then
+    exit "$code"
+  fi
+  echo "pre-commit: LangSpan could not isolate this session's lines; running the full gate."
+fi
+exec "$root/tools/check.sh"
