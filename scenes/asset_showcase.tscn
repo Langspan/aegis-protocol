@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/asset_showcase.gd" id="1"]
+
+[node name="AssetShowcase" type="Node3D"]
+script = ExtResource("1")
+unit_prefab_dir = "res://scenes/units"

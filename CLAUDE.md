@@ -48,7 +48,18 @@ Godot's class cache knows it (otherwise "Identifier not declared" errors).
 - New unit or building: add it in `Rules`, give it a model role in
   `assets/models/manifest.json` (or a fallback in `ModelLibrary`), add a test.
 - Balance numbers live in `Rules`; match-level knobs in `SimTuning` (debug menu sliders).
-- Details: `docs/ARCHITECTURE.md`, `docs/MULTIPLAYER.md`, `docs/VERIFICATION.md`.
+- Details: `docs/ARCHITECTURE.md`, `docs/MULTIPLAYER.md`, `docs/VERIFICATION.md`, `docs/ASSETS.md`.
+
+## Asset rules
+
+- **Public repo = free CC0 or CC-BY only.** Verify the license on the source page (or embedded
+  glTF metadata) before committing; log every file in `assets/CREDITS.txt` and keep license text
+  in `assets/licenses/`. Skip anything non-commercial, unclear, or login-walled.
+- **Paid packs never enter the public repo.** If we ever purchase commercial asset packs, store
+  them in a separate private assets submodule (or private overlay repo), never committed here.
+- **Import & audit:** prefer self-contained `.glb` and 1k PBR textures; run
+  `godot --headless --path . -s res://tools/asset_audit.gd` and ensure `meshes/generate_lods=true`
+  (`tests/test_assets.gd` checks every manifest path and 20% AABB size match).
 
 ## Working with us
 

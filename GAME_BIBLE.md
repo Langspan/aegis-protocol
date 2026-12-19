@@ -203,9 +203,19 @@ drone swarms, logistics/supply, Steam release (Windows first).
 
 ## Known performance notes
 
-- Vehicle models are 10k–36k triangles. That's fine for dozens of units, but for
-  hundreds we'll want LODs or lighter models (Kenney and Quaternius CC0 packs are
-  good low-poly candidates).
+- Vehicle models are 10k–40k triangles (`urban_combat_tank` 40.4k, `tank_heavy` 36.5k,
+  `howitzer_sp` 34.7k, `ifv` 34.0k); Godot auto-LODs (`meshes/generate_lods=true`) and shadow
+  meshes are enabled across all models (`tools/asset_audit.gd`, `tools/ensure_lods.py`,
+  `tests/test_assets.gd`). For 100+ unit battles, switch distant vehicles to `MultiMeshInstance3D`
+  and decimate dense wheel/track geometry (see `docs/ASSETS.md`).
+- Infantry optimization: close squads use full `Skeleton3D` rigs (Grab3D hero soldier decimated
+  from 279k → 12.5k tris, 13.2 → 2.08 MB while preserving rig, walk/run and 1k PBR maps;
+  vinish.dev soldiers are 16k–17.7k tris). Distant squads should bake Idle/Walk/Run to Vertex
+  Animation Textures (VAT) + `MultiMeshInstance3D` (`docs/ASSETS.md`).
+- Terrain3D v1.1.0-stable (MIT) was evaluated on Godot 4.8 and blocked: cold headless `--import`
+  crashes with SIGABRT (-6) on macOS and headless instantiation logs an `ERROR:` without an active
+  camera. We use a native heightmap `ArrayMesh` + PBR splat shader + `MultiMeshInstance3D`
+  grass/scrub fallback instead (`scenes/asset_showcase.tscn`).
 - Sim cost is tiny: a 9-minute AI-vs-AI match simulates headless in about 1.5 s.
 
 ## Studio rules (apply to every game)
@@ -250,6 +260,22 @@ license and changes. License texts are in `assets/licenses/`.
   poly.pizza, CC BY 3.0 (needs its own credit line).
 - Skies: Poly Haven HDRIs (CC0). Desert textures: ambientCG and Poly Haven (CC0).
   Battle sounds: Kenney and OpenGameArt (CC0).
+- Starter asset expansion (2026-12-19, verified in `scenes/asset_showcase.tscn`):
+  6 additional vinish.dev vehicles (6x6 APC, tracked APC, armored command post, covered cargo
+  truck, tactical 4x4, urban combat tank), 3 vinish.dev rigged soldiers (desert soldier, field
+  officer, radio operator), 3 vinish.dev buildings under `assets/models/buildings/` (ammo bunker,
+  container HQ, army tent) and 2 fortification props (hedgehog, razor wire) — all CC BY 4.0.
+  Grab3D high-detail rigged modern soldier (CC0, decimated to 12.5k tris / 2.08 MB in Blender;
+  keep cm-scaled `Armature` untouched on import so skinning evaluates at 1.80 m). Two CC0 low-poly
+  rifle props from Quaternius via `shooter-asset-library` (1.2k–2.8k tris). Poly Haven
+  `grass_medium_01` (CC0, 17 clumps packed into one GLB) for MultiMesh grass. Five ambientCG 1k
+  PBR material/terrain sets (`gravel_desert`, `corrugated_steel`, `painted_metal`,
+  `weathered_concrete`, `rust_metal`, CC0).
+- Asset quality notes & next priorities: Grab3D's soldier is a major visual jump over vinish.dev's
+  smooth-shaded soldiers; vinish.dev vehicles remain single-mesh (no separate turret/barrel/wheel
+  nodes yet). Highest-impact next free grabs: Sketchfab CC0 `britdawgmasterfunk` Military
+  Landvehicle Kit 1.2 & Military Character Kit (blocked on Sketchfab login), bespoke Geran-2 /
+  B-2 / Ka-52 models, and turret-separated vehicle meshes.
 - Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
   Reaper drone fallback, effects.
 
