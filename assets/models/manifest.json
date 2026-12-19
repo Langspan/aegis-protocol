@@ -1,6 +1,8 @@
 {
   "mcv": {
-    "path": "res://assets/models/vehicles/communications_shelter_truck.glb",
+    "path": "res://assets/models/vehicles/mcv_hq.glb",
+    "lod1": "res://assets/models/vehicles/mcv_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/mcv.tscn",
     "size_m": [
       2.85,
       7.028,
@@ -10,7 +12,9 @@
     "notes": "6x6-ish truck with shelter box; tall folded antenna mast makes Y extent ~7 m. Real-world metres. Bounds min [-1.4, 0.0, -2.812] max [1.45, 7.028, 3.292]; 10137 tris; 761 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "harvester": {
-    "path": "res://assets/models/vehicles/military_dump_truck_6x6.glb",
+    "path": "res://assets/models/vehicles/harvester_hq.glb",
+    "lod1": "res://assets/models/vehicles/harvester_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/harvester.tscn",
     "size_m": [
       3.0,
       4.498,
@@ -20,7 +24,9 @@
     "notes": "Dump truck used as ore harvester. Real-world metres. Bounds min [-1.5, 0.0, -3.602] max [1.5, 4.498, 4.292]; 12952 tris; 954 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "tank_light": {
-    "path": "res://assets/models/vehicles/light_recon_tank.glb",
+    "path": "res://assets/models/vehicles/tank_light_hq.glb",
+    "lod1": "res://assets/models/vehicles/tank_light_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/tank_light.tscn",
     "size_m": [
       2.8,
       4.037,
@@ -30,7 +36,9 @@
     "notes": "Single mesh node (turret not separate). Antenna raises Y to ~4 m; hull ~2 m. Bounds min [-1.4, 0.0, -2.566] max [1.4, 4.037, 3.02]; 23246 tris; 1671 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "tank_heavy": {
-    "path": "res://assets/models/vehicles/modern_main_battle_tank.glb",
+    "path": "res://assets/models/vehicles/tank_heavy_hq.glb",
+    "lod1": "res://assets/models/vehicles/tank_heavy_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/tank_heavy.tscn",
     "size_m": [
       3.9,
       5.167,
@@ -40,7 +48,9 @@
     "notes": "Single mesh node (turret not separate). Gun barrel extends to +z 7.2; ~36k tris, heaviest asset. Bounds min [-1.95, 0.0, -3.832] max [1.95, 5.167, 7.22]; 36505 tris; 2538 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "aa_vehicle": {
-    "path": "res://assets/models/vehicles/anti_aircraft_tank.glb",
+    "path": "res://assets/models/vehicles/aa_vehicle_hq.glb",
+    "lod1": "res://assets/models/vehicles/aa_vehicle_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle.tscn",
     "size_m": [
       3.5,
       3.777,
@@ -50,7 +60,9 @@
     "notes": "Tracked AA with twin autocannons + radar dish. Single mesh node. Bounds min [-1.76, 0.0, -3.403] max [1.74, 3.777, 3.428]; 33772 tris; 2353 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "recon": {
-    "path": "res://assets/models/vehicles/armored_scout_car.glb",
+    "path": "res://assets/models/vehicles/recon_hq.glb",
+    "lod1": "res://assets/models/vehicles/recon_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/recon.tscn",
     "size_m": [
       2.55,
       3.799,
@@ -160,24 +172,29 @@
     "notes": "Crystal cluster on rock, ~2.3 m wide. Bounds min [-1.075, 0.0, -1.2] max [1.261, 0.944, 1.154]; 4352 tris; 265 KB. glTF Y-up; origin at ground (min y=0)."
   },
   "rock": {
-    "path": "res://assets/models/props/low_poly_boulder.glb",
+    "path": "res://assets/models/props/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+    "variants": [
+      "res://assets/models/props/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+      "res://assets/models/props/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
+      "res://assets/models/props/namaqualand_boulders_01/namaqualand_boulders_01_1k.gltf"
+    ],
     "size_m": [
-      2.114,
-      1.039,
-      1.669
+      2.407,
+      1.473,
+      3.065
     ],
     "forward": "unknown",
-    "notes": "160 tris, untextured flat colours; cheap to instance. Bounds min [-1.057, 0.0, -0.835] max [1.057, 1.039, 0.835]; 160 tris; 12 KB. glTF Y-up; origin at ground (min y=0)."
+    "notes": "Poly Haven Namaqualand desert photogrammetry rocks (CC0, 1k textures): boulder_03, boulder_02 outcrop, and boulders_01 (2 boulder meshes). Sourced from the same Namaqualand desert as goegap_2k.hdr."
   },
   "tree": {
-    "path": "res://assets/models/props/low_poly_oak_tree.glb",
+    "path": "res://assets/models/props/wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
     "size_m": [
-      5.158,
-      6.094,
-      4.584
+      0.697,
+      0.539,
+      0.843
     ],
     "forward": "unknown",
-    "notes": "698 tris, untextured flat colours; cheap to instance. Bounds min [-2.579, 0.0, -2.292] max [2.579, 6.094, 2.292]; 698 tris; 50 KB. glTF Y-up; origin at ground (min y=0)."
+    "notes": "Poly Haven Wild Rooibos Bush (CC0, 1k textures, Namaqualand desert): 5 desert scrub shrub meshes. Alpha map merged into RGBA PNG with alphaMode MASK."
   },
   "sounds": {
     "shot": "res://assets/sounds/shot_cannon.ogg",
@@ -309,7 +326,9 @@
     "notes": "VTOL Fixed-Wing Drone (vinish.dev): white quadplane, twin booms, 4 lift rotors + pusher prop, twin tails, nose camera. REAL SIZE ONLY 2.3 m span: scale up ~5-8x to read as an MQ-9/Orion-class UAV at RTS zoom. Nodes Rotor_FL/FR/RL/RR (spin about Y) and Rotor_Pusher (at -z, spins about Z). Nose at +z. Has orange tips; recolour for military look if wanted. Bounds min [-1.158, 0.0, -1.02] max [1.158, 0.505, 0.55]; 8140 tris; 198 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "sam_launcher": {
-    "path": "res://assets/models/vehicles/towed_rocket_launcher.glb",
+    "path": "res://assets/models/vehicles/sam_launcher_hq.glb",
+    "lod1": "res://assets/models/vehicles/sam_launcher_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/sam_launcher.tscn",
     "size_m": [
       2.45,
       2.358,
@@ -319,7 +338,9 @@
     "notes": "Towed Rocket Launcher (vinish.dev): 2-wheel trailer with a raised 12-tube box launcher on a turntable, jacks down. Tubes point +z (bores at z 1.1-1.3, y ~2). Single mesh node, turntable not separate. Reads well as a short-range SAM battery. Tail lamps at -z. Bounds min [-1.225, 0.0, -3.181] max [1.225, 2.358, 1.592]; 7394 tris; 506 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "sam_launcher_alt": {
-    "path": "res://assets/models/vehicles/rocket_on_erector_trailer.glb",
+    "path": "res://assets/models/vehicles/ballistic_launcher_hq.glb",
+    "lod1": "res://assets/models/vehicles/ballistic_launcher_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ballistic_launcher.tscn",
     "size_m": [
       3.1,
       6.27,
@@ -329,7 +350,9 @@
     "notes": "Rocket On Erector Trailer (vinish.dev): 4-wheel trailer, hydraulic erector raising a ~7 m white finned rocket to ~40 deg. Single mesh node (rocket not separate). Good for a long-range SAM / ballistic launcher. Drawbar end +z, tail lamps at -z. Bounds min [-1.55, 0.0, -5.194] max [1.55, 6.27, 2.8]; 7896 tris; 576 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "aa_gun": {
-    "path": "res://assets/models/vehicles/twin_anti_aircraft_gun.glb",
+    "path": "res://assets/models/vehicles/aa_gun_hq.glb",
+    "lod1": "res://assets/models/vehicles/aa_gun_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/aa_gun.tscn",
     "size_m": [
       4.06,
       2.987,
@@ -339,7 +362,9 @@
     "notes": "Twin Anti Aircraft Gun (vinish.dev): towed twin autocannon on a cross platform raised on jacks, sand paint (ZU-23-like). Barrels point +z and up (bores at z 2.1, y 2.8). Single mesh node. Bounds min [-2.03, 0.0, -2.33] max [2.03, 2.987, 3.149]; 10408 tris; 856 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "howitzer": {
-    "path": "res://assets/models/vehicles/towed_howitzer.glb",
+    "path": "res://assets/models/vehicles/howitzer_hq.glb",
+    "lod1": "res://assets/models/vehicles/howitzer_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/howitzer.tscn",
     "size_m": [
       4.212,
       3.246,
@@ -359,7 +384,9 @@
     "notes": "Hardened Aircraft Shelter (vinish.dev): concrete arched HAS, 25 m wide inside, 34 m deep, two steel blast doors slid open at +z (door z ~17-18.5), exhaust port at back. Fighter (13-18 m) fits inside. Single mesh node. Real-world metres. Bounds min [-17.45, -0.0, -16.95] max [17.45, 10.3, 18.45]; 5767 tris; 223 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "fuel_tanker": {
-    "path": "res://assets/models/vehicles/military_fuel_tanker_6x6.glb",
+    "path": "res://assets/models/vehicles/fuel_tanker_hq.glb",
+    "lod1": "res://assets/models/vehicles/fuel_tanker_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/fuel_tanker.tscn",
     "size_m": [
       3.0,
       4.698,
@@ -435,7 +462,9 @@
     "usage": "PanoramaSkyMaterial.panorama = load(path); WorldEnvironment background = Sky. The HDRs include ground; for an RTS camera the ground half is rarely seen."
   },
   "ifv": {
-    "path": "res://assets/models/vehicles/ifv.glb",
+    "path": "res://assets/models/vehicles/ifv_hq.glb",
+    "lod1": "res://assets/models/vehicles/ifv_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ifv.tscn",
     "size_m": [
       3.33,
       4.59,
@@ -445,7 +474,9 @@
     "notes": "BMP/Bradley-style tracked IFV, small turret with autocannon; whip antenna makes Y ~4.6 m (hull ~2.3 m). Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.666,0,-3.36] max [1.666,4.587,3.52]; 34045 tris; 2296 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file tracked-ifv.glb."
   },
   "rocket_artillery": {
-    "path": "res://assets/models/vehicles/rocket_artillery.glb",
+    "path": "res://assets/models/vehicles/rocket_artillery_hq.glb",
+    "lod1": "res://assets/models/vehicles/rocket_artillery_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/rocket_artillery.tscn",
     "size_m": [
       2.96,
       4.8,
@@ -455,7 +486,9 @@
     "notes": "6x6 truck, cab at front, 12-tube rocket box on a rotating mount at rear; antenna raises Y to 4.8 m. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.48,0,-4.06] max [1.48,4.8,4.132]; 12148 tris; 799 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-launcher-6x6.glb."
   },
   "howitzer_sp": {
-    "path": "res://assets/models/vehicles/howitzer_sp.glb",
+    "path": "res://assets/models/vehicles/howitzer_sp_hq.glb",
+    "lod1": "res://assets/models/vehicles/howitzer_sp_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/howitzer_sp.tscn",
     "size_m": [
       3.6,
       5.41,
@@ -465,7 +498,9 @@
     "notes": "tracked SP howitzer, big boxy turret, long barrel with muzzle brake; barrel points +z so the 11.25 m length is mostly barrel (hull ~7 m); antenna raises Y. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.8,0,-3.729] max [1.8,5.408,7.521]; 34704 tris; 2310 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file self-propelled-howitzer.glb."
   },
   "aa_vehicle_us": {
-    "path": "res://assets/models/vehicles/aa_vehicle_us.glb",
+    "path": "res://assets/models/vehicles/aa_vehicle_us_hq.glb",
+    "lod1": "res://assets/models/vehicles/aa_vehicle_us_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle_us.tscn",
     "size_m": [
       3.12,
       4.95,
@@ -475,7 +510,9 @@
     "notes": "8-wheeled armored vehicle with turret and long gun (Stryker MGS look, gun not missiles); STAND-IN for M-SHORAD; gun points +z so length 9.68 m includes barrel. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.56,0,-3.96] max [1.56,4.948,5.72]; 15164 tris; 1013 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file fire-support-8x8.glb."
   },
   "ballistic_launcher": {
-    "path": "res://assets/models/vehicles/ballistic_launcher.glb",
+    "path": "res://assets/models/vehicles/ballistic_launcher_hq.glb",
+    "lod1": "res://assets/models/vehicles/ballistic_launcher_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ballistic_launcher.tscn",
     "size_m": [
       3.1,
       6.27,
@@ -485,7 +522,9 @@
     "notes": "WEAK STAND-IN: two-wheel trailer with stabiliser feet and a large white missile raised on an erector (about 60 deg); not self-propelled and not a truck. Forward/tow end not verified. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.55,0,-5.194] max [1.55,6.27,2.8]; 7896 tris; 576 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-on-erector-trailer.glb."
   },
   "thermobaric_launcher": {
-    "path": "res://assets/models/vehicles/rocket_artillery.glb",
+    "path": "res://assets/models/vehicles/rocket_artillery_hq.glb",
+    "lod1": "res://assets/models/vehicles/rocket_artillery_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/rocket_artillery.tscn",
     "size_m": [
       2.96,
       4.8,
@@ -725,7 +764,9 @@
     "notes": "EXTRA: big white satellite/radar dish on a pedestal on a grass tile; sub-node Dish. Alternative sam_radar or tech_center add-on. 20x20 m tile. Bounds min [-10.0, 0.0, -10.0] max [10.0, 18.332, 10.0]; 1324 tris; 126 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Lab_Radar_Dish']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
   },
   "apc_wheeled": {
-    "path": "res://assets/models/vehicles/apc_6x6.glb",
+    "path": "res://assets/models/vehicles/apc_wheeled_hq.glb",
+    "lod1": "res://assets/models/vehicles/apc_wheeled_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/apc_wheeled.tscn",
     "size_m": [
       2.92,
       4.518,
@@ -735,7 +776,9 @@
     "notes": "6x6 Armored Personnel Carrier (vinish.dev, CC BY 4.0). Bounds min [-1.46, 0.0, -4.115] max [1.46, 4.518, 3.732]; 13064 tris; 903 KB. glTF Y-up, origin at ground, faces +Z."
   },
   "apc_tracked": {
-    "path": "res://assets/models/vehicles/tracked_armored_carrier.glb",
+    "path": "res://assets/models/vehicles/apc_tracked_hq.glb",
+    "lod1": "res://assets/models/vehicles/apc_tracked_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/apc_tracked.tscn",
     "size_m": [
       2.8,
       4.008,
@@ -745,7 +788,9 @@
     "notes": "Tracked Armored Carrier (vinish.dev, CC BY 4.0). M113/MT-LB-style tracked troop carrier. Bounds min [-1.4, 0.0, -2.6] max [1.4, 4.008, 2.632]; 22500 tris; 1591 KB. glTF Y-up, origin at ground, faces +Z."
   },
   "command_vehicle": {
-    "path": "res://assets/models/vehicles/armored_command_post.glb",
+    "path": "res://assets/models/vehicles/command_vehicle_hq.glb",
+    "lod1": "res://assets/models/vehicles/command_vehicle_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/command_vehicle.tscn",
     "size_m": [
       3.36,
       5.478,
@@ -755,7 +800,9 @@
     "notes": "Armored Command Post (vinish.dev, CC BY 4.0). Armored HQ/EW carrier candidate with comms masts. Bounds min [-1.68, 0.0, -3.151] max [1.68, 5.478, 3.052]; 26416 tris; 1975 KB. glTF Y-up, origin at ground, faces +Z."
   },
   "cargo_truck": {
-    "path": "res://assets/models/vehicles/covered_cargo_truck_4x4.glb",
+    "path": "res://assets/models/vehicles/cargo_truck_hq.glb",
+    "lod1": "res://assets/models/vehicles/cargo_truck_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/cargo_truck.tscn",
     "size_m": [
       2.9,
       4.648,
@@ -765,7 +812,9 @@
     "notes": "Covered Cargo Truck 4x4 (vinish.dev, CC BY 4.0). Military supply/logistics truck with canvas canopy. Bounds min [-1.45, 0.0, -3.102] max [1.45, 4.648, 3.492]; 11024 tris; 861 KB. glTF Y-up, origin at ground, faces +Z."
   },
   "light_utility": {
-    "path": "res://assets/models/vehicles/tactical_utility_4x4.glb",
+    "path": "res://assets/models/vehicles/light_utility_hq.glb",
+    "lod1": "res://assets/models/vehicles/light_utility_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/light_utility.tscn",
     "size_m": [
       2.6,
       3.849,
@@ -775,7 +824,9 @@
     "notes": "Tactical Utility 4x4 (vinish.dev, CC BY 4.0). JLTV/Humvee-style light tactical 4x4. Bounds min [-1.3, 0.0, -2.835] max [1.3, 3.849, 2.852]; 10831 tris; 815 KB. glTF Y-up, origin at ground, faces +Z."
   },
   "tank_urban": {
-    "path": "res://assets/models/vehicles/urban_combat_tank.glb",
+    "path": "res://assets/models/vehicles/tank_urban_hq.glb",
+    "lod1": "res://assets/models/vehicles/tank_urban_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/tank_urban.tscn",
     "size_m": [
       4.07,
       5.167,
