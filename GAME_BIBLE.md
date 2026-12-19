@@ -47,8 +47,9 @@ Shared for now: Rifle Squad, Rocket Team, Engineer, Fuel Tanker, MCV and every s
 | Role | United States | Russia | Status |
 |---|---|---|---|
 | Rifle infantry | Rifle Squad (M4) | Rifle Squad (AK-12) | ✅ (shared) |
-| Anti-tank infantry | Javelin Team | Kornet Team | ✅ as shared Rocket Team |
-| Anti-air infantry | Stinger Team | Igla Team | planned |
+| Anti-tank infantry | Javelin Team | Kornet Team | ✅ (shared, each side's name) |
+| Anti-air infantry | Stinger Team | Igla Team | ✅ (shared) |
+| Scout car | JLTV | Tigr-M | ✅ (shared) |
 | Engineer | Combat Engineer | Sapper | ✅ (shared) |
 | Main battle tank | M1A2 Abrams | T-90M Proryv | ✅ |
 | Infantry fighting vehicle | M2 Bradley | BMP-3 | planned |
@@ -161,10 +162,10 @@ hard-coded elsewhere, so that rename touches one file.
 ## Current state (2026-12-19)
 
 The playable skirmish MVP is done: menu → match vs AI → victory/defeat → play again.
-Deterministic integer sim at 15 ticks/s, the US vs Russia, 8 structures, 11 units,
+Deterministic integer sim at 15 ticks/s, the US vs Russia, 8 structures, 13 units,
 harvesting, power, production queues, placement, A* pathing, formations,
 attack-move, control groups, rally points, engineers, AI that builds and attacks,
-radar minimap, debug menu, and 23 headless tests including a lockstep hash
+radar minimap, debug menu, and 29 headless tests including a lockstep hash
 test. Oil economy (pumpjack wells, fuel tankers). Airfields with F-35A / Su-34
 bombing sorties (the AI uses them too). Midday desert look with a real sky.
 AI vs AI matches end in 4–9 minutes.
@@ -187,6 +188,9 @@ AI vs AI matches end in 4–9 minutes.
 12. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
 13. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
 14. [ ] Veterancy (optional).
+
+The full design index (every mechanic, unit and building, with status, model and test) is
+`docs/INDEX.md`; `tools/check_project.py` keeps it in step with `Rules` and the tests.
 
 Future aspirations (documented only, see `docs/MULTIPLAYER.md`): lockstep
 multiplayer, campaign, more factions, full tech trees, electronic warfare,
