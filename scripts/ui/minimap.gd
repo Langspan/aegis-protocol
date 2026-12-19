@@ -28,12 +28,12 @@ func _bake() -> void:
 	for y in map.height:
 		for x in map.width:
 			var c := Vector2i(x, y)
-			var color := Color(0.25, 0.4, 0.2)
+			var color := Color(0.72, 0.6, 0.42)
 			match map.terrain_at(c):
 				MapData.Terrain.ROCK:
-					color = Color(0.4, 0.37, 0.33)
+					color = Color(0.5, 0.4, 0.3)
 				MapData.Terrain.WATER:
-					color = Color(0.15, 0.3, 0.5)
+					color = Color(0.12, 0.32, 0.38)
 			img.set_pixel(x, y, color)
 	_terrain = ImageTexture.create_from_image(img)
 
@@ -65,7 +65,7 @@ func _draw() -> void:
 	for i in map.oil.size():
 		if map.oil_max[i] > 0:
 			var cell := Vector2(i % map.width, Fx.div(i, map.width))
-			var color := Color(0.05, 0.05, 0.05) if map.oil[i] > 0 else Color(0.35, 0.3, 0.25)
+			var color := Color(0.05, 0.05, 0.05) if map.oil[i] > 0 else Color(0.55, 0.45, 0.32)
 			draw_rect(Rect2(cell * px - Vector2.ONE, Vector2(px + 2, px + 2)), color)
 	for e: Entity in game.sim.entities.values():
 		var color := WorldSpace.player_color(e.owner)

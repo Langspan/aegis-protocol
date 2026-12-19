@@ -1,9 +1,16 @@
-## Draws the map: textured ground, water, rocks and trees, and ore crystals.
+## Draws the map: desert ground with oases (drawn by the ground shader), rocks,
+## a few trees by the water, and pumpjacks on the wells.
 class_name TerrainView
 extends Node3D
 
 const GROUND_SHADER := "res://scripts/gameplay/ground.gdshader"
 const TEXTURE_TILES := 16.0
+## Ground slot -> texture sets to try, first found wins (desert first, older sets as fallback).
+const SURFACES := {
+	"base": ["sand", "grass"], "patch": ["cracked_ground", "dirt"], "rock": ["desert_rock", "rock"]
+}
+const SAND := Color(0.82, 0.7, 0.52)
+const ROCK_TINT := Color(0.62, 0.5, 0.38)
 
 var _map: MapData
 var _pumps: Dictionary[int, PumpjackView] = {}
@@ -15,7 +22,6 @@ func build(map: MapData) -> void:
 		child.queue_free()
 	_pumps.clear()
 	_add_ground()
-	_add_water()
 	_add_scatter()
 	for i in _map.oil_max.size():
 		if _map.oil_max[i] > 0:
@@ -44,10 +50,13 @@ func _add_ground() -> void:
 	mat.shader = load(GROUND_SHADER)
 	mat.set_shader_parameter("mask", _mask_texture())
 	mat.set_shader_parameter("tiles", TEXTURE_TILES)
-	for surface: String in ["grass", "dirt", "rock"]:
-		var path := ModelLibrary.texture_path(surface, "albedo")
-		if path != "" and ResourceLoader.exists(path):
-			mat.set_shader_parameter(surface + "_tex", load(path))
+	for slot: String in SURFACES:
+		var albedo := _texture(slot, "albedo")
+		if albedo != null:
+			mat.set_shader_parameter(slot + "_tex", albedo)
+	var normal := _texture("base", "normal")
+	if normal != null:
+		mat.set_shader_parameter("base_normal", normal)
 	ground.material_override = mat
 	add_child(ground)
 	var outer := MeshInstance3D.new()
@@ -55,8 +64,19 @@ func _add_ground() -> void:
 	outer_plane.size = size * 4.0
 	outer.mesh = outer_plane
 	outer.position = ground.position - Vector3(0, 0.05, 0)
-	outer.material_override = ModelLibrary.flat(Color(0.22, 0.3, 0.18))
+	var sand := ModelLibrary.flat(SAND)
+	sand.albedo_texture = _texture("base", "albedo")
+	sand.uv1_scale = Vector3.ONE * TEXTURE_TILES * 4.0
+	outer.material_override = sand
 	add_child(outer)
+
+
+func _texture(slot: String, map: String) -> Texture2D:
+	for surface: String in SURFACES[slot]:
+		var path := ModelLibrary.texture_path(surface, map)
+		if path != "" and ResourceLoader.exists(path):
+			return load(path)
+	return null
 
 
 func _mask_texture() -> ImageTexture:
@@ -79,37 +99,11 @@ func _near_well(cell: Vector2i) -> bool:
 	return false
 
 
-func _add_water() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var any := false
-	for y in _map.height:
-		for x in _map.width:
-			if _map.terrain_at(Vector2i(x, y)) != MapData.Terrain.WATER:
-				continue
-			any = true
-			var o := Vector3(x, 0, y) * WorldSpace.CELL_SIZE + Vector3(0, 0.08, 0)
-			var s := WorldSpace.CELL_SIZE
-			for v: Vector3 in [
-				Vector3.ZERO,
-				Vector3(s, 0, 0),
-				Vector3(s, 0, s),
-				Vector3.ZERO,
-				Vector3(s, 0, s),
-				Vector3(0, 0, s),
-			]:
-				st.set_normal(Vector3.UP)
-				st.add_vertex(o + v)
-	if not any:
-		return
-	var water := MeshInstance3D.new()
-	water.name = "Water"
-	water.mesh = st.commit()
-	var mat := ModelLibrary.flat(Color(0.1, 0.28, 0.38, 0.8))
-	mat.roughness = 0.1
-	mat.metallic = 0.3
-	water.material_override = mat
-	add_child(water)
+func _near_water(cell: Vector2i) -> bool:
+	for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if _map.terrain_at(cell + offset) == MapData.Terrain.WATER:
+			return true
+	return false
 
 
 func _add_scatter() -> void:
@@ -123,11 +117,12 @@ func _add_scatter() -> void:
 			var h := hash(c)
 			var basis := Basis(Vector3.UP, float(h % 628) / 100.0)
 			var spot := WorldSpace.cell_center(c)
-			if h % 3 == 0:
+			if h % 3 == 0 and _near_water(c):
 				trees.append(Transform3D(basis.scaled(Vector3.ONE * 0.45), spot))
 			else:
 				rocks.append(Transform3D(basis.scaled(Vector3(1.0, 1.4, 1.0)), spot))
 	_add_multimesh("Rocks", _prop_mesh("rock", BoxMesh.new()), rocks)
+	(get_node("Rocks") as MultiMeshInstance3D).material_override = ModelLibrary.flat(ROCK_TINT)
 	_add_multimesh("Trees", _prop_mesh("tree", BoxMesh.new()), trees)
 
 

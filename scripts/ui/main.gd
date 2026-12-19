@@ -14,6 +14,8 @@ var _last_choice: Array = ["accord", 5, 7, false]
 
 
 func _ready() -> void:
+	var env: WorldEnvironment = $WorldEnvironment
+	WorldLook.apply(env.environment, $Sun)
 	world.bind(game)
 	input.setup(game, world, rts_camera)
 	sidebar.setup(game, input, rts_camera)
