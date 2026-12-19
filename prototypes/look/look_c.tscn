@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prototypes/look/look_scene.gd" id="1"]
+
+[node name="LookC" type="Node3D"]
+script = ExtResource("1")
+preset = 2
