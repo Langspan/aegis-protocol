@@ -228,6 +228,34 @@
       "albedo": "res://assets/textures/terrain/runway_asphalt_albedo.jpg",
       "normal": "res://assets/textures/terrain/runway_asphalt_normal.jpg",
       "roughness": "res://assets/textures/terrain/runway_asphalt_roughness.jpg"
+    },
+    "gravel_desert": {
+      "albedo": "res://assets/textures/terrain/gravel_desert_albedo.jpg",
+      "normal": "res://assets/textures/terrain/gravel_desert_normal.jpg",
+      "roughness": "res://assets/textures/terrain/gravel_desert_roughness.jpg"
+    },
+    "corrugated_steel": {
+      "albedo": "res://assets/textures/materials/corrugated_steel_albedo.jpg",
+      "normal": "res://assets/textures/materials/corrugated_steel_normal.jpg",
+      "roughness": "res://assets/textures/materials/corrugated_steel_roughness.jpg",
+      "metalness": "res://assets/textures/materials/corrugated_steel_metalness.jpg"
+    },
+    "painted_metal": {
+      "albedo": "res://assets/textures/materials/painted_metal_albedo.jpg",
+      "normal": "res://assets/textures/materials/painted_metal_normal.jpg",
+      "roughness": "res://assets/textures/materials/painted_metal_roughness.jpg",
+      "metalness": "res://assets/textures/materials/painted_metal_metalness.jpg"
+    },
+    "weathered_concrete": {
+      "albedo": "res://assets/textures/materials/weathered_concrete_albedo.jpg",
+      "normal": "res://assets/textures/materials/weathered_concrete_normal.jpg",
+      "roughness": "res://assets/textures/materials/weathered_concrete_roughness.jpg"
+    },
+    "rust_metal": {
+      "albedo": "res://assets/textures/materials/rust_metal_albedo.jpg",
+      "normal": "res://assets/textures/materials/rust_metal_normal.jpg",
+      "roughness": "res://assets/textures/materials/rust_metal_roughness.jpg",
+      "metalness": "res://assets/textures/materials/rust_metal_metalness.jpg"
     }
   },
   "stealth_fighter": {
@@ -695,5 +723,185 @@
     ],
     "forward": "+z",
     "notes": "EXTRA: big white satellite/radar dish on a pedestal on a grass tile; sub-node Dish. Alternative sam_radar or tech_center add-on. 20x20 m tile. Bounds min [-10.0, 0.0, -10.0] max [10.0, 18.332, 10.0]; 1324 tris; 126 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Lab_Radar_Dish']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "apc_wheeled": {
+    "path": "res://assets/models/vehicles/apc_6x6.glb",
+    "size_m": [
+      2.92,
+      4.518,
+      7.847
+    ],
+    "forward": "+z",
+    "notes": "6x6 Armored Personnel Carrier (vinish.dev, CC BY 4.0). Bounds min [-1.46, 0.0, -4.115] max [1.46, 4.518, 3.732]; 13064 tris; 903 KB. glTF Y-up, origin at ground, faces +Z."
+  },
+  "apc_tracked": {
+    "path": "res://assets/models/vehicles/tracked_armored_carrier.glb",
+    "size_m": [
+      2.8,
+      4.008,
+      5.232
+    ],
+    "forward": "+z",
+    "notes": "Tracked Armored Carrier (vinish.dev, CC BY 4.0). M113/MT-LB-style tracked troop carrier. Bounds min [-1.4, 0.0, -2.6] max [1.4, 4.008, 2.632]; 22500 tris; 1591 KB. glTF Y-up, origin at ground, faces +Z."
+  },
+  "command_vehicle": {
+    "path": "res://assets/models/vehicles/armored_command_post.glb",
+    "size_m": [
+      3.36,
+      5.478,
+      6.203
+    ],
+    "forward": "+z",
+    "notes": "Armored Command Post (vinish.dev, CC BY 4.0). Armored HQ/EW carrier candidate with comms masts. Bounds min [-1.68, 0.0, -3.151] max [1.68, 5.478, 3.052]; 26416 tris; 1975 KB. glTF Y-up, origin at ground, faces +Z."
+  },
+  "cargo_truck": {
+    "path": "res://assets/models/vehicles/covered_cargo_truck_4x4.glb",
+    "size_m": [
+      2.9,
+      4.648,
+      6.594
+    ],
+    "forward": "+z",
+    "notes": "Covered Cargo Truck 4x4 (vinish.dev, CC BY 4.0). Military supply/logistics truck with canvas canopy. Bounds min [-1.45, 0.0, -3.102] max [1.45, 4.648, 3.492]; 11024 tris; 861 KB. glTF Y-up, origin at ground, faces +Z."
+  },
+  "light_utility": {
+    "path": "res://assets/models/vehicles/tactical_utility_4x4.glb",
+    "size_m": [
+      2.6,
+      3.849,
+      5.687
+    ],
+    "forward": "+z",
+    "notes": "Tactical Utility 4x4 (vinish.dev, CC BY 4.0). JLTV/Humvee-style light tactical 4x4. Bounds min [-1.3, 0.0, -2.835] max [1.3, 3.849, 2.852]; 10831 tris; 815 KB. glTF Y-up, origin at ground, faces +Z."
+  },
+  "tank_urban": {
+    "path": "res://assets/models/vehicles/urban_combat_tank.glb",
+    "size_m": [
+      4.07,
+      5.167,
+      11.19
+    ],
+    "forward": "+z",
+    "notes": "Urban Combat Tank (vinish.dev, CC BY 4.0). Up-armored modern MBT variant with urban kit. Bounds min [-2.035, 0.0, -3.97] max [2.035, 5.167, 7.22]; 40417 tris; 2925 KB. glTF Y-up, origin at ground, faces +Z."
+  },
+  "desert_soldier": {
+    "path": "res://assets/models/infantry/desert_soldier.glb",
+    "size_m": [
+      1.392,
+      1.792,
+      0.359
+    ],
+    "forward": "+z",
+    "notes": "Desert Soldier (vinish.dev, CC BY 4.0). Rigged (17 bones); animations Idle, Walk, Run. Desert camo variant matching midday desert look. Bounds min [-0.655, 0.0, -0.17] max [0.737, 1.792, 0.189]; 15992 tris; 1232 KB."
+  },
+  "field_officer": {
+    "path": "res://assets/models/infantry/field_officer.glb",
+    "size_m": [
+      1.333,
+      1.744,
+      0.322
+    ],
+    "forward": "+z",
+    "notes": "Field Officer (vinish.dev, CC BY 4.0). Rigged (17 bones); animations Idle, Walk, Run. Bounds min [-0.605, 0.0, -0.153] max [0.728, 1.744, 0.168]; 16236 tris; 1336 KB."
+  },
+  "radio_operator": {
+    "path": "res://assets/models/infantry/radio_operator.glb",
+    "size_m": [
+      1.322,
+      2.164,
+      0.442
+    ],
+    "forward": "+z",
+    "notes": "Radio Operator (vinish.dev, CC BY 4.0). Rigged (17 bones); animations Idle, Walk, Run. Backpack whip antenna raises Y to 2.16 m. Bounds min [-0.652, 0.0, -0.264] max [0.67, 2.164, 0.177]; 17404 tris; 1482 KB."
+  },
+  "soldier_hero": {
+    "path": "res://assets/models/infantry/grab3d_soldier.glb",
+    "size_m": [
+      1.275,
+      1.802,
+      0.47
+    ],
+    "forward": "+z",
+    "notes": "Grab3D Rigged Modern Soldier (CC0 1.0). Decimated in Blender from 278,969 tris (13.2 MB) to 12,553 tris (2.08 MB) and normalized Armature 0.01 scale to true metres (1.80 m tall), preserving 24-bone rig, run/walk animations and 1k PBR textures. Bounds min [-0.636, -0.003, -0.234] max [0.639, 1.799, 0.236]."
+  },
+  "ammo_bunker": {
+    "path": "res://assets/models/buildings/ammunition_bunker.glb",
+    "size_m": [
+      9.648,
+      4.3,
+      15.508
+    ],
+    "forward": "+z",
+    "notes": "Ammunition Bunker (vinish.dev, CC BY 4.0). Reinforced concrete earth-covered munitions bunker. Bounds min [-4.824, 0.0, -6.508] max [4.824, 4.3, 9.0]; 1043 tris; 112 KB."
+  },
+  "container_hq": {
+    "path": "res://assets/models/buildings/container_command_post.glb",
+    "size_m": [
+      6.58,
+      6.065,
+      3.4
+    ],
+    "forward": "+z",
+    "notes": "Container Command Post (vinish.dev, CC BY 4.0). Modular containerized forward HQ with antenna mast. Bounds min [-3.12, 0.0, -1.31] max [3.46, 6.065, 2.09]; 2087 tris; 143 KB."
+  },
+  "army_tent": {
+    "path": "res://assets/models/buildings/army_tent.glb",
+    "size_m": [
+      13.028,
+      3.8,
+      8.158
+    ],
+    "forward": "+z",
+    "notes": "Army Tent (vinish.dev, CC BY 4.0). Field command/medical tent. Bounds min [-6.514, 0.0, -4.079] max [6.514, 3.8, 4.079]; 14341 tris; 973 KB."
+  },
+  "at_hedgehog": {
+    "path": "res://assets/models/props/anti_tank_hedgehog.glb",
+    "size_m": [
+      1.511,
+      1.25,
+      1.437
+    ],
+    "forward": "unknown",
+    "notes": "Anti-Tank Hedgehog (vinish.dev, CC BY 4.0). Steel I-beam obstacle. Bounds min [-0.723, 0.0, -0.768] max [0.788, 1.25, 0.669]; 1020 tris; 106 KB."
+  },
+  "razor_wire": {
+    "path": "res://assets/models/props/razor_wire_fence.glb",
+    "size_m": [
+      4.863,
+      1.393,
+      1.489
+    ],
+    "forward": "+z",
+    "notes": "Razor Wire Fence (vinish.dev, CC BY 4.0). Concertina wire obstacle segment (4.86 m long along X). Bounds min [-2.434, 0.0, -0.744] max [2.43, 1.393, 0.745]; 22630 tris; 797 KB."
+  },
+  "lowpoly_rifle_prop": {
+    "path": "res://assets/models/props/lowpoly_assault_rifle.glb",
+    "size_m": [
+      0.88,
+      0.357,
+      0.056
+    ],
+    "forward": "+x",
+    "notes": "Quaternius Guns50 Assault Rifle 1 via shooter-asset-library (CC0 1.0). Lightweight RTS weapon prop (1248 tris vs 13447 tris for rifle_prop); normalized in Blender to 0.88 m length along +X."
+  },
+  "lowpoly_carbine_prop": {
+    "path": "res://assets/models/props/lowpoly_carbine.glb",
+    "size_m": [
+      0.78,
+      0.229,
+      0.046
+    ],
+    "forward": "+x",
+    "notes": "Quaternius Guns50 Bullpup 1 via shooter-asset-library (CC0 1.0). Lightweight RTS weapon prop (2782 tris); normalized in Blender to 0.78 m length along +X."
+  },
+  "grass_clumps": {
+    "path": "res://assets/models/props/grass_medium_01.glb",
+    "size_m": [
+      5.605,
+      0.343,
+      0.327
+    ],
+    "forward": "unknown",
+    "notes": "Poly Haven Grass Medium 01 (CC0 1.0, 1k PBR textures). Packed from 1k glTF+bin into single GLB with 17 grass clump meshes (~1450 tris avg per clump) for MultiMeshInstance3D ground cover scattering."
   }
 }

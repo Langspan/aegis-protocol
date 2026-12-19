@@ -1,0 +1,14 @@
+Grab3D License Statement (verified 2026-12-19)
+==============================================
+Source:       https://grab3d.com/license/
+Asset page:   https://grab3d.com/models/characters/soldier/
+License:      Creative Commons CC0 1.0 Universal (Public Domain Dedication)
+License URL:  https://creativecommons.org/publicdomain/zero/1.0/
+
+Full legal code: see assets/licenses/CC0-1.0-legalcode.txt
+
+Summary verified on https://grab3d.com/models/characters/soldier/ and
+https://grab3d.com/license/ on 2026-12-19:
+- Released under CC0 1.0 (public domain) for personal and commercial use.
+- No attribution required; no login required.
+- Free to copy, modify, decimate, adapt, and redistribute.
