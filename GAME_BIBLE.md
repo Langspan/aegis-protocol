@@ -101,6 +101,12 @@ first matchup is the United States vs Iran, using real equipment and real names
 (F-35, Apache, Abrams, Shahed drones and so on). The current Meridian Accord and
 Bastion Coalition code factions are placeholders that will become these two.
 
+**Naming fallback:** use real names for now. If trademarks or a store ever
+make that a problem, switch to generalized names that everyone will still
+recognize (for example "F-35" becomes a "Lightning-class stealth fighter"). Keep
+every player-facing name in `Rules` display names and faction names, never
+hard-coded elsewhere, so that rename touches one file.
+
 ## Look and sound rules
 
 - Realistic modern military models (vinish.dev pack) on a bright, readable map.
