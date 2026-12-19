@@ -155,8 +155,26 @@ def check_private_words() -> None:
                               "This repo is public: use a generic name instead.")
 
 
+def check_design_index() -> None:
+    """docs/INDEX.md must list every unit and building in Rules, and only name tests that exist."""
+    index_path = ROOT / "docs" / "INDEX.md"
+    if not index_path.exists():
+        errors.append("docs/INDEX.md is missing: it is the design index of every mechanic and unit.")
+        return
+    index = index_path.read_text()
+    rules = (ROOT / "scripts" / "core" / "rules.gd").read_text()
+    for def_id in re.findall(r'_(?:unit|building|add)\("(\w+)"', rules):
+        if f"`{def_id}`" not in index:
+            errors.append(f"docs/INDEX.md: no row for `{def_id}` (it is in Rules). Add it.")
+    tests = "\n".join(p.read_text() for p in (ROOT / "tests").glob("*.gd"))
+    for name in sorted(set(re.findall(r"`(test_\w+)`", index))):
+        if f"func {name}(" not in tests:
+            errors.append(f"docs/INDEX.md names `{name}`, but no test has that name.")
+
+
 def main() -> int:
     check_private_words()
+    check_design_index()
     check_orphan_uids()
     classes = class_names()
     for p in game_files():

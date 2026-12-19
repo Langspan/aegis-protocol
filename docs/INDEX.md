@@ -1,0 +1,163 @@
+# Design index: every mechanic, unit and building
+
+The checklist for building Aegis Protocol out. Each row says what it is, where
+it sits in the build-up, whether it's in the game, whether it has a model, and
+which test proves it works. `tools/check_project.py` keeps this honest: every
+unit and building in `Rules` must have a row here, and every test named here
+must exist.
+
+Status: ✅ in the game · 🔨 being built · ⬜ planned. Model: ✅ real model ·
+🟡 stand-in or procedural · ⬜ none yet (role named for the asset agents).
+
+## 1. The build-up (tech tiers)
+
+Like C&C and Age of Empires: you can't field tanks on minute one. Each tier
+needs buildings from the tier before it, and every step costs oil money.
+
+| Tier | You unlock | By building | What it opens up |
+|---|---|---|---|
+| 0 | Start | MCV → Construction Yard | Power Plant |
+| 1 | Basic base | Power Plant, Refinery, Barracks | Infantry, Fuel Tankers, Guard Turret, walls |
+| 2 | Mechanized | War Factory, Radar Station | Tanks, IFVs, AA vehicles, minimap, drones |
+| 3 | Air and long range | Airfield, Helipad, Tech Center | Jets, helicopters, artillery, SAM sites, faction specials |
+| 4 | Strategic | Strategic weapon building (needs Tech Center) | One faction superweapon, long cooldown |
+
+## 2. Mechanics
+
+| Mechanic | Status | How it works | Test |
+|---|---|---|---|
+| Deterministic sim (lockstep-ready) | ✅ | Integer sim, 15 ticks/s, orders only through Commands | `test_same_seed_and_commands_give_the_same_game` |
+| Mirrored fair maps | ✅ | Seeded, point-symmetric, every well and base reachable | `test_map_is_mirrored_and_reachable` |
+| MCV deploy | ✅ | MCV unpacks into the Construction Yard | `test_mcv_deploys_into_construction_yard` |
+| Oil economy | ✅ | Tankers pump wells, haul crude to a Refinery for credits; wells run dry | `test_build_power_and_refinery_then_harvest_for_credits`, `test_tankers_never_get_stuck_across_many_maps` |
+| Wells block ground | ✅ | Pumpjacks block movement and building | `test_wells_block_movement_and_building` |
+| Tech tree prerequisites | ✅ | Each def lists the buildings it needs | `test_cannot_build_without_prerequisites_or_far_away` |
+| Build radius | ✅ | New buildings must touch your base | `test_cannot_build_without_prerequisites_or_far_away` |
+| Production queues | ✅ | One queue per category, pay as it builds, cancel refunds | `test_build_power_and_refinery_then_harvest_for_credits` |
+| Power | ✅ | Low power halves production and turns off radar | ⬜ needs a test |
+| Rally points | ✅ | New units drive to the building's rally point | ⬜ needs a test |
+| Armor and warheads | ✅ | Damage % table: bullets, AP, HE, missiles, bombs vs 5 armor types | `test_armor_matters` |
+| Attack, attack-move, auto-targeting | ✅ | Units pick the nearest enemy they can hit | `test_tanks_destroy_a_building_and_the_owner_loses` |
+| Engineers | ✅ | Capture enemy buildings, fully repair your own | `test_engineer_captures_enemy_building` |
+| Air units and AA | ✅ | Only `hits_air` weapons hit aircraft | `test_stealth_halves_air_defense_range` |
+| Airfield sorties | ✅ | Jets park (2 per airfield), bomb per pass, fly home, rearm | `test_jet_bombs_a_building_then_flies_home_and_rearms`, `test_airfield_parks_two_jets_only` |
+| Stealth | ✅ | Air defense must be twice as close to lock on | `test_stealth_halves_air_defense_range` |
+| Splash damage | ✅ | Bombs hit everything near the impact | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
+| Skirmish AI | ✅ | Builds, trains, defends, attacks in waves, uses jets | `test_ai_beats_a_passive_player`, `test_ai_builds_an_airfield_and_strikes` |
+| Victory | ✅ | Lose your Construction Yards and MCVs and you lose | `test_tanks_destroy_a_building_and_the_owner_loses` |
+| Base defenses | 🔨 | Turrets now; SAM sites, walls, bunkers next | ⬜ needs a test per defense |
+| Walls | ⬜ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | ⬜ |
+| Repair and sell | ⬜ | Repair buildings for credits over time; sell for half back | ⬜ |
+| Tech Center (tier 3 gate) | ⬜ | Unlocks faction specials, artillery, SAM sites | ⬜ |
+| Helicopters | ⬜ | Hover, free movement, land at a Helipad to rearm | ⬜ |
+| Artillery | ⬜ | Long range, minimum range, slow shells, needs a spotter for full range | ⬜ |
+| Infantry transport | ⬜ | IFVs and transport helicopters carry a squad | ⬜ |
+| Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
+| Neutral oil derricks | ⬜ | Capture with an engineer for steady income | ⬜ |
+| Support powers | ⬜ | Recharging strikes (Tomahawk / Kinzhal) | ⬜ |
+| Superweapons | ⬜ | Tier 4, long cooldown, warning to the enemy | ⬜ |
+| Veterancy | ⬜ | Units that score kills get tougher and more accurate | ⬜ |
+| Wreckage and craters | ⬜ | Destroyed vehicles leave wrecks for a while | ⬜ |
+
+## 3. Units and buildings
+
+`ID` is the id in `Rules` (planned ids are proposals). "Unique" rows exist
+for one faction only. Iran (third faction) comes after the US and Russia are complete.
+
+### Buildings
+
+| ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
+|---|---|---|---|---|---|---|---|---|
+| `construction_yard` | Construction Yard | Construction Yard | 0 | Builds every structure | ✅ | `construction_yard` | ✅ | `test_mcv_deploys_into_construction_yard` |
+| `power_plant` | Power Plant | Power Plant | 1 | +100 power | ✅ | `power_plant` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
+| `refinery` | Refinery | Refinery | 1 | Turns crude into credits, comes with a tanker | ✅ | `refinery` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
+| `barracks` | Barracks | Barracks | 1 | Trains infantry | ✅ | `barracks` | ✅ | `test_cannot_build_without_prerequisites_or_far_away` |
+| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `guard_turret` | 🟡 | ⬜ |
+| `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ⬜ | `wall_barrier` | ⬜ | ⬜ |
+| `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ⬜ | `bunker` | ⬜ | ⬜ |
+| `war_factory` | War Factory | War Factory | 2 | Builds vehicles | ✅ | `war_factory` | ✅ | `test_ai_beats_a_passive_player` |
+| `radar` | Radar Station | Radar Station | 2 | Minimap; unlocks advanced units | ✅ | `radar` | ✅ | `test_ai_beats_a_passive_player` |
+| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ⬜ | `repair_depot` | ⬜ | ⬜ |
+| `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only` |
+| `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ⬜ | `helipad` | ⬜ | ⬜ |
+| `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ⬜ | `tech_center` | ⬜ | ⬜ |
+| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ⬜ | `sam_launcher` | 🟡 | ⬜ |
+| `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ⬜ | `aa_gun` | 🟡 | ⬜ |
+| `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ⬜ | `command_center` | ⬜ | ⬜ |
+| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ⬜ | `ballistic_launcher` | 🟡 `sam_launcher_alt` | ⬜ |
+
+### Infantry
+
+| ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
+|---|---|---|---|---|---|---|---|---|
+| `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `rifleman` | ✅ | `test_ai_beats_a_passive_player` |
+| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `rocket_soldier` | ✅ | `test_armor_matters` |
+| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | 🔨 | `aa_soldier` | ⬜ | ⬜ |
+| `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `engineer` | ✅ | `test_engineer_captures_enemy_building` |
+| `sniper` | Sniper Team | Sniper Team | 2 | Long-range anti-infantry, hidden while still | ⬜ | `sniper` | ⬜ | ⬜ |
+| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ⬜ | `special_forces` | ⬜ | ⬜ |
+| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ⬜ | `special_forces` | ⬜ | ⬜ |
+
+### Vehicles
+
+| ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
+|---|---|---|---|---|---|---|---|---|
+| `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
+| `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
+| `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | 🔨 | `recon` | ✅ | ⬜ |
+| `ifv` | M2 Bradley | BMP-3 | 2 | Carries a squad, autocannon + ATGM | ⬜ | `ifv` | ⬜ | ⬜ |
+| `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_light` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
+| `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
+| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ⬜ | `aa_vehicle` | 🟡 | ⬜ |
+| `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range` |
+| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ⬜ | `rocket_artillery` | ⬜ | ⬜ |
+| `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ⬜ | `howitzer` | 🟡 towed | ⬜ |
+| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ⬜ | `thermobaric_launcher` | ⬜ | ⬜ |
+| `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ⬜ | `ew_truck` | ⬜ | ⬜ |
+
+### Aircraft
+
+| ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
+|---|---|---|---|---|---|---|---|---|
+| `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player` |
+| `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ⬜ | `loitering_munition` | ⬜ | ⬜ |
+| `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ⬜ | `attack_helicopter` | ✅ | ⬜ |
+| `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ⬜ | `transport_helicopter` | ✅ | ⬜ |
+| `f35` | F-35A Lightning II (unique) | — | 3 | Stealth strike jet | ✅ | `stealth_fighter` | ✅ | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
+| `su34` | — | Su-34 Fullback (unique) | 3 | Armored strike jet, 3 bombs | ✅ | `fighter_alt` | ✅ | `test_ai_builds_an_airfield_and_strikes` |
+| `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ⬜ | `stealth_bomber` | ⬜ | ⬜ |
+
+### Iran (third faction, after the US and Russia are complete)
+
+Asymmetric: cheap missiles and drones, irregular infantry, no strike jets.
+Shahed-136 swarms, Fateh-110 missile trucks, Karrar tank, IRGC infantry, Basij
+militia, Bavar-373 SAM. Rows get added here when we start on Iran.
+
+## 4. How a new row gets built (the pipeline)
+
+1. **Model**: an asset agent finds a CC0 / CC-BY model for the model role and puts it in
+   `assets/models/incoming/` with its credit; the lead session merges it into the manifest.
+2. **Sim**: add the def to `Rules` (and a mechanic in `scripts/core` if it needs one).
+3. **Test**: a headless test that proves the unit does its job (and its counter beats it).
+4. **View**: model role in `ModelLibrary`, any animation or effect.
+5. **AI**: the AI knows when to build it and how to use it.
+6. **Balance**: `tools/balance_report.gd` across seeds; note results in the Game Bible fun log.
+7. Flip the status to ✅ here.
+
+## 5. Working in parallel (Claude, Antigravity, Codex, sub-agents)
+
+Any agent session can take a row. To avoid two agents building the same thing:
+
+1. **Claim it**: change the row's status to 🔨 and commit just that line
+   ("Claim `ifv`"). With LangSpan running, also set your intent on the files you'll touch.
+2. **Build it** through the pipeline above, in one focused change. `tools/check.sh` must pass.
+3. **Finish it**: flip the row to ✅, name the test, commit, push.
+
+Where the bottlenecks are: every unit's stats live in one file, `scripts/core/rules.gd`, and
+the AI in `scripts/core/ai_controller.gd`. Two agents editing those at once will conflict, so
+claim whole rows (stats + test + AI together), keep edits to your own unit's block, and pull
+before you start. Model sourcing never conflicts: each asset agent writes only to its own
+`assets/models/incoming/<group>/` folder, and the lead session merges those into the manifest.
+
+Good first rows for a new agent: missing tests in section 2 (Power, Rally points, Guard Turret),
+then `aa_soldier` and `scout_car` (models already exist), then `wall`.
