@@ -2,11 +2,11 @@
 
 A modern-military real-time strategy game built in the open with
 [Godot 4](https://godotengine.org) and AI coding agents. Deploy your MCV,
-build a base, send harvesters to the ore fields, and take down the enemy
-base with tanks, drones, infantry and air defense.
+build a base, send fuel tankers to the oil fields, and take down the enemy
+base with tanks, infantry, drones, air defense and F-35 strikes.
 
-Two fictional factions: the fast, drone-heavy **Meridian Accord** and the
-armored **Bastion Coalition**. Local skirmish against an AI for now. The
+The **United States** vs **Russia** on a desert battlefield, with Iran planned
+as a third faction. Local skirmish against an AI for now. The
 simulation is deterministic, so multiplayer can be added later.
 
 ## Play

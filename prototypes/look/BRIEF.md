@@ -18,4 +18,4 @@ field with pumpjacks, a base, a column of tanks, jets overhead and ongoing explo
 Play: `godot --path . res://prototypes/look/look_a.tscn` (or `_b`, `_c`), with the RTS camera.
 Screenshots: `godot --path . -s res://prototypes/look/shots.gd -- <out_dir> [width] [height]`
 
-**Decision:** _(fill in after looking)_
+**Decision (2026-12-19): A, midday.** Most readable from the RTS camera; built into the game as `WorldLook`. B (golden hour) is a candidate for menus and trailers.

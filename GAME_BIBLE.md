@@ -18,7 +18,7 @@ That gap is what Aegis Protocol fills.
 
 You are the commander of a modern combined-arms task force dropped onto
 contested ground with one Mobile Construction Vehicle. Deploy it, build a
-base in minutes, get the harvesters rolling, and send drones, tanks and
+base in minutes, get the fuel tankers rolling, and send jets, drones, tanks and
 infantry to wipe out the enemy base before they do the same to you. It plays
 like the fast, readable base-building RTS games of the 90s, with today's
 battlefield: drones, air defense, sensors and, later, electronic warfare.
@@ -26,21 +26,39 @@ battlefield: drones, air defense, sensors and, later, electronic warfare.
 ## Core loop (keep this fun before adding anything)
 
 1. **Build**: deploy the MCV, add power, a refinery, then production.
-2. **Harvest**: harvesters bring ore to the refinery, and the ore pays for everything.
+2. **Harvest**: fuel tankers pump oil and haul it to the refinery; oil pays for everything.
 3. **Produce**: train infantry and build vehicles and drones that counter what the enemy fields.
-4. **Fight**: defend your harvesters and base, then attack-move a wave into the enemy base.
+4. **Fight**: defend your tankers and base, then attack-move a wave into the enemy base.
 5. **Win** by destroying the enemy Construction Yard and any MCVs (a match takes 6–10 minutes).
 
-## Factions (fictional, no real-world nations)
+## Factions: United States vs Russia (Iran comes third)
 
-| | Meridian Accord (blue by default) | Bastion Coalition (red by default) |
+| | United States (blue by default) | Russia (red by default) |
 |---|---|---|
-| Flavor | Precision, speed, sensors, drones | Mass, armor, layered air defense |
-| Main tank | **Sabre MBT**: fast (115), accurate, 420 HP, $800 | **Bison Heavy Tank**: slow (80), 650 HP, big gun, $950 |
-| Signature | **Kestrel Drone**: flies over everything, only rifles, rockets and flak can hit it | **Flak Track**: rapid-fire anti-air, also shreds infantry |
-| Plan for later | Recon drones, satellite uplink, precision-strike support power | EW jammer truck, artillery, thermobaric support power |
+| Flavor | Precision, stealth, sensors, drones | Mass, armor, layered air defense |
+| Main tank | **M1A2 Abrams**: fast (115), accurate, 420 HP, $800 | **T-90M Proryv**: slower (80), 650 HP, big gun, $950 |
+| Strike jet | **F-35A Lightning II**: stealth (air defense must be twice as close), 2 bombs, $1800 | **Su-34 Fullback**: tougher (400 HP), 3 bombs, $1600 |
+| Signature | **MQ-9 Reaper** drone: flies over everything | **Pantsir-S1**: mobile air defense, also shreds infantry |
 
-Shared: Rifle Squad, Rocket Team, Engineer, Harvester, MCV and every structure.
+Shared for now: Rifle Squad, Rocket Team, Engineer, Fuel Tanker, MCV and every structure.
+
+### Full roster plan (built a few at a time, each tested and balanced)
+
+| Role | United States | Russia | Status |
+|---|---|---|---|
+| Rifle infantry | Rifle Squad (M4) | Rifle Squad (AK-12) | ✅ (shared) |
+| Anti-tank infantry | Javelin Team | Kornet Team | ✅ as shared Rocket Team |
+| Anti-air infantry | Stinger Team | Igla Team | planned |
+| Engineer | Combat Engineer | Sapper | ✅ (shared) |
+| Main battle tank | M1A2 Abrams | T-90M Proryv | ✅ |
+| Infantry fighting vehicle | M2 Bradley | BMP-3 | planned |
+| Air defense vehicle | M-SHORAD | Pantsir-S1 | ✅ Russia only |
+| Artillery | M142 HIMARS | 2S19 Msta-S | planned |
+| Drone | MQ-9 Reaper | Geran-2 (one-way attack swarm) | ✅ US only |
+| Attack helicopter | AH-64 Apache | Ka-52 Alligator | planned |
+| Strike jet | F-35A Lightning II | Su-34 Fullback | ✅ |
+| Long-range SAM (building) | Patriot | S-400 | planned |
+| Support power | Tomahawk strike | Kinzhal strike | planned |
 
 ## Resource system
 
@@ -64,9 +82,10 @@ Construction Yard (from MCV)
 └─ Power Plant
    ├─ Barracks ─────────── Rifle Squad, Rocket Team, Engineer
    │  └─ Guard Turret
-   └─ Refinery (+ free Harvester)
-      ├─ War Factory ───── Harvester, Sabre MBT / Bison, Flak Track (Bastion)
-      └─ Radar Station ─── minimap; with War Factory: MCV, Kestrel Drone (Accord)
+   └─ Refinery (+ free Fuel Tanker)
+      ├─ War Factory ───── Fuel Tanker, Abrams / T-90M, Pantsir-S1 (Russia)
+      └─ Radar Station ─── minimap; with War Factory: MCV, MQ-9 Reaper (US)
+         └─ Airfield ───── F-35A (US) / Su-34 (Russia), two jets per airfield
 ```
 
 ## Unit roles and counters
@@ -79,16 +98,17 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 | Rifle Squad ($100) | Cheap screen, anti-infantry, can hit drones | Infantry, drones | Tanks |
 | Rocket Team ($300) | Anti-armor and anti-air missiles | Tanks, drones | Infantry |
 | Engineer ($500) | Captures enemy buildings, fully repairs your own | — | Everything |
-| Sabre / Bison | Main battle tanks | Vehicles, buildings | Rocket Teams, massed rockets |
-| Kestrel Drone | Fast flying raider/scout | Harvesters, anything without AA | Rifles, rockets, flak |
-| Flak Track | Mobile air defense | Drones, infantry | Tanks |
+| Abrams / T-90M | Main battle tanks | Vehicles, buildings | Rocket Teams, massed rockets, jets |
+| MQ-9 Reaper | Fast flying raider/scout | Tankers, anything without AA | Rifles, rockets, Pantsir |
+| Pantsir-S1 | Mobile air defense | Drones, jets, infantry | Tanks |
+| F-35A / Su-34 | Bombing sorties from the Airfield: right-click a ground target, a bomb per pass, fly home, rearm one bomb per 4 s | Buildings, infantry, light vehicles | Air defense, rifles and rockets on the way in |
 | Guard Turret | Static base defense, range 6 cells | Vehicles | Artillery (later), massed infantry |
 
 ## Map design principles
 
 - Point-symmetric (mirrored) maps from a seed, so both sides are always fair.
-  `tests/test_sim.gd` checks the mirror and that ore and both bases are reachable.
-- Each base has two safe ore fields; a richer contested field in the center
+  `tests/test_sim.gd` checks the mirror and that the oil wells and both bases are reachable.
+- Each base has two safe oil fields; a contested field in the center
   pulls armies into the middle.
 - Rock ridges and lakes make chokepoints but never wall a base off.
 - 64×64 cells, start bases in opposite corners. One cell = 2 m on screen.
@@ -103,8 +123,7 @@ The first matchup is the **United States vs Russia**: both have real air forces
 and layered air defense, so the strike-vs-air-defense fight works in both
 directions, and Russia's Geran-2 (its version of Iran's Shahed) keeps drone
 swarms in the game. **Iran comes third** as an asymmetric missiles, drones and
-irregular-forces faction. The current Meridian Accord and Bastion Coalition code
-factions are placeholders that will become the US and Russia.
+irregular-forces faction. (Done: the code factions are now `usa` and `russia`.)
 
 **Economy (decided 2026-12-19):** oil fields with pumpjacks and fuel tanker
 trucks, not crystals. Tankers pump crude at a well and haul it to a refinery.
@@ -117,6 +136,8 @@ hard-coded elsewhere, so that rename touches one file.
 
 ## Look and sound rules
 
+- **Decision (2026-12-19): midday desert** (look prototype A): hard sun, real HDRI sky,
+  sand and cracked earth, light haze. Most readable from the RTS camera.
 - Realistic modern military models (vinish.dev pack) on a bright, readable map.
   Readability beats realism: team-colored discs under units, colored base plates
   under buildings, health bars when damaged or selected.
@@ -140,31 +161,32 @@ hard-coded elsewhere, so that rename touches one file.
 ## Current state (2026-12-19)
 
 The playable skirmish MVP is done: menu → match vs AI → victory/defeat → play again.
-Deterministic integer sim at 15 ticks/s, two factions, 7 structures, 9 units,
+Deterministic integer sim at 15 ticks/s, the US vs Russia, 8 structures, 11 units,
 harvesting, power, production queues, placement, A* pathing, formations,
 attack-move, control groups, rally points, engineers, AI that builds and attacks,
-radar minimap, debug menu, and 19 headless tests including a lockstep hash
-test. Oil economy (pumpjack wells, fuel tankers). AI vs AI matches end in 4–7
-minutes. Prototypes waiting for a decision: air strikes and desert look.
+radar minimap, debug menu, and 23 headless tests including a lockstep hash
+test. Oil economy (pumpjack wells, fuel tankers). Airfields with F-35A / Su-34
+bombing sorties (the AI uses them too). Midday desert look with a real sky.
+AI vs AI matches end in 4–9 minutes.
 
 ## Current priorities
 
 1. [x] Skirmish MVP: build → harvest → produce → fight → win.
 2. [x] Oil economy: pumpjack wells and fuel tankers.
-3. [ ] **Pick prototype winners** (`prototypes/airstrike/BRIEF.md`, `prototypes/look/BRIEF.md`):
-   how F-35 strikes work (A sorties / B support power / C loitering CAS) and the
-   look (A midday / B golden hour / C dust haze). Then promote the winners into the game.
-4. [ ] Turn the placeholder factions into the US and Russia (real units, see roster below).
-5. [ ] Visual overhaul: desert terrain with hills, photographic sky, particle explosions and smoke,
-   rotor and jet animation, then 4K gallery renders.
-6. [ ] **Play it and fill in the fun log.** Tune economy speed and unit costs from real play.
-7. [ ] Fog of war / shroud (sim-side visibility per player; the AI must respect it too).
-8. [ ] Better unit feedback: muzzle flashes, turret facing, death animation for infantry.
-9. [ ] More units: IFV, artillery, recon drone, attack helicopter; walls and mines.
-10. [ ] One support power per faction (long cooldown).
-11. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
-12. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
-13. [ ] Veterancy (optional).
+3. [x] Prototype winners promoted: airfield sorties (airstrike A) and midday desert (look A).
+4. [x] Real factions: United States vs Russia with real unit names.
+5. [ ] **Fill out the roster** (table above): IFVs (Bradley / BMP-3), artillery (HIMARS /
+   Msta-S), attack helicopters (Apache / Ka-52), AA infantry, US M-SHORAD, Geran-2 swarm.
+6. [ ] Visual overhaul: particle explosions, fire and smoke columns, wreckage and craters;
+   then 4K gallery renders.
+7. [ ] **Play it and fill in the fun log.** Tune economy speed and unit costs from real play.
+8. [ ] Fog of war / shroud (sim-side visibility per player; the AI must respect it too).
+9. [ ] Better unit feedback: muzzle flashes, turret facing, death animation for infantry.
+10. [ ] Walls and mines.
+11. [ ] One support power per faction (long cooldown).
+12. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
+13. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
+14. [ ] Veterancy (optional).
 
 Future aspirations (documented only, see `docs/MULTIPLAYER.md`): lockstep
 multiplayer, campaign, more factions, full tech trees, electronic warfare,
@@ -219,7 +241,7 @@ license and changes. License texts are in `assets/licenses/`.
 - Skies: Poly Haven HDRIs (CC0). Desert textures: ambientCG and Poly Haven (CC0).
   Battle sounds: Kenney and OpenGameArt (CC0).
 - Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
-  Kestrel drone, effects, water.
+  Reaper drone fallback, effects.
 
 ## Words we've learned
 

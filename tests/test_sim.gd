@@ -62,7 +62,7 @@ func test_tanks_destroy_a_building_and_the_owner_loses() -> void:
 	var yard := SimHelpers.first_building(sim, 1, "construction_yard")
 	var ids: Array[int] = []
 	for i in 4:
-		ids.append(sim.spawn_unit("sabre_tank", 0, yard.center_cell() + Vector2i(-6, 6 + i)).id)
+		ids.append(sim.spawn_unit("abrams", 0, yard.center_cell() + Vector2i(-6, 6 + i)).id)
 	var attack := Command.make(Command.Type.ATTACK, 0, ids)
 	attack.target_id = yard.id
 	SimHelpers.issue(sim, attack)
@@ -76,11 +76,8 @@ func test_armor_matters() -> void:
 	var rifle_vs_tank := Rules.damage_percent(EntityDef.Warhead.BULLET, EntityDef.Armor.HEAVY)
 	var rifle_vs_inf := Rules.damage_percent(EntityDef.Warhead.BULLET, EntityDef.Armor.NONE)
 	check(rifle_vs_inf > rifle_vs_tank * 3, "rifles are bad against tanks")
-	check(
-		not Rules.get_def("sabre_tank").can_hit(Rules.get_def("kestrel_drone")),
-		"tanks can't hit drones"
-	)
-	check(Rules.get_def("flak_track").can_hit(Rules.get_def("kestrel_drone")), "flak hits drones")
+	check(not Rules.get_def("abrams").can_hit(Rules.get_def("reaper")), "tanks can't hit drones")
+	check(Rules.get_def("pantsir").can_hit(Rules.get_def("reaper")), "flak hits drones")
 
 
 func test_engineer_captures_enemy_building() -> void:

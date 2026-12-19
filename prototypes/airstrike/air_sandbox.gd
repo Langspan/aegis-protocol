@@ -147,13 +147,13 @@ func reset_targets() -> void:
 	for t in targets:
 		t["node"].queue_free()
 	targets.clear()
-	_add_target("sam", "flak_track", Vector3(78, 0, 40), 300)
+	_add_target("sam", "pantsir", Vector3(78, 0, 40), 300)
 	_add_target("radar", "radar", Vector3(84, 0, 34), 300)
 	_add_target("building", "refinery", Vector3(92, 0, 22), 500)
 	_add_target("building", "barracks", Vector3(70, 0, 22), 400)
 	_add_target("building", "power_plant", Vector3(100, 0, 40), 400)
 	for i in 4:
-		_add_target("tank", "bison_tank", Vector3(64 + i * 4, 0, 48 + (i % 2) * 3), 200)
+		_add_target("tank", "t90m", Vector3(64 + i * 4, 0, 48 + (i % 2) * 3), 200)
 	_build_rings()
 
 

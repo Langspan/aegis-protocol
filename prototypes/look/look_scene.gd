@@ -210,10 +210,10 @@ func _stage_battle() -> void:
 	for i in 6:
 		_place(PumpjackView.new(), 84.0 + (i % 3) * 5.0, 92.0 + float(Fx.div(i, 3)) * 6.0, i * 0.7)
 	for i in 5:
-		var tank := ModelLibrary.build(Rules.get_def("sabre_tank"))
+		var tank := ModelLibrary.build(Rules.get_def("abrams"))
 		_place(tank, 78.0 + i * 3.5, 70.0 - i * 2.0, deg_to_rad(-120))
 	for i in 4:
-		var enemy := ModelLibrary.build(Rules.get_def("bison_tank"))
+		var enemy := ModelLibrary.build(Rules.get_def("t90m"))
 		_place(enemy, 102.0 + i * 3.0, 54.0 + (i % 2) * 4.0, deg_to_rad(60))
 	_place(ModelLibrary.build(Rules.get_def("tanker")), 80, 98, 0.5)
 	for i in 2:

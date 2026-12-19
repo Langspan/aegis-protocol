@@ -8,7 +8,7 @@ func test_main_scene_starts_a_match_and_shows_entities() -> void:
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree.root.add_child(main)
 	await tree.process_frame
-	main.start("bastion", 5, 3, false)
+	main.start("russia", 5, 3, false)
 	await physics_frames(30)
 	var game: Game = main.get_node("Game")
 	var world: WorldView = main.get_node("WorldView")
@@ -26,7 +26,7 @@ func test_spectating_ai_vs_ai_runs_with_effects() -> void:
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	tree.root.add_child(main)
 	await tree.process_frame
-	main.start("accord", 9, 4, true)
+	main.start("usa", 9, 4, true)
 	var game: Game = main.get_node("Game")
 	for i in 900:
 		game.step_once()

@@ -4,8 +4,8 @@ class_name Rules
 extends RefCounted
 
 const TICKS_PER_SECOND := 15
-const FACTIONS: Array[String] = ["accord", "bastion"]
-const FACTION_NAMES := {"accord": "Meridian Accord", "bastion": "Bastion Coalition"}
+const FACTIONS: Array[String] = ["usa", "russia"]
+const FACTION_NAMES := {"usa": "United States", "russia": "Russia"}
 const OIL_BARREL_VALUE := 35
 const HARVESTER_CAPACITY := 20
 const BUILD_RADIUS := 4
@@ -192,37 +192,40 @@ static func _vehicles() -> void:
 	mcv.max_hp = 700
 	mcv.speed = 60
 	mcv.requires = ["war_factory", "radar"]
-	var sabre := _unit("sabre_tank", "Sabre MBT", 800, 10)
-	sabre.faction = "accord"
-	sabre.description = "Fast main battle tank with an accurate gun."
-	sabre.max_hp = 420
-	sabre.speed = 115
-	_weapon(sabre, 55, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20)
-	var bison := _unit("bison_tank", "Bison Heavy Tank", 950, 12)
-	bison.faction = "bastion"
-	bison.description = "Slow, tough tank with a big gun."
-	bison.max_hp = 650
-	bison.speed = 80
-	_weapon(bison, 85, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30)
-	var drone := _unit("kestrel_drone", "Kestrel Drone", 600, 8)
-	drone.faction = "accord"
+	var abrams := _unit("abrams", "M1A2 Abrams", 800, 10)
+	abrams.faction = "usa"
+	abrams.description = "US main battle tank: fast, with an accurate 120 mm gun."
+	abrams.max_hp = 420
+	abrams.speed = 115
+	_weapon(abrams, 55, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20)
+	var t90 := _unit("t90m", "T-90M Proryv", 950, 12)
+	t90.faction = "russia"
+	t90.description = "Russian main battle tank: slower, heavily armored, hard-hitting 125 mm gun."
+	t90.max_hp = 650
+	t90.speed = 80
+	_weapon(t90, 85, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30)
+	var drone := _unit("reaper", "MQ-9 Reaper", 600, 8)
+	drone.faction = "usa"
 	drone.category = EntityDef.Category.AIRCRAFT
-	drone.description = "Fast flying scout drone. Only rifles, rockets and flak can hit it."
+	drone.description = (
+		"Armed recon drone with Hellfire missiles."
+		+ " Only rifles, rockets and air defense can hit it."
+	)
 	drone.armor = EntityDef.Armor.AIR
 	drone.max_hp = 140
 	drone.speed = 190
 	drone.sight = 8
 	drone.requires = ["war_factory", "radar"]
 	_weapon(drone, 22, EntityDef.Warhead.MISSILE, 4000, 18)
-	var flak := _unit("flak_track", "Flak Track", 650, 8)
-	flak.faction = "bastion"
-	flak.description = "Rapid-fire anti-air cannon. Also shreds infantry."
+	var flak := _unit("pantsir", "Pantsir-S1", 650, 8)
+	flak.faction = "russia"
+	flak.description = "Air defense: radar-guided cannons and missiles. Also shreds infantry."
 	flak.armor = EntityDef.Armor.LIGHT
 	flak.max_hp = 320
 	flak.speed = 105
 	_weapon(flak, 16, EntityDef.Warhead.HIGH_EXPLOSIVE, 6500, 8)
 	flak.hits_air = true
-	for id: String in ["tanker", "mcv", "sabre_tank", "bison_tank", "kestrel_drone", "flak_track"]:
+	for id: String in ["tanker", "mcv", "abrams", "t90m", "reaper", "pantsir"]:
 		var def := get_def(id)
 		if def.category == EntityDef.Category.INFANTRY:
 			def.category = EntityDef.Category.VEHICLE
@@ -236,7 +239,7 @@ static func _vehicles() -> void:
 
 static func _aircraft() -> void:
 	var f35 := _unit("f35", "F-35A Lightning II", 1800, 14)
-	f35.faction = "accord"
+	f35.faction = "usa"
 	f35.description = (
 		"Stealth strike jet. Right-click a ground target: it bombs it twice and flies"
 		+ " home to rearm. Air defense must get close to lock on."
@@ -247,7 +250,7 @@ static func _aircraft() -> void:
 	f35.max_ammo = 2
 	_weapon(f35, 220, EntityDef.Warhead.BOMB, 1000, 1)
 	var su34 := _unit("su34", "Su-34 Fullback", 1600, 14)
-	su34.faction = "bastion"
+	su34.faction = "russia"
 	su34.description = (
 		"Armored strike jet with three bombs per sortie. Right-click a ground target;"
 		+ " it flies home to rearm."

@@ -25,6 +25,6 @@ Play: `godot --path . res://prototypes/airstrike/airstrike_a.tscn` (or `_b`, `_c
 Keys: left-click selects (A), right-click targets, `S` toggles the stealth
 F-35 vs a non-stealth jet, `R` resets, `Tab` shows the SAM rings.
 
-**Decision:** _(fill in after playing)_
+**Decision (2026-12-19): A, airfield sorties.** Built into the game as the Airfield + F-35A / Su-34. B (support power) may return later as the US support power.
 
 Watch without playing: `godot --path . -s res://prototypes/airstrike/autoplay_shots.gd -- <a|b|c> <out_dir> [stealth 1|0]`

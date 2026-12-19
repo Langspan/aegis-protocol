@@ -39,10 +39,10 @@ Godot's class cache knows it (otherwise "Identifier not declared" errors).
 ## Where things go
 
 - `scripts/core/` the Sim: `Sim`, `SimOrders`, `SimEconomy`, `SimHarvest`,
-  `SimCombat`, `SimMovement`, `AiController`, `Rules` (all unit/building stats),
+  `SimCombat`, `SimMovement`, `SimAir` (jet sorties), `AiController`, `Rules` (all unit/building stats),
   `MapData`, `Pathing`, `Command`, `Entity`, `PlayerState`, `SimTuning`, `Fx`.
 - `scripts/gameplay/` 3D view: `Game` (sim clock), `WorldView`, `EntityView`,
-  `TerrainView`, `Effects`, `RtsCamera`, `ModelLibrary`, `WorldSpace`.
+  `TerrainView`, `WorldLook` (sky, sun, haze), `Effects`, `RtsCamera`, `ModelLibrary`, `WorldSpace`.
 - `scripts/ui/` `PlayerInput` (mouse/keys → Commands), `Sidebar`, `Minimap`,
   `Hud`, `StartMenu`, `DebugMenu` (F1), `main.gd` (wiring).
 - New unit or building: add it in `Rules`, give it a model role in

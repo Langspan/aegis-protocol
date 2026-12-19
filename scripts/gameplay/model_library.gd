@@ -5,25 +5,25 @@ extends RefCounted
 
 const MANIFEST := "res://assets/models/manifest.json"
 const ROLE_BY_DEF := {
-	"sabre_tank": "tank_light",
-	"bison_tank": "tank_heavy",
-	"flak_track": "aa_vehicle",
+	"abrams": "tank_light",
+	"t90m": "tank_heavy",
+	"pantsir": "aa_vehicle",
 	"tanker": "fuel_tanker",
 	"f35": "stealth_fighter",
 	"su34": "fighter_alt",
-	"kestrel_drone": "attack_drone",
+	"reaper": "attack_drone",
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
 const VEHICLE_LENGTH := {
 	"mcv": 2.6,
 	"tanker": 2.3,
-	"sabre_tank": 2.0,
-	"bison_tank": 2.6,
-	"flak_track": 2.0,
+	"abrams": 2.0,
+	"t90m": 2.6,
+	"pantsir": 2.0,
 	"f35": 3.4,
 	"su34": 3.8,
-	"kestrel_drone": 1.6,
+	"reaper": 1.6,
 }
 const INFANTRY_HEIGHT := 1.0
 const SQUAD_OFFSETS: Array[Vector3] = [

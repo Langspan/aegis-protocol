@@ -5,7 +5,7 @@ extends RefCounted
 
 static func new_match(map_seed: int = 7, ai_flags: Array[bool] = [false, true]) -> Sim:
 	var sim := Sim.new()
-	sim.setup(map_seed, ["accord", "bastion"], ai_flags)
+	sim.setup(map_seed, ["usa", "russia"], ai_flags)
 	return sim
 
 

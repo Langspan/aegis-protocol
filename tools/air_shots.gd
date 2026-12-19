@@ -20,7 +20,7 @@ func _run() -> void:
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	root.add_child(main)
 	await _frames(3)
-	main.start("accord", 0, 7, true)
+	main.start("usa", 0, 7, true)
 	var game: Game = main.get_node("Game")
 	var sim := game.sim
 	game.paused = true
@@ -71,9 +71,7 @@ func _stage_base(sim: Sim, player: int) -> void:
 		SimEconomy.refresh_owned(sim)
 	var faction := sim.players[player].faction
 	for i in 2:
-		var jet := sim.spawn_unit(
-			"f35" if faction == "accord" else "su34", player, mcv.center_cell()
-		)
+		var jet := sim.spawn_unit("f35" if faction == "usa" else "su34", player, mcv.center_cell())
 		jet.ammo = jet.def.max_ammo
 		SimAir.park(sim, jet)
 		jet.pos = SimAir.dock_pos(sim.get_entity(jet.home_id), jet.dock)

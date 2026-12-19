@@ -5,7 +5,7 @@ extends RefCounted
 const MAX_QUEUE := 5
 
 var id: int = 0
-var faction: String = "accord"
+var faction: String = "usa"
 var team: int = 0
 var is_ai: bool = false
 var credits: int = 0

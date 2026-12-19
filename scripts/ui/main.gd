@@ -1,7 +1,7 @@
 ## Wires the match together: Game (sim clock), WorldView (3D), camera and UI.
 extends Node3D
 
-var _last_choice: Array = ["accord", 5, 7, false]
+var _last_choice: Array = ["usa", 5, 7, false]
 
 @onready var game: Game = $Game
 @onready var world: WorldView = $WorldView

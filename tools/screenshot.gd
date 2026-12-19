@@ -20,7 +20,7 @@ func _run() -> void:
 	root.add_child(main)
 	await _frames(5)
 	await _shot(out_dir.path_join("menu.png"))
-	main.start("accord", 7, map_seed, true)
+	main.start("usa", 7, map_seed, true)
 	var game: Game = main.get_node("Game")
 	game.paused = true
 	for i in ticks:
@@ -35,7 +35,9 @@ func _run() -> void:
 	cam.call("_apply_zoom")
 	await _frames(10)
 	await _shot(out_dir.path_join("overview.png"))
-	print("tick %d entities %d winner %d" % [game.sim.tick, game.sim.entities.size(), game.sim.winner])
+	print(
+		"tick %d entities %d winner %d" % [game.sim.tick, game.sim.entities.size(), game.sim.winner]
+	)
 	quit()
 
 

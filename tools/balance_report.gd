@@ -16,16 +16,24 @@ func _initialize() -> void:
 	for map_seed in seeds:
 		var sim := Sim.new()
 		sim.tuning.ai_aggression = aggression
-		sim.setup(map_seed, ["accord", "bastion"], [true, true])
+		sim.setup(map_seed, ["usa", "russia"], [true, true])
 		var started := Time.get_ticks_msec()
 		while sim.winner < 0 and sim.tick < MAX_TICKS:
 			sim.step()
-		var line := "seed %d: winner %d at %d:%02d game time" % [
-			map_seed, sim.winner, Fx.div(sim.tick, 900), Fx.div(sim.tick, 15) % 60
-		]
+		var line := (
+			"seed %d: winner %d at %d:%02d game time"
+			% [map_seed, sim.winner, Fx.div(sim.tick, 900), Fx.div(sim.tick, 15) % 60]
+		)
 		for p in sim.players:
-			line += " | p%d %s $%d bld %d units %d" % [
-				p.id, p.faction, p.credits, sim.buildings_of(p.id).size(), sim.units_of(p.id).size()
-			]
+			line += (
+				" | p%d %s $%d bld %d units %d"
+				% [
+					p.id,
+					p.faction,
+					p.credits,
+					sim.buildings_of(p.id).size(),
+					sim.units_of(p.id).size()
+				]
+			)
 		print(line + " | %d ms" % (Time.get_ticks_msec() - started))
 	quit()

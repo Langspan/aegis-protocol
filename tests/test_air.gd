@@ -66,7 +66,7 @@ func test_airfield_parks_two_jets_only() -> void:
 
 func test_stealth_halves_air_defense_range() -> void:
 	var sim := SimHelpers.new_match(7, [false, false])
-	sim.spawn_unit("flak_track", 1, Vector2i(30, 30))
+	sim.spawn_unit("pantsir", 1, Vector2i(30, 30))
 	var f35 := sim.spawn_unit("f35", 0, Vector2i(30, 35))
 	var su34 := sim.spawn_unit("su34", 1, Vector2i(30, 25))
 	f35.air_state = Entity.AirState.PASS

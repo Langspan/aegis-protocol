@@ -109,7 +109,7 @@ func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 	if options.is_empty():
 		return "tanker"
 	options.sort()
-	var main_tank := "sabre_tank" if p.faction == "accord" else "bison_tank"
+	var main_tank := "abrams" if p.faction == "usa" else "t90m"
 	if sim.rng.randi_range(0, 2) > 0 and options.has(main_tank):
 		return main_tank
 	return options[sim.rng.randi_range(0, options.size() - 1)]

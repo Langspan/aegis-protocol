@@ -9,7 +9,7 @@ signal sim_events(events: Array[Dictionary])
 signal match_over(winner: int)
 
 const MAX_STEPS_PER_FRAME := 6
-const OTHER_FACTION := {"accord": "bastion", "bastion": "accord"}
+const OTHER_FACTION := {"usa": "russia", "russia": "usa"}
 
 var sim: Sim
 var tuning := SimTuning.new()
@@ -25,7 +25,7 @@ func start_match(map_seed: int, faction: String, spectate := false) -> void:
 	sim = Sim.new()
 	sim.tuning = tuning
 	spectating = spectate
-	var factions: Array[String] = [faction, OTHER_FACTION.get(faction, "bastion")]
+	var factions: Array[String] = [faction, OTHER_FACTION.get(faction, "russia")]
 	sim.setup(map_seed, factions, [spectate, true])
 	_accumulator = 0.0
 	paused = false
