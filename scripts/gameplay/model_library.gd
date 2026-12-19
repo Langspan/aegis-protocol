@@ -8,7 +8,10 @@ const ROLE_BY_DEF := {
 	"sabre_tank": "tank_light",
 	"bison_tank": "tank_heavy",
 	"flak_track": "aa_vehicle",
+	"tanker": "fuel_tanker",
 }
+## When a role has no model yet, use this one instead.
+const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
 const VEHICLE_LENGTH := {
 	"mcv": 2.6, "tanker": 2.3, "sabre_tank": 2.0, "bison_tank": 2.6, "flak_track": 2.0
 }
@@ -75,6 +78,8 @@ static func build(def: EntityDef) -> Node3D:
 
 static func _imported(def_id: String, axis: String, target: float) -> Node3D:
 	var role: String = ROLE_BY_DEF.get(def_id, def_id)
+	if not manifest().has(role):
+		role = FALLBACK_ROLE.get(role, role)
 	var entry: Dictionary = manifest().get(role, {})
 	var path := str(entry.get("path", ""))
 	if path == "" or not ResourceLoader.exists(path):
