@@ -19,7 +19,7 @@ Rules are checks first. Prose is only for what no tool can enforce, and each
 5. **No plain comments.** Names and tests explain code. Use `##` doc comments for APIs, or `# WHY: <reason>` for non-obvious intent. [check: tools/check_project.py]
 6. **Small, focused changes; fun first.** One idea per change, game playable after every change. Build the core loop (build → harvest → produce → fight) before polish. For a new mechanic, build 3–5 scrappy variants in `prototypes/` and ask which is most fun. [judgment]
 7. **Licensed assets only.** CC0 or CC-BY (credited) with source, author and license in `assets/CREDITS.txt` and the license text in `assets/licenses/`. Nothing unclear. [judgment]
-8. **Public-friendly.** Fictional factions only (no real nations, flags or insignia). No gore or cruelty: destroyed things vanish in smoke. No chat, ads, links out or data collection. [judgment]
+8. **The Game Bible is the source of truth.** Read `GAME_BIBLE.md` first. After any major change, update "Current state" and "Current priorities". Write design decisions and play feedback there, not in chat. [judgment]
 
 ## Commands
 
@@ -52,9 +52,11 @@ Godot's class cache knows it (otherwise "Identifier not declared" errors).
 
 ## Working with us
 
-- The user often prompts by voice, sometimes with their young kid. Work out
-  the intent, make the change, then explain in plain words what changed and
-  how to try it. Ask only when a choice really matters.
+- The user often prompts by voice. Work out the intent, make the change, then
+  explain in plain words what changed and how to try it. Ask only when a
+  choice really matters.
+- Studio rules from earlier games (and the template) are defaults, not law:
+  this game's Game Bible overrides them. This game is not aimed at kids.
 - Load skills from `.claude/skills/`, starting with `router`.
 - Follow the "Studio rules" in the Game Bible: lessons from earlier games.
 - Commit messages say what changed in the game ("Make harvesters faster").

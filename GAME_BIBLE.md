@@ -81,12 +81,18 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 - Rock ridges and lakes make chokepoints but never wall a base off.
 - 64×64 cells, start bases in opposite corners. One cell = 2 m on screen.
 
+## Audience and tone
+
+A realistic modern-warfare RTS for teens and adults, not a kids' game. The
+kid-friendly studio rule from Summit Scramble does not apply here. Factions are
+still being decided: real nations, or real-looking but fictional sides.
+
 ## Look and sound rules
 
 - Realistic modern military models (vinish.dev pack) on a bright, readable map.
   Readability beats realism: team-colored discs under units, colored base plates
   under buildings, health bars when damaged or selected.
-- Destroyed things vanish in a puff of fire and smoke. No gore, no bodies.
+- Destruction should be spectacular and believable: fireballs, smoke columns, wreckage, craters.
 - Short, punchy sounds, throttled so big fights don't become noise.
 
 ## Controls
