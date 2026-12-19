@@ -46,8 +46,8 @@ needs buildings from the tier before it, and every step costs oil money.
 | Splash damage | ✅ | Bombs hit everything near the impact | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
 | Skirmish AI | ✅ | Builds, trains, defends, attacks in waves, uses jets | `test_ai_beats_a_passive_player`, `test_ai_builds_an_airfield_and_strikes` |
 | Victory | ✅ | Lose your Construction Yards and MCVs and you lose | `test_tanks_destroy_a_building_and_the_owner_loses` |
-| Base defenses | 🔨 | Turrets now; SAM sites, walls, bunkers next | `test_guard_turret_shoots_enemy_tank` (one per new defense) |
-| Walls | ⬜ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | ⬜ |
+| Base defenses | ✅ | Guard turret, AT bunker, SAM site, point defense and walls in Defense tab | `test_guard_turret_shoots_enemy_tank`, `test_bunker_kills_approaching_tank`, `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks`, `test_point_defense_kills_drone` |
+| Walls | ✅ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | `test_wall_blocks_pathing_and_tanks_can_destroy_it` |
 | Repair and sell | ⬜ | Repair buildings for credits over time; sell for half back | ⬜ |
 | Tech Center (tier 3 gate) | ⬜ | Unlocks faction specials, artillery, SAM sites | ⬜ |
 | Helicopters | ⬜ | Hover, free movement, land at a Helipad to rearm | ⬜ |
@@ -74,16 +74,16 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `refinery` | Refinery | Refinery | 1 | Turns crude into credits, comes with a tanker | ✅ | `refinery` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `barracks` | Barracks | Barracks | 1 | Trains infantry | ✅ | `barracks` | ✅ | `test_cannot_build_without_prerequisites_or_far_away` |
 | `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `gun_tower` | 🟡 tower, no gun | `test_guard_turret_shoots_enemy_tank` |
-| `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ⬜ | `wall_barrier` | ✅ | ⬜ |
-| `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ⬜ | `bunker` | ✅ | ⬜ |
+| `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ✅ | `wall_barrier` | ✅ | `test_wall_blocks_pathing_and_tanks_can_destroy_it` |
+| `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ✅ | `bunker` | ✅ | `test_bunker_kills_approaching_tank` |
 | `war_factory` | War Factory | War Factory | 2 | Builds vehicles | ✅ | `war_factory` | ✅ | `test_ai_beats_a_passive_player` |
 | `radar` | Radar Station | Radar Station | 2 | Minimap; unlocks advanced units | ✅ | `radar` | ✅ | `test_ai_beats_a_passive_player` |
 | `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ⬜ | `repair_depot` | 🟡 plain garage | ⬜ |
 | `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only` |
 | `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ⬜ | `helipad` | ✅ | ⬜ |
 | `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ⬜ | `tech_center` | ✅ | ⬜ |
-| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ⬜ | `sam_launcher` + `sam_radar` | ✅ | ⬜ |
-| `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ⬜ | `aa_gun` | 🟡 | ⬜ |
+| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ✅ | `sam_launcher` + `sam_radar` | ✅ | `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks` |
+| `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ✅ | `aa_gun` | 🟡 | `test_point_defense_kills_drone` |
 | `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ⬜ | `command_center` | 🟡 radome | ⬜ |
 | `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ⬜ | `ballistic_launcher` | 🟡 towed erector | ⬜ |
 

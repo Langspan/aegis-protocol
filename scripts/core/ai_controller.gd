@@ -63,20 +63,54 @@ func _build_structures(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		return
 	if not p.queue(EntityDef.Category.STRUCTURE).is_empty():
 		return
-	var next := _next_structure(p)
+	var next := _next_structure(sim, p)
 	if next != "":
 		cmds.append(_queue(next))
 
 
-func _next_structure(p: PlayerState) -> String:
+func _next_structure(sim: Sim, p: PlayerState) -> String:
 	if p.power_made - p.power_used < 20 and p.owned.get("construction_yard", 0) > 0:
 		return "power_plant"
+	var defense := _reactive_defense(sim, p)
+	if defense != "":
+		return defense
 	var seen := {}
 	for id in BUILD_ORDER:
 		seen[id] = seen.get(id, 0) + 1
 		if p.owned.get(id, 0) < seen[id] and p.meets_requirements(Rules.get_def(id)):
 			return id
 	return ""
+
+
+func _reactive_defense(sim: Sim, p: PlayerState) -> String:
+	if p.owned.get("airfield", 0) == 0:
+		return ""
+	if (
+		_enemy_has_air(sim)
+		and p.owned.get("sam_site", 0) < 1
+		and p.meets_requirements(Rules.get_def("sam_site"))
+	):
+		return "sam_site"
+	if (
+		_enemy_has_armor(sim)
+		and p.owned.get("bunker", 0) < 2
+		and p.meets_requirements(Rules.get_def("bunker"))
+	):
+		return "bunker"
+	return ""
+
+
+func _enemy_has_armor(sim: Sim) -> bool:
+	for e: Entity in sim.entities.values():
+		if (
+			not e.dead
+			and not e.is_building()
+			and e.def.armor == EntityDef.Armor.HEAVY
+			and e.def.has_weapon()
+			and sim.are_enemies(player_id, e.owner)
+		):
+			return true
+	return false
 
 
 func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:

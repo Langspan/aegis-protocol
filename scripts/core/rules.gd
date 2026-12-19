@@ -59,8 +59,13 @@ static func queue_of(def: EntityDef) -> EntityDef.Category:
 	return def.category
 
 
+static func is_defense(def: EntityDef) -> bool:
+	return def.is_building() and (def.has_weapon() or def.id == "wall")
+
+
 static func _build() -> void:
 	_structures()
+	_defenses()
 	_infantry()
 	_vehicles()
 	_aircraft()
@@ -144,6 +149,45 @@ static func _structures() -> void:
 	airfield.footprint = Vector2i(4, 4)
 	airfield.requires = ["radar"]
 	airfield.docks = 2
+
+
+static func _defenses() -> void:
+	var wall := _building("wall", "Wall", 50, 1)
+	wall.description = "Cheap barrier that blocks ground units. Tanks can blast through it."
+	wall.max_hp = 250
+	wall.sight = 2
+	wall.requires = ["construction_yard"]
+	_names(wall, "HESCO Barrier", "Concrete Barrier")
+	var bunker := _building("bunker", "Anti-Tank Bunker", 800, 10)
+	bunker.description = "Fortified anti-tank missile bunker. Punishes enemy armor."
+	bunker.max_hp = 850
+	bunker.power = -20
+	bunker.footprint = Vector2i(2, 2)
+	bunker.requires = ["barracks"]
+	bunker.sight = 8
+	_weapon(bunker, 95, EntityDef.Warhead.MISSILE, 7500, 25)
+	_names(bunker, "Javelin Bunker", "Kornet Bunker")
+	var ciws := _building("point_defense", "Point Defense", 500, 7)
+	ciws.description = "Short-range rapid-fire anti-air gun. Shreds drones and nearby aircraft."
+	ciws.max_hp = 450
+	ciws.power = -20
+	ciws.requires = ["barracks"]
+	ciws.sight = 8
+	ciws.hits_air = true
+	ciws.hits_ground = false
+	_weapon(ciws, 18, EntityDef.Warhead.HIGH_EXPLOSIVE, 7000, 5)
+	_names(ciws, "C-RAM (Phalanx)", "Tor-M2")
+	var sam := _building("sam_site", "SAM Battery", 1200, 12)
+	sam.description = "Long-range surface-to-air missile battery. Cannot hit ground targets."
+	sam.max_hp = 650
+	sam.power = -40
+	sam.footprint = Vector2i(2, 2)
+	sam.requires = ["radar"]
+	sam.sight = 14
+	sam.hits_air = true
+	sam.hits_ground = false
+	_weapon(sam, 110, EntityDef.Warhead.MISSILE, 14000, 28)
+	_names(sam, "Patriot Battery", "S-400 Triumf")
 
 
 static func _unit(id: String, display_name: String, cost: int, seconds: int) -> EntityDef:

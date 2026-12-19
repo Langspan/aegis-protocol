@@ -14,6 +14,9 @@ const ROLE_BY_DEF := {
 	"reaper": "attack_drone",
 	"scout_car": "recon",
 	"aa_soldier": "rocket_soldier",
+	"wall": "wall_barrier",
+	"sam_site": "sam_launcher",
+	"point_defense": "aa_gun",
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
@@ -87,6 +90,8 @@ static func build(def: EntityDef) -> Node3D:
 		root.add_child(_turret())
 	elif def.id == "airfield":
 		root.add_child(_airfield(def))
+	elif def.id == "sam_site":
+		root.add_child(_sam_site(def))
 	elif def.is_air():
 		root.add_child(_aircraft(def))
 	elif def.category == EntityDef.Category.INFANTRY:
@@ -187,6 +192,19 @@ static func _airfield(def: EntityDef) -> Node3D:
 	shelter.rotation.y = 0.0
 	shelter.position.z = -span.y * 0.22
 	root.add_child(shelter)
+	return root
+
+
+## Composes a SAM launcher trailer beside its tracking radar on the same pad.
+static func _sam_site(def: EntityDef) -> Node3D:
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
+	var root := Node3D.new()
+	var launcher := _imported("sam_launcher", "xz", span * 0.55)
+	launcher.position = Vector3(-span * 0.18, 0.0, span * 0.08)
+	root.add_child(launcher)
+	var radar := _imported("sam_radar", "xz", span * 0.45)
+	radar.position = Vector3(span * 0.22, 0.0, -span * 0.14)
+	root.add_child(radar)
 	return root
 
 

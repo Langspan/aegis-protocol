@@ -7,10 +7,11 @@ extends PanelContainer
 const WIDTH := 260.0
 const REFRESH_SECONDS := 0.2
 const SECTIONS := [
-	["Structures", "construction_yard"],
-	["Infantry", "barracks"],
-	["Vehicles", "war_factory"],
-	["Aircraft", "airfield"],
+	["Structures", "construction_yard", false],
+	["Defense", "construction_yard", true],
+	["Infantry", "barracks", false],
+	["Vehicles", "war_factory", false],
+	["Aircraft", "airfield", false],
 ]
 
 var game: Game
@@ -43,14 +44,20 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 	rows.add_child(_power)
 	rows.add_child(_power_bar)
 	rows.add_child(minimap)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rows.add_child(scroll)
+	var list := VBoxContainer.new()
+	scroll.add_child(list)
 	for section: Array in SECTIONS:
 		var title := Label.new()
 		title.text = str(section[0])
 		title.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9))
-		rows.add_child(title)
+		list.add_child(title)
 		var grid := GridContainer.new()
 		grid.columns = 2
-		rows.add_child(grid)
+		list.add_child(grid)
 		_grids.append(grid)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size.x = WIDTH - 20
@@ -66,7 +73,11 @@ func _rebuild() -> void:
 		return
 	var faction := game.local_state().faction
 	for i in SECTIONS.size():
-		for def in Rules.buildable_for(faction, str(SECTIONS[i][1])):
+		var producer := str(SECTIONS[i][1])
+		var wants_defense: bool = SECTIONS[i][2]
+		for def in Rules.buildable_for(faction, producer):
+			if producer == "construction_yard" and Rules.is_defense(def) != wants_defense:
+				continue
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(118, 44)
 			b.focus_mode = Control.FOCUS_NONE
