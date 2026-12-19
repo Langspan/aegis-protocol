@@ -85,6 +85,8 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_bloom = 0.05
 	env.fog_enabled = true
+	env.fog_sky_affect = 0.15
+	env.fog_aerial_perspective = 0.6
 	var sun := DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 160.0

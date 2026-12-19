@@ -6,7 +6,9 @@ signal start_requested(faction: String, aggression: int, map_seed: int, spectate
 
 const CREDIT_LINE := (
 	"3D models by vinish.dev (vinish.dev/free-3d-models), CC BY 4.0. "
-	+ "Sounds by Kenney (CC0). Textures by ambientCG (CC0). Full list: assets/CREDITS.txt"
+	+ "Missile by Jarlan Perez (CC BY 3.0). "
+	+ "Sounds: Kenney, OpenGameArt (CC0). Textures and skies: ambientCG, Poly Haven (CC0). "
+	+ "Full list: assets/CREDITS.txt"
 )
 const DIFFICULTY := [["Easy", 2], ["Normal", 5], ["Hard", 9]]
 

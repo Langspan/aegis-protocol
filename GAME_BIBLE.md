@@ -143,20 +143,28 @@ The playable skirmish MVP is done: menu → match vs AI → victory/defeat → p
 Deterministic integer sim at 15 ticks/s, two factions, 7 structures, 9 units,
 harvesting, power, production queues, placement, A* pathing, formations,
 attack-move, control groups, rally points, engineers, AI that builds and attacks,
-radar minimap, debug menu, and 17 headless tests including a lockstep hash
-test. AI vs AI matches end in about 6–9 minutes (`tools/balance_report.gd`).
+radar minimap, debug menu, and 19 headless tests including a lockstep hash
+test. Oil economy (pumpjack wells, fuel tankers). AI vs AI matches end in 4–7
+minutes. Prototypes waiting for a decision: air strikes and desert look.
 
 ## Current priorities
 
 1. [x] Skirmish MVP: build → harvest → produce → fight → win.
-2. [ ] **Play it and fill in the fun log.** Tune economy speed and unit costs from real play.
-3. [ ] Fog of war / shroud (sim-side visibility per player; the AI must respect it too).
-4. [ ] Better unit feedback: muzzle flashes, turret facing, death animation for infantry.
-5. [ ] More units: IFV, artillery, recon drone, attack helicopter; walls and mines.
-6. [ ] One support power per faction (long cooldown).
-7. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
-8. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
-9. [ ] Veterancy (optional).
+2. [x] Oil economy: pumpjack wells and fuel tankers.
+3. [ ] **Pick prototype winners** (`prototypes/airstrike/BRIEF.md`, `prototypes/look/BRIEF.md`):
+   how F-35 strikes work (A sorties / B support power / C loitering CAS) and the
+   look (A midday / B golden hour / C dust haze). Then promote the winners into the game.
+4. [ ] Turn the placeholder factions into the US and Russia (real units, see roster below).
+5. [ ] Visual overhaul: desert terrain with hills, photographic sky, particle explosions and smoke,
+   rotor and jet animation, then 4K gallery renders.
+6. [ ] **Play it and fill in the fun log.** Tune economy speed and unit costs from real play.
+7. [ ] Fog of war / shroud (sim-side visibility per player; the AI must respect it too).
+8. [ ] Better unit feedback: muzzle flashes, turret facing, death animation for infantry.
+9. [ ] More units: IFV, artillery, recon drone, attack helicopter; walls and mines.
+10. [ ] One support power per faction (long cooldown).
+11. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
+12. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
+13. [ ] Veterancy (optional).
 
 Future aspirations (documented only, see `docs/MULTIPLAYER.md`): lockstep
 multiplayer, campaign, more factions, full tech trees, electronic warfare,
@@ -205,7 +213,13 @@ license and changes. License texts are in `assets/licenses/`.
   shown on the start menu).
 - Sounds: Kenney Sci-Fi, Impact and Interface Sounds, CC0.
 - Terrain textures: ambientCG Grass004, Ground054, Concrete031, Rock030, CC0.
-- Procedural (made in code): guard turret, Kestrel drone, effects, water.
+- Aircraft, SAM launchers, AA gun, howitzer, fuel tanker, aircraft shelter,
+  drilling rig, gas flare: vinish.dev, CC BY 4.0. Missile: Jarlan Perez via
+  poly.pizza, CC BY 3.0 (needs its own credit line).
+- Skies: Poly Haven HDRIs (CC0). Desert textures: ambientCG and Poly Haven (CC0).
+  Battle sounds: Kenney and OpenGameArt (CC0).
+- Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
+  Kestrel drone, effects, water.
 
 ## Words we've learned
 

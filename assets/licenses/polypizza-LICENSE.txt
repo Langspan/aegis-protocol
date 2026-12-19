@@ -1,0 +1,13 @@
+Poly Pizza (Google Poly archive) - license statement
+====================================================
+Poly Pizza (https://poly.pizza) re-hosts models originally published on
+Google Poly. The GLB downloads do not include a license file. The model page
+states the license (retrieved 2026-12-19):
+
+  https://poly.pizza/m/1Xid2Qhqn2s  "Missile" by Jarlan Perez
+    "OBJ/GLTF format - Creative Commons Attribution"
+    license link: https://creativecommons.org/licenses/by/3.0/
+
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+Full legal code: CC-BY-3.0-legalcode.txt in this folder.
+Attribution is REQUIRED (see CREDITS.txt).

@@ -1,7 +1,7 @@
 # Aegis Protocol
 
 A modern-military real-time strategy game in Godot 4 (typed GDScript): build a
-base, harvest ore, train combined-arms forces, destroy the enemy base. Local
+base, pump oil, train combined-arms forces, destroy the enemy base. Local
 skirmish only for now, built so lockstep multiplayer can be added later
 without a rewrite. Public repo: https://github.com/Langspan/aegis-protocol.
 

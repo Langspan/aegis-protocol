@@ -1,0 +1,13 @@
+Poly Haven - license statement
+==============================
+Poly Haven downloads do not include a license file. Statement as published
+at https://polyhaven.com/license (retrieved 2026-12-19):
+
+  "Our assets are all licensed as CC0, which is effectively Public Domain
+   even in jurisdictions that do not support the Public Domain."
+
+Each asset page also lists its license as CC0 (also returned by the public
+API, https://api.polyhaven.com/info/<asset>).
+
+License: CC0 1.0 Universal - https://creativecommons.org/publicdomain/zero/1.0/
+Full legal code: CC0-1.0-legalcode.txt in this folder.

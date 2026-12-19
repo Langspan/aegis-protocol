@@ -170,6 +170,110 @@ Per-file credits:
     Downloaded:   2026-12-19
     Changes:      renamed only
 
+  assets/models/aircraft/faceted_stealth_jet.glb
+    "Faceted Stealth Jet" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/fighter-jets
+    Download URL: https://vinish-models.pages.dev/fighter-jets/faceted-stealth-jet.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/aircraft/carrier_jet_fighter.glb
+    "Carrier Jet Fighter" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/fighter-jets
+    Download URL: https://vinish-models.pages.dev/fighter-jets/carrier-jet-fighter.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/aircraft/attack_helicopter.glb
+    "Attack Helicopter" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/helicopters
+    Download URL: https://vinish-models.pages.dev/helicopters/attack-helicopter.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/aircraft/utility_helicopter.glb
+    "Utility Helicopter" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/helicopters
+    Download URL: https://vinish-models.pages.dev/helicopters/utility-helicopter.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/aircraft/vtol_fixed_wing_drone.glb
+    "VTOL Fixed-Wing Drone" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/drones
+    Download URL: https://vinish-models.pages.dev/drones/vtol-fixed-wing-drone.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/towed_rocket_launcher.glb
+    "Towed Rocket Launcher" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/artillery-and-rockets
+    Download URL: https://vinish-models.pages.dev/artillery-and-rockets/towed-rocket-launcher.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/rocket_on_erector_trailer.glb
+    "Rocket On Erector Trailer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/artillery-and-rockets
+    Download URL: https://vinish-models.pages.dev/artillery-and-rockets/rocket-on-erector-trailer.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/twin_anti_aircraft_gun.glb
+    "Twin Anti Aircraft Gun" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/artillery-and-rockets
+    Download URL: https://vinish-models.pages.dev/artillery-and-rockets/twin-anti-aircraft-gun.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/towed_howitzer.glb
+    "Towed Howitzer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/artillery-and-rockets
+    Download URL: https://vinish-models.pages.dev/artillery-and-rockets/towed-howitzer.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/military_fuel_tanker_6x6.glb
+    "Military Fuel Tanker 6x6" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-trucks-and-4x4s
+    Download URL: https://vinish-models.pages.dev/military-trucks-and-4x4s/military-fuel-tanker-6x6.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/hardened_aircraft_shelter.glb
+    "Hardened Aircraft Shelter" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/fighter-jets
+    Download URL: https://vinish-models.pages.dev/fighter-jets/hardened-aircraft-shelter.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/land_drilling_rig.glb
+    "Land Drilling Rig" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/oil-and-gas
+    Download URL: https://vinish-models.pages.dev/oil-and-gas/land-drilling-rig.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/gas_flare_stack.glb
+    "Gas Flare Stack" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/oil-and-gas
+    Download URL: https://vinish-models.pages.dev/oil-and-gas/gas-flare-stack.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
 ------------------------------------------------------------------------------
 2. SOUNDS - Kenney (CC0 1.0, public domain dedication; credit optional)
 ------------------------------------------------------------------------------
@@ -222,6 +326,13 @@ Changes:     extracted single .ogg from the pack zip and renamed; audio untouche
     Downloaded:   2026-12-19
     Changes:      extracted single file, renamed
 
+  assets/sounds/jet_roar.ogg
+    From pack "Sci-Fi Sounds" by Kenney, file Audio/thrusterFire_001.ogg
+    Source page:  https://kenney.nl/assets/sci-fi-sounds
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted single file, renamed
+
 ------------------------------------------------------------------------------
 3. TERRAIN TEXTURES - ambientCG (CC0 1.0; credit optional)
 ------------------------------------------------------------------------------
@@ -270,13 +381,151 @@ Changes:     took the 1K-JPG download, kept only the Color and NormalGL maps,
     Downloaded:   2026-12-19
     Changes:      extracted 2 maps, renamed, JPEG re-encoded
 
+  The entries below (added later the same day) used the 2K-JPG download and
+  keep three maps (Color, NormalGL, Roughness) at 2048x2048, re-encoded with
+  ffmpeg (JPEG q4; colour maps 4:4:4, roughness greyscale).
+
+  assets/textures/terrain/sand_albedo.jpg     (Ground097_2K-JPG_Color.jpg)
+  assets/textures/terrain/sand_normal.jpg     (Ground097_2K-JPG_NormalGL.jpg, OpenGL convention)
+  assets/textures/terrain/sand_roughness.jpg  (Ground097_2K-JPG_Roughness.jpg)
+    "Ground 097" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Ground097
+    Download URL: https://ambientcg.com/get?file=Ground097_2K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 3 maps, renamed, JPEG re-encoded
+
+  assets/textures/terrain/desert_rock_albedo.jpg     (Rock029_2K-JPG_Color.jpg)
+  assets/textures/terrain/desert_rock_normal.jpg     (Rock029_2K-JPG_NormalGL.jpg, OpenGL convention)
+  assets/textures/terrain/desert_rock_roughness.jpg  (Rock029_2K-JPG_Roughness.jpg)
+    "Rock 029" by ambientCG
+    Source page:  https://ambientcg.com/view?id=Rock029
+    Download URL: https://ambientcg.com/get?file=Rock029_2K-JPG.zip
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted 3 maps, renamed, JPEG re-encoded
+
+------------------------------------------------------------------------------
+4. SKY HDRIs AND TERRAIN TEXTURES - Poly Haven (CC0 1.0; credit optional)
+------------------------------------------------------------------------------
+Author:      Poly Haven (https://polyhaven.com); individual authors listed below
+License:     Creative Commons CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/  (site statement:
+             https://polyhaven.com/license, copied in assets/licenses/polyhaven-LICENSE.txt)
+
+  assets/textures/sky/goegap_2k.hdr
+    "Goegap" by Greg Zaal, Poly Haven
+    Source page:  https://polyhaven.com/a/goegap
+    Download URL: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/goegap_2k.hdr
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      none (file name unchanged)
+
+  assets/textures/sky/quarry_01_2k.hdr
+    "Quarry 01" by Sergej Majboroda, Poly Haven
+    Source page:  https://polyhaven.com/a/quarry_01
+    Download URL: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/quarry_01_2k.hdr
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      none (file name unchanged)
+
+  assets/textures/sky/rogland_overcast_2k.hdr
+    "Rogland Overcast" by Greg Zaal, Poly Haven
+    Source page:  https://polyhaven.com/a/rogland_overcast
+    Download URL: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/rogland_overcast_2k.hdr
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      none (file name unchanged)
+
+  assets/textures/terrain/cracked_ground_albedo.jpg     (mud_cracked_dry_03_diff_2k.jpg)
+  assets/textures/terrain/cracked_ground_normal.jpg     (mud_cracked_dry_03_nor_gl_2k.jpg, OpenGL convention)
+  assets/textures/terrain/cracked_ground_roughness.jpg  (mud_cracked_dry_03_rough_2k.jpg)
+    "Mud Cracked Dry 03" by Dario Barresi (processing) and Dimitrios Savva (photography), Poly Haven
+    Source page:  https://polyhaven.com/a/mud_cracked_dry_03
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mud_cracked_dry_03/ (the three files above)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed, JPEG re-encoded with ffmpeg (q4), 2048x2048 unchanged
+
+  assets/textures/terrain/runway_asphalt_albedo.jpg     (aerial_asphalt_01_diff_2k.jpg)
+  assets/textures/terrain/runway_asphalt_normal.jpg     (aerial_asphalt_01_nor_gl_2k.jpg, OpenGL convention)
+  assets/textures/terrain/runway_asphalt_roughness.jpg  (aerial_asphalt_01_rough_2k.jpg)
+    "Aerial Asphalt 01" by Rob Tuytel, Poly Haven
+    Source page:  https://polyhaven.com/a/aerial_asphalt_01
+    Download URL: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_asphalt_01/ (the three files above)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed, JPEG re-encoded with ffmpeg (q4), 2048x2048 unchanged
+
+------------------------------------------------------------------------------
+5. SOUNDS - OpenGameArt.org (CC0 1.0 only; credit optional)
+------------------------------------------------------------------------------
+License:     Creative Commons CC0 1.0 Universal (each page lists CC0 as its ONLY license)
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Statement:   assets/licenses/opengameart-LICENSE.txt
+
+  assets/sounds/missile_launch.wav
+    "Rocket launch" by qubodup
+    Source page:  https://opengameart.org/content/rocket-launch
+    Download URL: https://opengameart.org/sites/default/files/launch.7z (file launch/launch.wav)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted the WAV from the archive, renamed (already mono 16-bit 44.1 kHz)
+
+  assets/sounds/bomb_explosion.wav
+    "Chunky Explosion" by Joth
+    Source page:  https://opengameart.org/content/chunky-explosion
+    Download URL: https://opengameart.org/sites/default/files/Chunky%20Explosion.mp3
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      decoded MP3 to mono 16-bit WAV, renamed
+
+  assets/sounds/rotor_loop.wav
+    "Helicopter Sounds" by aquinn
+    Source page:  https://opengameart.org/content/helicopter-sounds
+    Download URL: https://opengameart.org/sites/default/files/helicopter_0.mp3
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      cut 0.5-3.7 s of the first clip, mixed to mono, 0.4 s crossfade at
+                  the seam to make a 2.8 s seamless loop, saved as 16-bit WAV
+
+  assets/sounds/alarm_warning.ogg
+    "Short alarm" by yd
+    Source page:  https://opengameart.org/content/short-alarm
+    Download URL: https://opengameart.org/sites/default/files/alarm_0.ogg
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+------------------------------------------------------------------------------
+6. 3D MODEL - Poly Pizza / Google Poly archive (CC BY 3.0 - attribution REQUIRED)
+------------------------------------------------------------------------------
+License:     Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License URL: https://creativecommons.org/licenses/by/3.0/
+Statement:   assets/licenses/polypizza-LICENSE.txt
+Required credit line (shown in-game credits screen):
+  "Missile" by Jarlan Perez (https://poly.pizza/m/1Xid2Qhqn2s), CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+
+  assets/models/props/missile.glb
+    "Missile" by Jarlan Perez, originally published on Google Poly, re-hosted by Poly Pizza
+    Source page:  https://poly.pizza/m/1Xid2Qhqn2s
+    Download URL: https://static.poly.pizza/bae77cff-57c6-4cb4-8ccf-7bc61a9b1d20.glb
+    License:      CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
 ------------------------------------------------------------------------------
 LICENSE FILES (assets/licenses/)
 ------------------------------------------------------------------------------
   CC-BY-4.0-legalcode.txt          full CC BY 4.0 legal code (creativecommons.org)
   CC0-1.0-legalcode.txt            full CC0 1.0 legal code (creativecommons.org)
+  CC-BY-3.0-legalcode.txt          full CC BY 3.0 legal code (creativecommons.org)
   vinish-dev-LICENSE.txt           vinish.dev license statement (no license file ships with the GLBs)
   ambientcg-LICENSE.txt            ambientCG license statement (no license file ships in the zips)
   kenney-sci-fi-sounds-LICENSE.txt     copied from pack zip
   kenney-impact-sounds-LICENSE.txt     copied from pack zip
   kenney-interface-sounds-LICENSE.txt  copied from pack zip
+  polyhaven-LICENSE.txt            Poly Haven license statement (no license file ships with downloads)
+  opengameart-LICENSE.txt          OpenGameArt CC0 pages used (no license file ships with downloads)
+  polypizza-LICENSE.txt            Poly Pizza / Google Poly license statement for missile.glb

@@ -1,0 +1,15 @@
+OpenGameArt.org sounds - license statement
+==========================================
+OpenGameArt downloads do not include a license file; the license is chosen
+by the uploader and shown in the "License(s)" field of each asset page.
+Every OpenGameArt file used here was checked to list ONLY "CC0" on its page
+(retrieved 2026-12-19). Files licensed under more than one license, or under
+CC-BY / CC-BY-SA / GPL / OGA-BY, were not used.
+
+  https://opengameart.org/content/rocket-launch        qubodup      CC0
+  https://opengameart.org/content/chunky-explosion     Joth         CC0
+  https://opengameart.org/content/helicopter-sounds    aquinn       CC0
+  https://opengameart.org/content/short-alarm          yd           CC0
+
+License: CC0 1.0 Universal - https://creativecommons.org/publicdomain/zero/1.0/
+Full legal code: CC0-1.0-legalcode.txt in this folder.
