@@ -187,7 +187,7 @@ Look at every model at once: `godot --path . -s res://tools/model_sheet.gd -- <o
 
 | Mechanic | Status | How it works | Test |
 |---|---|---|---|
-| Campaign prototypes | 🔨 | 3 variants of world map + logistics in `prototypes/campaign/` | ⬜ |
+| Campaign prototypes | ✅ | 3 variants of world map + logistics in `prototypes/campaign/` | `test_campaign_world_outline_and_data_valid`, `test_campaign_variant_a_rail_movement_and_supply_cut`, `test_campaign_variant_b_depot_radius_and_convoy_raid`, `test_campaign_variant_c_fronts_push_and_rail_capacity` |
 | Campaign sim | ⬜ | Deterministic turn-based world state, Commands, save/load | ⬜ |
 | World map view | ⬜ | Globe/world map with nations, cities, roads, rail, armies | ⬜ |
 | Battle hand-off | ⬜ | Attacking a node starts an Aegis battle; the result updates the map | ⬜ |

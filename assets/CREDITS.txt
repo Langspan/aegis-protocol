@@ -762,3 +762,25 @@ All files: author vinish.dev, CC BY 4.0, full text in assets/licenses/CC-BY-4.0-
     License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
     Downloaded:   2026-12-19
     Changes:      renamed only
+
+------------------------------------------------------------------------------
+9. WORLD MAP VECTOR DATA - Natural Earth (Public Domain; credit optional)
+------------------------------------------------------------------------------
+Author:      Natural Earth (Tom Patterson, Nathaniel Vaughn Kelso, contributors)
+License:     Public Domain (no copyright restrictions)
+License URL: https://www.naturalearthdata.com/about/terms-of-use/
+Statement:   assets/licenses/natural-earth-LICENSE.txt
+Credit line: Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+  prototypes/campaign/world_outline.json
+    Derived from Natural Earth 1:110m Physical Land (ne_110m_land.geojson) and
+    1:110m Cultural Admin 0 Countries (ne_110m_admin_0_countries.geojson)
+    Source page:  https://www.naturalearthdata.com/downloads/110m-physical-vectors/
+    Download URL: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson
+                  https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
+    License:      Public Domain
+    Downloaded:   2026-12-19
+    Changes:      dropped Antarctica below -58 deg lat, simplified rings with Ramer-Douglas-Peucker
+                  (0.30-0.65 deg tolerance), rounded coordinates to 0.1 deg, packed into compact JSON
+
+------------------------------------------------------------------------------
