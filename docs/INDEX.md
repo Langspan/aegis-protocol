@@ -73,19 +73,19 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `power_plant` | Power Plant | Power Plant | 1 | +100 power | ✅ | `power_plant` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `refinery` | Refinery | Refinery | 1 | Turns crude into credits, comes with a tanker | ✅ | `refinery` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `barracks` | Barracks | Barracks | 1 | Trains infantry | ✅ | `barracks` | ✅ | `test_cannot_build_without_prerequisites_or_far_away` |
-| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `guard_turret` | 🟡 | `test_guard_turret_shoots_enemy_tank` |
-| `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ⬜ | `wall_barrier` | ⬜ | ⬜ |
-| `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ⬜ | `bunker` | ⬜ | ⬜ |
+| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `gun_tower` | 🟡 tower, no gun | `test_guard_turret_shoots_enemy_tank` |
+| `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ⬜ | `wall_barrier` | ✅ | ⬜ |
+| `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ⬜ | `bunker` | ✅ | ⬜ |
 | `war_factory` | War Factory | War Factory | 2 | Builds vehicles | ✅ | `war_factory` | ✅ | `test_ai_beats_a_passive_player` |
 | `radar` | Radar Station | Radar Station | 2 | Minimap; unlocks advanced units | ✅ | `radar` | ✅ | `test_ai_beats_a_passive_player` |
-| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ⬜ | `repair_depot` | ⬜ | ⬜ |
+| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ⬜ | `repair_depot` | 🟡 plain garage | ⬜ |
 | `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only` |
-| `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ⬜ | `helipad` | ⬜ | ⬜ |
-| `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ⬜ | `tech_center` | ⬜ | ⬜ |
-| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ⬜ | `sam_launcher` | 🟡 | ⬜ |
+| `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ⬜ | `helipad` | ✅ | ⬜ |
+| `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ⬜ | `tech_center` | ✅ | ⬜ |
+| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ⬜ | `sam_launcher` + `sam_radar` | ✅ | ⬜ |
 | `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ⬜ | `aa_gun` | 🟡 | ⬜ |
-| `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ⬜ | `command_center` | ⬜ | ⬜ |
-| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ⬜ | `ballistic_launcher` | 🟡 `sam_launcher_alt` | ⬜ |
+| `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ⬜ | `command_center` | 🟡 radome | ⬜ |
+| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ⬜ | `ballistic_launcher` | 🟡 towed erector | ⬜ |
 
 ### Infantry
 
@@ -93,11 +93,11 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 |---|---|---|---|---|---|---|---|---|
 | `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `rifleman` | ✅ | `test_ai_beats_a_passive_player` |
 | `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `rocket_soldier` | ✅ | `test_armor_matters` |
-| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `aa_soldier` | 🟡 `rocket_soldier` | `test_aa_team_shoots_aircraft_but_not_tanks` |
+| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `sniper` + `aa_launcher_prop` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks` |
 | `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `engineer` | ✅ | `test_engineer_captures_enemy_building` |
-| `sniper` | Sniper Team | Sniper Team | 2 | Long-range anti-infantry, hidden while still | ⬜ | `sniper` | ⬜ | ⬜ |
-| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ⬜ | `special_forces` | ⬜ | ⬜ |
-| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ⬜ | `special_forces` | ⬜ | ⬜ |
+| `sniper` | Sniper Team | Sniper Team | 2 | Long-range anti-infantry, hidden while still | ⬜ | `sniper` + `sniper_rifle_prop` | ✅ | ⬜ |
+| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ⬜ | `special_forces` | ✅ | ⬜ |
+| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ⬜ | `special_forces` | ✅ | ⬜ |
 
 ### Vehicles
 
@@ -106,14 +106,14 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
 | `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank` |
-| `ifv` | M2 Bradley | BMP-3 | 2 | Carries a squad, autocannon + ATGM | ⬜ | `ifv` | ⬜ | ⬜ |
+| `ifv` | M2 Bradley | BMP-3 | 2 | Carries a squad, autocannon + ATGM | ⬜ | `ifv` | ✅ | ⬜ |
 | `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_light` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
-| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ⬜ | `aa_vehicle` | 🟡 | ⬜ |
+| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ⬜ | `aa_vehicle_us` | 🟡 8x8 gun vehicle | ⬜ |
 | `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range` |
-| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ⬜ | `rocket_artillery` | ⬜ | ⬜ |
-| `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ⬜ | `howitzer` | 🟡 towed | ⬜ |
-| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ⬜ | `thermobaric_launcher` | ⬜ | ⬜ |
+| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ⬜ | `rocket_artillery` | ✅ | ⬜ |
+| `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ⬜ | `howitzer_sp` | ✅ | ⬜ |
+| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ⬜ | `thermobaric_launcher` | 🟡 rocket truck | ⬜ |
 | `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ⬜ | `ew_truck` | ⬜ | ⬜ |
 
 ### Aircraft
@@ -161,3 +161,11 @@ before you start. Model sourcing never conflicts: each asset agent writes only t
 `assets/models/incoming/<group>/` folder, and the lead session merges those into the manifest.
 
 Good first rows for a new agent: `wall`, then `ifv` (model in `assets/models/incoming/vehicles/`).
+
+### Models still missing (no CC0 / CC-BY model found, 2026-12-19)
+
+Geran-2 / Shahed drone, B-2 flying-wing bomber, Ka-52 coaxial helicopter, EW truck
+with radar dish, a real Stinger/Igla launcher, missile silo. Build these in code
+(simple shapes, like the pumpjack) or hand-check OpenGameArt's "Stealth bomber"
+(node 81193), which the asset agent could not open.
+Look at every model at once: `godot --path . -s res://tools/model_sheet.gd -- <out.png>`.

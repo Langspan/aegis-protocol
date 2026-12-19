@@ -1,0 +1,10 @@
+Poly Pizza - Quaternius / CreativeTrio model license statements (retrieved 2026-12-19)
+=====================================================================================
+Model page metadata states the license (CC0 pages link https://creativecommons.org/publicdomain/zero/1.0/):
+
+  https://poly.pizza/m/Btfn3G5Xv4  "SWAT" by Quaternius      - Public Domain (CC0 1.0)
+  https://poly.pizza/m/eJNzLpBsEt  "Bazooka" by CreativeTrio - Public Domain (CC0 1.0)
+  https://poly.pizza/m/oAArCNHjFB  "Soldier" by Quaternius   - Creative Commons Attribution 3.0 (CC BY 3.0)
+      license link: https://creativecommons.org/licenses/by/3.0/
+      Full legal code: assets/licenses/CC-BY-3.0-legalcode.txt (already in repo)
+CC0 legal code: assets/licenses/CC0-1.0-legalcode.txt (already in repo)

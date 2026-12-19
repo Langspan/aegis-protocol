@@ -405,5 +405,295 @@
     "golden": "Poly Haven \"Quarry 01\" by Sergej Majboroda (CC0): clear sky, sun on the horizon, warm sand. 2048x1024 HDR.",
     "haze": "Poly Haven \"Rogland Overcast\" by Greg Zaal (CC0): overcast desert hills, soft light. 2048x1024 HDR.",
     "usage": "PanoramaSkyMaterial.panorama = load(path); WorldEnvironment background = Sky. The HDRs include ground; for an RTS camera the ground half is rarely seen."
+  },
+  "ifv": {
+    "path": "res://assets/models/vehicles/ifv.glb",
+    "size_m": [
+      3.33,
+      4.59,
+      6.88
+    ],
+    "forward": "+z",
+    "notes": "BMP/Bradley-style tracked IFV, small turret with autocannon; whip antenna makes Y ~4.6 m (hull ~2.3 m). Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.666,0,-3.36] max [1.666,4.587,3.52]; 34045 tris; 2296 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file tracked-ifv.glb."
+  },
+  "rocket_artillery": {
+    "path": "res://assets/models/vehicles/rocket_artillery.glb",
+    "size_m": [
+      2.96,
+      4.8,
+      8.19
+    ],
+    "forward": "+z",
+    "notes": "6x6 truck, cab at front, 12-tube rocket box on a rotating mount at rear; antenna raises Y to 4.8 m. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.48,0,-4.06] max [1.48,4.8,4.132]; 12148 tris; 799 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-launcher-6x6.glb."
+  },
+  "howitzer_sp": {
+    "path": "res://assets/models/vehicles/howitzer_sp.glb",
+    "size_m": [
+      3.6,
+      5.41,
+      11.25
+    ],
+    "forward": "+z",
+    "notes": "tracked SP howitzer, big boxy turret, long barrel with muzzle brake; barrel points +z so the 11.25 m length is mostly barrel (hull ~7 m); antenna raises Y. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.8,0,-3.729] max [1.8,5.408,7.521]; 34704 tris; 2310 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file self-propelled-howitzer.glb."
+  },
+  "aa_vehicle_us": {
+    "path": "res://assets/models/vehicles/aa_vehicle_us.glb",
+    "size_m": [
+      3.12,
+      4.95,
+      9.68
+    ],
+    "forward": "+z",
+    "notes": "8-wheeled armored vehicle with turret and long gun (Stryker MGS look, gun not missiles); STAND-IN for M-SHORAD; gun points +z so length 9.68 m includes barrel. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.56,0,-3.96] max [1.56,4.948,5.72]; 15164 tris; 1013 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file fire-support-8x8.glb."
+  },
+  "ballistic_launcher": {
+    "path": "res://assets/models/vehicles/ballistic_launcher.glb",
+    "size_m": [
+      3.1,
+      6.27,
+      7.99
+    ],
+    "forward": "+z",
+    "notes": "WEAK STAND-IN: two-wheel trailer with stabiliser feet and a large white missile raised on an erector (about 60 deg); not self-propelled and not a truck. Forward/tow end not verified. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.55,0,-5.194] max [1.55,6.27,2.8]; 7896 tris; 576 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-on-erector-trailer.glb."
+  },
+  "thermobaric_launcher": {
+    "path": "res://assets/models/vehicles/rocket_artillery.glb",
+    "size_m": [
+      2.96,
+      4.8,
+      8.19
+    ],
+    "forward": "+z",
+    "notes": "STAND-IN, shares rocket_artillery.glb (multi-rocket launcher truck). 6x6 truck, cab at front, 12-tube rocket box on a rotating mount at rear; antenna raises Y to 4.8 m. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.48,0,-4.06] max [1.48,4.8,4.132]; 12148 tris; 799 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-launcher-6x6.glb."
+  },
+  "special_forces": {
+    "path": "res://assets/models/infantry/special_forces.glb",
+    "size_m": [
+      1.675,
+      1.854,
+      0.362
+    ],
+    "forward": "+z",
+    "notes": "Quaternius 'SWAT' (stylized low-poly, CC0). Black helmet with dark visor, black plate vest, grey fatigues, knee pads, fingerless gloves. No NVG mount and NO weapon in hands. Rigged (Quaternius 'CharacterArmature' skeleton, 4 skinned meshes: Swat_Legs/Body/Head/Feet). Animations (prefixed 'CharacterArmature|'): Idle, Idle_Gun, Idle_Gun_Pointing, Idle_Gun_Shoot, Idle_Neutral, Walk, Run, Run_Back, Run_Left, Run_Right, Run_Shoot, Gun_Shoot, Death, HitRecieve, HitRecieve_2, Roll, Interact, Wave, Kick/Punch/Sword (unused). Attach props to bone 'Wrist.R' / 'Wrist.L' (also Hips, Chest, Head). Bounds min [-0.838,-0.001,-0.084] max [0.838,1.852,0.278] (bind pose, arms out); 7752 tris; 1524 KB. glTF Y-up; origin at feet. Faces +Z (Godot forward is -Z so rotate 180 deg about Y). Style is cartoonier than the vinish.dev infantry."
+  },
+  "sniper": {
+    "path": "res://assets/models/infantry/sniper.glb",
+    "size_m": [
+      1.649,
+      1.83,
+      0.327
+    ],
+    "forward": "+z",
+    "notes": "Quaternius 'Soldier' (stylized low-poly, CC BY 3.0). Rigged, same skeleton and animation set as special_forces (CharacterArmature|Idle, Idle_Gun, Walk, Run, Gun_Shoot, Death ...). NO weapon in model: attach sniper_rifle_prop to bone 'Wrist.R'. The same file also serves as the aa_soldier body (attach aa_launcher_prop to the shoulder/Wrist.R) - tint it for a different team look. Bounds min [-0.825,-0.001,-0.068] max [0.825,1.829,0.259]; 7900 tris; 1664 KB. Y-up; origin at feet; faces +Z (rotate 180 deg about Y for Godot)."
+  },
+  "aa_soldier": {
+    "path": "res://assets/models/infantry/sniper.glb",
+    "size_m": [
+      1.649,
+      1.83,
+      0.327
+    ],
+    "forward": "+z",
+    "notes": "No dedicated model. REUSE sniper.glb (Quaternius Soldier, rigged) and attach aa_launcher_prop. See sniper entry for animation and bone names."
+  },
+  "rifle_prop": {
+    "path": "res://assets/models/props/rifle_prop.glb",
+    "size_m": [
+      0.051,
+      0.33,
+      0.883
+    ],
+    "forward": "+z",
+    "notes": "vinish.dev 'Assault Rifle', CC BY 4.0. Static, nodes Rifle, Magazine, Charging_Handle. Long axis Z (length 0.88 m, magazine hangs down); muzzle direction assumed +z (not verified visually). Bounds min [-0.024,0,-0.412] max [0.027,0.33,0.471]; 13447 tris; 616 KB. Origin at the lowest point (y=0), roughly mid-length; needs a grip offset when parented to Wrist.R."
+  },
+  "sniper_rifle_prop": {
+    "path": "res://assets/models/props/sniper_rifle_prop.glb",
+    "size_m": [
+      0.088,
+      0.276,
+      1.327
+    ],
+    "forward": "+z",
+    "notes": "vinish.dev 'Sniper Rifle', CC BY 4.0. Static, nodes Rifle, Bolt, Scope, Bipod. Long axis Z (1.33 m); muzzle assumed +z. Bounds min [-0.06,0,-0.64] max [0.029,0.276,0.687]; 8564 tris; 483 KB. Origin at lowest point, mid-length."
+  },
+  "aa_launcher_prop": {
+    "path": "res://assets/models/props/aa_launcher_prop.glb",
+    "size_m": [
+      0.133,
+      0.262,
+      1.334
+    ],
+    "forward": "+z",
+    "notes": "STAND-IN: vinish.dev 'Rocket Launcher' (CC BY 4.0), a shoulder-fired tube launcher, not a true Stinger/Igla. Static, nodes Launcher, Rocket. Long axis Z (1.33 m). Bounds min [-0.058,0,-0.58] max [0.075,0.262,0.754]; 3674 tris; 271 KB. Origin at lowest point, mid-length."
+  },
+  "rocket_launcher_prop": {
+    "path": "res://assets/models/props/rocket_launcher_prop.glb",
+    "size_m": [
+      0.613,
+      0.237,
+      3.141
+    ],
+    "forward": "+z",
+    "notes": "Quaternius/CreativeTrio 'Bazooka' (poly.pizza, CC0): RPG-7 style launcher with a green warhead, low-poly flat colors. AS EXPORTED IT IS 3.14 m LONG: scale by ~0.3 (about 0.95 m) before use. Static, node Bazooka.001. Long axis Z, warhead end assumed +z (visually the warhead is at the front). Bounds min [-0.306,-0.119,-1.57] max [0.306,0.119,1.57]; 1536 tris; 144 KB. Origin at center."
+  },
+  "wall_barrier": {
+    "path": "res://assets/models/structures/wall_barrier.glb",
+    "size_m": [
+      4.27,
+      1.388,
+      1.086
+    ],
+    "forward": "+z",
+    "notes": "HESCO-style gabion blast barrier, 4 cells in a row, sand-filled top. 4.27 m long along X so segments tile end to end on X (about 2 cells). Symmetric front/back. Bounds min [-2.135, -0.0, -0.543] max [2.135, 1.388, 0.543]; 12966 tris; 579 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Blast_Barrier_Wall']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "bunker": {
+    "path": "res://assets/models/structures/bunker.glb",
+    "size_m": [
+      7.224,
+      2.68,
+      6.212
+    ],
+    "forward": "+z",
+    "notes": "Hexagonal concrete pillbox with a dark door and firing slits, ring of sandbags around the base. Door side not machine-verified; see preview (door faces roughly +z). About 3.5x3 cells. Bounds min [-3.612, 0.0, -2.838] max [3.612, 2.68, 3.374]; 12790 tris; 637 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Concrete_Pillbox']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "gun_tower": {
+    "path": "res://assets/models/structures/gun_tower.glb",
+    "size_m": [
+      3.4,
+      6.977,
+      3.502
+    ],
+    "forward": "+z",
+    "notes": "Timber/steel guard tower with sandbagged cab, corrugated roof and a Searchlight sub-node (no gun fitted; mount a turret on the cab in code). Footprint about 2x2 cells. Bounds min [-1.7, 0.0, -1.751] max [1.7, 6.977, 1.751]; 28565 tris; 1685 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Guard_Tower']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "watchtower": {
+    "path": "res://assets/models/props/watchtower.glb",
+    "size_m": [
+      3.6,
+      9.228,
+      3.6
+    ],
+    "forward": "+z",
+    "notes": "Steel lattice lookout tower with green cab, yellow railings, ladder and roof searchlight. Footprint about 2x2 cells. Bounds min [-1.8, 0.0, -1.8] max [1.8, 9.228, 1.8]; 3850 tris; 180 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Steel_Lookout_Tower']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "repair_depot": {
+    "path": "res://assets/models/structures/repair_depot.glb",
+    "size_m": [
+      46.0,
+      12.357,
+      27.0
+    ],
+    "forward": "+z",
+    "notes": "Grey concrete workshop hall with three roller doors on one long side, on a slab, with Crates sub-node. Real size 46x27 m, WAY larger than a 4x4 cell footprint (8 m): scale by ~0.17 (non-uniform ok). Doors face +z (assumed from preview). Only 301 tris. No crane. Bounds min [-23.0, 0.0, -13.0] max [23.0, 12.357, 14.0]; 301 tris; 146 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Dockyard_Workshop']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "helipad": {
+    "path": "res://assets/models/structures/helipad.glb",
+    "size_m": [
+      19.46,
+      4.748,
+      16
+    ],
+    "forward": "+z",
+    "notes": "Square landing pad with white circle and yellow corner brackets/centre disc (no H letter) and an orange windsock mast at +x. No hut. Pad is 16x16 m centred on origin; the windsock extends x to +11.46, so scale pad to 8 m (x0.5) for 4x4 cells. Pad top is very low (flat). Bounds min [-8, 0, -8] max [11.46, 4.748, 8]; 3008 tris; 129 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Base_Helipad']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "tech_center": {
+    "path": "res://assets/models/structures/tech_center.glb",
+    "size_m": [
+      42.0,
+      18.05,
+      25.0
+    ],
+    "forward": "+z",
+    "notes": "Two-storey flat-roof research building with blue glazing bands, three rooftop units and a whip antenna, on a paved apron. Real size 42x25 m, scale ~0.19 to fit 4x4 cells. Sub-node Lab. Very low poly (489 tris). Bounds min [-21.0, 0.0, -11.0] max [21.0, 18.05, 14.0]; 489 tris; 84 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Lab_Main_Building']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "command_center": {
+    "path": "res://assets/models/structures/command_center.glb",
+    "size_m": [
+      12.0,
+      15.39,
+      12.0
+    ],
+    "forward": "+z",
+    "notes": "Large white radome on a tall dark concrete tower block, on a grass tile. Stand-in for a hardened command building with big antenna; sub-node Radome (can be rotated/hidden). Real size 12x12x15.4 m, scale ~0.6 for 4x4 cells. Only 440 tris. Taller than ideal; not a bunker. Bounds min [-6.0, 0.0, -6.0] max [6.0, 15.39, 6.0]; 440 tris; 115 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Lab_Radome']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "sam_radar": {
+    "path": "res://assets/models/structures/sam_radar.glb",
+    "size_m": [
+      6.547,
+      14.582,
+      3.2
+    ],
+    "forward": "+x",
+    "notes": "Lattice radar mast about 15 m tall with railed top platform, curved rotating antenna and a small green equipment hut at +x. Footprint about 3x2 cells; scale down in height for readability if needed. Bounds min [-2.077, 0.0, -1.6] max [4.47, 14.582, 1.6]; 4208 tris; 177 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Radar_Mast']. Metres, real-world scale. Forward is +x (visual judgement from preview image, not verified in engine)."
+  },
+  "sandbags": {
+    "path": "res://assets/models/props/sandbags.glb",
+    "size_m": [
+      3.516,
+      1.082,
+      3.64
+    ],
+    "forward": "+z",
+    "notes": "Circular/horseshoe sandbag fighting position, 3.5x3.6 m, 1.1 m high. Bounds min [-1.759, 0.0, -1.877] max [1.757, 1.082, 1.763]; 20640 tris; 1106 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Sandbag_Position']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "concrete_barrier": {
+    "path": "res://assets/models/props/concrete_barrier.glb",
+    "size_m": [
+      3.078,
+      0.853,
+      0.61
+    ],
+    "forward": "+z",
+    "notes": "Jersey-style concrete road barrier segment, 3.08 m long along X, tiles end to end. Bounds min [-1.539, 0.0, -0.305] max [1.539, 0.853, 0.305]; 1904 tris; 159 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Concrete_Barrier']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "fuel_drums": {
+    "path": "res://assets/models/props/fuel_drums.glb",
+    "size_m": [
+      0.585,
+      0.887,
+      0.585
+    ],
+    "forward": "+z",
+    "notes": "Single steel oil drum 0.58 m diameter; instance several for a drum cluster. Bounds min [-0.292, 0.0, -0.292] max [0.292, 0.887, 0.292]; 7096 tris; 306 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Oil_Drum']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "camo_net": {
+    "path": "res://assets/models/props/camo_net.glb",
+    "size_m": [
+      8.072,
+      2.89,
+      6.874
+    ],
+    "forward": "+z",
+    "notes": "Camouflage net draped on poles, 8x6.9 m, 2.9 m high. Bounds min [-4.036, -0.0, -3.437] max [4.036, 2.89, 3.437]; 9164 tris; 487 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Camouflage_Net']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "ammo_crates": {
+    "path": "res://assets/models/props/ammo_crates.glb",
+    "size_m": [
+      1.206,
+      0.314,
+      0.437
+    ],
+    "forward": "+z",
+    "notes": "Supply crate with separate Lid sub-node, 1.2x0.44x0.31 m; instance and stack. Not strictly ammo-marked. Bounds min [-0.603, -0.0, -0.214] max [0.603, 0.314, 0.223]; 5462 tris; 478 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Crate', 'Lid']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "fence": {
+    "path": "res://assets/models/props/fence.glb",
+    "size_m": [
+      9.312,
+      2.815,
+      0.833
+    ],
+    "forward": "+z",
+    "notes": "Chain-mesh perimeter fence panel, 9.3 m long along X, tiles end to end. Bounds min [-4.656, 0.0, -0.416] max [4.656, 2.815, 0.416]; 2316 tris; 127 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Mesh_Perimeter_Fence']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+  },
+  "radar_dish": {
+    "path": "res://assets/models/props/radar_dish.glb",
+    "size_m": [
+      20.0,
+      18.332,
+      20.0
+    ],
+    "forward": "+z",
+    "notes": "EXTRA: big white satellite/radar dish on a pedestal on a grass tile; sub-node Dish. Alternative sam_radar or tech_center add-on. 20x20 m tile. Bounds min [-10.0, 0.0, -10.0] max [10.0, 18.332, 10.0]; 1324 tris; 126 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Lab_Radar_Dish']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
   }
 }

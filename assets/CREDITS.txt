@@ -529,3 +529,236 @@ LICENSE FILES (assets/licenses/)
   polyhaven-LICENSE.txt            Poly Haven license statement (no license file ships with downloads)
   opengameart-LICENSE.txt          OpenGameArt CC0 pages used (no license file ships with downloads)
   polypizza-LICENSE.txt            Poly Pizza / Google Poly license statement for missile.glb
+
+------------------------------------------------------------------------------
+7. MODELS ADDED BY THE ASSET AGENTS (2026-12-19)
+------------------------------------------------------------------------------
+Same per-file format as above. Paths are where the files live now.
+
+  assets/models/vehicles/ifv.glb
+    "Tracked Infantry Fighting Vehicle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/tracked-ifv.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/rocket_artillery.glb
+    "6x6 Rocket Launcher" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/rocket-launcher-6x6.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/howitzer_sp.glb
+    "Self-Propelled Howitzer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/tanks
+    Download URL: https://vinish-models.pages.dev/tanks/self-propelled-howitzer.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/aa_vehicle_us.glb
+    "8x8 Fire Support Vehicle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/armored-vehicles
+    Download URL: https://vinish-models.pages.dev/armored-vehicles/fire-support-8x8.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/vehicles/ballistic_launcher.glb
+    "Rocket On Erector Trailer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/artillery-and-rockets
+    Download URL: https://vinish-models.pages.dev/artillery-and-rockets/rocket-on-erector-trailer.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+------------------------------------------------------------------------------
+A. 3D MODELS - vinish.dev (CC BY 4.0, attribution REQUIRED; same block as section 1 of CREDITS.txt)
+------------------------------------------------------------------------------
+  assets/models/props/rifle_prop.glb
+    "Assault Rifle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/weapons
+    Download URL: https://models.vinish.dev/weapons/assault-rifle.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/sniper_rifle_prop.glb
+    "Sniper Rifle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/weapons
+    Download URL: https://models.vinish.dev/weapons/sniper-rifle.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/aa_launcher_prop.glb
+    "Rocket Launcher" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/weapons
+    Download URL: https://models.vinish.dev/weapons/rocket-launcher.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+------------------------------------------------------------------------------
+B. 3D MODELS - Poly Pizza (Quaternius, CreativeTrio)
+------------------------------------------------------------------------------
+Statement: assets/licenses/polypizza-quaternius-LICENSE.txt (new)
+
+  assets/models/infantry/special_forces.glb
+    "SWAT" by Quaternius, via Poly Pizza (CC0 1.0, no attribution required; credited anyway)
+    Source page:  https://poly.pizza/m/Btfn3G5Xv4
+    Download URL: https://static.poly.pizza/713f6535-f4f3-4367-a4c6-ced126ae0936.glb
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/rocket_launcher_prop.glb
+    "Bazooka" by CreativeTrio, via Poly Pizza (CC0 1.0, no attribution required; credited anyway)
+    Source page:  https://poly.pizza/m/eJNzLpBsEt
+    Download URL: https://static.poly.pizza/613e3b1b-d07c-496b-94a1-7c85b507bac4.glb
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only (export is 3.14 m long; scale at load time)
+
+  assets/models/infantry/sniper.glb   (also used for aa_soldier)
+    "Soldier" by Quaternius (https://poly.pizza/u/Quaternius), CC BY 3.0
+    Source page:  https://poly.pizza/m/oAArCNHjFB
+    Download URL: https://static.poly.pizza/66a55d04-4286-44a3-b289-0d774c27db5b.glb
+    License:      CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+    Required credit line: "Soldier" by Quaternius, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+
+Per-file credits (final path assumed assets/models/structures/<role>.glb; adjust if moved elsewhere).
+All files: author vinish.dev, CC BY 4.0, full text in assets/licenses/CC-BY-4.0-legalcode.txt and vinish-dev-LICENSE.txt. No new license texts needed.
+
+  assets/models/structures/wall_barrier.glb
+    "Blast Barrier Wall" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://vinish-models.pages.dev/war-zone/blast-barrier-wall.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/bunker.glb
+    "Concrete Pillbox" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/bunkers-and-shelters
+    Download URL: https://vinish-models.pages.dev/bunkers-and-shelters/concrete-pillbox.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/gun_tower.glb
+    "Guard Tower" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://vinish-models.pages.dev/war-zone/guard-tower.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/watchtower.glb
+    "Steel Lookout Tower" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/steel-lookout-tower.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/repair_depot.glb
+    "Dockyard Workshop" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-game-worlds/naval-dockyard
+    Download URL: https://locations.vinish.dev/naval-dockyard/dockyard-workshop.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/helipad.glb
+    "Base Helipad" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/base-helipad.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/tech_center.glb
+    "Lab Main Building" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-game-worlds/secret-lab-compound
+    Download URL: https://locations.vinish.dev/secret-lab-compound/lab-main-building.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/command_center.glb
+    "Lab Radome" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-game-worlds/secret-lab-compound
+    Download URL: https://locations.vinish.dev/secret-lab-compound/lab-radome.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/structures/sam_radar.glb
+    "Radar Mast" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/radar-mast.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/sandbags.glb
+    "Sandbag Position" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://vinish-models.pages.dev/war-zone/sandbag-position.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/concrete_barrier.glb
+    "Concrete Barrier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/game-props
+    Download URL: https://vinish-models.pages.dev/game-props/concrete-barrier.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/fuel_drums.glb
+    "Oil Drum" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/game-props
+    Download URL: https://vinish-models.pages.dev/game-props/oil-drum.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/camo_net.glb
+    "Camouflage Net" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/war-zone
+    Download URL: https://vinish-models.pages.dev/war-zone/camouflage-net.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/ammo_crates.glb
+    "Supply Crate" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/game-props
+    Download URL: https://vinish-models.pages.dev/game-props/supply-crate.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/fence.glb
+    "Mesh Perimeter Fence" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-base-kit
+    Download URL: https://vinish-models.pages.dev/military-base-kit/mesh-perimeter-fence.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
+
+  assets/models/props/radar_dish.glb
+    "Lab Radar Dish" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-game-worlds/secret-lab-compound
+    Download URL: https://locations.vinish.dev/secret-lab-compound/lab-radar-dish.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only
