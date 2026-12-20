@@ -55,8 +55,8 @@ needs buildings from the tier before it, and every step costs oil money.
 | Infantry transport | ✅ | IFVs and transport helicopters carry a squad | `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_passengers_die_with_carrier`, `test_transport_heli_flies_squad_over_ridge` |
 | Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
 | Neutral oil derricks | ⬜ | Capture with an engineer for steady income | ⬜ |
-| Support powers | ⬜ | Recharging strikes (Tomahawk / Kinzhal) | ⬜ |
-| Superweapons | ⬜ | Tier 4, long cooldown, warning to the enemy | ⬜ |
+| Support powers | ✅ | Recharging strikes (Tomahawk / Kinzhal) unlocked by Radar Station | `test_support_powers_recharge_with_radar_and_strike_target` |
+| Superweapons | ✅ | Tier 4, long cooldown, warning, countdown and minimap ping to the enemy | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
 | Veterancy | ⬜ | Units that score kills get tougher and more accurate | ⬜ |
 | Wreckage and craters | ⬜ | Destroyed vehicles leave wrecks for a while | ⬜ |
 
@@ -97,8 +97,8 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ✅ | `tech_center` | ✅ | `test_tech_center_gates_sam_site_and_specialists` |
 | `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ✅ | `sam_launcher` + `sam_radar` | ✅ | `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks` |
 | `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ✅ | `aa_gun` | 🟡 | `test_point_defense_kills_drone` |
-| `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ⬜ | `command_center` | 🟡 radome | ⬜ |
-| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ⬜ | `ballistic_launcher` | 🟡 towed erector | ⬜ |
+| `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ✅ | `command_center` | 🟡 radome | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
+| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ✅ | `ballistic_launcher` | 🟡 towed erector | `test_superweapons_require_tech_center_warn_enemy_and_fire` |
 
 ### Infantry
 
@@ -127,19 +127,19 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ✅ | `rocket_artillery` | ✅ | `test_artillery_hits_long_range_and_respects_min_range` |
 | `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ✅ | `howitzer_sp` | ✅ | `test_howitzer_bombards_at_long_range_with_splash` |
 | `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ✅ | `thermobaric_launcher` | 🟡 rocket truck | `test_tos1_flattens_infantry_with_huge_splash` |
-| `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ⬜ | `ew_truck` | ⬜ | ⬜ |
+| `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ✅ | `command_vehicle` | 🟡 armored comms + EW dish | `test_ew_truck_jams_reaper_drones_and_blinds_enemy_radar` |
 
 ### Aircraft
 
 | ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
 |---|---|---|---|---|---|---|---|---|
 | `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player` |
-| `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ⬜ | `loitering_munition` | ⬜ | ⬜ |
+| `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ✅ | `loitering_munition` | 🟡 procedural delta wing | `test_geran_launches_in_fives_explodes_on_impact_and_aa_counters_it` |
 | `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ✅ | `attack_helicopter` | ✅ | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_aa_team_and_pantsir_shoot_helis` |
 | `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ✅ | `transport_helicopter` | ✅ | `test_transport_heli_flies_squad_over_ridge` |
 | `f35` | F-35A Lightning II (unique) | — | 3 | Stealth strike jet | ✅ | `stealth_fighter` | ✅ | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
 | `su34` | — | Su-34 Fullback (unique) | 3 | Armored strike jet, 3 bombs | ✅ | `fighter_alt` | ✅ | `test_ai_builds_an_airfield_and_strikes` |
-| `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ⬜ | `stealth_bomber` | ⬜ | ⬜ |
+| `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ✅ | `stealth_bomber` | 🟡 procedural flying wing | `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
 
 ### Iran (third faction, after the US and Russia are complete)
 

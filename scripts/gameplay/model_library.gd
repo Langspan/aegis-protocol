@@ -32,6 +32,9 @@ const ROLE_BY_DEF := {
 	"sniper": "sniper",
 	"delta": "special_forces",
 	"spetsnaz": "special_forces",
+	"strategic_us": "command_center",
+	"strategic_ru": "ballistic_launcher",
+	"ew_truck": "command_vehicle",
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
@@ -92,6 +95,8 @@ static func texture_path(surface: String, map: String) -> String:
 
 
 static func flight_height(def: EntityDef) -> float:
+	if def.is_super_bomber:
+		return 8.2
 	if def.is_jet():
 		return JET_HEIGHT
 	if def.is_heli():
@@ -120,6 +125,8 @@ static func build(def: EntityDef) -> Node3D:
 		root.add_child(_repair_depot(def))
 	elif def.id == "sam_site":
 		root.add_child(_sam_site(def))
+	elif StrikeModels.handles(def):
+		root.add_child(StrikeModels.try_build(def, _imported))
 	elif def.is_air():
 		root.add_child(_aircraft(def))
 	elif def.category == EntityDef.Category.INFANTRY:

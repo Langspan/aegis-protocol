@@ -13,6 +13,7 @@ const HELP := (
 
 var game: Game
 var _log := VBoxContainer.new()
+var _super_box := VBoxContainer.new()
 var _banner := PanelContainer.new()
 var _banner_text := Label.new()
 var _was_low_power := false
@@ -25,6 +26,12 @@ func setup(game_node: Game, input: PlayerInput) -> void:
 	_log.position = Vector2(12, 10)
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_log)
+	_super_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_super_box.offset_left = -(Sidebar.WIDTH + 290.0)
+	_super_box.offset_right = -(Sidebar.WIDTH + 14.0)
+	_super_box.offset_top = 12.0
+	_super_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_super_box)
 	var help := Label.new()
 	help.text = HELP
 	help.modulate = Color(1, 1, 1, 0.55)
@@ -55,12 +62,44 @@ func say(text: String) -> void:
 
 
 func _process(_delta: float) -> void:
-	if game == null or not game.is_running() or game.spectating:
+	if game == null or not game.is_running():
+		return
+	_refresh_superweapons()
+	if game.spectating:
 		return
 	var low := game.local_state().low_power()
 	if low and not _was_low_power:
 		say("Low power! Build a Power Plant.")
 	_was_low_power = low
+
+
+func _refresh_superweapons() -> void:
+	for child in _super_box.get_children():
+		child.queue_free()
+	var me := -1 if game.spectating else game.local_player
+	for p: PlayerState in game.sim.players:
+		if p.defeated:
+			continue
+		for pid: String in RulesStrikes.powers_for(p.faction):
+			var spec := RulesStrikes.power_def(pid)
+			if not bool(spec["superweapon"]):
+				continue
+			if int(p.owned.get(str(spec["building"]), 0)) <= 0:
+				continue
+			var rem := int(p.power_cooldowns.get(pid, int(spec["cooldown"])))
+			var secs := Fx.div(rem + Rules.TICKS_PER_SECOND - 1, Rules.TICKS_PER_SECOND)
+			var is_enemy := me >= 0 and game.sim.are_enemies(me, p.id)
+			var prefix := "ENEMY " if is_enemy else ""
+			var timer := "READY!" if rem <= 0 else "%d:%02d" % [Fx.div(secs, 60), secs % 60]
+			var lbl := Label.new()
+			lbl.text = "%s%s: %s" % [prefix, str(spec["name"]), timer]
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			lbl.add_theme_font_size_override("font_size", 16)
+			lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+			lbl.add_theme_constant_override("outline_size", 4)
+			var col := Color(1.0, 0.3, 0.25) if is_enemy else Color(0.45, 0.95, 1.0)
+			lbl.add_theme_color_override("font_color", col)
+			_super_box.add_child(lbl)
 
 
 func _on_events(events: Array[Dictionary]) -> void:
@@ -112,6 +151,41 @@ func _on_events(events: Array[Dictionary]) -> void:
 			"defeated":
 				if not mine:
 					say("Enemy base destroyed!")
+			"superweapon_detected":
+				var sdef := Rules.get_def(str(ev.get("def", "")))
+				var sname := sdef.display_name if sdef != null else "Superweapon"
+				say("%s online!" % sname if mine else "WARNING: Enemy %s detected!" % sname)
+			"superweapon_countdown":
+				var pname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
+				var s_rem := int(ev.get("seconds", 0))
+				var cmsg := (
+					"%s ready in %d s." % [pname, s_rem]
+					if mine
+					else "WARNING: Enemy %s ready in %d s!" % [pname, s_rem]
+				)
+				say(cmsg)
+			"superweapon_ready":
+				var rname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
+				say("%s READY!" % rname if mine else "WARNING: Enemy %s READY!" % rname)
+			"superweapon_launched":
+				var lname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
+				say("%s launched!" % lname if mine else "WARNING: Incoming enemy %s!" % lname)
+			"strike_launched":
+				var kname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
+				say("%s launched!" % kname if mine else "Warning: Enemy %s incoming!" % kname)
+			"ew_deployed":
+				if mine:
+					var active := bool(ev.get("deployed", false))
+					var emsg := "Krasukha EW deployed: jamming active."
+					if not active:
+						emsg = "Krasukha EW packed for movement."
+					say(emsg)
+			"drone_jammed":
+				if mine:
+					say("Warning: Drone jammed by enemy EW - returning to base!")
+			"unit_jammed":
+				if mine:
+					say("Drone jammed - signal lost!")
 
 
 func _on_match_over(winner: int) -> void:

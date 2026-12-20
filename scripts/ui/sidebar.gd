@@ -30,9 +30,12 @@ var _power_bar := ProgressBar.new()
 var _info_scroll := ScrollContainer.new()
 var _info := Label.new()
 var _actions := HBoxContainer.new()
+var _deploy_btn := Button.new()
 var _unload_btn := Button.new()
 var _repair_btn := Button.new()
 var _sell_btn := Button.new()
+var _strike_grid := GridContainer.new()
+var _strike_buttons: Dictionary[String, Button] = {}
 var _grids: Array[GridContainer] = []
 var _buttons: Dictionary[String, Button] = {}
 var _refresh := 0.0
@@ -44,7 +47,7 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 	minimap.setup(game, cam)
 	game.match_started.connect(_rebuild)
 	input.selection_changed.connect(_on_selection_changed)
-	set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	offset_left = -WIDTH
 	var rows := VBoxContainer.new()
 	add_child(rows)
@@ -56,6 +59,8 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 	rows.add_child(_power)
 	rows.add_child(_power_bar)
 	rows.add_child(minimap)
+	_strike_grid.columns = 2
+	rows.add_child(_strike_grid)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -83,12 +88,14 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 
 
 func _setup_actions(rows: VBoxContainer) -> void:
-	for btn: Button in [_unload_btn, _repair_btn, _sell_btn]:
+	for btn: Button in [_deploy_btn, _unload_btn, _repair_btn, _sell_btn]:
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.add_theme_font_size_override("font_size", 12)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.visible = false
 		_actions.add_child(btn)
+	_deploy_btn.text = "Deploy EW (D)"
+	_deploy_btn.pressed.connect(_on_deploy_pressed)
 	_unload_btn.text = "Unload (D)"
 	_unload_btn.pressed.connect(_on_unload_pressed)
 	_repair_btn.text = "Repair (R)"
@@ -103,9 +110,22 @@ func _rebuild() -> void:
 		for child in grid.get_children():
 			child.queue_free()
 	_buttons.clear()
+	for child in _strike_grid.get_children():
+		child.queue_free()
+	_strike_buttons.clear()
 	if game.spectating:
 		return
 	var faction := game.local_state().faction
+	for pid: String in RulesStrikes.powers_for(faction):
+		var spec := RulesStrikes.power_def(pid)
+		var sb := Button.new()
+		sb.custom_minimum_size = Vector2(118, 42)
+		sb.focus_mode = Control.FOCUS_NONE
+		sb.tooltip_text = "%s\n%s" % [str(spec["name"]), str(spec["description"])]
+		sb.add_theme_font_size_override("font_size", 12)
+		sb.pressed.connect(_on_strike_pressed.bind(pid))
+		_strike_grid.add_child(sb)
+		_strike_buttons[pid] = sb
 	for i in SECTIONS.size():
 		var producers: Array = SECTIONS[i][1]
 		var wants_defense: bool = SECTIONS[i][2]
@@ -142,6 +162,8 @@ func _process(delta: float) -> void:
 	_power_bar.modulate = Color.RED if p.low_power() else Color(0.5, 1.0, 0.5)
 	for id in _buttons:
 		_update_button(p, Rules.get_def(id), _buttons[id])
+	for pid: String in _strike_buttons:
+		_update_strike_button(p, pid, _strike_buttons[pid])
 	_refresh_selection(input.selected)
 
 
@@ -207,6 +229,13 @@ static func format_unit_stats(e: Entity, owner_faction: String) -> String:
 	lines.append("Sight %d | Speed %d" % [def.sight, spd])
 	if def.max_ammo > 0:
 		lines.append("Ammo %d / %d" % [e.ammo, def.max_ammo])
+	if def.batch_size > 1:
+		lines.append("Salvo: %d drones" % def.batch_size)
+	if def.ew_radius > 0:
+		var ew_state := "DEPLOYED" if e.deployed else "packed"
+		lines.append("EW Jam: %d cells (%s)" % [Fx.div(def.ew_radius, Fx.ONE), ew_state])
+	if e.jammed_ticks > 0:
+		lines.append("JAMMED - returning to base")
 	if def.carry_capacity > 0:
 		if e.passengers.is_empty():
 			lines.append("Cargo: empty (0/%d)" % def.carry_capacity)
@@ -230,6 +259,7 @@ static func format_unit_stats(e: Entity, owner_faction: String) -> String:
 
 
 func _refresh_selection(ids: Array[int]) -> void:
+	_deploy_btn.visible = false
 	_unload_btn.visible = false
 	_repair_btn.visible = false
 	_sell_btn.visible = false
@@ -238,6 +268,12 @@ func _refresh_selection(ids: Array[int]) -> void:
 		_info_scroll.visible = false
 		return
 	_info_scroll.visible = true
+	var ews := _selected_ew(ids)
+	if not ews.is_empty():
+		_deploy_btn.visible = true
+		var first_ew := game.sim.get_entity(ews[0])
+		var is_dep := first_ew != null and first_ew.deployed
+		_deploy_btn.text = "Pack EW (D)" if is_dep else "Deploy EW (D)"
 	var transports := _selected_transports(ids)
 	if not transports.is_empty():
 		_unload_btn.visible = true
@@ -295,4 +331,50 @@ func _on_sell_pressed() -> void:
 	var b := game.sim.get_entity(input.selected[0])
 	if b != null and b.is_building() and b.owner == game.local_player:
 		game.issue(Command.make(Command.Type.SELL, 0, [b.id]))
+		input.world.effects.play_sound("click")
+
+
+func _update_strike_button(p: PlayerState, pid: String, b: Button) -> void:
+	var spec := RulesStrikes.power_def(pid)
+	var title := str(spec.get("name", pid))
+	var req := str(spec.get("building", ""))
+	var ready := SimStrikes.is_ready(game.sim, p.id, pid)
+	if int(p.owned.get(req, 0)) <= 0:
+		b.text = "%s\nLocked" % title
+		b.disabled = true
+		b.modulate = Color(0.65, 0.65, 0.65)
+		return
+	if ready:
+		b.text = "%s\nREADY!" % title
+		b.disabled = false
+		b.modulate = Color(1.0, 0.78, 0.35) if bool(spec["superweapon"]) else Color(0.55, 1.0, 0.65)
+		return
+	var rem := int(p.power_cooldowns.get(pid, int(spec["cooldown"])))
+	var secs := Fx.div(rem + Rules.TICKS_PER_SECOND - 1, Rules.TICKS_PER_SECOND)
+	b.text = "%s\n%d:%02d" % [title, Fx.div(secs, 60), secs % 60]
+	b.disabled = true
+	b.modulate = Color.WHITE
+
+
+func _on_strike_pressed(pid: String) -> void:
+	if SimStrikes.is_ready(game.sim, game.local_player, pid):
+		input.begin_strike(pid)
+		input.world.effects.play_sound("click")
+
+
+func _selected_ew(ids: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	if game.spectating:
+		return out
+	for id: int in ids:
+		var e := game.sim.get_entity(id)
+		if e != null and e.owner == game.local_player and e.def.ew_radius > 0:
+			out.append(id)
+	return out
+
+
+func _on_deploy_pressed() -> void:
+	var ews := _selected_ew(input.selected)
+	if not ews.is_empty():
+		game.issue(Command.make(Command.Type.DEPLOY, 0, ews))
 		input.world.effects.play_sound("click")

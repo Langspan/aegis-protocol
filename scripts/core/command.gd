@@ -18,6 +18,7 @@ enum Type {
 	UNLOAD,
 	SELL,
 	REPAIR,
+	STRIKE,
 }
 
 var type: Type = Type.MOVE

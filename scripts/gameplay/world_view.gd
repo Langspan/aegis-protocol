@@ -9,6 +9,7 @@ const PICK_PADDING := 0.4
 var game: Game
 var terrain := TerrainView.new()
 var effects := Effects.new()
+var strike_fx := StrikeFx.new()
 var _vfx := VfxAssets.new()
 var _atmosphere := BattleAtmosphere.new()
 var _units := Node3D.new()
@@ -23,13 +24,16 @@ var _frame := 0
 func _ready() -> void:
 	terrain.name = "Terrain"
 	effects.name = "Effects"
+	strike_fx.name = "Strikes"
 	_units.name = "Entities"
 	_atmosphere.name = "Atmosphere"
 	add_child(terrain)
 	add_child(_units)
 	add_child(effects)
+	add_child(strike_fx)
 	add_child(_atmosphere)
 	effects.setup(_vfx)
+	strike_fx.setup(_vfx)
 	_atmosphere.setup(_vfx)
 	_ghost = MeshInstance3D.new()
 	_ghost.mesh = BoxMesh.new()
@@ -71,6 +75,15 @@ func hide_ghost() -> void:
 	_ghost.visible = false
 
 
+func show_strike_preview(power_id: String, cell: Vector2i) -> void:
+	if game != null and game.is_running():
+		strike_fx.show_preview(power_id, cell, game.sim, game.local_player)
+
+
+func hide_strike_preview() -> void:
+	strike_fx.hide_preview()
+
+
 ## The entity under a ground point, or -1. Units win over buildings.
 func entity_at(point: Vector3) -> int:
 	var best := -1
@@ -97,6 +110,7 @@ func _on_match_started() -> void:
 	_views.clear()
 	_selected.clear()
 	effects.clear_all()
+	strike_fx.clear_all()
 	terrain.build(game.sim.map)
 
 
@@ -115,6 +129,7 @@ func _process(delta: float) -> void:
 		if view == null:
 			view = _create_view(e)
 		view.update_from(e, game.alpha, delta, sim)
+	strike_fx.update_from(sim, game.alpha, delta)
 	_frame += 1
 	if _frame % WELL_REFRESH_FRAMES == 0:
 		terrain.refresh_wells()
@@ -168,6 +183,20 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					)
 			"bomb":
 				effects.bomb(WorldSpace.to_world(ev["pos"]))
+			"strike_impact":
+				var spos := WorldSpace.to_world(ev["pos"])
+				effects.strike_impact(spos, bool(ev.get("superweapon", false)))
+			"geran_impact":
+				var gpos := WorldSpace.to_world(ev["pos"])
+				effects.blast(gpos, true, 0.36)
+				effects.scorch(gpos, 3.6)
+			"geran_launch", "strike_launched":
+				effects.play_sound("missile")
+			"superweapon_detected", "superweapon_ready", "superweapon_launched":
+				effects.play_sound("alarm")
+				if str(ev["type"]) == "superweapon_launched":
+					var sfx := "jet" if str(ev.get("power", "")) == "b2_strike" else "missile"
+					effects.play_sound(sfx)
 			"launch":
 				effects.play_sound("jet")
 			"destroyed":

@@ -22,6 +22,9 @@ var _walking := false
 var _heli: HeliAnimator
 var _turret: TurretAnimator
 var _squad: SquadAnimator
+var _ew_dish: Node3D
+var _ew_beacon: Node3D
+var _pusher_prop: Node3D
 
 
 func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
@@ -57,7 +60,16 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
 	if def.is_heli():
 		_heli = HeliAnimator.new()
 		_heli.setup(entity, model)
+	if def.ew_radius > 0:
+		_ew_dish = model.find_child("EwDish", true, false) as Node3D
+		_ew_beacon = model.find_child("EwBeacon", true, false) as Node3D
+	if def.is_kamikaze:
+		_pusher_prop = model.find_child("PusherProp", true, false) as Node3D
 	set_owner_id(entity.owner)
+	if def.is_super_bomber:
+		_marker.visible = false
+	elif def.is_kamikaze:
+		_marker.scale = Vector3(0.5, 1.0, 0.5)
 	rotation.y = WorldSpace.yaw_for(entity.facing) if not def.is_building() else 0.0
 
 
@@ -119,6 +131,17 @@ func update_from(entity: Entity, alpha: float, delta: float, sim: Sim = null) ->
 		_turret.update(self, entity, delta, sim)
 		return
 	rotation.y = lerp_angle(rotation.y, target, clampf(delta * TURN_SPEED, 0.0, 1.0))
+	if _ew_dish != null:
+		if entity.deployed:
+			_ew_dish.rotation.y += delta * 2.2
+		if _ew_beacon != null:
+			_ew_beacon.visible = entity.deployed
+	if _pusher_prop != null:
+		_pusher_prop.rotation.z += delta * 28.0
+	if entity.jammed_ticks > 0:
+		model.rotation.z = sin(float(entity.jammed_ticks) * 0.7) * 0.35
+	elif def.is_drone():
+		model.rotation.z = lerp_angle(model.rotation.z, 0.0, clampf(delta * 6.0, 0.0, 1.0))
 	if _squad != null:
 		_squad.update(entity, delta)
 		return

@@ -46,6 +46,7 @@ func think(sim: Sim) -> Array[Command]:
 	_command_army(sim, p, cmds)
 	_command_jets(sim, cmds)
 	AiSpecials.command(sim, player_id, _strike_target(sim), cmds)
+	AiStrikes.command(sim, player_id, _strike_target(sim), _base_cell(sim, p), cmds)
 	return cmds
 
 
@@ -88,7 +89,7 @@ func _next_structure(sim: Sim, p: PlayerState) -> String:
 		seen[id] = seen.get(id, 0) + 1
 		if p.owned.get(id, 0) < seen[id] and p.meets_requirements(Rules.get_def(id)):
 			return id
-	return ""
+	return AiStrikes.next_structure(sim, player_id, p)
 
 
 func _reactive_defense(sim: Sim, p: PlayerState) -> String:
@@ -154,12 +155,15 @@ func _enemy_has_air(sim: Sim) -> bool:
 
 
 func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
+	var special := AiStrikes.pick_vehicle(sim, player_id, p)
+	if special != "":
+		return special
 	var options: Array[String] = []
 	var artillery: Array[String] = []
 	var has_radar: bool = int(p.owned.get("radar", 0)) > 0
 	var arty_count := _count_artillery(sim, p)
 	for def in Rules.buildable_for(p.faction, "war_factory"):
-		if not def.has_weapon() or not p.meets_requirements(def):
+		if not def.has_weapon() or def.is_kamikaze or not p.meets_requirements(def):
 			continue
 		if def.min_range > 0:
 			if has_radar and arty_count < 2:
@@ -200,9 +204,9 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	var army: Array[int] = []
 	var idle: Array[int] = []
 	for u in sim.units_of(player_id):
-		if u.def.is_demolition or u.def.is_infiltrator:
+		if u.def.is_demolition or u.def.is_infiltrator or u.def.is_kamikaze:
 			continue
-		if u.def.has_weapon() and not u.def.is_jet():
+		if u.def.has_weapon() and not u.def.is_jet() and not u.def.is_super_bomber:
 			if u.def.is_heli():
 				continue
 			army.append(u.id)

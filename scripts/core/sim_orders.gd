@@ -12,6 +12,8 @@ static func apply(sim: Sim, cmd: Command) -> void:
 			SimEconomy.cancel(sim, cmd.player, cmd.def_id)
 		Command.Type.PLACE:
 			SimEconomy.place(sim, cmd.player, cmd.def_id, cmd.cell)
+		Command.Type.STRIKE:
+			SimStrikes.launch(sim, cmd.player, cmd.def_id, cmd.cell)
 		_:
 			_unit_command(sim, cmd)
 
@@ -23,6 +25,11 @@ static func _unit_command(sim: Sim, cmd: Command) -> void:
 	var spots := _formation(sim, cmd.cell, units.size())
 	for i in units.size():
 		var u := units[i]
+		if SimEw.is_jammed(u):
+			sim.events.append({"type": "unit_jammed", "id": u.id, "player": u.owner})
+			continue
+		if u.def.is_super_bomber:
+			continue
 		if u.def.is_jet():
 			_jet_command(sim, u, cmd)
 			continue
@@ -108,6 +115,8 @@ static func _heli_command(sim: Sim, u: Entity, cmd: Command, spot: Vector2i) -> 
 
 
 static func move(sim: Sim, u: Entity, cell: Vector2i, order: Entity.Order) -> void:
+	if u.deployed:
+		u.deployed = false
 	u.order = order
 	u.target_id = -1
 	u.goal = cell
@@ -149,6 +158,9 @@ static func _board(sim: Sim, u: Entity, target_id: int) -> void:
 
 
 static func _deploy(sim: Sim, u: Entity) -> void:
+	if u.def.ew_radius > 0:
+		SimEw.toggle_deploy(sim, u)
+		return
 	if u.def.carry_capacity > 0:
 		SimSupport.unload(sim, u)
 		return

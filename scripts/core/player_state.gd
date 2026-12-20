@@ -25,6 +25,8 @@ var ready_structure: String = ""
 var owned: Dictionary[String, int] = {}
 ## Remaining ticks of forced low power after Spetsnaz sabotage.
 var blackout_ticks: int = 0
+## Power id -> remaining recharge ticks (0 = ready to launch).
+var power_cooldowns: Dictionary[String, int] = {}
 
 
 func low_power() -> bool:

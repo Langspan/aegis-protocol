@@ -29,7 +29,12 @@ static func step(sim: Sim) -> void:
 		SimWeapons.tick_cooldowns(e)
 		if e.order == Entity.Order.CAPTURE:
 			_specialist(sim, e)
-		elif e.def.has_weapon() and not e.def.is_jet():
+		elif (
+			e.def.has_weapon()
+			and not e.def.is_jet()
+			and not e.def.is_kamikaze
+			and not e.def.is_super_bomber
+		):
 			SimWeapons.fight(sim, e)
 
 

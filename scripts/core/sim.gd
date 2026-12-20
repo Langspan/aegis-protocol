@@ -16,9 +16,12 @@ var entities: Dictionary[int, Entity] = {}
 var ais: Dictionary[int, AiController] = {}
 ## Things that happened this tick, for the view (shots, deaths, ...).
 var events: Array[Dictionary] = []
+## Active incoming support-power and ballistic missiles (plain deterministic data).
+var strikes: Array[Dictionary] = []
 var winner: int = -1
 var _pending: Array[Command] = []
 var _next_id: int = 1
+var _next_strike_id: int = 1
 
 
 func setup(map_seed: int, factions: Array[String], ai_flags: Array[bool]) -> void:
@@ -62,7 +65,9 @@ func step() -> void:
 	SimAir.step(self)
 	SimHeli.step(self)
 	SimSupport.step(self)
+	SimEw.step(self)
 	SimCombat.step(self)
+	SimStrikes.step(self)
 	SimMovement.step(self)
 	_remove_dead()
 	SimEconomy.refresh_owned(self)
@@ -117,7 +122,22 @@ func spawn_building(def_id: String, owner: int, cell: Vector2i) -> Entity:
 	pathing.add_building(e)
 	SimMovement.push_out_of(self, e)
 	events.append({"type": "built", "id": e.id, "player": owner})
+	if def_id == "strategic_us" or def_id == "strategic_ru":
+		var det := {
+			"type": "superweapon_detected",
+			"id": e.id,
+			"player": owner,
+			"def": def_id,
+			"pos": e.pos,
+		}
+		events.append(det)
 	return e
+
+
+func next_strike_id() -> int:
+	var id := _next_strike_id
+	_next_strike_id += 1
+	return id
 
 
 func damage(target: Entity, amount: int) -> void:
@@ -138,12 +158,25 @@ func state_hash() -> int:
 		parts.append_array(
 			[p.credits, p.defeated, p.front(0), p.progress.get(0, 0), p.blackout_ticks]
 		)
+		for pid: String in RulesStrikes.powers_for(p.faction):
+			parts.append(int(p.power_cooldowns.get(pid, -1)))
+	for s: Dictionary in strikes:
+		var sp: Vector2i = s["pos"]
+		parts.append_array([int(s["id"]), sp.x, sp.y, int(s["elapsed"])])
 	for id: int in entities:
 		var e: Entity = entities[id]
 		parts.append_array(
 			[id, e.owner, e.hp, e.pos.x, e.pos.y, e.order, e.cargo, e.ammo, e.demolition_ticks]
 		)
-		parts.append_array([e.repairing, e.passengers.size(), e.suppression])
+		var extra := [
+			e.repairing,
+			e.passengers.size(),
+			e.suppression,
+			e.deployed,
+			e.jammed_ticks,
+			e.strike_line.size(),
+		]
+		parts.append_array(extra)
 		for ws: WeaponState in e.weapon_states:
 			parts.append_array([ws.target_id, ws.cooldown, ws.burst_left, ws.aim_left])
 		for p: Entity in e.passengers:

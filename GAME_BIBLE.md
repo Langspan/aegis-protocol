@@ -52,14 +52,16 @@ Shared for now: Rifle Squad, Rocket Team, Engineer, Fuel Tanker, MCV and every s
 | Scout car | JLTV | Tigr-M | ✅ (shared) |
 | Engineer | Combat Engineer | Sapper | ✅ (shared) |
 | Main battle tank | M1A2 Abrams | T-90M Proryv | ✅ |
-| Infantry fighting vehicle | M2 Bradley | BMP-3 | planned |
-| Air defense vehicle | M-SHORAD | Pantsir-S1 | ✅ Russia only |
-| Artillery | M142 HIMARS | 2S19 Msta-S | planned |
-| Drone | MQ-9 Reaper | Geran-2 (one-way attack swarm) | ✅ US only |
-| Attack helicopter | AH-64 Apache | Ka-52 Alligator | planned |
+| Infantry fighting vehicle | M2 Bradley | BMP-3 | ✅ |
+| Air defense vehicle | M-SHORAD | Pantsir-S1 | ✅ |
+| Artillery | M142 HIMARS | 2S19 Msta-S / TOS-1A | ✅ |
+| Drone | MQ-9 Reaper | Geran-2 (one-way attack swarm, x5) | ✅ |
+| Electronic warfare | — | Krasukha EW (jams drones & radar) | ✅ Russia only |
+| Attack helicopter | AH-64 Apache | Ka-52 Alligator | ✅ |
 | Strike jet | F-35A Lightning II | Su-34 Fullback | ✅ |
-| Long-range SAM (building) | Patriot | S-400 | planned |
-| Support power | Tomahawk strike | Kinzhal strike | planned |
+| Long-range SAM (building) | Patriot | S-400 | ✅ |
+| Support power | Tomahawk strike | Kinzhal strike | ✅ |
+| Superweapon (Tier 4) | Strategic Command (B-2 Spirit) | Iskander-M Site | ✅ |
 
 ## Resource system
 
@@ -167,13 +169,16 @@ hard-coded elsewhere, so that rename touches one file.
 ## Current state (2026-12-19)
 
 The playable skirmish MVP is done: menu → match vs AI → victory/defeat → play again.
-Deterministic integer sim at 15 ticks/s, the US vs Russia, 8 structures, 13 units,
+Deterministic integer sim at 15 ticks/s, the US vs Russia, 17 structures, 26 units,
 harvesting, power, production queues, placement, A* pathing, formations,
-attack-move, control groups, rally points, engineers, AI that builds and attacks,
-radar minimap, debug menu, and 29 headless tests including a lockstep hash
+attack-move, control groups, rally points, engineers, specialists, transports,
+support powers (Tomahawk / Kinzhal), Tier-4 superweapons (Strategic Command B-2 Spirit /
+Iskander-M Site with warnings, countdowns and minimap pings), Geran-2 x5 one-way drone swarms,
+Krasukha EW drone/radar jamming, AI that builds and attacks with all tiers,
+radar minimap, debug menu, and 84 headless tests including a lockstep hash
 test. Oil economy (pumpjack wells, fuel tankers). Airfields with F-35A / Su-34
-bombing sorties (the AI uses them too). Midday desert look with a real sky.
-AI vs AI matches end in 4–9 minutes.
+bombing sorties and Helipads with Apache / Ka-52 / transports. Midday desert look with a real sky.
+AI vs AI matches end in 4:36–7:33 across seeds 1–10 with 0 stalemates.
 
 ## Current priorities
 
@@ -181,15 +186,16 @@ AI vs AI matches end in 4–9 minutes.
 2. [x] Oil economy: pumpjack wells and fuel tankers.
 3. [x] Prototype winners promoted: airfield sorties (airstrike A) and midday desert (look A).
 4. [x] Real factions: United States vs Russia with real unit names.
-5. [ ] **Fill out the roster** (table above): IFVs (Bradley / BMP-3), artillery (HIMARS /
-   Msta-S), attack helicopters (Apache / Ka-52), AA infantry, US M-SHORAD, Geran-2 swarm.
+5. [x] **Fill out the roster** (table above): IFVs (Bradley / BMP-3), artillery (HIMARS /
+   Msta-S / TOS-1A), attack helicopters (Apache / Ka-52), AA infantry, US M-SHORAD, Geran-2 swarm,
+   Krasukha EW, and Tier-4 superweapons (Strategic Command B-2 / Iskander-M Site).
 6. [ ] Visual overhaul: particle explosions, fire and smoke columns, wreckage and craters;
    then 4K gallery renders.
 7. [ ] **Play it and fill in the fun log.** Tune economy speed and unit costs from real play.
 8. [ ] Fog of war / shroud (sim-side visibility per player; the AI must respect it too).
 9. [ ] Better unit feedback: muzzle flashes, turret facing, death animation for infantry.
 10. [ ] Walls and mines.
-11. [ ] One support power per faction (long cooldown).
+11. [x] One support power per faction (long cooldown: Tomahawk / Kinzhal) + Tier-4 superweapons.
 12. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
 13. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
 14. [ ] Veterancy (optional).
@@ -246,6 +252,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | 2026-12-19 | (AI vs AI only so far) | Economy feels slow: ~$600 banked at 5 min with 7 buildings | Not yet: wait for human play feedback |
 | 2026-12-19 | 😕 (AI vs AI) | After switching to oil wells, tankers got stuck when a refinery's dock or a well was blocked, so both sides went broke and stalemated | Tankers unload anywhere next to the refinery and skip unreachable wells; `tests/test_oil.gd` guards it. Matches now end in 4–7 min; Bastion wins 4 of 6 |
 | 2026-12-19 | 😀 (AI vs AI) | After adding tier-3 buildings/units, P1 won 9/9 (top-left `find_spot` put P1's refinery on its oil field and P0's behind its base) and seed 6 stalemated to 30:00 because exact waypoint matching deadlocked crowded tanks/tankers and broke AIs couldn't cancel non-vehicle queues | Added half-cell waypoint arrival tolerance (`SimMovement`), center-scored fair placement + full-queue economy rescue (`AiPlanner`), and stalled-AI army commit; `tests/test_balance.gd` guards it. Seeds 1–10 now end in 4:01–13:23 (median ~7:17) with 0 stalemates (USA 6–4 Russia), zero stat changes |
+| 2026-12-19 | 😀 (AI vs AI) | Added support powers (Tomahawk / Kinzhal), Tier-4 superweapons (Strategic Command B-2 / Iskander-M Site), Geran-2 x5 one-way drone swarms, and Krasukha EW jamming | 10-seed balance sweep (aggression 5, seeds 1–10) ended in 4:36–7:33 (median 5:56) with 0 stalemates (USA 7–3 Russia); `tests/test_strikes.gd` guards all 4 mechanics and counters |
 
 ## Asset sources and credits
 

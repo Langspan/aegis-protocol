@@ -67,6 +67,14 @@ var docks: int = 0
 var carry_capacity: int = 0
 ## Repairs friendly vehicles parked on or beside this building.
 var is_repair_depot: bool = false
+## How many units spawn when one production finishes (5 for Geran-2 swarm).
+var batch_size: int = 1
+## Explodes on impact with a ground target (one-way attack drone).
+var is_kamikaze: bool = false
+## Electronic warfare jamming radius in milli-cells when deployed (0 if none).
+var ew_radius: int = 0
+## Strategic stealth bomber spawned by a superweapon run across a target line.
+var is_super_bomber: bool = false
 
 
 func name_for(side: String) -> String:
@@ -107,7 +115,11 @@ func is_building() -> bool:
 
 
 func is_jet() -> bool:
-	return max_ammo > 0 and not hovers
+	return max_ammo > 0 and not hovers and not is_super_bomber
+
+
+func is_drone() -> bool:
+	return is_air() and not is_jet() and not hovers and not is_super_bomber
 
 
 func is_heli() -> bool:

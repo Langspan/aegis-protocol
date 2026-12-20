@@ -153,6 +153,24 @@ func bomb(at: Vector3) -> void:
 	play_sound("bomb")
 
 
+## Massive detonation for Tomahawk/Kinzhal support powers and Iskander-M superweapon.
+func strike_impact(at: Vector3, is_super: bool) -> void:
+	var scale_mul := 2.0 if is_super else 1.45
+	_trigger_pool(_big_blasts, at, scale_mul)
+	_flash_light(at + Vector3.UP * 1.8, 7.5 if is_super else 5.2, 20.0 if is_super else 14.0, 0.5)
+	_wreckage.add_scorch(at, 15.5 if is_super else 10.0)
+	_shake_camera(at, 1.45 if is_super else 1.05)
+	var ring_count := 6 if is_super else 3
+	var radius := 4.4 if is_super else 2.6
+	for i: int in ring_count:
+		var angle := TAU * float(i) / float(ring_count) + randf() * 0.4
+		var offset := Vector3(cos(angle), 0.0, sin(angle)) * radius
+		_trigger_pool(_big_blasts if is_super and i % 2 == 0 else _small_blasts, at + offset, 1.2)
+	play_sound("bomb")
+	if is_super:
+		play_sound("explosion")
+
+
 func blast(at: Vector3, big: bool, shake_strength := -1.0) -> void:
 	if big:
 		_trigger_pool(_big_blasts, at, 1.0)

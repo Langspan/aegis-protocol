@@ -16,6 +16,7 @@ var world: WorldView
 var rts_camera: RtsCamera
 var selected: Array[int] = []
 var placing: String = ""
+var targeting_power: String = ""
 var attack_move_armed := false
 var _groups: Dictionary[int, Array] = {}
 var _drag_from := Vector2.ZERO
@@ -33,6 +34,13 @@ func setup(game_node: Game, world_view: WorldView, cam: RtsCamera) -> void:
 
 func begin_placement(def_id: String) -> void:
 	placing = def_id
+	targeting_power = ""
+	attack_move_armed = false
+
+
+func begin_strike(power_id: String) -> void:
+	targeting_power = power_id
+	placing = ""
 	attack_move_armed = false
 
 
@@ -55,6 +63,9 @@ func _process(_delta: float) -> void:
 		select(alive)
 	if placing != "" and game.local_state().ready_structure != placing:
 		placing = ""
+	if targeting_power != "":
+		if not SimStrikes.is_ready(game.sim, game.local_player, targeting_power):
+			targeting_power = ""
 	_update_ghost()
 	queue_redraw()
 
@@ -102,6 +113,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			notice.emit("Cinematic camera (C to exit)" if cine else "RTS camera")
 		KEY_ESCAPE:
 			placing = ""
+			targeting_power = ""
 			attack_move_armed = false
 			if rts_camera.is_cinematic():
 				rts_camera.set_cinematic(false)
@@ -126,6 +138,13 @@ func _group_key(key: InputEventKey) -> void:
 
 
 func _left_pressed() -> void:
+	if targeting_power != "":
+		var cmd := Command.make(Command.Type.STRIKE, 0, [], _mouse_cell())
+		cmd.def_id = targeting_power
+		game.issue(cmd)
+		targeting_power = ""
+		world.effects.play_sound("click")
+		return
 	if placing != "":
 		var cell := _placement_cell()
 		var cmd := Command.make(Command.Type.PLACE, 0, [], cell)
@@ -163,8 +182,9 @@ func _left_released(additive: bool) -> void:
 
 
 func _right_pressed() -> void:
-	if placing != "" or attack_move_armed:
+	if placing != "" or targeting_power != "" or attack_move_armed:
 		placing = ""
+		targeting_power = ""
 		attack_move_armed = false
 		return
 	var cell := _mouse_cell()
@@ -270,6 +290,11 @@ func _placement_cell() -> Vector2i:
 
 
 func _update_ghost() -> void:
+	if targeting_power != "":
+		world.hide_ghost()
+		world.show_strike_preview(targeting_power, _mouse_cell())
+		return
+	world.hide_strike_preview()
 	if placing == "":
 		world.hide_ghost()
 		return
@@ -302,3 +327,9 @@ func _draw() -> void:
 		draw_rect(box, Color(0.4, 1.0, 0.4), false, 1.5)
 	if attack_move_armed:
 		draw_string(get_theme_default_font(), _mouse + Vector2(14, 0), "ATTACK-MOVE")
+	elif targeting_power != "":
+		var spec := RulesStrikes.power_def(targeting_power)
+		var label := "TARGET: %s" % str(spec.get("name", targeting_power)).to_upper()
+		draw_circle(_mouse, 14.0, Color(1.0, 0.25, 0.2, 0.25))
+		draw_arc(_mouse, 14.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2), 2.0)
+		draw_string(get_theme_default_font(), _mouse + Vector2(18, 4), label)

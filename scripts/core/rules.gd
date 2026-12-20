@@ -71,7 +71,9 @@ static func _build() -> void:
 	_aircraft()
 	RulesSpecials.register(_defs)
 	RulesSupport.register(_defs)
+	RulesStrikes.register(_defs)
 	RulesWeapons.attach(_defs)
+	RulesStrikes.attach_weapons(_defs)
 
 
 static func _add(id: String, display_name: String, description: String) -> EntityDef:

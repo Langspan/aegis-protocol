@@ -9,6 +9,8 @@ const ROLE_PENALTY := 4500
 
 
 static func fight(sim: Sim, e: Entity) -> void:
+	if SimEw.is_jammed(e):
+		return
 	if e.def.is_heli() and (e.air_state != Entity.AirState.OUTBOUND or e.ammo <= 0):
 		return
 	var forced := _forced_target(sim, e)
@@ -210,6 +212,8 @@ static func step_weapon(
 
 
 static func can_engage_w(e: Entity, w: WeaponDef, target: Entity) -> bool:
+	if target.def.is_super_bomber and e.def.id != "point_defense" and e.def.id != "sam_site":
+		return false
 	if not w.can_hit(target.def) or too_close_w(e, w, target):
 		return false
 	var reach := reach_w(w, target)
@@ -217,6 +221,8 @@ static func can_engage_w(e: Entity, w: WeaponDef, target: Entity) -> bool:
 
 
 static func any_weapon_hurts(e: Entity, target: Entity) -> bool:
+	if target.def.is_super_bomber and e.def.id != "point_defense" and e.def.id != "sam_site":
+		return false
 	for w: WeaponDef in e.def.weapons:
 		if w.uses_ammo and e.ammo <= 0:
 			continue

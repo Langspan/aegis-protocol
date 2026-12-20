@@ -148,23 +148,31 @@ static func _deliver(sim: Sim, p: PlayerState, def: EntityDef) -> void:
 			break
 	if producer == null:
 		return
-	var u := sim.spawn_unit(def.id, p.id, exit_cell(producer))
-	sim.events.append({"type": "trained", "player": p.id, "id": u.id})
-	if def.is_jet():
-		u.ammo = def.max_ammo
-		if SimAir.park(sim, u):
-			u.pos = SimAir.dock_pos(sim.get_entity(u.home_id), u.dock)
+	var count := maxi(def.batch_size, 1)
+	var base_cell := exit_cell(producer)
+	for i: int in count:
+		var u := sim.spawn_unit(def.id, p.id, base_cell)
+		if count > 1:
+			u.pos = Fx.cell_center(base_cell) + SimGeran.swarm_offset(i)
 			u.prev_pos = u.pos
-		return
-	if def.is_heli():
-		u.ammo = def.max_ammo
-		if def.max_ammo > 0 and SimHeli.park(sim, u):
-			u.air_state = Entity.AirState.DOCKED
-			u.pos = SimHeli.dock_pos(sim.get_entity(u.home_id))
-			u.prev_pos = u.pos
-			return
-		if producer.rally != Pathing.NO_CELL:
-			SimOrders.move(sim, u, producer.rally, Entity.Order.MOVE)
-		return
-	if producer.rally != Pathing.NO_CELL and not def.is_harvester:
-		SimOrders.move(sim, u, producer.rally, Entity.Order.ATTACK_MOVE)
+		sim.events.append({"type": "trained", "player": p.id, "id": u.id})
+		if def.is_jet():
+			u.ammo = def.max_ammo
+			if SimAir.park(sim, u):
+				u.pos = SimAir.dock_pos(sim.get_entity(u.home_id), u.dock)
+				u.prev_pos = u.pos
+			continue
+		if def.is_heli():
+			u.ammo = def.max_ammo
+			if def.max_ammo > 0 and SimHeli.park(sim, u):
+				u.air_state = Entity.AirState.DOCKED
+				u.pos = SimHeli.dock_pos(sim.get_entity(u.home_id))
+				u.prev_pos = u.pos
+				continue
+			if producer.rally != Pathing.NO_CELL:
+				SimOrders.move(sim, u, producer.rally, Entity.Order.MOVE)
+			continue
+		if producer.rally != Pathing.NO_CELL and not def.is_harvester:
+			SimOrders.move(sim, u, producer.rally, Entity.Order.ATTACK_MOVE)
+	if def.is_kamikaze:
+		sim.events.append({"type": "geran_launch", "player": p.id, "pos": producer.pos})

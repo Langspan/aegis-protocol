@@ -50,6 +50,12 @@ var repairing: bool = false
 var suppression: int = 0
 ## Independent combat state (target, cooldown, burst, aim) per weapon in def.weapons.
 var weapon_states: Array[WeaponState] = []
+## True while an electronic-warfare vehicle is deployed and jamming.
+var deployed: bool = false
+## Remaining ticks this drone is jammed (loses control and retreats home).
+var jammed_ticks: int = 0
+## Scheduled bomb drop coordinates (and final exit point) for a B-2 superweapon run.
+var strike_line: Array[Vector2i] = []
 
 
 func init_weapons() -> void:
