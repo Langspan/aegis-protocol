@@ -9,7 +9,7 @@ const BURN_SEC := 2.4
 const HOLD_SEC := 6.2
 const TRAIL_SAMPLE_SEC := 0.04
 const TRAIL_MAX_PTS := 48
-const TRAIL_LIFE_SEC := 4.4
+const TRAIL_LIFE_SEC := 2.4
 const TRAIL_WISPS := 14
 
 var _assets: VfxAssets
@@ -67,8 +67,8 @@ func spawn(origin: Vector3, forward_dir := Vector3.FORWARD) -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var spread := (float(i) / float(maxi(flares.size() - 1, 1)) - 0.5) * 2.0
 		sub["vel"] = (
-			right * (side * randf_range(3.6, 5.8))
-			- fwd * randf_range(1.4, 3.2)
+			right * (side * randf_range(2.2, 3.4))
+			- fwd * randf_range(0.8, 1.8)
 			+ Vector3(0.0, randf_range(0.5, 1.9) + spread * 0.45, 0.0)
 		)
 		var start_local := Vector3(side * 0.42, -0.12, randf_range(-0.28, 0.28))
@@ -119,7 +119,7 @@ func sync_presentation() -> void:
 		for sub: Dictionary in fc["flares"] as Array:
 			(sub["trail"] as GPUParticles3D).amount_ratio = flare_r
 	if _ribbon_mat != null:
-		_ribbon_mat.albedo_color.a = lerpf(0.68, 0.48, zt)
+		_ribbon_mat.albedo_color.a = lerpf(0.42, 0.22, zt)
 
 
 func step(delta: float, cam_pos: Vector3) -> void:
@@ -233,7 +233,7 @@ func _emit_ribbon(
 		var side := tang.cross((cam_local - p).normalized())
 		side = side.normalized() if side.length_squared() >= 0.0001 else Vector3.RIGHT
 		var life_t := clampf(pt_age / TRAIL_LIFE_SEC, 0.0, 1.0)
-		var half_w := lerpf(0.018, 0.125, pow(life_t, 0.82))
+		var half_w := lerpf(0.014, 0.06, pow(life_t, 0.82))
 		var tail_fade := 1.0 - smoothstep(0.38, 1.0, life_t)
 		var head_fade := smoothstep(0.0, 0.05, float(i) / float(maxi(count - 1, 1)))
 		var alpha := clampf(tail_fade * (0.30 + 0.70 * head_fade), 0.0, 1.0)
