@@ -27,7 +27,7 @@ func _run() -> void:
 	_main.call("start", "usa", 5, map_seed, true)
 	_game = _main.get_node("Game")
 	_cam = _main.get_node("RtsCamera")
-	_cam.zoom = 30.0
+	_cam.zoom = RtsCamera.DEFAULT_ZOOM
 
 	_fast_forward_to(1200)
 	_cam.focus(_base_center(0))

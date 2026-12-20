@@ -11,8 +11,11 @@ const RTS_FOV := 45.0
 const FLY_IN_FOV := 38.0
 const CINE_FOV := 36.0
 const FLY_IN_DURATION := 3.5
-const MIN_ZOOM := 14.0
-const MAX_ZOOM := 70.0
+## WHY: the default view is the one every model, map and effect is judged from (Game Bible,
+## "Readability, scale and camera"): 40 m from the look point at 55 degrees down, about 33 m high.
+const DEFAULT_ZOOM := 40.0
+const MIN_ZOOM := 22.0
+const MAX_ZOOM := 80.0
 const ZOOM_STEP := 1.12
 const SHAKE_RADIUS := 60.0
 const SHAKE_DECAY := 2.2
@@ -25,7 +28,7 @@ const CINE_MAX_DIST_MUL := 1.85
 @export var pan_speed := 40.0
 @export var edge_scroll := true
 
-var zoom := 34.0
+var zoom := DEFAULT_ZOOM
 var bounds := Rect2(0, 0, 128, 128)
 var camera := Camera3D.new()
 var _game: Game
@@ -205,7 +208,7 @@ func _process(delta: float) -> void:
 			move.x += float(mouse.x > size.x - EDGE_MARGIN) - float(mouse.x < EDGE_MARGIN)
 			move.y += float(mouse.y > size.y - EDGE_MARGIN) - float(mouse.y < EDGE_MARGIN)
 	if move != Vector2.ZERO:
-		var speed := pan_speed * (zoom / 34.0) * delta
+		var speed := pan_speed * (zoom / DEFAULT_ZOOM) * delta
 		position += Vector3(move.x, 0.0, move.y).limit_length(1.0) * speed
 		_clamp()
 	if _shake_trauma > 0.0:
