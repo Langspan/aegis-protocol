@@ -23,8 +23,8 @@ static func run_shot(host: SceneTree, main: Node, shot_id: String) -> bool:
 
 
 static func _s10_sam_intercept(host: SceneTree, main: Node) -> void:
-	# WHY: 48-51.5 s Temperate overcast Patriot + M-SHORAD SAM intercept over western airbase.
-	var ctx: Dictionary = host.call("start_match", main, "temperate", "airbase", 110, false)
+	# WHY: 48-51.5 s tight telephoto Temperate Patriot SAM launch & large mid-air Su-34 kill.
+	var ctx: Dictionary = host.call("start_match", main, "temperate", "crossroads", 110, false)
 	var game: Game = ctx["game"]
 	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
@@ -32,16 +32,18 @@ static func _s10_sam_intercept(host: SceneTree, main: Node) -> void:
 	host.call("clear_sim", sim)
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
 
-	var sam1: Entity = host.call("place_clear", sim, "sam_site", 0, Vector2i(25, 45))
-	var sam2: Entity = host.call("place_clear", sim, "sam_site", 0, Vector2i(28, 49))
-	host.call("place_clear", sim, "point_defense", 0, Vector2i(23, 49))
-	host.call("place_clear", sim, "radar", 0, Vector2i(21, 45))
-	var msh: Entity = sim.spawn_unit("mshorad", 0, host.call("walkable", sim, Vector2i(27, 43)))
-	var su1: Entity = sim.spawn_unit("su34", 1, Vector2i(44, 44))
-	var su2: Entity = sim.spawn_unit("su34", 1, Vector2i(46, 49))
+	var zone := Vector2i(56, 62)
+	var sam1: Entity = host.call("place_clear", sim, "sam_site", 0, zone)
+	var sam2: Entity = host.call("place_clear", sim, "sam_site", 0, zone + Vector2i(3, 3))
+	var msh: Entity = sim.spawn_unit(
+		"mshorad", 0, host.call("walkable", sim, zone + Vector2i(2, -2))
+	)
+	msh.facing = Vector2i(860, -500)
+	var su1: Entity = sim.spawn_unit("su34", 1, zone + Vector2i(14, -7))
+	var su2: Entity = sim.spawn_unit("su34", 1, zone + Vector2i(17, -4))
 	for j: Entity in [su1, su2]:
 		j.ammo = 3
-		j.facing = Vector2i(-Fx.ONE, 140)
+		j.facing = Vector2i(-880, 460)
 		j.air_state = Entity.AirState.OUTBOUND
 		j.target_id = sam1.id
 		j.order = Entity.Order.ATTACK
@@ -49,57 +51,66 @@ static func _s10_sam_intercept(host: SceneTree, main: Node) -> void:
 
 	var sam_w := WorldSpace.to_world(sam1.pos)
 	var sam2_w := WorldSpace.to_world(sam2.pos)
+	host.call(
+		"seed_battle_scars",
+		world,
+		[[sam_w + Vector3(3.6, 0.0, 2.2), 4.6]],
+		[],
+		[[sam_w + Vector3(4.2, 0.0, 2.6), 1.0]]
+	)
+	await host.call("step_frames", 8)
+
 	cam.set_spectator(true)
-	cam.camera.fov = 40.0
+	cam.camera.fov = 26.0
 	var total := 210
 	host.call("begin_shot", "s10_sam_intercept", total)
+	var kill_pos := sam_w + Vector3(11.0, 6.2, -5.5)
 	for f: int in total:
-		Engine.time_scale = 0.50 if f >= 102 and f <= 160 else 1.0
+		Engine.time_scale = 0.45 if f >= 90 and f <= 165 else 1.0
 		var u := float(f) / float(total - 1)
 		var su: float = host.call("smooth", u)
 		var su_pos := (
-			WorldSpace.lerp_world(su1.prev_pos, su1.pos, game.alpha) + Vector3(0.0, 7.6, 0.0)
+			WorldSpace.lerp_world(su1.prev_pos, su1.pos, game.alpha) + Vector3(0.0, 6.2, 0.0)
 			if not su1.dead
-			else sam_w + Vector3(11.0, 7.6, -2.0)
+			else kill_pos
 		)
-		var focus := (sam_w + Vector3(2.5, 2.8, 0.0)).lerp(su_pos, smoothstep(0.18, 0.68, u))
+		var base_f := sam_w + Vector3(1.8, 2.1, -0.5)
+		var focus := base_f.lerp(su_pos, smoothstep(0.14, 0.56, u))
 		var eye := (
-			sam_w + Vector3(lerpf(-10.5, -5.5, su), lerpf(2.4, 3.8, su), lerpf(12.2, 13.8, su))
+			sam_w + Vector3(lerpf(-7.8, -4.6, su), lerpf(1.75, 2.45, su), lerpf(8.8, 7.6, su))
 		)
 		cam.spectator.set_pose(cam, eye, focus)
-		if f == 22 or f == 58:
+		if f == 16 or f == 48:
+			var pod := sam_w + Vector3(0.4, 2.4, -0.3)
+			world.effects.blast(pod, false, 0.14)
+			world.effects.combat_vfx.spawn_smoke_screen(sam_w + Vector3(-0.8, 1.0, 0.8), 1.2)
 			world.effects.fire_shot(
-				sam_w, su_pos, 7.6, EntityDef.Warhead.MISSILE, 0.6, 2.2, Vector3.INF, 0
+				pod, su_pos, 6.2, EntityDef.Warhead.MISSILE, 0.1, 2.4, pod, 0, true
 			)
-		elif f == 38 or f == 74:
+		elif f == 30 or f == 66:
+			var pod2 := sam2_w + Vector3(0.4, 2.4, -0.3)
+			var tgt2 := su_pos + Vector3(1.2, 0.3, 1.0)
+			world.effects.blast(pod2, false, 0.12)
 			world.effects.fire_shot(
-				sam2_w,
-				su_pos + Vector3(2.0, 0.4, 3.0),
-				7.6,
-				EntityDef.Warhead.MISSILE,
-				0.6,
-				2.2,
-				Vector3.INF,
-				0
+				pod2, tgt2, 6.2, EntityDef.Warhead.MISSILE, 0.1, 2.4, pod2, 0, true
 			)
-		elif f == 52:
+		elif f == 44 or f == 78:
+			var mp := WorldSpace.to_world(msh.pos)
 			world.effects.fire_shot(
-				WorldSpace.to_world(msh.pos),
-				su_pos,
-				7.6,
-				EntityDef.Warhead.HIGH_EXPLOSIVE,
-				0.6,
-				1.4,
-				Vector3.INF,
-				0
+				mp, su_pos, 6.2, EntityDef.Warhead.HIGH_EXPLOSIVE, 0.6, 1.5, Vector3.INF, 0, true
 			)
-		elif f == 104:
-			world.effects.blast(su_pos, false, 0.0)
-			world.effects.blast(su_pos + Vector3(0.6, 0.5, -0.4), false, 0.0)
+		elif f == 94:
+			kill_pos = su_pos
+			world.effects.blast(kill_pos, true, 0.25)
+			world.effects.blast(kill_pos + Vector3(0.8, 0.6, -0.5), false, 0.0)
+			world.effects.blast(kill_pos + Vector3(-0.7, -0.4, 0.6), false, 0.0)
+			world.effects.combat_vfx.spawn_smoke_screen(kill_pos, 1.6)
+			world.effects.marks().spawn_debris_burst(kill_pos, 22, 1.5)
 			if not su1.dead:
 				sim.damage(su1, 9999)
-		elif f == 134:
-			world.effects.blast(su_pos + Vector3(4.0, 0.6, 4.2), false, 0.0)
+		elif f == 118:
+			world.effects.blast(kill_pos + Vector3(-1.4, -1.2, 0.8), false, 0.0)
+			world.effects.combat_vfx.spawn_smoke_screen(kill_pos + Vector3(-1.2, -0.6, 0.6), 1.4)
 		await host.call("tick_record_frame", "s10_sam_intercept", f, total)
 
 
@@ -304,10 +315,10 @@ static func _s13_infantry_close(host: SceneTree, main: Node) -> void:
 	for f: int in total:
 		var su: float = host.call("smooth", float(f) / float(total - 1))
 		var rp := WorldSpace.lerp_world(rif1.prev_pos, rif1.pos, game.alpha)
-		var focus := rp + Vector3(lerpf(0.6, 1.4, su), 1.02, lerpf(0.2, -0.3, su))
-		var ang := lerpf(0.62, 0.28, su)
-		var dist := lerpf(4.4, 5.5, su)
-		var eye := focus + Vector3(sin(ang) * dist, lerpf(0.95, 1.05, su), cos(ang) * dist)
+		var focus := rp + Vector3(lerpf(0.3, 1.1, su), 1.05, lerpf(0.0, -0.4, su))
+		var ang := lerpf(0.46, 0.14, su)
+		var dist := lerpf(4.6, 5.6, su)
+		var eye := focus + Vector3(sin(ang) * dist, lerpf(1.05, 1.12, su), cos(ang) * dist)
 		cam.spectator.set_pose(cam, eye, focus)
 		if f == 124 and not ru_bmp.dead:
 			host.call("grounded_impact", world, WorldSpace.to_world(ru_bmp.pos), true)

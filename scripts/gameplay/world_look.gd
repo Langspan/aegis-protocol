@@ -55,6 +55,7 @@ static func apply(env: Environment, sun: DirectionalLight3D, biome: String = "de
 	_env_ref = weakref(env)
 	_sun_ref = weakref(sun)
 	_biome = biome if biome == "temperate" else "desert"
+	InfantryMaterials.set_biome(_biome)
 	_last_t = -1.0
 	_last_haze = -1.0
 	var is_temp := _biome == "temperate"
@@ -170,5 +171,6 @@ static func clear_refs() -> void:
 	_env_ref = null
 	_sun_ref = null
 	_biome = "desert"
+	InfantryMaterials.set_biome(_biome)
 	_last_t = -1.0
 	_last_haze = -1.0

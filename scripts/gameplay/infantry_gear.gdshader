@@ -10,6 +10,8 @@ uniform float weave_uv_scale = 26.0;
 uniform float weave_strength = 0.34;
 uniform float normal_strength = 1.0;
 uniform vec3 dust_color : source_color = vec3(0.62, 0.54, 0.41);
+uniform float woodland_mix : hint_range(0.0, 1.0) = 0.0;
+uniform float preserve_skin : hint_range(0.0, 1.0) = 0.0;
 
 instance uniform vec4 gear_variation = vec4(0.35, 0.0, 0.0, 0.0);
 
@@ -39,6 +41,21 @@ void fragment() {
 	float dust_amt = clamp(gear_variation.x, 0.0, 1.0);
 	float bleach = clamp(gear_variation.y, -0.10, 0.14);
 	float rough_shift = clamp(gear_variation.z, -0.08, 0.12);
+
+	if (woodland_mix > 0.001) {
+		// Remap warm desert OCP tan into muted green-dominant Temperate OCP/woodland olive tones.
+		vec3 woodland = vec3(
+			alb.r * 0.24 + alb.g * 0.19 + alb.b * 0.05,
+			alb.r * 0.23 + alb.g * 0.36 + alb.b * 0.09,
+			alb.r * 0.09 + alb.g * 0.17 + alb.b * 0.26
+		);
+		float skin_guard = 0.0;
+		if (preserve_skin > 0.5) {
+			skin_guard = smoothstep(0.06, 0.16, alb.r - alb.g) * smoothstep(0.05, 0.14, alb.b);
+		}
+		float cloth_weight = preserve_skin > 0.5 ? (1.0 - skin_guard) : mix(0.84, 1.0, v_cloth);
+		alb = mix(alb, woodland, woodland_mix * cloth_weight);
+	}
 
 	// Subtle per-soldier sun-bleach / dye batch variation on cloth so squads feel lived-in.
 	alb *= 1.0 + bleach * v_cloth;

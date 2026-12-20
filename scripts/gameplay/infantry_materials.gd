@@ -59,14 +59,38 @@ const EYE_COLORS: Array[Vector4] = [
 	Vector4(0.42, 0.32, 0.20, 1.0),
 ]
 
+const DUST_COLOR_DESERT_US := Color(0.62, 0.54, 0.41)
+const DUST_COLOR_DESERT_RU := Color(0.56, 0.49, 0.37)
+const DUST_COLOR_TEMPERATE := Color(0.22, 0.21, 0.16)
+
 static var _skin_shader: Shader
 static var _eye_shader: Shader
 static var _gear_shader: Shader
 static var _textures: Dictionary[String, Texture2D] = {}
 static var _skin_mats: Dictionary[String, ShaderMaterial] = {}
 static var _gear_mats: Dictionary[String, ShaderMaterial] = {}
+static var _lod1_mats: Dictionary[String, ShaderMaterial] = {}
 static var _eye_mat: ShaderMaterial
 static var _brow_mat: StandardMaterial3D
+static var _biome: String = "desert"
+
+
+## Sets the active match biome ("desert" or "temperate") for infantry uniforms & boot grime.
+static func set_biome(biome: String) -> void:
+	_biome = "temperate" if biome == "temperate" else "desert"
+
+
+## Returns the active infantry biome ("desert" or "temperate").
+static func current_biome() -> String:
+	return _biome
+
+
+## Returns the uniform palette ID for a faction and biome ("us_woodland", "us_desert", "ru_emr").
+static func uniform_variant_for(faction: String, biome: String = "") -> String:
+	var fac := "ru" if faction == "russia" or faction == "ru" else "us"
+	if fac == "ru":
+		return "ru_emr"
+	return "us_woodland" if _resolve_biome(biome) == "temperate" else "us_desert"
 
 
 ## Releases cached shaders, textures, and shared materials (called from SquadAnimator.clear_cache).
@@ -77,18 +101,23 @@ static func clear_cache() -> void:
 	_textures.clear()
 	_skin_mats.clear()
 	_gear_mats.clear()
+	_lod1_mats.clear()
 	_eye_mat = null
 	_brow_mat = null
+	_biome = "desert"
 
 
-## Applies shared SSS skin, wet eye, and woven gear shaders plus deterministic per-soldier
-## face morphs, skin/stubble/dirt/sweat variation, and faded LOD visibility ranges.
-static func apply_to_soldier(soldier: Node3D, faction: String, seed_id: int) -> void:
+## Applies shared SSS skin, wet eye, and biome-aware woven gear shaders plus deterministic
+## per-soldier face morphs, skin/stubble/dirt/sweat variation, and faded LOD visibility ranges.
+static func apply_to_soldier(
+	soldier: Node3D, faction: String, seed_id: int, biome: String = ""
+) -> void:
 	var skels := soldier.find_children("*", "Skeleton3D", true, false)
 	if skels.is_empty():
 		return
 	var skel := skels[0] as Skeleton3D
 	var fac := _detect_faction(skel, faction)
+	var active_biome := _resolve_biome(biome)
 	var profile := _build_variation_profile(fac, seed_id)
 	var weights: Array = profile["shapes"]
 	var skin_var: Vector4 = profile["skin"]
@@ -102,7 +131,7 @@ static func apply_to_soldier(soldier: Node3D, faction: String, seed_id: int) -> 
 			continue
 		var nm := mi.name
 		if nm == "LOD1":
-			_configure_lod1(mi)
+			_configure_lod1(mi, fac, active_biome, gear_var)
 		elif nm.ends_with("_Head"):
 			mi.set_surface_override_material(0, skin_material(fac))
 			mi.set_instance_shader_parameter("skin_variation", skin_var)
@@ -120,7 +149,7 @@ static func apply_to_soldier(soldier: Node3D, faction: String, seed_id: int) -> 
 			_configure_lod0(mi, false, FACE_DETAIL_END)
 		elif nm.ends_with("_Body"):
 			var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
-			var gmat := gear_material(fac, src)
+			var gmat := gear_material(fac, src, active_biome)
 			if gmat != null:
 				mi.set_surface_override_material(0, gmat)
 				mi.set_instance_shader_parameter("gear_variation", gear_var)
@@ -175,11 +204,15 @@ static func eyebrow_material() -> StandardMaterial3D:
 	return _brow_mat
 
 
-## Shared tactical gear & uniform ShaderMaterial (baked 2K maps + tiled weave normal + boot dust).
-static func gear_material(faction: String, src: StandardMaterial3D) -> ShaderMaterial:
+## Shared biome-aware tactical gear & uniform ShaderMaterial (baked 2K maps + weave + boot grime).
+static func gear_material(
+	faction: String, src: StandardMaterial3D, biome: String = ""
+) -> ShaderMaterial:
 	var fac := "ru" if faction == "russia" or faction == "ru" else "us"
-	if _gear_mats.has(fac):
-		return _gear_mats[fac]
+	var active_biome := _resolve_biome(biome)
+	var key := "%s:%s" % [fac, active_biome]
+	if _gear_mats.has(key):
+		return _gear_mats[key]
 	if src == null or src.albedo_texture == null:
 		return null
 	if _gear_shader == null:
@@ -197,8 +230,53 @@ static func gear_material(faction: String, src: StandardMaterial3D) -> ShaderMat
 	mat.set_shader_parameter("weave_uv_scale", 26.0)
 	mat.set_shader_parameter("weave_strength", 0.34)
 	mat.set_shader_parameter("normal_strength", 1.0)
-	_gear_mats[fac] = mat
+	var use_woodland := fac == "us" and active_biome == "temperate"
+	mat.set_shader_parameter("woodland_mix", 1.0 if use_woodland else 0.0)
+	mat.set_shader_parameter("preserve_skin", 0.0)
+	mat.set_shader_parameter(
+		"dust_color",
+		(
+			DUST_COLOR_TEMPERATE
+			if active_biome == "temperate"
+			else (DUST_COLOR_DESERT_RU if fac == "ru" else DUST_COLOR_DESERT_US)
+		)
+	)
+	_gear_mats[key] = mat
 	return mat
+
+
+static func _lod1_woodland_material(src: StandardMaterial3D) -> ShaderMaterial:
+	var key := "us:temperate:lod1"
+	if _lod1_mats.has(key):
+		return _lod1_mats[key]
+	if src == null or src.albedo_texture == null:
+		return null
+	if _gear_shader == null:
+		_gear_shader = load(GEAR_SHADER_PATH) as Shader
+	var mat := ShaderMaterial.new()
+	mat.shader = _gear_shader
+	mat.set_shader_parameter("albedo_tex", src.albedo_texture)
+	if src.normal_texture != null:
+		mat.set_shader_parameter("normal_tex", src.normal_texture)
+	if src.roughness_texture != null:
+		mat.set_shader_parameter("orm_tex", src.roughness_texture)
+	elif src.ao_texture != null:
+		mat.set_shader_parameter("orm_tex", src.ao_texture)
+	mat.set_shader_parameter("weave_normal_tex", _tex("fabric_weave_normal.png"))
+	mat.set_shader_parameter("weave_uv_scale", 12.0)
+	mat.set_shader_parameter("weave_strength", 0.0)
+	mat.set_shader_parameter("normal_strength", 0.85)
+	mat.set_shader_parameter("woodland_mix", 1.0)
+	mat.set_shader_parameter("preserve_skin", 1.0)
+	mat.set_shader_parameter("dust_color", DUST_COLOR_TEMPERATE)
+	_lod1_mats[key] = mat
+	return mat
+
+
+static func _resolve_biome(biome: String) -> String:
+	if biome != "":
+		return "temperate" if biome == "temperate" else "desert"
+	return _biome
 
 
 static func _configure_lod0(
@@ -216,9 +294,18 @@ static func _configure_lod0(
 	)
 
 
-static func _configure_lod1(mi: MeshInstance3D) -> void:
-	# WHY: LOD1 has its own baked 1K atlas & UVs; clear any LOD0 material override copied earlier.
-	mi.set_surface_override_material(0, null)
+static func _configure_lod1(
+	mi: MeshInstance3D, fac: String, active_biome: String, gear_var: Vector4
+) -> void:
+	if fac == "us" and active_biome == "temperate":
+		var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
+		var wmat := _lod1_woodland_material(src)
+		mi.set_surface_override_material(0, wmat)
+		if wmat != null:
+			mi.set_instance_shader_parameter("gear_variation", gear_var)
+	else:
+		# WHY: LOD1 keeps its own baked 1K atlas on Desert and Russia; clear any override.
+		mi.set_surface_override_material(0, null)
 	mi.visibility_range_begin = LOD1_BEGIN
 	mi.visibility_range_end = LOD1_END
 	mi.visibility_range_begin_margin = LOD_FADE_MARGIN

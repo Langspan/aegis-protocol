@@ -74,7 +74,7 @@ static func _s01a_cold_establish(host: SceneTree, main: Node) -> void:
 
 
 static func _s01b_cold_contact(host: SceneTree, main: Node) -> void:
-	# WHY: 6-12 s cold open payoff — continues motion from s01a into unobstructed 120mm kill.
+	# WHY: 6-12 s cold open — tight over-shoulder framing with Abrams, shot & T-90M wreck in frame.
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "crossroads", 101, false)
 	var game: Game = ctx["game"]
 	var world: WorldView = ctx["world"]
@@ -84,57 +84,62 @@ static func _s01b_cold_contact(host: SceneTree, main: Node) -> void:
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
 
 	var zone := Vector2i(19, 68)
-	var ab: Entity = sim.spawn_unit("abrams", 0, host.call("walkable", sim, zone + Vector2i(-2, 1)))
-	var brad: Entity = sim.spawn_unit("ifv", 0, host.call("walkable", sim, zone + Vector2i(-5, 3)))
-	var bunker: Entity = host.call("place_clear", sim, "bunker", 1, zone + Vector2i(4, -3))
+	var ab: Entity = sim.spawn_unit("abrams", 0, host.call("walkable", sim, zone + Vector2i(-1, 1)))
+	var brad: Entity = sim.spawn_unit("ifv", 0, host.call("walkable", sim, zone + Vector2i(-4, 2)))
+	var bunker: Entity = host.call("place_clear", sim, "bunker", 1, zone + Vector2i(4, -2))
 	var ru_t90: Entity = sim.spawn_unit(
-		"t90m", 1, host.call("walkable", sim, zone + Vector2i(5, -1))
+		"t90m", 1, host.call("walkable", sim, zone + Vector2i(3, -1))
 	)
 	ab.vet_rank = 1
-	ab.facing = Vector2i(940, -340)
-	brad.facing = Vector2i(940, -340)
-	ru_t90.facing = Vector2i(-920, 380)
-	sim.issue(Command.make(Command.Type.MOVE, 0, [ab.id, brad.id], zone + Vector2i(1, 0)))
+	ab.facing = Vector2i(900, -430)
+	brad.facing = Vector2i(900, -430)
+	ru_t90.facing = Vector2i(-900, 430)
+	sim.issue(Command.make(Command.Type.MOVE, 0, [ab.id, brad.id], zone + Vector2i(0, 1)))
 
-	var ab_w := WorldSpace.to_world(ab.pos)
 	var bk_w := WorldSpace.to_world(bunker.pos)
 	var t90_w := WorldSpace.to_world(ru_t90.pos)
 	await host.call("warmup_sim", game, 6)
 	host.call(
 		"seed_battle_scars",
 		world,
-		[[ab_w + Vector3(3.2, 0.0, -2.5), 4.6]],
+		[[t90_w + Vector3(1.8, 0.0, -2.6), 4.6]],
 		[],
-		[[ab_w + Vector3(4.2, 0.0, -4.4), 1.15]]
+		[[t90_w + Vector3(2.8, 0.0, -3.2), 1.05]]
 	)
-	await host.call("step_frames", 12)
+	await host.call("step_frames", 8)
 
 	cam.set_spectator(true)
-	cam.camera.fov = 36.0
+	cam.camera.fov = 33.0
 	var total := 360
 	host.call("begin_shot", "s01b_cold_contact", total)
 	for f: int in total:
-		Engine.time_scale = 0.42 if f >= 185 and f <= 285 else 1.0
+		Engine.time_scale = 0.42 if f >= 176 and f <= 285 else 1.0
 		var su: float = host.call("smooth", float(f) / float(total - 1))
 		var cur_ab := WorldSpace.lerp_world(ab.prev_pos, ab.pos, game.alpha)
-		var focus := cur_ab.lerp(t90_w, smoothstep(0.35, 0.85, su) * 0.45) + Vector3(0.4, 1.15, 0.0)
-		var ang := lerpf(0.32, -0.36, su)
-		var dist := lerpf(6.0, 4.6, su)
-		var eye := focus + Vector3(sin(ang) * dist, lerpf(1.45, 0.88, su), cos(ang) * dist)
+		var focus_y := lerpf(1.25, 1.10, su)
+		var focus := cur_ab.lerp(t90_w, lerpf(0.32, 0.56, su)) + Vector3(0.0, focus_y, 0.0)
+		var eye_off := Vector3(lerpf(-4.2, -3.4, su), lerpf(2.35, 1.95, su), lerpf(5.8, 5.1, su))
+		var eye := cur_ab + eye_off
 		cam.spectator.set_pose(cam, eye, focus)
-		if f == 120:
+		if f == 95:
 			var aim_cmd := Command.make(Command.Type.ATTACK, 0, [ab.id])
 			aim_cmd.target_id = ru_t90.id
 			sim.issue(aim_cmd)
-		elif f == 180:
-			world.effects.fire_shot(
-				cur_ab, t90_w, 0.9, EntityDef.Warhead.ARMOR_PIERCING, 1.5, 1.25, Vector3.INF, 0
+		elif f == 176:
+			var ab_view: EntityView = world.view_of(ab.id)
+			var muzzle := (
+				ab_view.muzzle_world_pos(0)
+				if ab_view != null and ab_view.muzzle_world_pos(0) != Vector3.INF
+				else cur_ab + Vector3(1.8, 1.35, -0.7)
 			)
-		elif f == 192:
+			world.effects.fire_shot(
+				cur_ab, t90_w, 0.9, EntityDef.Warhead.ARMOR_PIERCING, 1.5, 1.3, muzzle, 0, true
+			)
+		elif f == 186:
 			host.call("grounded_impact", world, t90_w, true)
 			if not ru_t90.dead:
 				sim.damage(ru_t90, 9999)
-		elif f == 224:
+		elif f == 220:
 			host.call("grounded_impact", world, bk_w, false)
 			if not bunker.dead:
 				sim.damage(bunker, 9999)
@@ -225,46 +230,53 @@ static func _s02_base_pullback(host: SceneTree, main: Node) -> void:
 
 
 static func _s03_oil_convoy(host: SceneTree, main: Node) -> void:
-	# WHY: the ONE intentional oil-economy beat in the trailer (nodding pumpjacks, refinery, tankers).
+	# WHY: low moving tracking shot (14-16 m, -17 deg) along a tanker convoy past the refinery flare.
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "oil_terminal", 103, false)
 	var game: Game = ctx["game"]
+	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
 	var sim: Sim = game.sim
 	host.call("clear_sim", sim)
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
-	var ref: Entity = host.call("place_clear", sim, "refinery", 0, Vector2i(41, 48))
-	host.call("place_clear", sim, "power_plant", 0, Vector2i(37, 48))
-	host.call("place_clear", sim, "guard_turret", 0, Vector2i(42, 43))
-	host.call("place_clear", sim, "oil_derrick", 0, Vector2i(46, 43))
-	var wells: Array[Vector2i] = host.call("wells_near", sim.map, Vector2i(47, 47), 6)
-	var w0 := wells[0] if wells.size() > 0 else Vector2i(47, 47)
-	var w1 := wells[1] if wells.size() > 1 else Vector2i(49, 48)
-	var w2 := wells[2] if wells.size() > 2 else Vector2i(46, 49)
-	var t0: Entity = sim.spawn_unit("tanker", 0, host.call("walkable", sim, w0 + Vector2i(-1, 0)))
-	var t1: Entity = sim.spawn_unit(
-		"tanker", 0, host.call("walkable", sim, ref.cell + Vector2i(3, 1))
-	)
-	var t2: Entity = sim.spawn_unit("tanker", 0, host.call("walkable", sim, w2 + Vector2i(-2, 1)))
-	var esc: Entity = sim.spawn_unit("scout_car", 0, host.call("walkable", sim, Vector2i(44, 51)))
-	esc.facing = Vector2i(Fx.ONE, -250)
-	sim.issue(Command.make(Command.Type.HARVEST, 0, [t0.id], w0))
-	sim.issue(Command.make(Command.Type.HARVEST, 0, [t1.id], w1))
-	sim.issue(Command.make(Command.Type.HARVEST, 0, [t2.id], w2))
-	sim.issue(Command.make(Command.Type.MOVE, 0, [esc.id], Vector2i(50, 48)))
-	await host.call("warmup_sim", game, 24)
 
-	var mid_w := WorldSpace.cell_center(Vector2i(45, 47))
+	var ref: Entity = host.call("place_clear", sim, "refinery", 0, Vector2i(48, 37))
+	host.call("place_clear", sim, "power_plant", 0, Vector2i(44, 36))
+	host.call("place_clear", sim, "guard_turret", 0, Vector2i(53, 38))
+	# WHY: corridor y=41 sits cleanly between refinery/tanks (y=35-38) and mid oil wells (y=44).
+	var t0: Entity = sim.spawn_unit("tanker", 0, host.call("walkable", sim, Vector2i(45, 41)))
+	var t1: Entity = sim.spawn_unit("tanker", 0, host.call("walkable", sim, Vector2i(49, 41)))
+	var t2: Entity = sim.spawn_unit("tanker", 0, host.call("walkable", sim, Vector2i(53, 41)))
+	var esc: Entity = sim.spawn_unit("scout_car", 0, host.call("walkable", sim, Vector2i(56, 41)))
+	var brad: Entity = sim.spawn_unit("ifv", 0, host.call("walkable", sim, Vector2i(42, 41)))
+	for u: Entity in [t0, t1, t2, esc, brad]:
+		u.facing = Vector2i(Fx.ONE, 0)
+	sim.issue(
+		Command.make(Command.Type.MOVE, 0, [t0.id, t1.id, t2.id, esc.id, brad.id], Vector2i(65, 41))
+	)
+	await host.call("warmup_sim", game, 8)
+	var ref_w := WorldSpace.to_world(ref.pos)
+	var s_craters := [[ref_w + Vector3(6.5, 0.0, 2.5), 4.0]]
+	var s_smokes := [
+		[ref_w + Vector3(0.4, 3.8, -0.5), 1.45],
+		[ref_w + Vector3(7.2, 4.4, -4.5), 1.55],
+	]
+	host.call("seed_battle_scars", world, s_craters, [], s_smokes)
+	await host.call("step_frames", 12)
+
 	cam.set_spectator(true)
-	cam.camera.fov = 38.0
+	cam.camera.fov = 34.0
 	var total := 270
 	host.call("begin_shot", "s03_oil_convoy", total)
 	for f: int in total:
 		var su: float = host.call("smooth", float(f) / float(total - 1))
-		var focus := mid_w + Vector3(lerpf(-2.0, 3.8, su), 1.6, lerpf(1.2, -1.0, su))
+		var lead_p := WorldSpace.lerp_world(t1.prev_pos, t1.pos, game.alpha)
+		var focus := lead_p.lerp(ref_w, 0.28) + Vector3(lerpf(-0.5, 2.0, su), 2.1, -1.6)
 		var eye := (
-			focus + Vector3(lerpf(-10.5, -14.0, su), lerpf(10.5, 14.2, su), lerpf(12.0, 14.5, su))
+			lead_p + Vector3(lerpf(-5.5, 1.5, su), lerpf(4.4, 3.6, su), lerpf(11.6, 10.2, su))
 		)
 		cam.spectator.set_pose(cam, eye, focus)
+		if f == 75 or f == 165:
+			world.effects.combat_vfx.spawn_smoke_screen(ref_w + Vector3(0.4, 4.2, -0.4), 1.35)
 		await host.call("tick_record_frame", "s03_oil_convoy", f, total)
 
 

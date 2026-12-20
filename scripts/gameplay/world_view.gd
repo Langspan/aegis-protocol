@@ -135,6 +135,7 @@ func _on_match_started() -> void:
 	_selected.clear()
 	effects.clear_all()
 	audio.reset_match(game.biome)
+	InfantryMaterials.set_biome(game.biome)
 	effects.rotor_wash.set_biome(game.biome)
 	effects.combat_vfx.set_biome(game.biome)
 	_atmosphere.clear_haze()
