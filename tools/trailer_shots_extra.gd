@@ -345,13 +345,19 @@ static func _s09_f35_run(host: SceneTree, main: Node) -> void:
 	await host.call("warmup_sim", game, 2)
 
 	var target_w := WorldSpace.to_world(dep.pos)
-	host.call(
-		"seed_battle_scars",
-		world,
-		[[target_w + Vector3(-5.0, 0.0, 2.2), 5.0]],
-		[["ifv", target_w + Vector3(-6.2, 0.0, 3.0), 0.7]],
-		[[target_w + Vector3(-6.0, 0.0, 3.0), 1.15]]
-	)
+	# WHY: foreground burning T-90M wreck & smoke ground the Temperate oil-terminal F-35 strike.
+	var cr := [
+		[target_w + Vector3(-5.8, 0.0, 4.8), 5.0],
+		[target_w + Vector3(3.2, 0.0, -2.5), 4.6],
+	]
+	var wr := [["t90m", target_w + Vector3(-6.4, 0.0, 5.2), 1.3]]
+	var sm := [
+		[target_w + Vector3(-6.0, 0.0, 5.0), 1.35],
+		[target_w + Vector3(3.6, 0.0, -3.0), 1.2],
+	]
+	host.call("seed_battle_scars", world, cr, wr, sm)
+	await host.call("step_frames", 10)
+
 	cam.set_spectator(true)
 	cam.camera.fov = 34.0
 	var total := 210

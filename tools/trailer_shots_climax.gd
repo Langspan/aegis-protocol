@@ -172,13 +172,13 @@ static func _s16_climax_b2(host: SceneTree, main: Node) -> void:
 	await host.call("step_frames", 3)
 
 	var base_w := WorldSpace.to_world(cy.pos)
-	host.call(
-		"seed_battle_scars",
-		world,
-		[[base_w + Vector3(-6.0, 0.0, 3.0), 5.6], [base_w + Vector3(4.5, 0.0, 3.8), 5.2]],
-		[["t90m", base_w + Vector3(-5.8, 0.0, 3.4), 1.7]],
-		[[base_w + Vector3(-5.5, 0.0, 3.0), 1.3]]
-	)
+	# WHY: seed burning foreground T-90M wreck & dark smoke plumes for Pass 3 B-2 reveal.
+	var b2_c := [[base_w + Vector3(-5.8, 0.0, 4.6), 5.6], [base_w + Vector3(4.5, 0.0, 3.8), 5.2]]
+	var b2_w := [["t90m", base_w + Vector3(-6.2, 0.0, 5.2), 1.7]]
+	var b2_s := [[base_w + Vector3(-5.8, 0.0, 4.8), 1.4], [base_w + Vector3(4.2, 0.0, 3.4), 1.2]]
+	host.call("seed_battle_scars", world, b2_c, b2_w, b2_s)
+	await host.call("step_frames", 8)
+
 	cam.set_spectator(true)
 	cam.camera.fov = 38.0
 	var total := 240
@@ -292,13 +292,20 @@ static func _s18_climax_impact(host: SceneTree, main: Node) -> void:
 	await host.call("warmup_sim", game, 40)
 
 	var tgt_w := WorldSpace.cell_center(target_cell)
-	host.call(
-		"seed_battle_scars",
-		world,
-		[[tgt_w + Vector3(-5.0, 0.0, 4.0), 5.6], [tgt_w + Vector3(5.4, 0.0, -3.5), 4.8]],
-		[["t90m", tgt_w + Vector3(-5.5, 0.0, 4.2), 2.1]],
-		[[tgt_w + Vector3(-4.8, 0.0, 4.0), 1.35]]
-	)
+	# WHY: foreground burning T-90M & IFV wrecks anchor the ultra-low climax detonation.
+	var cr := [
+		[tgt_w + Vector3(-4.0, 0.0, 5.2), 5.6],
+		[tgt_w + Vector3(4.8, 0.0, -3.5), 5.0],
+		[tgt_w + Vector3(-1.4, 0.0, 3.8), 4.6],
+	]
+	var wr := [
+		["t90m", tgt_w + Vector3(-3.6, 0.0, 5.4), 1.65],
+		["ifv", tgt_w + Vector3(3.2, 0.0, 4.6), 0.7],
+	]
+	var sm := [[tgt_w + Vector3(-3.5, 0.2, 5.2), 1.45], [tgt_w + Vector3(0.5, 0.5, -1.0), 1.4]]
+	host.call("seed_battle_scars", world, cr, wr, sm)
+	await host.call("step_frames", 10)
+
 	cam.set_spectator(true)
 	cam.camera.fov = 38.0
 	var total := 138
