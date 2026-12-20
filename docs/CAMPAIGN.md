@@ -23,6 +23,12 @@ Decided with the user after the Systemic War comp (`docs/COMP_SYSTEMIC_WAR.md`):
 ## Order of work (each step playable, each with tests)
 
 1. Prototypes in `prototypes/campaign/` (3 variants of map + logistics feel), pick the fun one.
+   **Decided 2026-12-20: C, Fronts** (`prototypes/campaign/fronts.tscn`). The world is split into
+   operational theater regions with front lines between opposing regions. Armies redeploy by rail
+   between friendly regions; each region's rail capacity feeds a per-front supply %; pushing a front
+   to 100% captures the region. Chosen over A (Rail Network) and B (Supply Range) because it keeps
+   strategic momentum readable with the least map micro. Rail cuts and convoy raids from A/B can
+   return later as front modifiers.
 2. Campaign sim in `scripts/campaign/` (deterministic integer data like the battle sim, its
    own Commands, save/load), world map view, battle hand-off and result hand-back.
 3. Nations and roster scale-up toward 150+ units (data-driven roster, national variants).
