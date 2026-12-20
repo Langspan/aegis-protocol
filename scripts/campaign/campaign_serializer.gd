@@ -1,7 +1,9 @@
-## Deterministic serialization and SaveStore bridge for CampaignSim.
+## Deterministic serialization, Milestone-1 save migration, and SaveStore bridge for CampaignSim.
 ## Uses SaveStore as the sole owner of user:// save files.
 class_name CampaignSerializer
 extends RefCounted
+
+const CAMPAIGN_SCHEMA_VERSION := 2
 
 
 ## Serializes full deterministic campaign state into a JSON-safe Dictionary.
@@ -11,11 +13,40 @@ static func to_dict(sim: CampaignSim) -> Dictionary:
 		if not sim.nations.has(nid):
 			continue
 		var n: Dictionary = sim.nations[nid]
-		nation_out[nid] = {"treasury": int(n["treasury"]), "income": int(n["income"])}
+		nation_out[nid] = {
+			"treasury": int(n["treasury"]),
+			"income": int(n["income"]),
+			"strike_used": bool(n.get("strike_used", false)),
+		}
 	var reg_out: Array[Dictionary] = []
 	for r: Dictionary in sim.regions:
-		reg_out.append(
-			{"id": str(r["id"]), "owner": str(r["owner"]), "rail_cap": int(r["rail_cap"])}
+		var q_out: Array[Dictionary] = []
+		for q_v: Variant in r["production_queue"] as Array:
+			var q := q_v as Dictionary
+			(
+				q_out
+				. append(
+					{
+						"id": int(q["id"]),
+						"owner": str(q["owner"]),
+						"kind": str(q["kind"]),
+						"turns_left": int(q["turns_left"]),
+						"total_turns": int(q["total_turns"]),
+						"cost": int(q["cost"]),
+					}
+				)
+			)
+		(
+			reg_out
+			. append(
+				{
+					"id": str(r["id"]),
+					"owner": str(r["owner"]),
+					"rail_cap": int(r["rail_cap"]),
+					"cut_penalty": int(r.get("cut_penalty", 0)),
+					"production_queue": q_out,
+				}
+			)
 		)
 	var front_out: Array[Dictionary] = []
 	for f: Dictionary in sim.fronts:
@@ -46,13 +77,24 @@ static func to_dict(sim: CampaignSim) -> Dictionary:
 				}
 			)
 		)
+	var interdict_out: Dictionary = {}
+	for lid: String in CampaignLogistics.sorted_interdicted_ids(sim):
+		var info: Dictionary = sim.interdicted_links[lid]
+		interdict_out[lid] = {
+			"by_team": int(info["by_team"]),
+			"turns_left": int(info["turns_left"]),
+		}
 	return {
+		"campaign_version": CAMPAIGN_SCHEMA_VERSION,
 		"seed": sim.seed_value,
 		"rng_state": str(sim.rng.state),
 		"turn": sim.turn,
 		"player_nation": sim.player_nation,
 		"next_division_id": sim.next_division_id,
+		"next_queue_id": sim.next_queue_id,
 		"winner_team": sim.winner_team,
+		"sanctions_on_team": [sim.sanctions_on_team[0], sim.sanctions_on_team[1]],
+		"interdicted_links": interdict_out,
 		"nations": nation_out,
 		"regions": reg_out,
 		"fronts": front_out,
@@ -61,30 +103,64 @@ static func to_dict(sim: CampaignSim) -> Dictionary:
 	}
 
 
-## Restores a CampaignSim from a Dictionary previously produced by to_dict().
+## Migrates a Milestone-1 campaign dictionary (version < 2) to the Milestone-2 schema.
+static func migrate_dict(raw: Dictionary) -> Dictionary:
+	var d := raw.duplicate(true)
+	var ver := _to_int(d.get("campaign_version"), 1)
+	if ver < 2:
+		if not d.has("sanctions_on_team"):
+			d["sanctions_on_team"] = [false, false]
+		if not d.has("interdicted_links"):
+			d["interdicted_links"] = {}
+		if not d.has("next_queue_id"):
+			d["next_queue_id"] = 1
+		if d.get("nations") is Dictionary:
+			var ndict: Dictionary = d["nations"]
+			for nid: String in ndict.keys():
+				if ndict[nid] is Dictionary:
+					var n: Dictionary = ndict[nid]
+					if not n.has("strike_used"):
+						n["strike_used"] = false
+		if d.get("regions") is Array:
+			for entry_v: Variant in d["regions"] as Array:
+				if entry_v is Dictionary:
+					var reg: Dictionary = entry_v
+					if not reg.has("cut_penalty"):
+						reg["cut_penalty"] = 0
+					if not reg.has("production_queue"):
+						reg["production_queue"] = []
+	d["campaign_version"] = CAMPAIGN_SCHEMA_VERSION
+	return d
+
+
+## Restores a CampaignSim from a Dictionary (auto-migrating Milestone-1 saves if needed).
 static func from_dict(raw: Dictionary) -> CampaignSim:
+	var data := migrate_dict(raw)
 	var sim := CampaignSim.new()
-	var s := _to_int(raw.get("seed"), 303)
-	var pn := str(raw.get("player_nation", CampaignSim.PLAYER_NATION))
+	var s := _to_int(data.get("seed"), 303)
+	var pn := str(data.get("player_nation", CampaignSim.PLAYER_NATION))
 	if not CampaignWorldData.NATION_ORDER.has(pn):
 		pn = CampaignSim.PLAYER_NATION
 	sim.setup(s, pn)
-	sim.turn = maxi(_to_int(raw.get("turn"), 1), 1)
-	sim.next_division_id = maxi(_to_int(raw.get("next_division_id"), 100), 100)
-	sim.winner_team = clampi(_to_int(raw.get("winner_team"), -1), -1, 1)
-	var rng_raw: Variant = raw.get("rng_state", "")
+	sim.turn = maxi(_to_int(data.get("turn"), 1), 1)
+	sim.next_division_id = maxi(_to_int(data.get("next_division_id"), 100), 100)
+	sim.next_queue_id = maxi(_to_int(data.get("next_queue_id"), 1), 1)
+	sim.winner_team = clampi(_to_int(data.get("winner_team"), -1), -1, 1)
+	var rng_raw: Variant = data.get("rng_state", "")
 	if rng_raw is String and (rng_raw as String).is_valid_int():
 		sim.rng.state = (rng_raw as String).to_int()
 	elif rng_raw is int:
 		sim.rng.state = int(rng_raw)
-	_restore_nations(sim, raw.get("nations", {}))
-	_restore_regions(sim, raw.get("regions", []))
-	_restore_divisions(sim, raw.get("divisions", []))
+	_restore_sanctions(sim, data.get("sanctions_on_team", [false, false]))
+	_restore_interdictions(sim, data.get("interdicted_links", {}))
+	_restore_nations(sim, data.get("nations", {}))
+	_restore_regions(sim, data.get("regions", []))
+	_restore_divisions(sim, data.get("divisions", []))
 	sim.refresh_derived()
-	_restore_fronts(sim, raw.get("fronts", []))
+	_restore_fronts(sim, data.get("fronts", []))
 	sim.recompute_front_supply()
 	sim.log_entries.clear()
-	var logs: Variant = raw.get("log_entries", [])
+	var logs: Variant = data.get("log_entries", [])
 	if logs is Array:
 		for line_v: Variant in logs as Array:
 			sim.record_log(str(line_v))
@@ -111,6 +187,34 @@ static func has_saved_campaign(path: String = "") -> bool:
 	return not SaveStore.load_data(path).campaign_state.is_empty()
 
 
+static func _restore_sanctions(sim: CampaignSim, raw: Variant) -> void:
+	sim.sanctions_on_team = [false, false]
+	if raw is Array:
+		var arr := raw as Array
+		if arr.size() >= 2:
+			sim.sanctions_on_team[0] = bool(arr[0])
+			sim.sanctions_on_team[1] = bool(arr[1])
+
+
+static func _restore_interdictions(sim: CampaignSim, raw: Variant) -> void:
+	sim.interdicted_links.clear()
+	if not (raw is Dictionary):
+		return
+	var dict := raw as Dictionary
+	for lid_v: Variant in dict.keys():
+		var lid := str(lid_v)
+		if CampaignLogistics.find_link_pair(sim, lid).is_empty():
+			continue
+		if dict[lid_v] is Dictionary:
+			var info: Dictionary = dict[lid_v]
+			var left := clampi(_to_int(info.get("turns_left"), 0), 0, 5)
+			if left > 0:
+				sim.interdicted_links[lid] = {
+					"by_team": clampi(_to_int(info.get("by_team"), 0), 0, 1),
+					"turns_left": left,
+				}
+
+
 static func _restore_nations(sim: CampaignSim, n_raw: Variant) -> void:
 	if not (n_raw is Dictionary):
 		return
@@ -120,6 +224,7 @@ static func _restore_nations(sim: CampaignSim, n_raw: Variant) -> void:
 			var src: Dictionary = dict[nid]
 			var dst: Dictionary = sim.nations[nid]
 			dst["treasury"] = maxi(_to_int(src.get("treasury"), int(dst["treasury"])), 0)
+			dst["strike_used"] = bool(src.get("strike_used", false))
 
 
 static func _restore_regions(sim: CampaignSim, r_raw: Variant) -> void:
@@ -137,6 +242,39 @@ static func _restore_regions(sim: CampaignSim, r_raw: Variant) -> void:
 		if sim.nations.has(own):
 			reg["owner"] = own
 		reg["rail_cap"] = maxi(_to_int(entry.get("rail_cap"), int(reg["rail_cap"])), 1)
+		reg["cut_penalty"] = clampi(
+			_to_int(entry.get("cut_penalty"), 0), 0, CampaignLogistics.MAX_CUT_PENALTY
+		)
+		var q_out: Array[Dictionary] = []
+		var q_raw: Variant = entry.get("production_queue", [])
+		if q_raw is Array:
+			for q_v: Variant in q_raw as Array:
+				if not (q_v is Dictionary):
+					continue
+				var q := q_v as Dictionary
+				var q_own := str(q.get("owner", reg["owner"]))
+				if not sim.nations.has(q_own):
+					continue
+				var kind := str(q.get("kind", "armored"))
+				if not CampaignWorldData.DIVISION_TEMPLATES.has(kind):
+					kind = "armored"
+				var spec := CampaignWorldData.template_spec(kind)
+				var tot := maxi(_to_int(q.get("total_turns"), int(spec["turns"])), 1)
+				var left := clampi(_to_int(q.get("turns_left"), tot), 1, tot)
+				(
+					q_out
+					. append(
+						{
+							"id": _to_int(q.get("id"), sim.next_queue_id),
+							"owner": q_own,
+							"kind": kind,
+							"turns_left": left,
+							"total_turns": tot,
+							"cost": maxi(_to_int(q.get("cost"), int(spec["cost"])), 0),
+						}
+					)
+				)
+		reg["production_queue"] = q_out
 
 
 static func _restore_divisions(sim: CampaignSim, d_raw: Variant) -> void:

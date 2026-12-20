@@ -4,7 +4,7 @@
 class_name SaveData
 extends RefCounted
 
-const VERSION := 2
+const VERSION := 3
 
 var best_score: int = 0
 var campaign_state: Dictionary = {}
@@ -29,8 +29,13 @@ static func from_dict(raw: Dictionary) -> SaveData:
 
 static func migrate(raw: Dictionary) -> Dictionary:
 	var d := raw.duplicate(true)
-	if as_int(d.get("version"), 1) < 2 and not d.has("campaign_state"):
+	var ver := as_int(d.get("version"), 1)
+	if ver < 2 and not d.has("campaign_state"):
 		d["campaign_state"] = {}
+	if ver < 3 and d.get("campaign_state") is Dictionary:
+		var camp: Dictionary = d["campaign_state"]
+		if not camp.is_empty() and not camp.has("campaign_version"):
+			camp["campaign_version"] = 1
 	d["version"] = VERSION
 	return d
 

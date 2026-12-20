@@ -53,6 +53,20 @@ const AIR_ASSAULT_UNITS: Array[String] = [
 	"strategic_us",
 	"strategic_ru",
 ]
+const AIR_DEFENSE_UNITS: Array[String] = [
+	"sam_site",
+	"point_defense",
+	"mshorad",
+	"pantsir",
+	"ew_truck",
+	"tech_center",
+]
+const ARTILLERY_UNITS: Array[String] = [
+	"rocket_artillery",
+	"howitzer",
+	"tos1",
+	"tech_center",
+]
 const NATION_PERSONALITIES := {
 	"russia": "boom",
 	"iran": "rush",
@@ -126,21 +140,17 @@ static func allowed_defs_for_divisions(
 		pool[did] = true
 	for did: String in MECHANIZED_UNITS:
 		pool[did] = true
-	var has_armored := false
-	var has_air := false
 	for d: Dictionary in divisions:
 		var k := str(d.get("kind", "mechanized"))
 		if k == "armored":
-			has_armored = true
+			_add_all(pool, ARMORED_UNITS)
 		elif k == "air_assault":
-			has_armored = true
-			has_air = true
-	if has_armored:
-		for did: String in ARMORED_UNITS:
-			pool[did] = true
-	if has_air:
-		for did: String in AIR_ASSAULT_UNITS:
-			pool[did] = true
+			_add_all(pool, ARMORED_UNITS)
+			_add_all(pool, AIR_ASSAULT_UNITS)
+		elif k == "air_defense":
+			_add_all(pool, AIR_DEFENSE_UNITS)
+		elif k == "artillery":
+			_add_all(pool, ARTILLERY_UNITS)
 	var out: Array[String] = []
 	for did: String in Rules.all_ids():
 		if not pool.has(did):
@@ -183,6 +193,11 @@ static func apply_result(campaign: CampaignSim, result: Dictionary) -> Dictionar
 		int(result.get("defender_surv_pct", 50))
 	)
 	return campaign.issue(cmd)
+
+
+static func _add_all(pool: Dictionary, ids: Array[String]) -> void:
+	for did: String in ids:
+		pool[did] = true
 
 
 static func _credits_for(strength: int, supply_pct: int) -> int:

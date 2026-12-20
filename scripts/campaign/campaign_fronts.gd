@@ -3,7 +3,7 @@ class_name CampaignFronts
 extends RefCounted
 
 
-## Auto-resolves a front push using integer strength, rail supply %, and seeded RNG.
+## Auto-resolves a front push using integer strength, rail supply %, division roles, and seeded RNG.
 static func push_front(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
 	var front := sim.find_front(cmd.front_id)
 	if front.is_empty():
@@ -19,8 +19,14 @@ static func push_front(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
 	var def_str := maxi(25, sim.strength_in(def_rid))
 	var atk_roll := sim.rng.randi_range(92, 112)
 	var def_roll := sim.rng.randi_range(92, 108)
-	var atk_pow := Fx.div(atk_str * sim.region_supply_pct(atk_rid) * atk_roll, 10000)
-	var def_pow := Fx.div(def_str * sim.region_supply_pct(def_rid) * def_roll, 10000)
+	var atk_bonus := 108 if _has_kind(sim, atk_rid, "artillery") else 100
+	var def_bonus := 108 if _has_kind(sim, def_rid, "air_defense") else 100
+	var atk_pow := Fx.div(
+		Fx.div(atk_str * sim.region_supply_pct(atk_rid) * atk_roll, 10000) * atk_bonus, 100
+	)
+	var def_pow := Fx.div(
+		Fx.div(def_str * sim.region_supply_pct(def_rid) * def_roll, 10000) * def_bonus, 100
+	)
 	var delta := clampi(Fx.div((atk_pow - Fx.div(def_pow * 72, 100)) * 28, 100), -12, 34)
 	var atk_loss := 10 if delta > 0 else 16
 	var def_loss := 16 if delta > 0 else 8
@@ -72,6 +78,8 @@ static func apply_outcome(
 	if captured:
 		var new_owner := str(ra["owner"])
 		rb["owner"] = new_owner
+		rb["cut_penalty"] = 0
+		CampaignProduction.clear_queue_on_capture(sim, def_rid)
 		_retreat_or_disband_defenders(sim, def_rid, 1 - atk_team)
 		_advance_one_division(sim, atk_rid, def_rid)
 		sim.refresh_derived()
@@ -109,6 +117,13 @@ static func apply_outcome(
 		"captured": captured,
 		"mid_mdeg": mid_mdeg,
 	}
+
+
+static func _has_kind(sim: CampaignSim, region_id: String, kind: String) -> bool:
+	for d: Dictionary in sim.divisions:
+		if str(d["region"]) == region_id and str(d["kind"]) == kind:
+			return true
+	return false
 
 
 static func _apply_casualties(sim: CampaignSim, region_id: String, loss: int) -> void:

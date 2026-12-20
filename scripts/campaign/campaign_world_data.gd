@@ -5,28 +5,52 @@ extends RefCounted
 
 const COORD_SCALE := 1000
 const NATION_ORDER: Array[String] = ["usa", "poland", "ukraine", "russia", "iran", "china"]
-const DIVISION_TEMPLATES: Array[String] = ["mechanized", "armored", "air_assault"]
-const DIVISION_TEMPLATE_NAMES := {
-	"mechanized": "Mechanized",
-	"armored": "Armored",
-	"air_assault": "Air Assault",
+const DIVISION_TEMPLATES: Array[String] = [
+	"mechanized", "armored", "air_assault", "air_defense", "artillery"
+]
+const DIVISION_SPECS := {
+	"mechanized": {"name": "Mechanized", "tag": "MEC", "cost": 200, "turns": 2, "strength": 85},
+	"armored": {"name": "Armored", "tag": "ARM", "cost": 260, "turns": 3, "strength": 95},
+	"air_assault": {"name": "Air Assault", "tag": "AIR", "cost": 300, "turns": 3, "strength": 90},
+	"air_defense": {"name": "Air Defense", "tag": "SAM", "cost": 220, "turns": 2, "strength": 80},
+	"artillery": {"name": "Artillery", "tag": "ART", "cost": 240, "turns": 2, "strength": 85},
 }
 const THEATER_NAMES := {
 	"europe": "Eastern Europe",
 	"mideast": "Middle East",
 	"asia": "East Asia",
 }
+const REGION_TRAITS := {
+	"nato_central": ["C. Europe", 140, 4, "temperate", MapData.MAP_RANDOM, "port", 0, "", 2],
+	"poland_reg": ["Poland", 180, 4, "temperate", MapData.MAP_CROSSROADS, "capital", 0, "", 1],
+	"west_ukraine":
+	["W. Ukraine", 190, 3, "temperate", MapData.MAP_CROSSROADS, "capital", 0, "", 1],
+	"east_ukraine": ["E. Ukraine", 130, 2, "temperate", MapData.MAP_CROSSROADS, "", 0, "", 0],
+	"west_russia": ["W. Russia", 240, 5, "temperate", MapData.MAP_RANDOM, "capital", 0, "", 2],
+	"south_russia":
+	["S. Russia", 210, 4, "temperate", MapData.MAP_CROSSROADS, "", 140, "Caspian", 1],
+	"levant": ["Anatolia", 160, 3, "desert", MapData.MAP_RIDGE_LINE, "port", 0, "", 1],
+	"arabian_gulf": ["Arab. Gulf", 220, 3, "desert", MapData.MAP_RANDOM, "", 180, "Gulf", 0],
+	"west_iran": ["W. Iran", 200, 3, "desert", MapData.MAP_RIDGE_LINE, "", 90, "Gulf", 0],
+	"central_iran": ["C. Iran", 240, 4, "desert", MapData.MAP_RIDGE_LINE, "capital", 0, "", 2],
+	"russian_far_east":
+	["Far East", 190, 3, "temperate", MapData.MAP_RIDGE_LINE, "", 120, "Siberia", 0],
+	"north_china": ["N. China", 290, 5, "temperate", MapData.MAP_RANDOM, "capital", 0, "", 2],
+	"east_china": ["E. China", 260, 5, "temperate", MapData.MAP_CROSSROADS, "", 0, "", 1],
+	"taiwan_strait": ["Taiwan", 170, 3, "temperate", MapData.MAP_RANDOM, "", 0, "", 0],
+	"japan_pacific": ["Japan", 210, 4, "temperate", MapData.MAP_RANDOM, "port", 0, "", 1],
+}
 
 
 ## Returns the 6 nations across Blue (team 0) and Red (team 1) coalitions.
 static func make_nations() -> Dictionary:
 	return {
-		"usa": _nation("usa", "United States", 0, "usa", [61, 143, 250], 420),
-		"poland": _nation("poland", "Poland", 0, "usa", [36, 209, 235], 240),
-		"ukraine": _nation("ukraine", "Ukraine", 0, "usa", [245, 204, 46], 220),
-		"russia": _nation("russia", "Russia", 1, "russia", [240, 69, 69], 380),
-		"iran": _nation("iran", "Iran", 1, "russia", [20, 199, 128], 260),
-		"china": _nation("china", "China", 1, "russia", [250, 122, 36], 400),
+		"usa": _nation("usa", "United States", 0, "usa", [61, 143, 250], 420, 300, 140),
+		"poland": _nation("poland", "Poland", 0, "usa", [36, 209, 235], 240, 110, 90),
+		"ukraine": _nation("ukraine", "Ukraine", 0, "usa", [245, 204, 46], 220, 90, 110),
+		"russia": _nation("russia", "Russia", 1, "russia", [240, 69, 69], 380, 180, 130),
+		"iran": _nation("iran", "Iran", 1, "russia", [20, 199, 128], 260, 100, 100),
+		"china": _nation("china", "China", 1, "russia", [250, 122, 36], 400, 260, 160),
 	}
 
 
@@ -39,11 +63,7 @@ static func make_regions() -> Array[Dictionary]:
 			"usa",
 			"europe",
 			Vector2i(11000, 50500),
-			[[5500, 53500], [15000, 54000], [15500, 47500], [6500, 47000]],
-			140,
-			4,
-			"temperate",
-			MapData.MAP_RANDOM
+			[[5500, 53500], [15000, 54000], [15500, 47500], [6500, 47000]]
 		),
 		_region(
 			"poland_reg",
@@ -51,11 +71,7 @@ static func make_regions() -> Array[Dictionary]:
 			"poland",
 			"europe",
 			Vector2i(19500, 52200),
-			[[15000, 54300], [23500, 54000], [23500, 49200], [15500, 49200]],
-			180,
-			4,
-			"temperate",
-			MapData.MAP_CROSSROADS
+			[[15000, 54300], [23500, 54000], [23500, 49200], [15500, 49200]]
 		),
 		_region(
 			"west_ukraine",
@@ -63,11 +79,7 @@ static func make_regions() -> Array[Dictionary]:
 			"ukraine",
 			"europe",
 			Vector2i(27500, 49600),
-			[[23500, 51800], [31500, 51800], [31500, 46200], [23500, 47500]],
-			190,
-			3,
-			"temperate",
-			MapData.MAP_CROSSROADS
+			[[23500, 51800], [31500, 51800], [31500, 46200], [23500, 47500]]
 		),
 		_region(
 			"east_ukraine",
@@ -75,11 +87,7 @@ static func make_regions() -> Array[Dictionary]:
 			"ukraine",
 			"europe",
 			Vector2i(35000, 49500),
-			[[31500, 51800], [38500, 51200], [38000, 46800], [31500, 46200]],
-			130,
-			2,
-			"temperate",
-			MapData.MAP_CROSSROADS
+			[[31500, 51800], [38500, 51200], [38000, 46800], [31500, 46200]]
 		),
 		_region(
 			"west_russia",
@@ -87,11 +95,7 @@ static func make_regions() -> Array[Dictionary]:
 			"russia",
 			"europe",
 			Vector2i(35500, 55800),
-			[[28000, 59500], [44000, 59000], [43500, 51500], [29000, 52000]],
-			240,
-			5,
-			"temperate",
-			MapData.MAP_RANDOM
+			[[28000, 59500], [44000, 59000], [43500, 51500], [29000, 52000]]
 		),
 		_region(
 			"south_russia",
@@ -99,11 +103,7 @@ static func make_regions() -> Array[Dictionary]:
 			"russia",
 			"europe",
 			Vector2i(42500, 47800),
-			[[38000, 51500], [48000, 51000], [47500, 43000], [38000, 44500]],
-			210,
-			4,
-			"temperate",
-			MapData.MAP_CROSSROADS
+			[[38000, 51500], [48000, 51000], [47500, 43000], [38000, 44500]]
 		),
 		_region(
 			"levant",
@@ -111,11 +111,7 @@ static func make_regions() -> Array[Dictionary]:
 			"usa",
 			"mideast",
 			Vector2i(40500, 35000),
-			[[32500, 39500], [45500, 39000], [46000, 30800], [35000, 31500]],
-			160,
-			3,
-			"desert",
-			MapData.MAP_RIDGE_LINE
+			[[32500, 39500], [45500, 39000], [46000, 30800], [35000, 31500]]
 		),
 		_region(
 			"arabian_gulf",
@@ -123,11 +119,7 @@ static func make_regions() -> Array[Dictionary]:
 			"usa",
 			"mideast",
 			Vector2i(49500, 25500),
-			[[43000, 30500], [54500, 26800], [54000, 21500], [43500, 22000]],
-			220,
-			3,
-			"desert",
-			MapData.MAP_RANDOM
+			[[43000, 30500], [54500, 26800], [54000, 21500], [43500, 22000]]
 		),
 		_region(
 			"west_iran",
@@ -135,11 +127,7 @@ static func make_regions() -> Array[Dictionary]:
 			"iran",
 			"mideast",
 			Vector2i(48000, 34000),
-			[[45500, 39200], [51200, 38500], [51000, 29000], [46000, 29500]],
-			200,
-			3,
-			"desert",
-			MapData.MAP_RIDGE_LINE
+			[[45500, 39200], [51200, 38500], [51000, 29000], [46000, 29500]]
 		),
 		_region(
 			"central_iran",
@@ -147,11 +135,7 @@ static func make_regions() -> Array[Dictionary]:
 			"iran",
 			"mideast",
 			Vector2i(54000, 32000),
-			[[51200, 38500], [60500, 37500], [59500, 25500], [51000, 27000]],
-			240,
-			4,
-			"desert",
-			MapData.MAP_RIDGE_LINE
+			[[51200, 38500], [60500, 37500], [59500, 25500], [51000, 27000]]
 		),
 		_region(
 			"russian_far_east",
@@ -159,11 +143,7 @@ static func make_regions() -> Array[Dictionary]:
 			"russia",
 			"asia",
 			Vector2i(130000, 48000),
-			[[118000, 56000], [140000, 55000], [136000, 42000], [124000, 43000]],
-			190,
-			3,
-			"temperate",
-			MapData.MAP_RIDGE_LINE
+			[[118000, 56000], [140000, 55000], [136000, 42000], [124000, 43000]]
 		),
 		_region(
 			"north_china",
@@ -171,11 +151,7 @@ static func make_regions() -> Array[Dictionary]:
 			"china",
 			"asia",
 			Vector2i(120500, 42000),
-			[[111000, 48000], [129000, 48500], [126000, 36500], [111000, 36500]],
-			290,
-			5,
-			"temperate",
-			MapData.MAP_RANDOM
+			[[111000, 48000], [129000, 48500], [126000, 36500], [111000, 36500]]
 		),
 		_region(
 			"east_china",
@@ -183,11 +159,7 @@ static func make_regions() -> Array[Dictionary]:
 			"china",
 			"asia",
 			Vector2i(117500, 29000),
-			[[111000, 36500], [122500, 35000], [120500, 22000], [110500, 22000]],
-			260,
-			5,
-			"temperate",
-			MapData.MAP_CROSSROADS
+			[[111000, 36500], [122500, 35000], [120500, 22000], [110500, 22000]]
 		),
 		_region(
 			"taiwan_strait",
@@ -195,11 +167,7 @@ static func make_regions() -> Array[Dictionary]:
 			"usa",
 			"asia",
 			Vector2i(124500, 25500),
-			[[120000, 28000], [130000, 28500], [129500, 21800], [119800, 21800]],
-			170,
-			3,
-			"temperate",
-			MapData.MAP_RANDOM
+			[[120000, 28000], [130000, 28500], [129500, 21800], [119800, 21800]]
 		),
 		_region(
 			"japan_pacific",
@@ -207,16 +175,12 @@ static func make_regions() -> Array[Dictionary]:
 			"usa",
 			"asia",
 			Vector2i(140000, 31000),
-			[[131000, 41000], [147000, 40000], [147000, 12000], [135000, 24000]],
-			210,
-			4,
-			"temperate",
-			MapData.MAP_RANDOM
+			[[131000, 41000], [147000, 40000], [147000, 12000], [135000, 24000]]
 		),
 	]
 
 
-## Returns the 19 border adjacency pairs between operational regions.
+## Returns the 19 border adjacency / rail link pairs between operational regions.
 static func make_links() -> Array[Array]:
 	return [
 		["nato_central", "poland_reg"],
@@ -264,11 +228,30 @@ static func make_divisions() -> Array[Dictionary]:
 
 ## Returns the player-readable label for a division template kind.
 static func template_name(kind: String) -> String:
-	return str(DIVISION_TEMPLATE_NAMES.get(kind, "Armored"))
+	var spec: Dictionary = DIVISION_SPECS.get(kind, DIVISION_SPECS["armored"])
+	return str(spec["name"])
+
+
+## Returns the 3-letter tactical tag for a division template kind.
+static func template_tag(kind: String) -> String:
+	var spec: Dictionary = DIVISION_SPECS.get(kind, DIVISION_SPECS["armored"])
+	return str(spec["tag"])
+
+
+## Returns the spec dictionary (cost, turns, strength, name, tag) for a division template.
+static func template_spec(kind: String) -> Dictionary:
+	return DIVISION_SPECS.get(kind, DIVISION_SPECS["armored"]) as Dictionary
 
 
 static func _nation(
-	nid: String, title: String, team: int, battle_faction: String, color_rgb: Array[int], cash: int
+	nid: String,
+	title: String,
+	team: int,
+	battle_faction: String,
+	color_rgb: Array[int],
+	cash: int,
+	base_gdp: int,
+	base_imports: int
 ) -> Dictionary:
 	return {
 		"id": nid,
@@ -277,7 +260,15 @@ static func _nation(
 		"battle_faction": battle_faction,
 		"color_rgb": color_rgb,
 		"treasury": cash,
+		"base_gdp": base_gdp,
+		"gdp": base_gdp,
+		"oil_income": 0,
+		"industry_level": 0,
+		"base_imports": base_imports,
+		"imports": base_imports,
+		"sanctioned": false,
 		"income": 0,
+		"strike_used": false,
 	}
 
 
@@ -287,26 +278,37 @@ static func _region(
 	owner_nation: String,
 	theater: String,
 	center_mdeg: Vector2i,
-	poly_pairs: Array,
-	income: int,
-	rail_cap: int,
-	biome: String,
-	battle_map: String
+	poly_pairs: Array
 ) -> Dictionary:
 	var poly: Array[Vector2i] = []
 	for p: Array in poly_pairs:
 		poly.append(Vector2i(int(p[0]), int(p[1])))
+	var t: Array = REGION_TRAITS[rid]
+	var gdp_val := int(t[1])
+	var oil_val := int(t[6])
+	var hub := str(t[5])
+	var queue: Array[Dictionary] = []
 	return {
 		"id": rid,
 		"name": title,
+		"short_name": str(t[0]),
 		"owner": owner_nation,
 		"theater": theater,
 		"center_mdeg": center_mdeg,
 		"poly_mdeg": poly,
-		"income": income,
-		"rail_cap": rail_cap,
-		"biome": biome,
-		"battle_map": battle_map,
+		"gdp": gdp_val,
+		"income": gdp_val + oil_val,
+		"rail_cap": int(t[2]),
+		"biome": str(t[3]),
+		"battle_map": str(t[4]),
+		"supply_hub": hub,
+		"oil_output": oil_val,
+		"oil_basin": str(t[7]),
+		"factories": int(t[8]),
+		"supplied": true,
+		"supply_source": rid if hub != "" else "",
+		"cut_penalty": 0,
+		"production_queue": queue,
 	}
 
 

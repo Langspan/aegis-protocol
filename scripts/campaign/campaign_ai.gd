@@ -1,16 +1,18 @@
 ## Deterministic AI turn planner for non-player campaign nations.
-## Emits CampaignCommands to upgrade rail, raise divisions, redeploy reserves, and push fronts.
+## Uses sanctions, rail interdiction, rail upgrades, factory queues, redeployment, and front pushes.
 class_name CampaignAi
 extends RefCounted
 
 const SUPPLY_UPGRADE_THRESHOLD := 80
-const RAISE_CASH_BUFFER := 120
+const QUEUE_CASH_BUFFER := 120
 const PUSH_MIN_SUPPLY := 60
 const PUSH_STRENGTH_MARGIN := 15
+const SANCTION_MIN_TURN := 2
 
 
 ## Runs deterministic AI turns for every non-player nation in canonical order.
 static func run_ai_turns(sim: CampaignSim) -> void:
+	_plan_coalition_sanctions(sim)
 	for nid: String in CampaignWorldData.NATION_ORDER:
 		if nid == sim.player_nation:
 			continue
@@ -21,10 +23,51 @@ static func run_ai_turns(sim: CampaignSim) -> void:
 
 static func _run_nation(sim: CampaignSim, nid: String) -> void:
 	var team := sim.nation_team(nid)
+	_plan_rail_interdiction(sim, nid, team)
 	_plan_rail_upgrades(sim, nid)
 	_plan_redeployments(sim, nid, team)
-	_plan_raise_division(sim, nid, team)
+	_plan_factory_production(sim, nid)
 	_plan_front_pushes(sim, nid, team)
+
+
+static func _plan_coalition_sanctions(sim: CampaignSim) -> void:
+	if sim.turn < SANCTION_MIN_TURN or not sim.nations.has("russia"):
+		return
+	var blue_inc := CampaignEconomy.coalition_income(sim, 0)
+	var red_inc := CampaignEconomy.coalition_income(sim, 1)
+	var want_sanctions := blue_inc > red_inc or sim.is_team_sanctioned(1)
+	if want_sanctions != sim.is_team_sanctioned(0):
+		sim.apply_internal(CampaignCommand.set_sanctions("russia", 0, want_sanctions))
+
+
+static func _plan_rail_interdiction(sim: CampaignSim, nid: String, team: int) -> void:
+	var nation: Dictionary = sim.nations[nid]
+	if bool(nation.get("strike_used", false)):
+		return
+	var enemy_team := 1 - team
+	var active_regs := _active_front_regions(sim)
+	var best_lid := ""
+	var best_score := -1
+	for pair: Array in sim.region_links:
+		var a := str(pair[0])
+		var b := str(pair[1])
+		if sim.region_team(a) != enemy_team or sim.region_team(b) != enemy_team:
+			continue
+		var lid := CampaignLogistics.link_id(a, b)
+		if not CampaignLogistics.can_interdict(sim, nid, lid):
+			continue
+		var ra: Dictionary = sim.regions_by_id[a]
+		var rb: Dictionary = sim.regions_by_id[b]
+		var score := sim.strength_in(a) + sim.strength_in(b)
+		if active_regs.has(a) or active_regs.has(b):
+			score += 120
+		if str(ra.get("supply_hub", "")) != "" or str(rb.get("supply_hub", "")) != "":
+			score += 80
+		if score > best_score:
+			best_score = score
+			best_lid = lid
+	if best_lid != "":
+		sim.apply_internal(CampaignCommand.interdict_rail(nid, best_lid))
 
 
 static func _plan_rail_upgrades(sim: CampaignSim, nid: String) -> void:
@@ -63,18 +106,32 @@ static func _plan_redeployments(sim: CampaignSim, nid: String, team: int) -> voi
 			return
 
 
-static func _plan_raise_division(sim: CampaignSim, nid: String, team: int) -> void:
-	if sim.nation_treasury(nid) < CampaignSim.RAISE_COST + RAISE_CASH_BUFFER:
+static func _plan_factory_production(sim: CampaignSim, nid: String) -> void:
+	var best_rid := ""
+	var best_len := 1_000_000
+	for r: Dictionary in sim.regions:
+		if str(r["owner"]) != nid:
+			continue
+		var facs := int(r.get("factories", 0))
+		if facs <= 0:
+			continue
+		var q_len := (r["production_queue"] as Array).size()
+		if q_len >= facs + 1:
+			continue
+		if q_len < best_len:
+			best_len = q_len
+			best_rid = str(r["id"])
+	if best_rid == "":
 		return
-	var target := _most_needed_front_region(sim, nid, team)
-	if target == "":
-		return
-	var reg: Dictionary = sim.regions_by_id[target]
-	if str(reg["owner"]) != nid:
-		return
-	var tmpl_idx := (sim.turn + sim.divisions.size()) % CampaignWorldData.DIVISION_TEMPLATES.size()
+	var tmpl_idx := (
+		(sim.turn + sim.divisions.size() + CampaignWorldData.NATION_ORDER.find(nid))
+		% CampaignWorldData.DIVISION_TEMPLATES.size()
+	)
 	var tmpl := CampaignWorldData.DIVISION_TEMPLATES[tmpl_idx]
-	sim.apply_internal(CampaignCommand.raise_division(nid, target, tmpl))
+	var cost := int(CampaignWorldData.template_spec(tmpl)["cost"])
+	if sim.nation_treasury(nid) < cost + QUEUE_CASH_BUFFER:
+		return
+	sim.apply_internal(CampaignCommand.queue_production(nid, best_rid, tmpl))
 
 
 static func _plan_front_pushes(sim: CampaignSim, nid: String, team: int) -> void:

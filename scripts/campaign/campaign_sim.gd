@@ -6,7 +6,7 @@ extends RefCounted
 const PLAYER_NATION := "usa"
 const RAIL_UPGRADE_COST := 200
 const RAIL_UPGRADE_STEP := 2
-const RAISE_COST := 240
+const RAISE_COST := 260
 const RAIL_STRENGTH_PER_LEVEL := 32
 const MIN_SUPPLY_DEMAND := 40
 const MIN_SUPPLY_PCT := 25
@@ -26,7 +26,10 @@ var regions_by_id: Dictionary = {}
 var region_links: Array[Array] = []
 var fronts: Array[Dictionary] = []
 var divisions: Array[Dictionary] = []
+var sanctions_on_team: Array[bool] = [false, false]
+var interdicted_links: Dictionary = {}
 var next_division_id: int = 100
+var next_queue_id: int = 1
 var winner_team: int = -1
 var events: Array[Dictionary] = []
 var log_entries: Array[String] = []
@@ -43,13 +46,18 @@ func setup(campaign_seed: int = 303, chosen_nation: String = PLAYER_NATION) -> v
 	regions = CampaignWorldData.make_regions()
 	region_links = CampaignWorldData.make_links()
 	divisions = CampaignWorldData.make_divisions()
+	sanctions_on_team = [false, false]
+	interdicted_links.clear()
 	next_division_id = 100
+	next_queue_id = 1
 	winner_team = -1
 	events.clear()
 	log_entries.clear()
 	_index_regions()
 	refresh_derived()
-	record_log("Campaign started (Turn 1). Select a front to push or a Blue region to redeploy.")
+	record_log(
+		"Campaign started (Turn 1). Select a front to push, region to produce, or rail to cut."
+	)
 
 
 ## The single public mutator: validates and applies a CampaignCommand deterministically.
@@ -76,21 +84,22 @@ func apply_internal(cmd: CampaignCommand) -> Dictionary:
 			_check_victory()
 		CampaignCommand.Kind.UPGRADE_RAIL:
 			res = _cmd_upgrade_rail(cmd)
-		CampaignCommand.Kind.RAISE_DIVISION:
-			res = _cmd_raise_division(cmd)
+		CampaignCommand.Kind.INTERDICT_RAIL:
+			res = CampaignLogistics.interdict_rail(self, cmd)
+		CampaignCommand.Kind.SET_SANCTIONS:
+			res = CampaignEconomy.set_sanctions(self, cmd)
+		CampaignCommand.Kind.QUEUE_PRODUCTION, CampaignCommand.Kind.RAISE_DIVISION:
+			res = CampaignProduction.queue_division(self, cmd)
+		CampaignCommand.Kind.CANCEL_PRODUCTION:
+			res = CampaignProduction.cancel_queued(self, cmd)
 		CampaignCommand.Kind.END_TURN:
 			res = _cmd_end_turn()
 	return res
 
 
-## Returns supply % (25..100) for region_id from integer rail capacity vs stationed strength.
+## Returns effective supply % (10..100) for region_id from rail network, capacity, and cuts.
 func region_supply_pct(region_id: String) -> int:
-	if not regions_by_id.has(region_id):
-		return MIN_SUPPLY_PCT
-	var reg: Dictionary = regions_by_id[region_id]
-	var cap := int(reg["rail_cap"]) * RAIL_STRENGTH_PER_LEVEL
-	var demand := maxi(MIN_SUPPLY_DEMAND, strength_in(region_id))
-	return clampi(Fx.div(cap * 100, demand), MIN_SUPPLY_PCT, MAX_SUPPLY_PCT)
+	return CampaignLogistics.effective_supply_pct(self, region_id)
 
 
 ## Returns total division strength stationed in region_id.
@@ -150,6 +159,11 @@ func region_team(region_id: String) -> int:
 	return nation_team(str((regions_by_id[region_id] as Dictionary)["owner"]))
 
 
+## True when coalition team (0 or 1) is currently under enemy sanctions.
+func is_team_sanctioned(team: int) -> bool:
+	return team >= 0 and team < sanctions_on_team.size() and sanctions_on_team[team]
+
+
 ## True when div_id can redeploy to target_region_id on this turn.
 func can_redeploy_to(div_id: int, target_region_id: String) -> bool:
 	var div := find_division(div_id)
@@ -160,14 +174,15 @@ func can_redeploy_to(div_id: int, target_region_id: String) -> bool:
 	return nation_team(str(div["owner"])) == region_team(target_region_id)
 
 
-## Recomputes nation income, active fronts, and regional supply %.
+## Recomputes national economies, rail supply connectivity, active fronts, and front supply %.
 func refresh_derived() -> void:
-	_recompute_income()
+	CampaignEconomy.recompute_all(self)
+	CampaignLogistics.recompute_network(self)
 	_rebuild_fronts()
 	recompute_front_supply()
 
 
-## Updates blue_supply and red_supply on every active front from regional rail capacity.
+## Updates blue_supply and red_supply on every active front from regional rail logistics.
 func recompute_front_supply() -> void:
 	for f: Dictionary in fronts:
 		f["blue_supply"] = region_supply_pct(str(f["a"]))
@@ -176,13 +191,67 @@ func recompute_front_supply() -> void:
 
 ## Deterministic lockstep hash covering every piece of campaign state.
 func state_hash() -> int:
-	var parts: Array = [seed_value, turn, rng.state, player_nation, next_division_id, winner_team]
+	var parts: Array = [
+		seed_value,
+		turn,
+		rng.state,
+		player_nation,
+		next_division_id,
+		next_queue_id,
+		winner_team,
+		1 if sanctions_on_team[0] else 0,
+		1 if sanctions_on_team[1] else 0,
+	]
+	for lid: String in CampaignLogistics.sorted_interdicted_ids(self):
+		var info: Dictionary = interdicted_links[lid]
+		parts.append_array([lid, int(info["by_team"]), int(info["turns_left"])])
 	for nid: String in CampaignWorldData.NATION_ORDER:
 		if nations.has(nid):
 			var n: Dictionary = nations[nid]
-			parts.append_array([nid, int(n["treasury"]), int(n["income"])])
+			(
+				parts
+				. append_array(
+					[
+						nid,
+						int(n["treasury"]),
+						int(n["gdp"]),
+						int(n["oil_income"]),
+						int(n["industry_level"]),
+						int(n["imports"]),
+						int(n["income"]),
+						1 if bool(n["sanctioned"]) else 0,
+						1 if bool(n["strike_used"]) else 0,
+					]
+				)
+			)
 	for r: Dictionary in regions:
-		parts.append_array([str(r["id"]), str(r["owner"]), int(r["rail_cap"]), int(r["income"])])
+		(
+			parts
+			. append_array(
+				[
+					str(r["id"]),
+					str(r["owner"]),
+					int(r["rail_cap"]),
+					int(r["cut_penalty"]),
+					1 if bool(r["supplied"]) else 0,
+					str(r["supply_source"]),
+				]
+			)
+		)
+		for q_v: Variant in r["production_queue"] as Array:
+			var q := q_v as Dictionary
+			(
+				parts
+				. append_array(
+					[
+						int(q["id"]),
+						str(q["owner"]),
+						str(q["kind"]),
+						int(q["turns_left"]),
+						int(q["cost"]),
+					]
+				)
+			)
 	for f: Dictionary in fronts:
 		var f_row := [
 			str(f["id"]),
@@ -286,61 +355,24 @@ func _cmd_upgrade_rail(cmd: CampaignCommand) -> Dictionary:
 	return {"ok": true, "region_id": cmd.region_id, "rail_cap": int(reg["rail_cap"])}
 
 
-func _cmd_raise_division(cmd: CampaignCommand) -> Dictionary:
-	if not regions_by_id.has(cmd.region_id):
-		return {"ok": false, "reason": "unknown_region"}
-	var actor_team := nation_team(cmd.nation)
-	if actor_team < 0 or region_team(cmd.region_id) != actor_team:
-		return {"ok": false, "reason": "wrong_team"}
-	var nation: Dictionary = nations[cmd.nation]
-	if int(nation["treasury"]) < RAISE_COST:
-		return {"ok": false, "reason": "insufficient_funds"}
-	var kind := cmd.template_id
-	if not CampaignWorldData.DIVISION_TEMPLATES.has(kind):
-		kind = "armored"
-	nation["treasury"] = int(nation["treasury"]) - RAISE_COST
-	next_division_id += 1
-	var div_id := next_division_id
-	var tag := cmd.nation.left(2).to_upper()
-	var div_name := "%s %dth %s" % [tag, div_id % 90 + 1, CampaignWorldData.template_name(kind)]
-	var div := {
-		"id": div_id,
-		"name": div_name,
-		"owner": cmd.nation,
-		"region": cmd.region_id,
-		"kind": kind,
-		"strength": 80,
-		"max_strength": 100,
-		"moved": false,
-	}
-	divisions.append(div)
-	recompute_front_supply()
-	var reg: Dictionary = regions_by_id[cmd.region_id]
-	record_log("Raised %s in %s." % [div_name, str(reg["name"])])
-	var ev := {"type": "division_raised", "division_id": div_id, "region_id": cmd.region_id}
-	ev["kind"] = kind
-	events.append(ev)
-	return {"ok": true, "division_id": div_id, "region_id": cmd.region_id}
-
-
 func _cmd_end_turn() -> Dictionary:
 	if winner_team == -1:
 		CampaignAi.run_ai_turns(self)
 	turn += 1
-	_recompute_income()
-	for nid: String in CampaignWorldData.NATION_ORDER:
-		if nations.has(nid):
-			var n: Dictionary = nations[nid]
-			n["treasury"] = int(n["treasury"]) + int(n["income"])
+	CampaignLogistics.advance_turn(self)
+	CampaignProduction.advance_turn(self)
+	CampaignEconomy.pay_turn_income(self)
 	for d: Dictionary in divisions:
 		d["moved"] = false
-		if region_supply_pct(str(d["region"])) >= REINFORCE_SUPPLY_MIN:
+		var rid := str(d["region"])
+		var reg: Dictionary = regions_by_id[rid]
+		if bool(reg.get("supplied", true)) and region_supply_pct(rid) >= REINFORCE_SUPPLY_MIN:
 			d["strength"] = mini(int(d["max_strength"]), int(d["strength"]) + REINFORCE_AMOUNT)
 	for f: Dictionary in fronts:
 		f["pushed_this_turn"] = false
 	refresh_derived()
 	_check_victory()
-	record_log("--- Turn %d: income paid & rail throughput refreshed ---" % turn)
+	record_log("--- Turn %d: economy paid, factories ticked & rail supply refreshed ---" % turn)
 	events.append({"type": "turn_ended", "turn": turn})
 	return {"ok": true, "turn": turn}
 
@@ -349,15 +381,6 @@ func _index_regions() -> void:
 	regions_by_id.clear()
 	for r: Dictionary in regions:
 		regions_by_id[str(r["id"])] = r
-
-
-func _recompute_income() -> void:
-	for nid: String in nations.keys():
-		(nations[nid] as Dictionary)["income"] = 0
-	for r: Dictionary in regions:
-		var own := str(r["owner"])
-		var n: Dictionary = nations[own]
-		n["income"] = int(n["income"]) + int(r["income"])
 
 
 func _check_victory() -> void:

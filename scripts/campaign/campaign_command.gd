@@ -2,14 +2,29 @@
 class_name CampaignCommand
 extends RefCounted
 
-enum Kind { REDEPLOY, PUSH_FRONT, UPGRADE_RAIL, RAISE_DIVISION, END_TURN, RESOLVE_BATTLE }
+enum Kind {
+	REDEPLOY,
+	PUSH_FRONT,
+	UPGRADE_RAIL,
+	RAISE_DIVISION,
+	END_TURN,
+	RESOLVE_BATTLE,
+	INTERDICT_RAIL,
+	SET_SANCTIONS,
+	QUEUE_PRODUCTION,
+	CANCEL_PRODUCTION,
+}
 
 var kind: Kind = Kind.END_TURN
 var nation: String = ""
 var division_id: int = -1
 var region_id: String = ""
 var front_id: String = ""
+var link_id: String = ""
 var template_id: String = ""
+var queue_index: int = -1
+var target_team: int = -1
+var sanctions_active: bool = false
 var attacker_won: bool = false
 var attacker_surv_pct: int = 100
 var defender_surv_pct: int = 100
@@ -59,19 +74,59 @@ static func upgrade_rail(actor_nation: String, target_region_id: String) -> Camp
 	return cmd
 
 
-## Raises a new division of template_id inside an owned friendly region.
-static func raise_division(
+## Spends the actor nation's turn strike to interdict an enemy rail link.
+static func interdict_rail(actor_nation: String, target_link_id: String) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.INTERDICT_RAIL
+	cmd.nation = actor_nation
+	cmd.link_id = target_link_id
+	return cmd
+
+
+## Toggles coalition-wide sanctions against target_team (cuts enemy imports).
+static func set_sanctions(
+	actor_nation: String, sanctioned_team: int, active: bool
+) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.SET_SANCTIONS
+	cmd.nation = actor_nation
+	cmd.target_team = sanctioned_team
+	cmd.sanctions_active = active
+	return cmd
+
+
+## Queues a division of template_id at a friendly factory region to build over N turns.
+static func queue_production(
 	actor_nation: String, target_region_id: String, div_template: String = "armored"
 ) -> CampaignCommand:
 	var cmd := CampaignCommand.new()
-	cmd.kind = Kind.RAISE_DIVISION
+	cmd.kind = Kind.QUEUE_PRODUCTION
 	cmd.nation = actor_nation
 	cmd.region_id = target_region_id
 	cmd.template_id = div_template
 	return cmd
 
 
-## Ends the current turn, runs deterministic AI nations, pays income and refreshes rail.
+## Cancels a queued division at queue_index in a friendly factory region and refunds cost.
+static func cancel_production(
+	actor_nation: String, target_region_id: String, idx: int
+) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.CANCEL_PRODUCTION
+	cmd.nation = actor_nation
+	cmd.region_id = target_region_id
+	cmd.queue_index = idx
+	return cmd
+
+
+## Legacy alias routing division raising through regional factory production queues.
+static func raise_division(
+	actor_nation: String, target_region_id: String, div_template: String = "armored"
+) -> CampaignCommand:
+	return queue_production(actor_nation, target_region_id, div_template)
+
+
+## Ends the current turn, runs deterministic AI nations, ticks production/supply and pays income.
 static func end_turn(actor_nation: String) -> CampaignCommand:
 	var cmd := CampaignCommand.new()
 	cmd.kind = Kind.END_TURN
