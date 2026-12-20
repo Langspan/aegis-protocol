@@ -123,18 +123,39 @@ armies cleanly toward combined arms, air power and superweapons.
 ## Unit roles and counters
 
 Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
-(table in `scripts/core/rules.gd`).
+(table in `scripts/core/rules.gd`), modified by veterancy (`SimVeterancy`) and
+directional rock cover (`SimCover`) on direct-fire shots.
+
+### Rock outcrop cover (`SimCover`)
+
+- `Terrain.ROCK` outcrops block movement and building placement and grant **directional
+  cover** against direct-fire weapons (rocks never block line of sight, pathing, or
+  targeting; units still see and shoot over rocks).
+- A ground unit standing on a walkable cell orthogonally or diagonally adjacent to a `ROCK`
+  cell is in rock cover when the integer Bresenham line from the shooter's cell to the
+  target's cell passes through a `ROCK` cell within 2 cells of the target.
+- Covered ground units take **60%** direct-fire damage for infantry (`−40%`) and **75%** for
+  vehicles (`−25%`, nearest-integer rounding, min 1).
+- Air-launched weapons, artillery/indirect fire (`min_range > 0`), bombs, splash/area damage,
+  and strategic strikes come from above and ignore rock cover. Aircraft and buildings never
+  receive rock cover.
+- Countering units entrenched behind rocks rewards flanking around the outcrop, artillery or
+  rocket barrages, air strikes, or splash weapons.
 
 | Unit | Role | Strong vs | Weak vs |
 |---|---|---|---|
-| Rifle Squad ($100) | Cheap screen, anti-infantry, can hit drones | Infantry, drones | Tanks |
-| Rocket Team ($300) | Anti-armor and anti-air missiles | Tanks, drones | Infantry |
+| Rifle Squad ($100) | Cheap screen, anti-infantry, can hit drones; gains −40% direct-fire damage behind rocks | Infantry, drones | Tanks, artillery, air |
+| Rocket Team ($300) | Anti-armor and anti-air missiles; gains −40% direct-fire damage behind rocks | Tanks, drones | Infantry, artillery, air |
 | Engineer ($500) | Captures enemy buildings, fully repairs your own | — | Everything |
-| Abrams / T-90M | Main battle tanks | Vehicles, buildings | Rocket Teams, massed rockets, jets |
-| MQ-9 Reaper | Fast flying raider/scout | Tankers, anything without AA | Rifles, rockets, Pantsir |
+| Abrams / T-90M | Main battle tanks; gain −25% direct-fire damage behind rocks | Vehicles, buildings | Rocket Teams, massed rockets, jets |
+| MQ-9 Reaper | Fast flying raider/scout; ignores rock cover | Tankers, anything without AA, dug-in infantry | Rifles, rockets, Pantsir |
 | Pantsir-S1 | Mobile air defense | Drones, jets, infantry | Tanks |
-| F-35A / Su-34 | Bombing sorties from the Airfield: right-click a ground target, a bomb per pass, fly home, rearm one bomb per 4 s | Buildings, infantry, light vehicles | Air defense, rifles and rockets on the way in |
-| Guard Turret | Static base defense, range 6 cells | Vehicles | Artillery (later), massed infantry |
+| F-35A / Su-34 | Bombing sorties from the Airfield: right-click a ground target, a bomb per pass, fly home, rearm one bomb per 4 s; bombs ignore rock cover | Buildings, infantry, light vehicles, units in cover | Air defense, rifles and rockets on the way in |
+| Guard Turret | Static base defense, range 6 cells; buildings never get rock cover | Vehicles | Artillery (later), massed infantry |
+
+*Counters note:* Direct-fire infantry and armor behind rock outcrops resist frontal fire
+(`×0.6` infantry, `×0.75` vehicles) until flanked, bombarded with artillery/splash, or
+struck from the air.
 
 ## Map design principles
 
@@ -143,7 +164,8 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
   `tests/test_maps.gd` verify exact mirror symmetry and reachability for bases, wells and derricks.
 - Each base has two safe oil fields; a contested field in the center
   pulls armies into the middle.
-- Rock ridges, rivers and bridges make chokepoints but never wall a base off.
+- Rock ridges, rivers and bridges make chokepoints but never wall a base off; rock outcrops also
+  provide directional direct-fire cover along their walkable edges (`RockCoverView`).
 - 96×96 cells (was 64×64), start bases in opposite corners about 100 cells apart. Each side has two
   safe base fields and two expansion fields toward the middle. One cell = 2 m on screen.
 - **Hand-made skirmish maps (`maps/*.json`, selectable in `StartMenu` alongside `Random`):**

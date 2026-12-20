@@ -236,6 +236,7 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		return
 	if not AiDifficulty.can_attack(sim):
 		attacking = false
+		SimCover.nudge_idle_infantry(sim, player_id, idle, base, cmds)
 		return
 	var aggression := sim.tuning.ai_aggression
 	var wave := AiPersonality.wave_size(personality, aggression)
@@ -272,6 +273,8 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 				var spot := sim.fog.next_scout_cell(sim, player_id, base, true, s_idx)
 				if spot != Pathing.NO_CELL:
 					cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, group, spot))
+	elif not attacking and not idle.is_empty():
+		SimCover.nudge_idle_infantry(sim, player_id, idle, base, cmds)
 
 
 ## With no tankers left, nothing pays for the queued tanks: cancel them

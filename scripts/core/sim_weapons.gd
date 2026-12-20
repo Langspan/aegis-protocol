@@ -325,6 +325,9 @@ static func too_close_w(e: Entity, w: WeaponDef, target: Entity) -> bool:
 static func _fire_weapon(sim: Sim, e: Entity, idx: int, w: WeaponDef, target: Entity) -> void:
 	var raw := _weapon_damage(w, target, sim.tuning.damage_percent)
 	var amount := SimVeterancy.scale_damage(raw, e, target)
+	var cover_pct := SimCover.damage_percent(sim, e, w, target)
+	if w.splash <= 0:
+		amount = SimCover.apply_cover(amount, cover_pct)
 	var faction := sim.players[e.owner].faction
 	(
 		sim
@@ -341,6 +344,8 @@ static func _fire_weapon(sim: Sim, e: Entity, idx: int, w: WeaponDef, target: En
 				"weapon_idx": idx,
 				"arc": w.min_range > 0,
 				"splash": w.splash,
+				"cover_pct": cover_pct,
+				"damage": amount,
 			}
 		)
 	)

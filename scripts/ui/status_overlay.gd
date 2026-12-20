@@ -151,6 +151,7 @@ static func draw(canvas: Control, game: Game, camera: Camera3D, time_sec: float)
 	var pulse := 0.55 + 0.45 * sin(time_sec * 5.2)
 	var vp_rect := canvas.get_viewport_rect().grow(64.0)
 	TacticalNameplates.draw(canvas, game, camera, vp_rect, font, ui_alpha, pip_alpha, line_alpha)
+	RockCoverOverlay.draw(canvas, game, camera, vp_rect, ui_alpha)
 	if ui_alpha <= 0.02:
 		return
 	_draw_wells(canvas, sim, viewer, camera, vp_rect, font, ui_alpha)

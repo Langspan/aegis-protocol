@@ -256,7 +256,10 @@ func _show_single(game: Game, entity: Entity, formatted_stats: String) -> void:
 	_actions.visible = (
 		_deploy_btn.visible or _unload_btn.visible or _repair_btn.visible or _sell_btn.visible
 	)
-	_stats_lbl.text = _compact_body_stats(formatted_stats)
+	var cov := RockCoverOverlay.cover_tooltip_line(game.sim, entity)
+	_info_text = formatted_stats if cov == "" else "%s\n%s" % [formatted_stats, cov]
+	var body := _compact_body_stats(formatted_stats)
+	_stats_lbl.text = body if cov == "" else "%s\n%s" % [cov, body]
 
 
 func _update_unit_actions(game: Game, ids: Array[int]) -> void:
@@ -308,6 +311,9 @@ func _rebuild_status_badges(sim: Sim, entity: Entity) -> void:
 			Color(0.10, 0.22, 0.30),
 			UiTheme.COL_PROGRESS
 		)
+	var cov_badge := RockCoverOverlay.cover_badge_spec(sim, entity)
+	if not cov_badge.is_empty():
+		_add_badge(str(cov_badge[0]), cov_badge[1] as Color, cov_badge[2] as Color)
 
 
 func _add_badge(text: String, bg: Color, col: Color) -> void:

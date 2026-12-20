@@ -48,6 +48,10 @@ func build(map: MapData, biome: String = "desert") -> void:
 	landmarks_view.name = "Landmarks"
 	add_child(landmarks_view)
 	landmarks_view.build(map, _biome)
+	var rock_cover_view := RockCoverView.new()
+	rock_cover_view.name = "RockCoverEdges"
+	add_child(rock_cover_view)
+	rock_cover_view.build(map, _biome)
 	_add_scatter()
 	props = MapProps.new()
 	props.name = "Props"
