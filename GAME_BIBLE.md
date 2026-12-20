@@ -459,15 +459,17 @@ license and changes. License texts are in `assets/licenses/`.
   PBR material/terrain sets (`gravel_desert`, `corrugated_steel`, `painted_metal`,
   `weathered_concrete`, `rust_metal`, CC0).
 - Sketchfab kitbashes (2026-12-19, `britdawgmasterfunk` on Sketchfab, CC BY 4.0):
-  - **Realistic faction infantry** (`tools/blender/kitbash_infantry.py`): dressed Grab3D's 24-bone
-    cm-scaled Armature (CC0) with `Military_Character_Kit_Textured` helmet, plate carrier/body
-    armor, pouches, radio, hydration pack, MOLLE belt, shirt, trousers, boots, gloves, and
-    kneepads in two distinct variants — `soldier_us` (coyote/multicam FAST helmet + triple-mag
-    plate carrier, 15.1k LOD0 / 5.2k LOD1) and `soldier_ru` (EMR green 6B47-style helmet + 6B45
-    vest + radio/pouches, 15.1k LOD0 / 5.2k LOD1), each with 1 shared 2K PBR atlas, proper
-    two-handed rifle `Idle_Gun`/`Idle_Gun_Pointing`/`Idle_Gun_Shoot`/`Run`/`Walk` animations, and
-    retargeted Quaternius SWAT `Death` animation. Shared `Skeleton3D`/`AnimationLibrary`/materials
-    keep 200+ soldiers fast (`tests/test_detail.gd`, `tests/test_sketchfab_kitbash.gd`).
+  - **Realistic faction infantry** (`tools/blender/kitbash_infantry.py`, `infantry_head_builder.py`,
+    all CC0 1.0): Cycles-baked Grab3D's 800k-tri / 4K soldier (`grab3d.com`, CC0) onto Grab3D's
+    24-bone cm-scaled Armature (CC0) and fitted MakeHuman/MPFB2 `hm08` anatomical heads, 5
+    asymmetric facial morph shape keys per faction, two-surface wet eyeballs, `eyebrow012` cards,
+    and Mindfront/MakeHuman CC0 male skins in two distinct variants — `soldier_us` (Desert
+    Multicam/Coyote OCP, 22.9k LOD0 / 4.95k LOD1) and `soldier_ru` (dark EMR/Ratnik green, 22.9k
+    LOD0 / 4.95k LOD1) — with 2K face albedo/normal/ORM+stubble+SSS maps, `sss_mode_skin` skin
+    shading, per-soldier `instance uniform` variation, two-handed rifle `Idle_Gun`/`Idle_Gun_Pointing`/
+    `Idle_Gun_Shoot`/`Run`/`Walk` animations, and retargeted Quaternius SWAT `Death` animation.
+    Shared `Skeleton3D`/`AnimationLibrary`/materials keep 200+ soldiers fast (`tests/test_detail.gd`,
+    `tests/test_sketchfab_kitbash.gd`, `tests/test_infantry_heads.gd`).
   - **Priority close-up vehicles & AA** (`tools/blender/kitbash_tank_guns.py` + `vehicle_detail_lib.py`):
     rebuilt `tank_urban` (M1A2 Abrams on vinish.dev `military/battle-tank.glb`), `tank_heavy`
     (T-90M Proryv on `modern_main_battle_tank.glb`), `ifv` (M2 Bradley / BMP-3 on `ifv.glb`),

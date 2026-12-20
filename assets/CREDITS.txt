@@ -1327,6 +1327,47 @@ Required credit line:
 
 
 
+  assets/models/infantry/soldier_us_hq.glb
+  assets/models/infantry/soldier_us_lod1.glb
+  assets/models/infantry/soldier_ru_hq.glb
+  assets/models/infantry/soldier_ru_lod1.glb
+  assets/textures/infantry/soldier_face_albedo_us.jpg
+  assets/textures/infantry/soldier_face_albedo_ru.jpg
+  assets/textures/infantry/soldier_face_normal.png
+  assets/textures/infantry/soldier_face_orm_mask.png
+  assets/textures/infantry/skin_pore_normal.png
+  assets/textures/infantry/fabric_weave_normal.png
+  assets/textures/infantry/soldier_eye_albedo.png
+  assets/textures/infantry/soldier_eyebrow_alpha.png
+    Derived from (all verified CC0 1.0 Public Domain):
+      - Grab3D High-Detail Soldier (~800k tris, 4K PBR) & Rigged Modern Soldier (24-bone cm-scaled
+        Armature + two-handed rifle animations)
+        Source page:  https://grab3d.com/models/characters/soldier/
+        Download URL: https://grab3d.com/dl/soldier/soldier.glb
+        License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+      - MakeHuman / MPFB2 bundled hm08 human base mesh, facial & asymmetry targets, high-poly eyes
+        (`high-poly.obj`), eyebrows (`eyebrow012`), and MakeHuman/Mindfront male skins
+        (`middleage_lightskinned_male_diffuse.png`, `old_lightskinned_male_diffuse.png`,
+        `skin_male_african_middleage_NRM.png`, `skin_male_african_middleage_SPEC.png`)
+        Source pages: https://github.com/makehumancommunity/mpfb2 (assets CC0 per LICENSE.md)
+                      https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+                      https://static.makehumancommunity.org/assets/assetpacks/skins02.html
+        License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+      - Quaternius SWAT `Death` animation (`assets/models/infantry/special_forces.glb`, CC0 1.0)
+      - Original procedural dermal pore & ripstop fabric weave normal maps (Aegis Protocol, CC0 1.0)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+                  (full legal text in assets/licenses/CC0-1.0-legalcode.txt)
+    Created:      2026-12-19 (Blender 5.3.1 Cycles Metal GPU via tools/blender/kitbash_infantry.py
+                  and tools/blender/infantry_head_builder.py)
+    Changes:      Cycles-baked Grab3D 800k-tri / 4K helmet, NVG shroud, plate carrier, pouches,
+                  fatigues, gloves, knee pads, and boots onto watertight LOD0 body (13,498 tris,
+                  2K maps + COLOR_0 AO/height/cloth mask) and full LOD1 (2,800 tris, 1K maps);
+                  fitted MakeHuman hm08 anatomical head, wet clearcoat eyeballs, and eyebrow012 hair
+                  cards (7,772 tris, 5 asymmetric shape keys per faction, total 21,270 tris LOD0); retinted US Desert Multicam vs RU EMR Green;
+                  fused Grab3D 800k-tri face bake + Mindfront/MakeHuman CC0 skins into shared 2K
+                  face albedo/normal/ORM+stubble+SSS maps. Raw source archives not committed.
+
+
 ## Terrain3D (addon)
 - addons/terrain_3d/ : Terrain3D v1.1.0-stable by Cory Petkovsek, Roope Palmroos and contributors.
   Source: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable  License: MIT

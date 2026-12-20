@@ -965,7 +965,7 @@
       0.53
     ],
     "forward": "+z",
-    "notes": "Kitbashed US modern infantry soldier (Grab3D 24-bone cm-scaled rig CC0 + britdawgmasterfunk Military_Character_Kit_Textured CC BY 4.0 + Quaternius SWAT Death retarget CC0). Coyote/multicam FAST helmet, plate carrier with triple mag pouches, hydration pack, MOLLE belt, combat shirt/trousers, boots, gloves, kneepads. Two-handed rifle Idle_Gun/Idle_Gun_Pointing/Idle_Gun_Shoot/Run/Walk + Death. 15,142 tris LOD0 / 5,199 tris LOD1; 1 shared PBR atlas material."
+    "notes": "Realistic US modern infantry soldier (all CC0 1.0: Grab3D 800k-tri / 4K Cycles-baked tactical gear + Grab3D 24-bone cm-scaled rig + MakeHuman/MPFB2 hm08 anatomical head, 5 asymmetric facial shape keys, wet clearcoat eyeballs, eyebrow012 cards, and Mindfront/MakeHuman skins + Quaternius SWAT Death). Desert Multicam/Coyote OCP helmet, NVG shroud, MOLLE plate carrier, pouches, fatigues, gloves, kneepads, boots. 21,270 tris LOD0 (13,498 body + 7,772 head/eyes/brows, <=22 m) / 2,800 tris LOD1 (1 material, 19-220 m); SSS skin + wet eye + woven gear shaders with per-soldier instance uniforms."
   },
   "soldier_ru": {
     "path": "res://assets/models/infantry/soldier_ru_hq.glb",
@@ -976,7 +976,7 @@
       0.56
     ],
     "forward": "+z",
-    "notes": "Kitbashed Russian modern infantry soldier (Grab3D 24-bone cm-scaled rig CC0 + britdawgmasterfunk Military_Character_Kit_Textured CC BY 4.0 + Quaternius SWAT Death retarget CC0). Green EMR/Ratnik 6B47-style helmet, 6B45-style body armor with mag/utility pouches and radio, hydration pack, MOLLE belt, EMR shirt/trousers, black boots, gloves, kneepads. Two-handed rifle Idle_Gun/Idle_Gun_Pointing/Idle_Gun_Shoot/Run/Walk + Death. 15,079 tris LOD0 / 5,199 tris LOD1; 1 shared PBR atlas material."
+    "notes": "Realistic Russian modern infantry soldier (all CC0 1.0: Grab3D 800k-tri / 4K Cycles-baked tactical gear + Grab3D 24-bone cm-scaled rig + MakeHuman/MPFB2 hm08 anatomical head, 5 asymmetric facial shape keys, wet clearcoat eyeballs, eyebrow012 cards, and Mindfront/MakeHuman skins + Quaternius SWAT Death). Dark EMR/Ratnik green helmet, NVG shroud, plate carrier, pouches, fatigues, gloves, kneepads, boots. 21,270 tris LOD0 (13,498 body + 7,772 head/eyes/brows, <=22 m) / 2,800 tris LOD1 (1 material, 19-220 m); SSS skin + wet eye + woven gear shaders with per-soldier instance uniforms."
   },
   "guard_turret": {
     "path": "res://assets/models/structures/guard_turret_hq.glb",
