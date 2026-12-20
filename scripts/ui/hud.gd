@@ -1,80 +1,158 @@
-## Messages ("Construction complete"), victory/defeat banner, controls help.
+## Tactical HUD overlay: dark-themed command notifications, superweapon
+## countdown cards, crisp controls strip, and victory/defeat modal banner.
 class_name Hud
 extends Control
 
 signal play_again
 
-const MESSAGE_SECONDS := 4.0
-const MAX_MESSAGES := 6
+const MESSAGE_SECONDS := 4.5
+const MAX_MESSAGES := 5
 const HELP := (
-	"Left: select / drag box   Right: move, attack, board   A: attack-move   S: stop\n"
-	+ "D: deploy/unload   R: repair   X: sell   Ctrl+1-9: group   Space: home   F1: debug"
+	"LMB: Select / Box   RMB: Move, Attack, Harvest   Shift+RMB: Queue   A: Attack-Move   "
+	+ "S: Stop   D: Deploy/Unload   R: Repair   X: Sell   Ctrl+1-9: Group   F2-F7: Tabs   F1: Debug"
 )
 
 var game: Game
+var player_input: PlayerInput
+var order_feedback := OrderFeedback.new()
 var _log := VBoxContainer.new()
 var _super_box := VBoxContainer.new()
+var _help_panel := PanelContainer.new()
 var _banner := PanelContainer.new()
-var _banner_text := Label.new()
+var _banner_title := Label.new()
+var _banner_sub := Label.new()
 var _was_low_power := false
 
 
 func setup(game_node: Game, input: PlayerInput) -> void:
 	game = game_node
+	player_input = input
+	theme = UiTheme.load_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_log.position = Vector2(12, 10)
+
+	_log.position = Vector2(14.0, 12.0)
+	_log.add_theme_constant_override("separation", 4)
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_log)
+
 	_super_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_super_box.offset_left = -(Sidebar.WIDTH + 290.0)
+	_super_box.offset_left = -(Sidebar.WIDTH + 296.0)
 	_super_box.offset_right = -(Sidebar.WIDTH + 14.0)
 	_super_box.offset_top = 12.0
+	_super_box.add_theme_constant_override("separation", 5)
 	_super_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_super_box)
+
+	_help_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_help_panel.offset_left = 12.0
+	_help_panel.offset_top = -34.0
+	_help_panel.offset_bottom = -10.0
+	_help_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_help_panel.add_theme_stylebox_override(
+		"panel",
+		UiTheme.make_box(
+			Color(0.055, 0.075, 0.102, 0.80), UiTheme.COL_BORDER_SUBTLE, 1, 2, 1, 10, 4
+		)
+	)
 	var help := Label.new()
 	help.text = HELP
-	help.modulate = Color(1, 1, 1, 0.55)
-	help.add_theme_font_size_override("font_size", 12)
-	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	help.position = Vector2(12, -44)
-	add_child(help)
+	help.add_theme_font_size_override("font_size", 11)
+	help.add_theme_color_override("font_color", Color(0.84, 0.89, 0.94, 0.92))
+	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_help_panel.add_child(help)
+	add_child(_help_panel)
+
 	_build_banner()
 	game.sim_events.connect(_on_events)
 	game.match_over.connect(_on_match_over)
-	game.match_started.connect(func() -> void: _banner.visible = false)
+	game.match_started.connect(_on_match_started)
 	input.notice.connect(say)
 
 
-func say(text: String) -> void:
+func _on_match_started() -> void:
+	_banner.visible = false
+	_was_low_power = false
+	order_feedback.clear()
+	for child: Node in _log.get_children():
+		child.queue_free()
+
+
+## Posts a styled tactical notification toast to the top-left feed.
+func say(text: String, accent: Color = Color(0.32, 0.62, 0.96)) -> void:
+	var col := accent
+	if accent == Color(0.32, 0.62, 0.96):
+		var up := text.to_upper()
+		if up.contains("WARNING") or up.contains("LOW POWER") or up.contains("SABOTAGED"):
+			col = UiTheme.COL_ALERT
+		elif up.contains("COMPLETE") or up.contains("READY") or up.contains("PROMOTED"):
+			col = UiTheme.COL_READY
+		elif up.contains("CAN'T") or up.contains("JAMMED") or up.contains("NO FREE"):
+			col = UiTheme.COL_POWER_WARN
+	var toast := PanelContainer.new()
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.add_theme_stylebox_override(
+		"panel", UiTheme.make_accent_card(Color(0.055, 0.075, 0.102, 0.88), col, 3, 10, 5)
+	)
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 18)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 4)
-	_log.add_child(label)
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", UiTheme.COL_TEXT_PRIMARY)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.add_child(label)
+	_log.add_child(toast)
 	if _log.get_child_count() > MAX_MESSAGES:
 		_log.get_child(0).queue_free()
-	var tween := label.create_tween()
+	var tween := toast.create_tween()
 	tween.tween_interval(MESSAGE_SECONDS)
-	tween.tween_property(label, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(label.queue_free)
+	tween.tween_property(toast, "modulate:a", 0.0, 0.45)
+	tween.tween_callback(toast.queue_free)
 
 
-func _process(_delta: float) -> void:
+## Normalized strategic zoom blend in [0.0, 1.0]: 0.0 close (<= 14 m), 1.0 strategic (>= 40 m).
+static func zoom_t_for(cam: RtsCamera) -> float:
+	if cam == null:
+		return 1.0
+	return smoothstep(14.0, 40.0, cam.zoom)
+
+
+func _process(delta: float) -> void:
+	order_feedback.step(delta)
 	if game == null or not game.is_running():
 		return
+	var zt := zoom_t_for(player_input.rts_camera if player_input != null else null)
+	_help_panel.modulate.a = lerpf(0.25, 1.0, zt)
+	_log.modulate.a = lerpf(0.75, 1.0, zt)
+	queue_redraw()
 	_refresh_superweapons()
 	if game.spectating:
 		return
 	var low := game.local_state().low_power()
 	if low and not _was_low_power:
-		say("Low power! Build a Power Plant.")
+		say("Low power! Build a Power Plant.", UiTheme.COL_ALERT)
 	_was_low_power = low
 
 
+func _draw() -> void:
+	if game == null or not game.is_running() or player_input == null:
+		return
+	var cam := player_input.rts_camera
+	if cam == null or cam.camera == null:
+		return
+	var shift_preview := (
+		Input.is_key_pressed(KEY_SHIFT)
+		and player_input.placing == ""
+		and player_input.targeting_power == ""
+	)
+	var mouse := get_viewport().get_mouse_position()
+	var mouse_world := cam.ground_point(mouse) if shift_preview else Vector3.ZERO
+	order_feedback.draw_orders(
+		self, game, cam, player_input.selected, shift_preview, mouse_world, zoom_t_for(cam)
+	)
+
+
 func _refresh_superweapons() -> void:
-	for child in _super_box.get_children():
+	for child: Node in _super_box.get_children():
 		child.queue_free()
 	var me := -1 if game.spectating else game.local_player
 	for p: PlayerState in game.sim.players:
@@ -91,37 +169,53 @@ func _refresh_superweapons() -> void:
 			var is_enemy := me >= 0 and game.sim.are_enemies(me, p.id)
 			var prefix := "ENEMY " if is_enemy else ""
 			var timer := "READY!" if rem <= 0 else "%d:%02d" % [Fx.div(secs, 60), secs % 60]
+			var col := UiTheme.COL_ALERT if is_enemy else Color(0.32, 0.88, 1.0)
+			var card := PanelContainer.new()
+			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_theme_stylebox_override(
+				"panel", UiTheme.make_accent_card(Color(0.06, 0.08, 0.11, 0.90), col, 3, 10, 5)
+			)
 			var lbl := Label.new()
-			lbl.text = "%s%s: %s" % [prefix, str(spec["name"]), timer]
+			lbl.text = "%s%s:  %s" % [prefix, str(spec["name"]).to_upper(), timer]
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			lbl.add_theme_font_size_override("font_size", 16)
-			lbl.add_theme_color_override("font_outline_color", Color.BLACK)
-			lbl.add_theme_constant_override("outline_size", 4)
-			var col := Color(1.0, 0.3, 0.25) if is_enemy else Color(0.45, 0.95, 1.0)
-			lbl.add_theme_color_override("font_color", col)
-			_super_box.add_child(lbl)
+			lbl.add_theme_font_size_override("font_size", 14)
+			lbl.add_theme_color_override("font_color", col.lightened(0.22))
+			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(lbl)
+			_super_box.add_child(card)
 
 
 func _on_events(events: Array[Dictionary]) -> void:
 	var me := -1 if game.spectating else game.local_player
-	for ev in events:
+	for ev: Dictionary in events:
 		var mine := int(ev.get("player", -1)) == me
 		match str(ev["type"]):
 			"ready":
 				if mine:
-					say("Construction complete. Click it, then click the map.")
+					say("Construction complete. Click it, then click the map.", UiTheme.COL_READY)
 			"trained":
 				if mine:
-					say("Unit ready.")
+					say("Unit ready.", UiTheme.COL_READY)
 			"captured":
-				say("Building captured!" if mine else "One of our buildings was captured!")
+				say(
+					"Building captured!" if mine else "One of our buildings was captured!",
+					UiTheme.COL_READY if mine else UiTheme.COL_ALERT
+				)
 			"c4_planted":
 				say(
-					"Demolition charge planted!" if mine else "Warning: C4 planted on our building!"
+					(
+						"Demolition charge planted!"
+						if mine
+						else "Warning: C4 planted on our building!"
+					),
+					UiTheme.COL_POWER_WARN if mine else UiTheme.COL_ALERT
 				)
 			"infiltrated":
 				if str(ev.get("kind", "")) == "power":
-					say("Enemy power grid sabotaged!" if mine else "Spetsnaz sabotaged our power!")
+					say(
+						"Enemy power grid sabotaged!" if mine else "Spetsnaz sabotaged our power!",
+						UiTheme.COL_READY if mine else UiTheme.COL_ALERT
+					)
 				else:
 					var stolen := int(ev.get("amount", 0))
 					var msg := (
@@ -129,32 +223,41 @@ func _on_events(events: Array[Dictionary]) -> void:
 						if mine
 						else "Spetsnaz stole $%d from our Refinery!" % stolen
 					)
-					say(msg)
+					say(msg, UiTheme.COL_CREDITS if mine else UiTheme.COL_ALERT)
 			"cant_place":
 				if mine:
-					say("Can't build there: build next to your base, on open ground.")
+					say(
+						"Can't build there: build next to your base, on open ground.",
+						UiTheme.COL_POWER_WARN
+					)
 			"cant_deploy":
 				if mine:
-					say("Can't deploy here: find open, flat ground.")
+					say("Can't deploy here: find open, flat ground.", UiTheme.COL_POWER_WARN)
 			"cant_unload":
 				if mine:
-					say("Can't unload here: move over open ground.")
+					say("Can't unload here: move over open ground.", UiTheme.COL_POWER_WARN)
 			"sold":
 				if mine:
-					say("Building sold for $%d." % int(ev.get("refund", 0)))
+					say("Building sold for $%d." % int(ev.get("refund", 0)), UiTheme.COL_CREDITS)
 			"not_ready":
 				if mine:
-					say("That aircraft is still rearming.")
+					say("That aircraft is still rearming.", UiTheme.COL_POWER_WARN)
 			"no_dock":
 				if mine:
-					say("No free parking: build another Airfield or Helipad.")
+					say(
+						"No free parking: build another Airfield or Helipad.",
+						UiTheme.COL_POWER_WARN
+					)
 			"defeated":
 				if not mine:
-					say("Enemy base destroyed!")
+					say("Enemy base destroyed!", UiTheme.COL_READY)
 			"superweapon_detected":
 				var sdef := Rules.get_def(str(ev.get("def", "")))
 				var sname := sdef.display_name if sdef != null else "Superweapon"
-				say("%s online!" % sname if mine else "WARNING: Enemy %s detected!" % sname)
+				say(
+					"%s online!" % sname if mine else "WARNING: Enemy %s detected!" % sname,
+					UiTheme.COL_PROGRESS if mine else UiTheme.COL_ALERT
+				)
 			"superweapon_countdown":
 				var pname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
 				var s_rem := int(ev.get("seconds", 0))
@@ -163,57 +266,94 @@ func _on_events(events: Array[Dictionary]) -> void:
 					if mine
 					else "WARNING: Enemy %s ready in %d s!" % [pname, s_rem]
 				)
-				say(cmsg)
+				say(cmsg, UiTheme.COL_PROGRESS if mine else UiTheme.COL_ALERT)
 			"superweapon_ready":
 				var rname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
-				say("%s READY!" % rname if mine else "WARNING: Enemy %s READY!" % rname)
+				say(
+					"%s READY!" % rname if mine else "WARNING: Enemy %s READY!" % rname,
+					UiTheme.COL_READY if mine else UiTheme.COL_ALERT
+				)
 			"superweapon_launched":
 				var lname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
-				say("%s launched!" % lname if mine else "WARNING: Incoming enemy %s!" % lname)
+				say(
+					"%s launched!" % lname if mine else "WARNING: Incoming enemy %s!" % lname,
+					UiTheme.COL_CREDITS if mine else UiTheme.COL_ALERT
+				)
 			"strike_launched":
 				var kname := str(RulesStrikes.power_def(str(ev.get("power", ""))).get("name", ""))
-				say("%s launched!" % kname if mine else "Warning: Enemy %s incoming!" % kname)
+				say(
+					"%s launched!" % kname if mine else "Warning: Enemy %s incoming!" % kname,
+					UiTheme.COL_CREDITS if mine else UiTheme.COL_ALERT
+				)
 			"ew_deployed":
 				if mine:
 					var active := bool(ev.get("deployed", false))
 					var emsg := "Krasukha EW deployed: jamming active."
 					if not active:
 						emsg = "Krasukha EW packed for movement."
-					say(emsg)
+					say(emsg, UiTheme.COL_PROGRESS)
 			"drone_jammed":
 				if mine:
-					say("Warning: Drone jammed by enemy EW - returning to base!")
+					say(
+						"Warning: Drone jammed by enemy EW - returning to base!",
+						UiTheme.COL_POWER_WARN
+					)
 			"unit_jammed":
 				if mine:
-					say("Drone jammed - signal lost!")
+					say("Drone jammed - signal lost!", UiTheme.COL_ALERT)
 			"promoted":
 				if mine:
 					var rname := SimVeterancy.rank_name(int(ev.get("rank", 1)))
-					say("Unit promoted to %s!" % rname)
+					say("Unit promoted to %s!" % rname, UiTheme.COL_CREDITS)
 
 
 func _on_match_over(winner: int) -> void:
 	var won := winner == game.local_player
+	var accent := UiTheme.COL_READY if won else UiTheme.COL_ALERT
 	if game.spectating:
-		_banner_text.text = "%s wins!" % Rules.FACTION_NAMES[game.sim.players[winner].faction]
+		accent = WorldSpace.player_color(winner).lightened(0.22)
+		_banner_title.text = (
+			"%s WINS" % str(Rules.FACTION_NAMES[game.sim.players[winner].faction]).to_upper()
+		)
+		_banner_sub.text = "Match concluded."
 	else:
-		_banner_text.text = "VICTORY!" if won else "DEFEAT - try again, commander!"
+		_banner_title.text = "VICTORY" if won else "DEFEAT"
+		_banner_sub.text = (
+			"Enemy command eliminated."
+			if won
+			else "Your base was destroyed — try again, commander."
+		)
+	var sb := UiTheme.make_box(Color(0.067, 0.086, 0.114, 0.96), accent, 2, 3, 2, 24, 18)
+	sb.border_width_top = 4
+	_banner.add_theme_stylebox_override("panel", sb)
+	_banner_title.add_theme_color_override("font_color", accent.lightened(0.18))
 	_banner.visible = true
 
 
 func _build_banner() -> void:
 	_banner.set_anchors_preset(Control.PRESET_CENTER)
-	_banner.position = Vector2(-220, -80)
-	_banner.custom_minimum_size = Vector2(440, 160)
+	_banner.offset_left = -230.0
+	_banner.offset_right = 230.0
+	_banner.offset_top = -92.0
+	_banner.offset_bottom = 92.0
 	_banner.visible = false
 	add_child(_banner)
 	var rows := VBoxContainer.new()
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_theme_constant_override("separation", 10)
 	_banner.add_child(rows)
-	_banner_text.add_theme_font_size_override("font_size", 34)
-	_banner_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rows.add_child(_banner_text)
+	_banner_title.add_theme_font_size_override("font_size", 34)
+	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_banner_title)
+	_banner_sub.add_theme_font_size_override("font_size", 14)
+	_banner_sub.add_theme_color_override("font_color", UiTheme.COL_TEXT_MUTED)
+	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_banner_sub)
 	var again := Button.new()
-	again.text = "Play again"
+	again.text = "PLAY AGAIN"
+	again.custom_minimum_size = Vector2(180.0, 36.0)
+	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	again.focus_mode = Control.FOCUS_NONE
+	again.add_theme_font_size_override("font_size", 14)
 	again.pressed.connect(func() -> void: play_again.emit())
 	rows.add_child(again)

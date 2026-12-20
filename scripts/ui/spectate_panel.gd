@@ -1,7 +1,9 @@
-## Two-player economy, power and army scoreboard shown in the sidebar during spectate mode.
+## Two-player economy, power, production, and army scoreboard shown in the
+## sidebar during spectate mode.
 class_name SpectatePanel
 extends VBoxContainer
 
+var _header_card := PanelContainer.new()
 var _header := Label.new()
 var _cards: Array[Dictionary] = []
 
@@ -10,21 +12,25 @@ func _init() -> void:
 	name = "SpectatePanel"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 8)
-	_header.add_theme_font_size_override("font_size", 18)
-	_header.add_theme_color_override("font_color", Color(0.95, 0.86, 0.48))
-	_header.visible = false
+	_header_card.add_theme_stylebox_override(
+		"panel", UiTheme.make_accent_card(UiTheme.COL_BG_CARD, UiTheme.COL_CREDITS, 3, 8, 5)
+	)
+	_header.add_theme_font_size_override("font_size", 15)
+	_header.add_theme_color_override("font_color", UiTheme.COL_CREDITS)
+	_header_card.add_child(_header)
+	_header_card.visible = false
 	visible = false
 
 
-func header_label() -> Label:
-	return _header
+func header_label() -> Control:
+	return _header_card
 
 
 ## Toggles player build controls vs spectate scoreboard and rebuilds cards when spectating.
 func apply_mode(spectating: bool, play_controls: Array[Control], sim: Sim) -> void:
 	for ctrl: Control in play_controls:
 		ctrl.visible = not spectating
-	_header.visible = spectating
+	_header_card.visible = spectating
 	visible = spectating
 	if spectating:
 		rebuild(sim)
@@ -37,37 +43,67 @@ func rebuild(sim: Sim) -> void:
 	if sim == null:
 		return
 	for p: PlayerState in sim.players:
+		var accent := WorldSpace.player_color(p.id).lightened(0.22)
 		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override(
+			"panel", UiTheme.make_accent_card(UiTheme.COL_BG_CARD, accent, 3, 8, 7)
+		)
 		var box := VBoxContainer.new()
-		box.add_theme_constant_override("separation", 3)
+		box.add_theme_constant_override("separation", 4)
 		panel.add_child(box)
+
+		var top_row := HBoxContainer.new()
+		box.add_child(top_row)
 		var title := Label.new()
-		title.add_theme_font_size_override("font_size", 15)
-		title.add_theme_color_override("font_color", WorldSpace.player_color(p.id).lightened(0.35))
-		box.add_child(title)
+		title.add_theme_font_size_override("font_size", 14)
+		title.add_theme_color_override("font_color", accent.lightened(0.22))
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top_row.add_child(title)
 		var credits := Label.new()
 		credits.add_theme_font_size_override("font_size", 15)
-		credits.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
-		box.add_child(credits)
+		credits.add_theme_color_override("font_color", UiTheme.COL_CREDITS)
+		top_row.add_child(credits)
+
+		var power_row := HBoxContainer.new()
+		box.add_child(power_row)
 		var power := Label.new()
 		power.add_theme_font_size_override("font_size", 12)
-		box.add_child(power)
+		power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		power_row.add_child(power)
+		var low_pill := Label.new()
+		low_pill.text = "LOW"
+		low_pill.add_theme_font_size_override("font_size", 10)
+		low_pill.add_theme_color_override("font_color", UiTheme.COL_ALERT)
+		low_pill.visible = false
+		power_row.add_child(low_pill)
+
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
-		bar.custom_minimum_size.y = 6
+		bar.custom_minimum_size.y = 8.0
 		box.add_child(bar)
+
 		var army := Label.new()
 		army.add_theme_font_size_override("font_size", 12)
-		army.add_theme_color_override("font_color", Color(0.84, 0.88, 0.92))
+		army.add_theme_color_override("font_color", UiTheme.COL_TEXT_PRIMARY)
 		box.add_child(army)
+
+		var prod := Label.new()
+		prod.add_theme_font_size_override("font_size", 11)
+		prod.add_theme_color_override("font_color", UiTheme.COL_TEXT_MUTED)
+		prod.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		prod.clip_text = true
+		box.add_child(prod)
+
 		add_child(panel)
 		var card := {
 			"player": p.id,
 			"title": title,
 			"credits": credits,
 			"power": power,
+			"low_pill": low_pill,
 			"bar": bar,
 			"army": army,
+			"prod": prod,
 		}
 		_cards.append(card)
 	refresh(sim)
@@ -77,13 +113,13 @@ func refresh(sim: Sim) -> void:
 	if sim == null:
 		return
 	var secs := Fx.div(sim.tick, Rules.TICKS_PER_SECOND)
-	_header.text = "SPECTATING   %d:%02d" % [Fx.div(secs, 60), secs % 60]
+	_header.text = "SPECTATING   %02d:%02d" % [Fx.div(secs, 60), secs % 60]
 	for card: Dictionary in _cards:
 		var pid := int(card["player"])
 		var s := compute_player_summary(sim, pid)
 		var fname: String = Rules.FACTION_NAMES.get(str(s["faction"]), str(s["faction"]))
 		(card["title"] as Label).text = "%s (P%d)" % [fname, pid + 1]
-		(card["credits"] as Label).text = "$ %d" % int(s["credits"])
+		(card["credits"] as Label).text = UiTheme.format_credits(int(s["credits"]))
 		var low := bool(s["low_power"])
 		var pw_lbl := card["power"] as Label
 		pw_lbl.text = (
@@ -91,15 +127,18 @@ func refresh(sim: Sim) -> void:
 			% [int(s["power_used"]), int(s["power_made"]), "  LOW!" if low else ""]
 		)
 		pw_lbl.add_theme_color_override(
-			"font_color", Color(1.0, 0.42, 0.38) if low else Color(0.76, 0.9, 0.76)
+			"font_color", UiTheme.COL_ALERT if low else UiTheme.COL_TEXT_MUTED
 		)
+		(card["low_pill"] as Label).visible = low
 		var bar := card["bar"] as ProgressBar
-		bar.max_value = maxi(int(s["power_made"]), 1)
-		bar.value = mini(int(s["power_used"]), int(s["power_made"]))
-		bar.modulate = Color.RED if low else Color(0.5, 1.0, 0.5)
+		bar.max_value = float(maxi(int(s["power_made"]), 1))
+		bar.value = float(mini(int(s["power_used"]), int(s["power_made"])))
+		var fill_col := UiTheme.COL_ALERT if low else UiTheme.COL_POWER_OK
+		bar.add_theme_stylebox_override("fill", UiTheme.make_bar_fill(fill_col))
 		(card["army"] as Label).text = (
 			"Army $%d  (%d u / %d b)" % [int(s["army_value"]), int(s["units"]), int(s["buildings"])]
 		)
+		(card["prod"] as Label).text = _active_production_text(sim.players[pid])
 
 
 func summary_text() -> String:
@@ -136,3 +175,17 @@ static func compute_player_summary(sim: Sim, player_id: int) -> Dictionary:
 		"units": unit_count,
 		"buildings": building_count,
 	}
+
+
+static func _active_production_text(p: PlayerState) -> String:
+	var active: Array[String] = []
+	for cat: int in SimEconomy.QUEUES:
+		var fid := p.front(cat)
+		if fid == "":
+			continue
+		var def := Rules.get_def(fid)
+		if def != null:
+			active.append("%s %d%%" % [def.name_for(p.faction), p.progress_percent(cat)])
+	if active.is_empty():
+		return "Production: idle"
+	return "Building: " + ", ".join(active)
