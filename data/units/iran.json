@@ -609,11 +609,11 @@
       "kind": "unit",
       "category": "aircraft",
       "faction": "iran",
-      "cost": 650,
-      "build_seconds": 11,
-      "max_hp": 48,
+      "cost": 750,
+      "build_seconds": 13,
+      "max_hp": 34,
       "armor": "air",
-      "speed": 145,
+      "speed": 130,
       "sight": 8,
       "produced_by": "war_factory",
       "requires": ["war_factory", "tech_center"],
@@ -623,13 +623,13 @@
       "weapons": [
         {
           "name": "Arash-2 150 kg Warhead",
-          "damage": 185,
-          "penetration": 115,
+          "damage": 145,
+          "penetration": 100,
           "warhead": "high_explosive",
           "range": 700,
           "reload_ticks": 15,
-          "splash": 2000,
-          "suppression": 320
+          "splash": 1650,
+          "suppression": 280
         }
       ]
     },
@@ -640,8 +640,8 @@
       "kind": "unit",
       "category": "vehicle",
       "faction": "iran",
-      "cost": 850,
-      "build_seconds": 10,
+      "cost": 920,
+      "build_seconds": 11,
       "max_hp": 210,
       "armor": "light",
       "armor_value": 15,
@@ -653,15 +653,15 @@
       "weapons": [
         {
           "name": "122 mm Arash Rockets",
-          "damage": 95,
+          "damage": 82,
           "penetration": 70,
           "warhead": "high_explosive",
           "range": 13500,
           "min_range": 3000,
-          "reload_ticks": 56,
+          "reload_ticks": 62,
           "aim_ticks": 8,
-          "splash": 1700,
-          "suppression": 360
+          "splash": 1500,
+          "suppression": 320
         }
       ]
     },
@@ -672,9 +672,9 @@
       "kind": "unit",
       "category": "vehicle",
       "faction": "iran",
-      "cost": 680,
-      "build_seconds": 9,
-      "max_hp": 280,
+      "cost": 740,
+      "build_seconds": 10,
+      "max_hp": 250,
       "armor": "light",
       "armor_value": 25,
       "speed": 100,
@@ -685,11 +685,11 @@
       "weapons": [
         {
           "name": "Sayyad-3 SAM",
-          "damage": 72,
-          "penetration": 120,
+          "damage": 62,
+          "penetration": 115,
           "warhead": "missile",
-          "range": 9200,
-          "reload_ticks": 28,
+          "range": 8600,
+          "reload_ticks": 32,
           "aim_ticks": 5,
           "hits_ground": false,
           "hits_air": true
@@ -703,9 +703,9 @@
       "kind": "unit",
       "category": "vehicle",
       "faction": "iran",
-      "cost": 1000,
-      "build_seconds": 12,
-      "max_hp": 310,
+      "cost": 1100,
+      "build_seconds": 13,
+      "max_hp": 290,
       "armor": "light",
       "armor_value": 25,
       "speed": 80,
@@ -716,15 +716,15 @@
       "weapons": [
         {
           "name": "155 mm HM44 Howitzer",
-          "damage": 132,
+          "damage": 124,
           "penetration": 80,
           "warhead": "high_explosive",
           "range": 14800,
           "min_range": 3800,
-          "reload_ticks": 78,
+          "reload_ticks": 82,
           "aim_ticks": 11,
-          "splash": 1900,
-          "suppression": 400
+          "splash": 1850,
+          "suppression": 380
         }
       ]
     },
@@ -768,11 +768,11 @@
       "kind": "unit",
       "category": "aircraft",
       "faction": "iran",
-      "cost": 740,
-      "build_seconds": 10,
-      "max_hp": 175,
+      "cost": 820,
+      "build_seconds": 12,
+      "max_hp": 150,
       "armor": "air",
-      "armor_value": 8,
+      "armor_value": 5,
       "speed": 170,
       "sight": 10,
       "produced_by": "war_factory",
@@ -781,13 +781,13 @@
       "weapons": [
         {
           "name": "Sadid-345 ATGM",
-          "damage": 34,
-          "penetration": 138,
+          "damage": 26,
+          "penetration": 130,
           "warhead": "missile",
-          "range": 4500,
-          "reload_ticks": 18,
+          "range": 4200,
+          "reload_ticks": 20,
           "aim_ticks": 4,
-          "suppression": 90
+          "suppression": 80
         }
       ]
     },
@@ -798,12 +798,12 @@
       "kind": "unit",
       "category": "aircraft",
       "faction": "iran",
-      "cost": 1500,
-      "build_seconds": 14,
-      "max_hp": 330,
+      "cost": 1600,
+      "build_seconds": 15,
+      "max_hp": 300,
       "armor": "air",
-      "armor_value": 20,
-      "speed": 365,
+      "armor_value": 15,
+      "speed": 350,
       "sight": 7,
       "produced_by": "airfield",
       "requires": ["airfield", "tech_center"],
@@ -812,13 +812,13 @@
       "weapons": [
         {
           "name": "Qased Guided Bomb",
-          "damage": 165,
+          "damage": 140,
           "penetration": 115,
           "warhead": "bomb",
           "range": 1000,
           "reload_ticks": 1,
-          "splash": 1500,
-          "suppression": 450,
+          "splash": 1450,
+          "suppression": 420,
           "uses_ammo": true
         }
       ]

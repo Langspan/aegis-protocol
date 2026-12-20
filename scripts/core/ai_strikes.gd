@@ -223,7 +223,7 @@ static func _pick_extra_special(sim: Sim, player_id: int, p: PlayerState, base: 
 		if _count_def(sim, player_id, p, "switchblade600") < 4 and sim.rng.randi_range(0, 4) == 0:
 			return "switchblade600"
 	elif base == "iran":
-		if _count_def(sim, player_id, p, "arash2") < 3 and sim.rng.randi_range(0, 4) == 0:
+		if _count_def(sim, player_id, p, "arash2") < 3 and sim.rng.randi_range(0, 6) == 0:
 			return "arash2"
 	elif base == "russia":
 		if _count_def(sim, player_id, p, "lancet3") < 4 and sim.rng.randi_range(0, 4) == 0:
