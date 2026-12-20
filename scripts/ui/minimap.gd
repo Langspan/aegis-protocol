@@ -74,13 +74,26 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func active_ping_count() -> int:
+	return _pings.size()
+
+
 func _on_sim_events(events: Array[Dictionary]) -> void:
+	var local := -1 if game.spectating else game.local_player
 	for ev: Dictionary in events:
 		var kind := str(ev.get("type", ""))
 		if kind == "superweapon_detected" or kind == "superweapon_launched":
 			_pings.append({"pos": ev["pos"], "color": Color(1.0, 0.2, 0.15), "age": 0.0})
 		elif kind == "strike_launched":
 			_pings.append({"pos": ev["pos"], "color": Color(1.0, 0.7, 0.2), "age": 0.0})
+		elif (
+			kind == "trained"
+			and local >= 0
+			and int(ev.get("player", -1)) == local
+			and int(ev.get("batch_index", 0)) == 0
+			and ev.has("pos")
+		):
+			_pings.append({"pos": ev["pos"], "color": Color(0.28, 0.90, 0.56), "age": 0.0})
 
 
 func _gui_input(event: InputEvent) -> void:

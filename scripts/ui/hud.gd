@@ -24,6 +24,7 @@ var _banner_sub := Label.new()
 var _again_button := Button.new()
 var _was_low_power := false
 var _toasts: HudToasts
+var _last_ready_pos := Vector3.INF
 
 
 func setup(game_node: Game, input: PlayerInput) -> void:
@@ -76,9 +77,18 @@ func setup(game_node: Game, input: PlayerInput) -> void:
 func _on_match_started() -> void:
 	_banner.visible = false
 	_was_low_power = false
+	_last_ready_pos = Vector3.INF
 	order_feedback.clear()
 	if _toasts != null:
 		_toasts.clear()
+
+
+## Focuses camera on the latest completed production location without altering unit selection.
+func focus_last_production() -> bool:
+	if _last_ready_pos == Vector3.INF or player_input == null or player_input.rts_camera == null:
+		return false
+	player_input.rts_camera.focus(_last_ready_pos)
+	return true
 
 
 ## Returns the text of every currently active toast in display order.
@@ -88,10 +98,12 @@ func active_toast_texts() -> Array[String]:
 
 ## Posts a styled tactical notification toast to the top-left feed.
 ## Identical consecutive toasts merge into a single line with a count suffix, e.g. "(x3)".
-func say(text: String, accent: Color = HudToasts.DEFAULT_ACCENT) -> void:
+func say(
+	text: String, accent: Color = HudToasts.DEFAULT_ACCENT, on_click: Callable = Callable()
+) -> void:
 	if _toasts == null:
 		_toasts = HudToasts.new(_log)
-	_toasts.say(text, accent)
+	_toasts.say(text, accent, on_click)
 
 
 ## Normalized strategic zoom blend in [0.0, 1.0]: 0.0 close (<= 14 m), 1.0 strategic (>= 40 m).
@@ -186,8 +198,8 @@ func _on_events(events: Array[Dictionary]) -> void:
 					)
 					say(rmsg, UiTheme.COL_READY)
 			"trained":
-				if mine:
-					say("Unit ready.", UiTheme.COL_READY)
+				if mine and int(ev.get("batch_index", 0)) == 0:
+					_announce_trained(ev)
 			"captured":
 				say(
 					"Building captured!" if mine else "One of our buildings was captured!",
@@ -302,6 +314,33 @@ func _on_events(events: Array[Dictionary]) -> void:
 ## Sets the end-of-match banner button label ("PLAY AGAIN" or "RETURN TO CAMPAIGN").
 func set_return_label(label_text: String) -> void:
 	_again_button.text = label_text
+
+
+func _announce_trained(ev: Dictionary) -> void:
+	var fac := game.local_state().faction if game.is_running() else "usa"
+	var udef := Rules.get_def(str(ev.get("def", "")))
+	if udef == null and game.is_running():
+		var ent := game.sim.get_entity(int(ev.get("id", -1)))
+		udef = ent.def if ent != null else null
+	var uname := udef.name_for(fac) if udef != null else "Unit"
+	var batch := maxi(int(ev.get("batch_size", 1)), 1)
+	var label := "%s (x%d)" % [uname, batch] if batch > 1 else uname
+	var pdef := Rules.get_def(str(ev.get("producer", "")))
+	var pname := pdef.name_for(fac) if pdef != null else "Base"
+	var cb := Callable()
+	var loc := ""
+	if ev.has("pos") and ev["pos"] is Vector2i:
+		var spos: Vector2i = ev["pos"]
+		var wpos := WorldSpace.to_world(spos)
+		_last_ready_pos = wpos
+		loc = " (%s)" % HudToasts.sector_label(spos, game.sim.map if game.is_running() else null)
+		cb = func() -> void: _focus_world(wpos)
+	say("%s ready at %s%s." % [label, pname, loc], UiTheme.COL_READY, cb)
+
+
+func _focus_world(wpos: Vector3) -> void:
+	if player_input != null and player_input.rts_camera != null:
+		player_input.rts_camera.focus(wpos)
 
 
 func _on_match_over(winner: int) -> void:

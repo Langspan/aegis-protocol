@@ -162,7 +162,23 @@ static func _deliver(sim: Sim, p: PlayerState, def: EntityDef) -> void:
 		if count > 1:
 			u.pos = Fx.cell_center(base_cell) + SimGeran.swarm_offset(i)
 			u.prev_pos = u.pos
-		sim.events.append({"type": "trained", "player": p.id, "id": u.id})
+		(
+			sim
+			. events
+			. append(
+				{
+					"type": "trained",
+					"player": p.id,
+					"id": u.id,
+					"def": def.id,
+					"producer": producer.def.id,
+					"producer_id": producer.id,
+					"pos": u.pos,
+					"batch_index": i,
+					"batch_size": count,
+				}
+			)
+		)
 		if def.is_jet():
 			u.ammo = def.max_ammo
 			if SimAir.park(sim, u):

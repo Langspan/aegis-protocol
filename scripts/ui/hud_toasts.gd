@@ -13,6 +13,7 @@ var _last_label: Label
 var _last_text: String = ""
 var _last_count: int = 0
 var _last_tween: Tween
+var _last_click: Callable = Callable()
 
 
 func _init(container: VBoxContainer) -> void:
@@ -38,7 +39,8 @@ func active_texts() -> Array[String]:
 
 
 ## Posts a toast, merging consecutive identical messages with a "(xN)" count.
-func say(text: String, accent: Color = DEFAULT_ACCENT) -> void:
+## Optional `on_click` makes the toast clickable (e.g. to focus camera on production site).
+func say(text: String, accent: Color = DEFAULT_ACCENT, on_click: Callable = Callable()) -> void:
 	if (
 		is_instance_valid(_last_toast)
 		and not _last_toast.is_queued_for_deletion()
@@ -49,13 +51,22 @@ func say(text: String, accent: Color = DEFAULT_ACCENT) -> void:
 		_last_count += 1
 		_last_label.text = "%s (x%d)" % [text, _last_count]
 		_last_toast.modulate.a = 1.0
+		if on_click.is_valid():
+			_last_click = on_click
+			_last_toast.set_meta("on_click", on_click)
 		if is_instance_valid(_last_tween):
 			_last_tween.kill()
 		_last_tween = _start_tween(_last_toast)
 		return
 	var col := _resolve_color(text, accent)
 	var toast := PanelContainer.new()
-	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.mouse_filter = (
+		Control.MOUSE_FILTER_STOP if on_click.is_valid() else Control.MOUSE_FILTER_IGNORE
+	)
+	if on_click.is_valid():
+		toast.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		toast.set_meta("on_click", on_click)
+		toast.gui_input.connect(_on_toast_input.bind(toast))
 	toast.add_theme_stylebox_override(
 		"panel", UiTheme.make_accent_card(Color(0.055, 0.075, 0.102, 0.88), col, 3, 10, 5)
 	)
@@ -76,7 +87,16 @@ func say(text: String, accent: Color = DEFAULT_ACCENT) -> void:
 	_last_label = label
 	_last_text = text
 	_last_count = 1
+	_last_click = on_click
 	_last_tween = _start_tween(toast)
+
+
+func _on_toast_input(event: InputEvent, toast: PanelContainer) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		var cb: Variant = toast.get_meta("on_click", Callable())
+		if cb is Callable and (cb as Callable).is_valid():
+			(cb as Callable).call()
 
 
 func _resolve_color(text: String, accent: Color) -> Color:
@@ -113,3 +133,15 @@ func _reset_last() -> void:
 	_last_text = ""
 	_last_count = 0
 	_last_tween = null
+	_last_click = Callable()
+
+
+## Returns a short 3x3 compass sector name (NW..SE) for a sim milli-cell position.
+static func sector_label(sim_pos: Vector2i, map: MapData) -> String:
+	var w := maxi(map.width, 1) if map != null else 96
+	var h := maxi(map.height, 1) if map != null else 96
+	var cell := Fx.to_cell(sim_pos)
+	var col := 0 if cell.x * 3 < w else (2 if cell.x * 3 >= w * 2 else 1)
+	var row := 0 if cell.y * 3 < h else (2 if cell.y * 3 >= h * 2 else 1)
+	const NAMES: Array[String] = ["NW", "N", "NE", "W", "Center", "E", "SW", "S", "SE"]
+	return NAMES[row * 3 + col]
