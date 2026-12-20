@@ -346,11 +346,15 @@ harvesting, power, production queues, placement, A* pathing, formations,
 attack-move, control groups, rally points, engineers, specialists, transports,
 support powers (Tomahawk / Kinzhal), Tier-4 superweapons (Strategic Command B-2 Spirit /
 Iskander-M Site with warnings, countdowns and minimap pings), Geran-2 x5 one-way drone swarms,
-Krasukha EW drone/radar jamming, AI that builds and attacks with all tiers,
-radar minimap, debug menu, and 84 headless tests including a lockstep hash
-test. Oil economy (pumpjack wells, fuel tankers). Airfields with F-35A / Su-34
-bombing sorties and Helipads with Apache / Ka-52 / transports. Midday desert look with a real sky.
-AI vs AI matches end in 4:36–7:33 across seeds 1–10 with 0 stalemates.
+Krasukha EW drone/radar jamming, deterministic sim-side fog of war / shroud (black shroud, grey
+fog with last-known building ghosts, smooth 3D overlay, fog-aware minimap, spectate/F1 toggle,
+and blind scouting AI), 3-rank unit veterancy (XP from kills, chevrons over units and stats panel,
+modest damage/armor/rate bonuses, slow Elite self-heal), AI that scouts, builds and attacks with
+all tiers, radar minimap, debug menu, and 98 headless tests including lockstep hash checks covering
+visibility and veterancy. Oil economy (pumpjack wells, fuel tankers, capturable neutral derricks).
+Airfields with F-35A / Su-34 bombing sorties and Helipads with Apache / Ka-52 / transports. Midday
+desert look with a real sky. Blind AI vs AI matches on the 96x96 map end in 5:09–11:12 (median
+7:53, plus one 18:20 outlier) across seeds 1–10 with 0 stalemates (both sides win; Russia 8–2 USA).
 
 ## Current priorities
 
@@ -366,13 +370,13 @@ The ranked plan now lives in "Design pillars" → "Next steps"; the list below i
 6. [ ] Visual overhaul: particle explosions, fire and smoke columns, wreckage and craters;
    then 4K gallery renders.
 7. [ ] **Play it and fill in the fun log.** Tune economy speed and unit costs from real play.
-8. [ ] Fog of war / shroud (sim-side visibility per player; the AI must respect it too).
+8. [x] Fog of war / shroud (sim-side visibility per player; the AI respects it and scouts).
 9. [ ] Better unit feedback: muzzle flashes, turret facing, death animation for infantry.
 10. [ ] Walls and mines.
 11. [x] One support power per faction (long cooldown: Tomahawk / Kinzhal) + Tier-4 superweapons.
 12. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
 13. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
-14. [ ] Veterancy (optional).
+14. [x] Veterancy (3 ranks with chevrons, modest bonuses, Elite slow self-heal).
 
 The full design index (every mechanic, unit and building, with status, model and test) is
 `docs/INDEX.md`; `tools/check_project.py` keeps it in step with `Rules` and the tests.
@@ -427,6 +431,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | 2026-12-19 | 😕 (AI vs AI) | After switching to oil wells, tankers got stuck when a refinery's dock or a well was blocked, so both sides went broke and stalemated | Tankers unload anywhere next to the refinery and skip unreachable wells; `tests/test_oil.gd` guards it. Matches now end in 4–7 min; Bastion wins 4 of 6 |
 | 2026-12-19 | 😀 (AI vs AI) | After adding tier-3 buildings/units, P1 won 9/9 (top-left `find_spot` put P1's refinery on its oil field and P0's behind its base) and seed 6 stalemated to 30:00 because exact waypoint matching deadlocked crowded tanks/tankers and broke AIs couldn't cancel non-vehicle queues | Added half-cell waypoint arrival tolerance (`SimMovement`), center-scored fair placement + full-queue economy rescue (`AiPlanner`), and stalled-AI army commit; `tests/test_balance.gd` guards it. Seeds 1–10 now end in 4:01–13:23 (median ~7:17) with 0 stalemates (USA 6–4 Russia), zero stat changes |
 | 2026-12-19 | 😀 (AI vs AI) | Added support powers (Tomahawk / Kinzhal), Tier-4 superweapons (Strategic Command B-2 / Iskander-M Site), Geran-2 x5 one-way drone swarms, and Krasukha EW jamming | 10-seed balance sweep (aggression 5, seeds 1–10) ended in 4:36–7:33 (median 5:56) with 0 stalemates (USA 7–3 Russia); `tests/test_strikes.gd` guards all 4 mechanics and counters |
+| 2026-12-19 | 😀 (AI vs AI) | Added sim-side fog of war / shroud (`SimFog`, smooth depth-projected `FogView`, last-known building ghosts, fog-aware minimap, spectate/F1 toggle, blind scouting AI) and 3-rank unit veterancy (`SimVeterancy`, chevrons, Elite self-heal). Initially P0 won 10/10 because top-left `find_spot` tie-breaking plus refinery dock overlap gave P0 zero-drive unloads while P1's refinery sat behind base | Added mirror-symmetric `find_spot` tie-breaking + 2-cell refinery dock oil margin (`AiPlanner`), symmetric scout waypoints + Geran/heli recon (`SimFog`/`AiStrikes`/`AiHelis`), and modest non-snowballing veterancy bonuses. Isolated 10-seed sweep on 96x96 map (aggression 5, seeds 1–10) ended in 5:09–11:12 (median 7:53, one 18:20 outlier) with 0 stalemates and both sides winning (Russia 8–2 USA); `tests/test_fog_veterancy.gd` guards both features |
 
 ## Asset sources and credits
 
