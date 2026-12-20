@@ -4,6 +4,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
+# WHY: LangSpan runs the declared gate in a fresh detached checkout with no Godot import cache;
+# copying the working checkout's cache (minus the caches that list uncommitted files) saves minutes.
+if [ -n "${LANGSPAN_GATE_CHECKOUT:-}" ] && [ ! -d .godot ] && [ -d "$LANGSPAN_GATE_CHECKOUT/.godot" ]; then
+  cp -R "$LANGSPAN_GATE_CHECKOUT/.godot" .godot
+  rm -f .godot/uid_cache.bin .godot/editor/filesystem_cache*
+fi
 GD_DIRS=(scripts tests prototypes)
 LOG="$(mktemp)"; trap 'rm -f "$LOG"' EXIT
 fail=0
@@ -24,6 +30,12 @@ gdlint "${GD_DIRS[@]}" || fail=1
 
 step "project rules (layers, comments, saves, CLAUDE.md)"
 python3 tools/check_project.py || fail=1
+
+# WHY: under `langspan commit --shared` the declared gate runs this whole script on the exact
+# commit, so the hook keeps only the quick checks above (including the private-words rule).
+if [ "${CHECK_QUICK_ONLY:-}" = 1 ]; then
+  echo; [ $fail -ne 0 ] && { echo "CHECKS FAILED"; exit 1; }; echo "QUICK CHECKS PASSED"; exit 0
+fi
 
 step "godot import (types + parse errors)"
 godot_ok --import && echo "import clean" || fail=1

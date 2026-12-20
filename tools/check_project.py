@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Project rules that lint can't express. Every failure says how to fix the root cause."""
+import os
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,9 @@ RES_PATH = re.compile(r"res://([\w/.\-]+)")
 MAX_CLAUDE_LINES = 200
 MAX_CORE_RULES = 8
 PRIVATE_WORDS = ROOT / ".private-words"
+# WHY: gates run in fresh checkouts without gitignored files, so the deny-list also lives outside the
+# repo at a fixed path every checkout can read. A missing list fails the check instead of skipping it.
+PRIVATE_WORDS_HOME = Path.home() / ".config" / "aegis" / "private-words"
 errors: list[str] = []
 
 
@@ -150,9 +154,15 @@ def check_missing_uids() -> None:
 
 def check_private_words() -> None:
     """The repo is public. .private-words (gitignored, one per line) lists names that must never appear."""
-    if not PRIVATE_WORDS.exists():
+    source = next((p for p in (PRIVATE_WORDS_HOME, PRIVATE_WORDS) if p.exists()), None)
+    if source is None:
+        if os.environ.get("CI") == "true":
+            print("note: no private-words list in CI; the local hook and land gate enforce it")
+            return
+        errors.append(f"no private-words list at {PRIVATE_WORDS_HOME} or .private-words: "
+                      "the public-repo privacy check cannot run. Create one (one word per line).")
         return
-    words = [w.strip().lower() for w in PRIVATE_WORDS.read_text().splitlines() if w.strip()]
+    words = [w.strip().lower() for w in source.read_text().splitlines() if w.strip()]
     for p in ROOT.rglob("*"):
         parts = p.relative_to(ROOT).parts
         if parts[0] in {".git", ".godot"} or p == PRIVATE_WORDS or not p.is_file():

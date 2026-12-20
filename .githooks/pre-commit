@@ -11,6 +11,9 @@ snapshot="$(mktemp -d)"
 trap 'rm -rf "$snapshot"' EXIT
 
 git checkout-index --all --prefix="$snapshot/"
+# WHY: .private-words is gitignored, so it is not in the snapshot, and without it the
+# private-words check passes silently. Copy it in so the check really runs on every commit.
+[ -f "$root/.private-words" ] && cp "$root/.private-words" "$snapshot/.private-words"
 if [ -d "$root/.godot" ]; then
   # WHY: reuse the import cache so the snapshot check doesn't re-import every asset.
   cp -R "$root/.godot" "$snapshot/.godot"
@@ -30,4 +33,8 @@ fi
 # WHY: whole AI-vs-AI matches (tests/slow_tests.txt) would push a commit past LangSpan's 10-minute
 # commit timeout; `langspan land` runs the full suite on exactly what reaches main.
 export AEGIS_QUICK=1
+# WHY: `langspan commit --shared` runs .langspan/land.json's gate (the full tools/check.sh) on the
+# exact commit, so the hook only repeats the quick checks. format, lint and project rules (which
+# include the private-words check) always run here.
+[ "${LANGSPAN_COMMIT_GATE:-}" = declared ] && export CHECK_QUICK_ONLY=1
 cd "$snapshot" && exec tools/check.sh
