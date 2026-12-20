@@ -80,7 +80,13 @@ static func kill_passengers(sim: Sim, carrier: Entity) -> void:
 
 
 static func sell(sim: Sim, player: int, building: Entity) -> void:
-	if building == null or building.dead or not building.is_building() or building.owner != player:
+	if (
+		building == null
+		or building.dead
+		or not building.is_building()
+		or building.owner != player
+		or building.def.income_amount > 0
+	):
 		return
 	var refund := Fx.div(building.def.cost, 2)
 	sim.players[player].credits += refund

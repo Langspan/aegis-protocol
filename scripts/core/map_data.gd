@@ -20,6 +20,8 @@ var terrain := PackedByteArray()
 var oil := PackedInt32Array()
 var oil_max := PackedInt32Array()
 var starts: Array[Vector2i] = [Vector2i(10, 53), Vector2i(53, 10)]
+## Top-left 2x2 cells of mirrored neutral oil derricks on the map.
+var derricks: Array[Vector2i] = []
 
 
 static func generate(map_seed: int) -> MapData:
@@ -106,6 +108,7 @@ func _build(map_seed: int) -> void:
 	_oil_field(rng, starts[0] + Vector2i(9, -2), 2)
 	_oil_field(rng, starts[0] + Vector2i(1, -10), 2)
 	_oil_field(rng, Vector2i(31, 31), 2)
+	_place_derricks(rng)
 
 
 func _border() -> void:
@@ -151,6 +154,14 @@ func _oil_field(rng: RandomNumberGenerator, center: Vector2i, radius: int) -> vo
 				oil_max[index(c)] = amount
 
 
+func _place_derricks(rng: RandomNumberGenerator) -> void:
+	var d0 := Vector2i(rng.randi_range(13, 21), rng.randi_range(13, 21))
+	var d1 := Vector2i(width - 2 - d0.x, height - 2 - d0.y)
+	derricks = [d0, d1]
+	for top_left: Vector2i in derricks:
+		_clear_around(top_left + Vector2i(1, 1), 3)
+
+
 func _is_fair() -> bool:
 	var reached := {}
 	var frontier: Array[Vector2i] = [starts[0]]
@@ -166,6 +177,17 @@ func _is_fair() -> bool:
 		return false
 	for i in oil.size():
 		if oil[i] > 0 and not _touches(reached, Vector2i(i % width, Fx.div(i, width))):
+			return false
+	for d_cell: Vector2i in derricks:
+		var reachable := false
+		for dy in 2:
+			for dx in 2:
+				var c := d_cell + Vector2i(dx, dy)
+				if not is_passable(c):
+					return false
+				if _touches(reached, c):
+					reachable = true
+		if not reachable:
 			return false
 	return true
 

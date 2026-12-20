@@ -11,6 +11,8 @@ static func pick_infantry(sim: Sim, p: PlayerState, pid: int, enemy_air: bool) -
 		and sim.rng.randi_range(0, 5) == 0
 	):
 		return "delta" if p.faction == "usa" else "spetsnaz"
+	if SimDerricks.ai_wants_engineer(sim, p, pid) and sim.rng.randi_range(0, 1) == 0:
+		return "engineer"
 	var roll := sim.rng.randi_range(0, 3)
 	if roll == 0:
 		return "rocket_soldier"
@@ -22,6 +24,7 @@ static func pick_infantry(sim: Sim, p: PlayerState, pid: int, enemy_air: bool) -
 
 
 static func command(sim: Sim, pid: int, strike: Entity, cmds: Array[Command]) -> void:
+	SimDerricks.ai_command_engineers(sim, pid, cmds)
 	if sim.tuning.ai_aggression <= 0:
 		return
 	for u in sim.units_of(pid):

@@ -75,6 +75,9 @@ var is_kamikaze: bool = false
 var ew_radius: int = 0
 ## Strategic stealth bomber spawned by a superweapon run across a target line.
 var is_super_bomber: bool = false
+## Steady credits granted every income_ticks while owned by a player (neutral oil derrick).
+var income_amount: int = 0
+var income_ticks: int = 0
 
 
 func name_for(side: String) -> String:

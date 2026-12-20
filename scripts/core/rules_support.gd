@@ -5,6 +5,7 @@ extends RefCounted
 
 static func register(defs: Dictionary[String, EntityDef]) -> void:
 	_repair_depot(defs)
+	_oil_derrick(defs)
 	_transport_heli(defs)
 	var ifv: EntityDef = defs.get("ifv")
 	if ifv != null:
@@ -33,6 +34,26 @@ static func _repair_depot(defs: Dictionary[String, EntityDef]) -> void:
 	depot.requires = ["war_factory"]
 	depot.is_repair_depot = true
 	defs[depot.id] = depot
+
+
+static func _oil_derrick(defs: Dictionary[String, EntityDef]) -> void:
+	var derrick := EntityDef.new()
+	derrick.id = "oil_derrick"
+	derrick.display_name = "Oil Derrick"
+	derrick.description = "Neutral oil derrick. Capture with an Engineer for steady passive income."
+	derrick.kind = EntityDef.Kind.BUILDING
+	derrick.category = EntityDef.Category.STRUCTURE
+	derrick.armor = EntityDef.Armor.STRUCTURE
+	derrick.cost = 0
+	derrick.build_ticks = 0
+	derrick.produced_by = ""
+	derrick.sight = 4
+	derrick.max_hp = 900
+	derrick.power = 0
+	derrick.footprint = Vector2i(2, 2)
+	derrick.income_amount = SimDerricks.INCOME_AMOUNT
+	derrick.income_ticks = SimDerricks.INCOME_TICKS
+	defs[derrick.id] = derrick
 
 
 static func _transport_heli(defs: Dictionary[String, EntityDef]) -> void:

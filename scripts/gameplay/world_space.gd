@@ -4,6 +4,7 @@ extends RefCounted
 
 const CELL_SIZE := 2.0
 const PLAYER_COLORS: Array[Color] = [Color(0.2, 0.55, 1.0), Color(0.95, 0.3, 0.2)]
+const NEUTRAL_COLOR := Color(0.86, 0.78, 0.42)
 
 
 static func to_world(pos: Vector2i, height := 0.0) -> Vector3:
@@ -32,4 +33,6 @@ static func yaw_for(facing: Vector2i) -> float:
 
 
 static func player_color(player: int) -> Color:
+	if player < 0:
+		return NEUTRAL_COLOR
 	return PLAYER_COLORS[player % PLAYER_COLORS.size()]

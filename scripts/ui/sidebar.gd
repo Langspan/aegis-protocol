@@ -288,13 +288,13 @@ func _refresh_selection(ids: Array[int]) -> void:
 	if ids.size() > 1:
 		_info.text = "%d selected" % ids.size()
 	elif first != null:
-		var owner_faction := game.sim.players[first.owner].faction
+		var owner_faction := game.sim.players[first.owner].faction if first.owner >= 0 else ""
 		_info.text = format_unit_stats(first, owner_faction)
 		if first.is_building() and first.owner == game.local_player and not game.spectating:
 			_repair_btn.visible = true
 			_repair_btn.disabled = first.hp >= first.def.max_hp
 			_repair_btn.text = "Stop (R)" if first.repairing else "Repair (R)"
-			_sell_btn.visible = true
+			_sell_btn.visible = first.def.income_amount <= 0
 			_sell_btn.text = "Sell +$%d (X)" % Fx.div(first.def.cost, 2)
 
 

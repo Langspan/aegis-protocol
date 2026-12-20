@@ -21,6 +21,7 @@ static func step(sim: Sim) -> void:
 			p.blackout_ticks -= 1
 	if sim.tuning.oil_seeps == 1 and sim.tick > 0 and sim.tick % OIL_SEEP_TICKS == 0:
 		sim.map.seep_oil()
+	SimDerricks.step_income(sim)
 
 
 static func refresh_owned(sim: Sim) -> void:
@@ -29,7 +30,7 @@ static func refresh_owned(sim: Sim) -> void:
 		p.power_made = 0
 		p.power_used = 0
 	for e: Entity in sim.entities.values():
-		if not e.is_building() or e.dead:
+		if not e.is_building() or e.dead or e.owner < 0:
 			continue
 		var p := sim.players[e.owner]
 		p.owned[e.def.id] = p.owned.get(e.def.id, 0) + 1

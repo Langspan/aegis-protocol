@@ -82,6 +82,8 @@ func can_place(def: EntityDef, cell: Vector2i, own_buildings: Array[Entity]) -> 
 			if not is_walkable(c) or building_at.has(c) or map.oil_at(c) > 0:
 				return false
 	for b in own_buildings:
+		if b.def.income_amount > 0:
+			continue
 		var near := Rect2i(b.cell, b.def.footprint).grow(Rules.BUILD_RADIUS)
 		if near.intersects(Rect2i(cell, def.footprint)):
 			return true

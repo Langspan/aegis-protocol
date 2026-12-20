@@ -28,6 +28,7 @@ func setup(map_seed: int, factions: Array[String], ai_flags: Array[bool]) -> voi
 	rng.seed = map_seed
 	map = MapData.generate(map_seed)
 	pathing.setup(map)
+	SimDerricks.spawn_map_derricks(self)
 	for i in factions.size():
 		var p := PlayerState.new()
 		p.id = i
@@ -81,6 +82,8 @@ func get_entity(id: int) -> Entity:
 
 
 func are_enemies(a: int, b: int) -> bool:
+	if a < 0 or b < 0 or a >= players.size() or b >= players.size():
+		return false
 	return players[a].team != players[b].team
 
 
