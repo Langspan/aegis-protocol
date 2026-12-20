@@ -35,6 +35,15 @@ uniform float dirt_strength = 0.45;
 uniform float top_dust_strength = 0.15;
 uniform float crevice_grime_strength = 0.56;
 uniform float ao_darkening = 0.48;
+uniform float rust_strength = 0.18;
+uniform vec3 rust_color : source_color = vec3(0.30, 0.14, 0.07);
+
+// Per-vehicle deterministic variation (preserves 100% material sharing across platoons):
+//   x = paint sun-fade / tonal shift (-1..1)
+//   y = edge-wear & weathering delta (-1..1)
+//   z = lower-hull mud & dust multiplier (0.5..1.6)
+//   w = weathering UV/streak offset (0..12)
+instance uniform vec4 vehicle_var = vec4(0.0, 0.0, 1.0, 0.0);
 
 varying vec3 v_local_pos;
 varying vec3 v_local_norm;
@@ -82,40 +91,49 @@ void vertex() {
 void fragment() {
 	vec3 ln = normalize(v_local_norm);
 	vec3 w = triplanar_blend(ln);
+	vec3 var_off = vec3(vehicle_var.w * 0.37, vehicle_var.w * 0.19, vehicle_var.w * 0.53);
+	float dust_mul = clamp(vehicle_var.z > 0.01 ? vehicle_var.z : 1.0, 0.45, 1.75);
+	float wear_mul = clamp(1.0 + vehicle_var.y * 0.42, 0.55, 1.55);
 
-	vec3 tex_alb = sample_triplanar(albedo_tex, v_local_pos, w, uv_scale).rgb;
-	float tex_rgh = sample_triplanar(roughness_tex, v_local_pos, w, uv_scale).r;
-	float tex_met = sample_triplanar(metallic_tex, v_local_pos, w, uv_scale).r;
+	vec3 tex_alb = sample_triplanar(albedo_tex, v_local_pos + var_off * 0.25, w, uv_scale).rgb;
+	float tex_rgh = sample_triplanar(roughness_tex, v_local_pos + var_off * 0.25, w, uv_scale).r;
+	float tex_met = sample_triplanar(metallic_tex, v_local_pos + var_off * 0.25, w, uv_scale).r;
 
-	vec3 macro_alb = sample_triplanar(albedo_tex, v_local_pos + vec3(1.9, 0.6, 1.1), w, uv_scale * 0.28).rgb;
-	vec3 grime_alb = sample_triplanar(grime_albedo_tex, v_local_pos, w, 0.55).rgb;
-	float grime_rgh = sample_triplanar(grime_roughness_tex, v_local_pos, w, 0.55).r;
-	float grime_macro = sample_triplanar(grime_roughness_tex, v_local_pos + vec3(1.3, 0.2, 2.7), w, 0.20).r;
+	vec3 macro_alb = sample_triplanar(albedo_tex, v_local_pos + vec3(1.9, 0.6, 1.1) + var_off, w, uv_scale * 0.28).rgb;
+	vec3 grime_alb = sample_triplanar(grime_albedo_tex, v_local_pos + var_off * 0.5, w, 0.58).rgb;
+	float grime_rgh = sample_triplanar(grime_roughness_tex, v_local_pos + var_off * 0.5, w, 0.58).r;
+	float grime_macro = sample_triplanar(grime_roughness_tex, v_local_pos + vec3(1.3, 0.2, 2.7) + var_off, w, 0.22).r;
 
 	// Convert linear texture luminance back to perceptual space before contrast stretching
-	// so dark weathered metal maps (Metal046B) retain full tonal breakup and scratches.
+	// so dark weathered metal maps retain full tonal breakup and scratches.
 	float luma_lin = dot(tex_alb, vec3(0.299, 0.587, 0.114));
 	float luma_percep = pow(max(luma_lin, 0.0001), 0.4545);
 	float macro_percep = pow(max(dot(macro_alb, vec3(0.299, 0.587, 0.114)), 0.0001), 0.4545);
 
-	float micro_norm = smoothstep(0.17, 0.39, luma_percep);
-	float macro_norm = smoothstep(0.18, 0.37, macro_percep);
-	float micro_mod = mix(1.0 - detail_contrast * 0.44, 1.0 + detail_contrast * 0.42, micro_norm);
-	float macro_mod = mix(0.76, 1.22, clamp(macro_norm * 0.60 + grime_macro * 0.40, 0.0, 1.0));
+	float micro_norm = smoothstep(0.17, 0.44, luma_percep);
+	float macro_norm = smoothstep(0.18, 0.42, macro_percep);
+	float micro_mod = mix(1.0 - detail_contrast * 0.42, 1.0 + detail_contrast * 0.40, micro_norm);
+	float macro_mod = mix(0.78, 1.20, clamp(macro_norm * 0.58 + grime_macro * 0.42, 0.0, 1.0));
 
-	// Vertical rain/oil weathering streaks down vertical hull and turret armor walls.
-	vec3 streak_p = vec3(v_local_pos.x * 1.6, v_local_pos.y * 0.20, v_local_pos.z * 1.6);
-	float streak_val = sample_triplanar(grime_roughness_tex, streak_p, w, 0.90).r;
-	float side_mask = 1.0 - abs(v_world_norm.y);
-	float streaks = smoothstep(0.52, 0.80, streak_val) * side_mask * 0.28;
+	// Per-vehicle sun-bleaching & paint-batch shift so platoons never look cloned.
+	vec3 varied_base = base_color * (1.0 + vehicle_var.x * vec3(0.14, 0.11, 0.07));
+	varied_base = mix(varied_base, top_dust_color * 0.88, max(vehicle_var.x, 0.0) * 0.20);
 
-	vec3 surface_col = mix(base_color * micro_mod, base_color * (0.48 + pow(tex_alb, vec3(0.4545)) * 1.8), tex_albedo_mix) * macro_mod;
-	surface_col = mix(surface_col, surface_col * 0.58, streaks);
+	// Vertical rain, oil and dust runoff streaks down vertical armor walls.
+	vec3 streak_p = vec3((v_local_pos.x + var_off.x) * 2.1, v_local_pos.y * 0.18, (v_local_pos.z + var_off.z) * 2.1);
+	float streak_val = sample_triplanar(grime_roughness_tex, streak_p, w, 0.95).r;
+	float streak_fine = sample_triplanar(roughness_tex, streak_p * vec3(1.8, 0.35, 1.8), w, 1.35).r;
+	float side_mask = smoothstep(0.15, 0.85, 1.0 - abs(v_world_norm.y));
+	float streaks = smoothstep(0.48, 0.78, streak_val * 0.65 + streak_fine * 0.35) * side_mask * 0.34 * wear_mul;
+
+	vec3 surface_col = mix(varied_base * micro_mod, varied_base * (0.50 + pow(tex_alb, vec3(0.4545)) * 1.65), tex_albedo_mix) * macro_mod;
+	surface_col = mix(surface_col, mix(surface_col * 0.52, grime_color * 0.85, 0.35), clamp(streaks, 0.0, 0.48));
 
 	// High-contrast roughness breakup makes scuffed paint catch directional sun highlights.
 	float rgh_stretched = smoothstep(0.20, 0.85, tex_rgh);
 	float rough_var = clamp(rgh_stretched * 0.62 + grime_rgh * 0.22 + (1.0 - macro_norm) * 0.16, 0.0, 1.0);
 	float rough = mix(roughness_min, roughness_max, rough_var);
+	rough = mix(rough, max(rough - 0.16, 0.28), clamp(streaks * 0.7, 0.0, 0.4));
 	float metal = clamp(mix(metallic_base, tex_met, metallic_tex_weight), 0.0, 0.96);
 
 	float bake_ao = clamp(v_bake.r, 0.12, 1.0);
@@ -124,9 +142,9 @@ void fragment() {
 
 	// Crisp chipped-paint bare-steel wear along sharp armor corners and high-scuff patches.
 	float d_norm = length(fwidth(v_local_norm));
-	float local_corner = smoothstep(0.05, 0.38, d_norm) * smoothstep(0.18, 0.65, bake_edge);
-	float scuff_patches = smoothstep(0.72, 0.92, micro_norm * 0.65 + (1.0 - grime_rgh) * 0.35) * 0.22;
-	float edge_mask = clamp((local_corner * 1.25 + scuff_patches) * edge_wear_strength, 0.0, 0.86);
+	float local_corner = smoothstep(0.04, 0.34, d_norm) * smoothstep(0.16, 0.62, bake_edge);
+	float scuff_patches = smoothstep(0.70, 0.90, micro_norm * 0.62 + (1.0 - grime_rgh) * 0.38) * 0.24;
+	float edge_mask = clamp((local_corner * 1.32 + scuff_patches) * edge_wear_strength * wear_mul, 0.0, 0.88);
 	surface_col = mix(surface_col, edge_color, edge_mask);
 	rough = mix(rough, 0.26, edge_mask * 0.80);
 	metal = mix(metal, 0.82, edge_mask * 0.85);

@@ -468,36 +468,51 @@ license and changes. License texts are in `assets/licenses/`.
     two-handed rifle `Idle_Gun`/`Idle_Gun_Pointing`/`Idle_Gun_Shoot`/`Run`/`Walk` animations, and
     retargeted Quaternius SWAT `Death` animation. Shared `Skeleton3D`/`AnimationLibrary`/materials
     keep 200+ soldiers fast (`tests/test_detail.gd`, `tests/test_sketchfab_kitbash.gd`).
-  - **MBT 120mm guns & details** (`tools/blender/kitbash_tank_guns.py`): replaced thin tank
-    barrels in `tank_urban_turret_{hq,lod1}.glb` (Abrams) and `tank_heavy_turret_{hq,lod1}.glb`
-    (T-90M) with `Military Landvehicle Kit 1.2` 120mm / smoothbore barrels (bellows, thermal
-    sleeves, fume extractor, MRS collimator, muzzle), plus CITV commander's sight, front tow
-    hooks, pioneer tools, and T-90M bolted side-skirt armor plates, all COLOR_0 baked for
-    `vehicle_pbr.gdshader`.
-- Asset quality notes & next priorities: US/Russia infantry and Abrams/T-90M guns/turrets are now
-  upgraded and separated (`tools/blender/split_turrets.py` + `kitbash_tank_guns.py`). Next
-  highest-impact asset grabs: bespoke Geran-2 / B-2 / Ka-52 / 8x8 Pantsir-S1 / M-SHORAD turrets.
+  - **Priority close-up vehicles & AA** (`tools/blender/kitbash_tank_guns.py` + `vehicle_detail_lib.py`):
+    rebuilt `tank_urban` (M1A2 Abrams on vinish.dev `military/battle-tank.glb`), `tank_heavy`
+    (T-90M Proryv on `modern_main_battle_tank.glb`), `ifv` (M2 Bradley / BMP-3 on `ifv.glb`),
+    `aa_vehicle` (Pantsir-S1 on `anti_aircraft_tank.glb`), and `aa_vehicle_us` (M-SHORAD Stryker
+    on vinish.dev `military/apc-8x8.glb` with 8 separate `Wheel_*` nodes) using Sketchfab
+    `Military Landvehicle Kit 1.2` + `M2 .50cal machinegun` (CC BY 4.0) and original hard-surface
+    details: 120mm/125mm/25mm/30mm guns, Relikt ERA arrowhead cheeks & rear fuel drums (T-90M),
+    TUSK reactive skirts & packed bustle stowage (Abrams), elevated twin-tube TOW pod & troop
+    hatches (IFV), 12-tube SAM pods (Pantsir), and RIwP quad-Stinger + twin-Hellfire + MHR radar
+    panels (M-SHORAD). All 5 priority vehicles stay strictly ≤ 40k LOD0 tris with 40–46% LOD1
+    fade transitions, cross-part baked COLOR_0 AO/wear, 2K Poly Haven (`metal_plate`,
+    `rusty_metal_04`, `brown_mud_dry`) & ambientCG (`Metal046B`, `Rubber004`, `Fabric030`) CC0 PBR
+    textures for the three hero roles (`tank_urban`, `tank_heavy`, `ifv`), and per-vehicle
+    `instance uniform vec4 vehicle_var` weathering variation in `vehicle_pbr.gdshader`.
+- Asset quality notes & next priorities: US/Russia infantry and the 5 priority vehicles (Abrams,
+  T-90M, IFV, Pantsir-S1, M-SHORAD 8x8) are upgraded with LOD0 ≤ 40k, 35–55% LOD1, 2K hero PBR,
+  and separate turrets/guns/radars/wheels. Next highest-impact asset grabs: bespoke Geran-2 /
+  B-2 / Ka-52 / tracked TOS-1A / 8x8 Iskander TEL.
 - Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
   Reaper drone fallback, effects.
 
 ### Vehicle model audit & quality status (2026-12-19)
 
-All 21 vehicle models under `assets/models/vehicles/` (all originally single-mesh `vinish.dev` CC BY 4.0
-GLBs with tiny 256–512 px embedded textures, no roughness/metallic/AO maps, glossy 0.25 metallic paint,
-and dense 23k–40k tri road-wheel/track geometry) were upgraded in Blender 5.3.1 (`tools/blender/upgrade_vehicles.py`)
-with baked geometric AO, convex edge-wear, height grime masks, shared CC0 ambientCG/Poly Haven PBR textures
-(`scripts/gameplay/vehicle_materials.gd` + `vehicle_pbr.gdshader`), explicit decimated LOD1 GLBs
-(`0–42 m` LOD0, `40–260 m` LOD1), and Godot prefabs (`assets/models/vehicles/prefabs/`). Verified in
-`scenes/vehicle_showcase.tscn` and `tests/test_vehicle_models.gd`.
+All 21 vehicle models under `assets/models/vehicles/` (originally single-mesh `vinish.dev` CC BY 4.0
+GLBs with tiny 256–512 px embedded textures) were upgraded in Blender 5.3.1 (`tools/blender/upgrade_vehicles.py`,
+`split_turrets.py`, `kitbash_tank_guns.py`, `vehicle_detail_lib.py`) with cross-part baked geometric
+AO, convex edge-wear, height mud/dust gradients, vertical rain/oil streaks, shared CC0 Poly Haven &
+ambientCG PBR textures (`scripts/gameplay/vehicle_materials.gd` + `vehicle_pbr.gdshader`: **2K**
+across armor, steel, rust/tracks, mud/dust, rubber & canvas for priority heroes `tank_urban`,
+`tank_heavy`, `ifv`; **1K** for other vehicles), per-vehicle `instance uniform vec4 vehicle_var`
+platoon variation (sun-fade, wear, mud density, UV offset without breaking material sharing),
+smooth fade-mode LOD transitions (`0–31 m` ±3 m fade LOD0, `31–260 m` LOD1), and Godot prefabs
+(`assets/models/vehicles/prefabs/`). Priority budgets enforced in `tests/test_vehicle_models.gd`:
+**LOD0 ≤ 40k tris**, **LOD1 35–55%** with separate `Hull`/`Turret`/`Gun`/`Muzzle` (plus 8 separate
+`Wheel_*` nodes on M-SHORAD and spinning `AaRadarBar` on AA vehicles). Verified in
+`scenes/vehicle_showcase.tscn` and repeatable 1080p capture tool `tools/vehicle_quality_shots.gd`.
 
 | Role | In-game unit(s) | Original GLB | HQ → LOD1 tris | Scale (`size_m`) | Status & quality notes | MultiMesh |
 |---|---|---|---|---|---|---|
-| `tank_heavy` | T-90M Proryv | `modern_main_battle_tank.glb` | 40.9k → 14.0k (34%) | 3.9×5.2×11.1 m | Upgraded (2K PBR) + split turret + Sketchfab kit smoothbore gun, CITV sight, side-skirt armor, tow hooks & tools | High (LOD1) |
+| `tank_heavy` | T-90M Proryv | `modern_main_battle_tank.glb` | 37.4k → 16.5k (44%) | 4.2×5.2×11.5 m | Hero (2K PBR + variation) + split Hull/Turret/Gun/Muzzle + Relikt ERA arrowhead cheeks/glacis/skirts, twin rear fuel drums, slat cage, 125mm gun, CITV, RCWS MG, smoke launchers & tow cables | High (LOD1) |
 | `tank_light` | (reserve MBT) | `light_recon_tank.glb` | 23.2k → 8.3k (36%) | 2.8×4.0×5.6 m | Upgraded (2K PBR); light recon stand-in | High (LOD1) |
-| `tank_urban` | M1A2 Abrams | `urban_combat_tank.glb` | 44.2k → 15.6k (35%) | 4.1×5.2×11.2 m | Upgraded (2K PBR) + split turret + Sketchfab kit 120mm gun (bellows/sleeves/fume extractor/MRS/muzzle), CITV, tow hooks & tools | High (LOD1) |
-| `ifv` | M2 Bradley / BMP-3 | `ifv.glb` | 34.0k → 12.5k (37%) | 3.3×4.6×6.9 m | Upgraded (1K PBR); good generic tracked IFV; later split Bradley vs BMP-3 | High (LOD1) |
-| `aa_vehicle` | Pantsir-S1 | `anti_aircraft_tank.glb` | 33.8k → 12.0k (36%) | 3.5×3.8×6.8 m | Upgraded (1K PBR); tracked twin-gun Gepard stand-in — **recreate as 8x8 Pantsir-S1** | Low |
-| `aa_vehicle_us` | M-SHORAD Stryker | `aa_vehicle_us.glb` | 15.2k → 5.8k (38%) | 3.1×5.0×9.7 m | Upgraded (1K PBR); 8x8 gun MGS stand-in — **recreate with RIwP missile/gun turret** | Low |
+| `tank_urban` | M1A2 Abrams | `battle_tank.glb` | 34.2k → 14.0k (41%) | 4.1×4.7×10.5 m | Hero (2K PBR + variation) + native split Hull/Turret/Gun/Muzzle + 120mm M256 gun, Sketchfab M2 .50cal, CITV, TUSK reactive skirts, packed bustle stowage (bags/boxes/jerry cans/tarp), smoke launchers & cables | High (LOD1) |
+| `ifv` | M2 Bradley / BMP-3 | `ifv.glb` | 31.5k → 14.3k (46%) | 3.6×4.6×7.5 m | Hero (2K PBR + variation) + split Hull/Turret/Gun/Muzzle + 25mm Bushmaster, elevated twin-tube TOW pod, BRAT appliqué skirts, roof troop hatches, CIV optics, bustle stowage, trim vane & cables | High (LOD1) |
+| `aa_vehicle` | Pantsir-S1 | `anti_aircraft_tank.glb` | 28.5k → 13.1k (46%) | 3.7×4.0×6.8 m | Upgraded (1K PBR + variation) + split Hull/Turret/Gun/Muzzle/AaRadarBar + twin 6-tube 57E6 SAM pods (12 tubes), EO ball, spinning phased-array radar, skirts & stowage | Low |
+| `aa_vehicle_us` | M-SHORAD Stryker | `apc_8x8.glb` | 25.0k → 10.7k (43%) | 3.2×4.2×8.1 m | Upgraded (1K PBR + variation) + native split Hull/Turret/Gun/Muzzle/AaRadarBar + 8 separate `Wheel_*` nodes + RIwP quad-Stinger & twin-Hellfire pods, 30mm gun, 4-corner MHR radars & stowage | Low |
 | `howitzer_sp` | 2S19 Msta-S | `howitzer_sp.glb` | 34.7k → 12.4k (36%) | 3.6×5.4×11.3 m | Upgraded (1K PBR); strong tracked SP artillery silhouette | Low |
 | `rocket_artillery` | M142 HIMARS (+ TOS-1A stand-in) | `rocket_artillery.glb` | 12.1k → 4.4k (36%) | 3.0×4.8×8.2 m | Upgraded (1K PBR); good HIMARS truck; **recreate tracked TOS-1A separately** | Low |
 | `recon` | JLTV / Tigr-M | `armored_scout_car.glb` | 7.6k → 2.9k (38%) | 2.6×3.8×5.6 m | Upgraded (1K PBR); clean 4x4 scout silhouette | High (LOD1) |
@@ -514,8 +529,8 @@ with baked geometric AO, convex edge-wear, height grime masks, shared CC0 ambien
 | `cargo_truck` | (logistics prop) | `covered_cargo_truck_4x4.glb` | 11.0k → 4.4k (40%) | 2.9×4.6×6.6 m | Upgraded (1K PBR + canvas); clean 4x4 truck | High (LOD1) |
 | `light_utility` | (scout alt) | `tactical_utility_4x4.glb` | 10.8k → 4.4k (41%) | 2.6×3.8×5.7 m | Upgraded (1K PBR + tan canvas); JLTV-like 4x4 | High (LOD1) |
 
-- **Current limitations:** all upgraded vehicles remain single-mesh (no separate turret/barrel/wheel nodes yet); AI image-to-3D recreation (Meshy/Tripo/Rodin) is blocked until an API key is provided (PD/CC0 reference photo sets are staged outside the repo).
-- **Next 3 highest-impact vehicles to recreate/separate:** (1) **M1A2 Abrams** (replace `light_recon_tank` stand-in, split turret/barrel), (2) **T-90M Proryv** (distinct rounded ERA turret + 125mm gun, split turret/barrel), (3) **Pantsir-S1** (replace tracked gun tank with 8x8 missile+cannon truck).
+- **Current status:** All 5 priority combat vehicles (Abrams, T-90M, IFV, Pantsir-S1, M-SHORAD 8x8) now ship separate `Hull`/`Turret`/`Gun`/`Muzzle` (plus 8 separate `Wheel_*` on M-SHORAD and spinning `AaRadarBar` on AA), LOD0 ≤ 40k tris, 41–46% fade LOD1, 2K hero PBR, and per-vehicle instance variation.
+- **Next highest-impact vehicles to upgrade:** (1) **TOS-1A** (dedicated tracked thermobaric rocket chassis separate from HIMARS), (2) **Iskander-M TEL** (8x8 ballistic missile transporter-erector-launcher), (3) **BMP-3** (separate Russian IFV mesh distinct from M2 Bradley).
 
 ## Words we've learned
 

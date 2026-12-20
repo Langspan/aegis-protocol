@@ -3,6 +3,15 @@
 extends TestCase
 
 const MAX_SIZE_DRIFT := 0.20
+const MAX_LOD0_TRIS := 40000
+const PRIORITY_ROLES: Array[String] = [
+	"tank_urban",
+	"tank_heavy",
+	"ifv",
+	"aa_vehicle",
+	"aa_vehicle_us",
+]
+const HERO_2K_ROLES: Array[String] = ["tank_urban", "tank_heavy", "ifv"]
 const VEHICLES_PREFIX := "res://assets/models/vehicles/"
 
 
