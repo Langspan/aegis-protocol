@@ -114,7 +114,8 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 - Each base has two safe oil fields; a contested field in the center
   pulls armies into the middle.
 - Rock ridges and lakes make chokepoints but never wall a base off.
-- 64×64 cells, start bases in opposite corners. One cell = 2 m on screen.
+- 96×96 cells (was 64×64), start bases in opposite corners about 100 cells apart. Each side has two
+  safe base fields and two expansion fields toward the middle. One cell = 2 m on screen.
 
 ## Audience and tone
 
@@ -151,6 +152,81 @@ hard-coded elsewhere, so that rename touches one file.
   under buildings, health bars when damaged or selected.
 - Destruction should be spectacular and believable: fireballs, smoke columns, wreckage, craters.
 - Short, punchy sounds, throttled so big fights don't become noise.
+
+## Readability, scale and camera (decided 2026-12-19, standing goals)
+
+Judge every model, map and effect **from the default camera first**. Close-up and cinematic views are
+a bonus; if something looks great close up but unreadable at play zoom, it is wrong.
+
+### Default camera (normal play)
+
+| Parameter | Value | Notes |
+|---|---|---|
+| Pitch | 55° down | Fixed in play; cinematic camera (C) is separate |
+| Field of view | 45° vertical | |
+| Default distance | 40 m from the look point (≈ 33 m high) | `RtsCamera.DEFAULT_ZOOM` |
+| Zoom range | 22–80 m | Close for detail, far for overview of a front |
+| Visible ground at default (16:9) | ≈ 30 × 20 cells (60 × 40 m) | About 1/3 of the map width |
+
+### Scale and spacing (1 cell = 2 m)
+
+| Thing | Guideline |
+|---|---|
+| Skirmish map | 96 × 96 cells (192 m) for 1v1; base to base at least 60 cells (about 3 screens) |
+| Map layout | Each base: 2 safe oil fields. Between bases: expansion fields and capturable derricks on each side, one contested center field, open ground for fronts, chokepoints from rock and water |
+| Buildings | Model fills ≤ 85% of its footprint. The AI leaves a 1-cell lane between its buildings |
+| Vehicles | 1.0–1.4 cells long (tanks 1.3, scout cars 0.9, artillery and launchers 1.3–1.4) |
+| Infantry | Soldier ≈ 1.1 m tall drawn; a squad stays within one cell |
+| Aircraft | Drawn larger than life (jets ≈ 1.8 cells) and well above the ground so they read as air |
+| Size on screen at default zoom, 1080p | Tank ≥ 70 px long, soldier ≥ 22 px tall, a 2×2 building ≥ 110 px wide |
+
+### Readability rules
+
+1. **Ownership first.** Every unit and building shows its team color in two ways: the ground ring/plate,
+   and team color on the model itself (a painted band or top surfaces). Team colors are the most
+   saturated things on screen; terrain and props stay muted.
+2. **Silhouette over surface detail.** From above, each unit class has its own outline: tanks (long
+   gun on a turret), IFVs (boxy, short gun), artillery (long tube or launcher box), air defense
+   (radar or missile racks), trucks (cab + bed), infantry (small clusters). Units that only differ in
+   surface detail get a different silhouette or size.
+3. **Hierarchy.** Units and their status > buildings > resources > terrain > props and ambient effects.
+   Props never sit on bases, oil fields or main lanes, and stay low-contrast and sparse.
+4. **Status at a glance.** Health bars on selected and damaged units. Buildings show unpowered,
+   producing (progress) and damaged states; tankers show working vs idle; oil wells show how full
+   they are.
+5. **Orders always answer.** Selection is a bright bracket or ring; a move order flashes a marker on
+   the ground, an attack order flashes the target; every accepted order plays a short sound.
+
+### VFX rules
+
+- Effects say what happened, then get out of the way. A unit must never be hidden by smoke or fire
+  for more than about a second at the default camera.
+- Explosions: bright and short (flash ≤ 0.5 s, fireball ≤ 1.5 s). Smoke from hits and wrecks is thin,
+  low and fades within about 6 s.
+- Burning buildings: small flames and one thin smoke column, only below 50% health.
+- Cap simultaneous smoke emitters (about 12 on screen); the close cinematic camera may use thicker
+  smoke than the RTS camera.
+- Camera shake is small and only for big nearby blasts.
+
+### Performance targets
+
+60 fps at 1080p on a mid-range PC with 200 units, 100 projectiles and active effects on screen; the
+sim stays a small part of the frame. Use LODs, MultiMesh for repeated props and infantry far away,
+and pooled effects.
+
+### Current gaps against these goals (2026-12-19)
+
+| Goal | Gap |
+|---|---|
+| Camera | Default was 34 m and not written down; no rule for judging assets from it |
+| Scale and spacing | Fixed first: map was 64 × 64 cells with bases about 61 cells apart (diagonal); now 96 × 96, about 100 apart, with expansion fields. Unit and building visual scale not yet re-tuned |
+| Readability | Vehicles in desert camo look alike from above; team color only on the ground disc; IFV, AA and artillery silhouettes are close to tanks |
+| Density | Seeded props and ground cover add clutter near bases and lanes |
+| VFX | Black smoke from burning buildings blankets the view in big fights |
+| Feedback | Orders play a sound but have no ground marker |
+| Economy clarity | Unpowered buildings and idle tankers aren't shown on the unit; well fill level not shown |
+| Strategic space | One seeded generator; now 9 oil fields (2 safe + 2 expansions per side, 1 center) and 2 flank derricks. No hand-made maps yet |
+| Performance | Never measured with 200 units |
 
 ## Controls
 

@@ -5,8 +5,13 @@ extends RefCounted
 
 enum Terrain { GROUND, ROCK, WATER }
 
-const SIZE := 64
-const START_CLEARANCE := 7
+## WHY: 96 cells (192 m) gives classic-RTS breathing room: bases about 3 screens apart with
+## expansions and open ground between them (Game Bible, "Readability, scale and camera").
+const SIZE := 96
+const START_CLEARANCE := 9
+## Oil fields relative to each start: two safe base fields, then two expansions toward the middle.
+const BASE_FIELDS: Array[Vector2i] = [Vector2i(9, -2), Vector2i(1, -10)]
+const EXPANSION_FIELDS: Array[Vector2i] = [Vector2i(22, -5), Vector2i(3, -25)]
 const OIL_PER_WELL_MIN := 70
 const OIL_PER_WELL_MAX := 110
 const WELL_LAYOUT: Array[Vector2i] = [
@@ -19,7 +24,7 @@ var seed_used: int = 0
 var terrain := PackedByteArray()
 var oil := PackedInt32Array()
 var oil_max := PackedInt32Array()
-var starts: Array[Vector2i] = [Vector2i(10, 53), Vector2i(53, 10)]
+var starts: Array[Vector2i] = [Vector2i(12, SIZE - 13), Vector2i(SIZE - 13, 12)]
 ## Top-left 2x2 cells of mirrored neutral oil derricks on the map.
 var derricks: Array[Vector2i] = []
 
@@ -97,17 +102,17 @@ func _build(map_seed: int) -> void:
 	oil_max.resize(width * height)
 	oil_max.fill(0)
 	_border()
-	for i in 3:
-		var pond := Vector2i(rng.randi_range(14, 28), rng.randi_range(14, 40))
-		_blob(rng, pond, Terrain.WATER, rng.randi_range(6, 14))
-	for i in 9:
-		var rock := Vector2i(rng.randi_range(3, 60), rng.randi_range(3, 31))
-		_blob(rng, rock, Terrain.ROCK, rng.randi_range(4, 12))
+	for i in 5:
+		var pond := Vector2i(rng.randi_range(20, 42), rng.randi_range(20, 60))
+		_blob(rng, pond, Terrain.WATER, rng.randi_range(6, 16))
+	for i in 16:
+		var rock := Vector2i(rng.randi_range(3, width - 4), rng.randi_range(3, Fx.div(height, 2)))
+		_blob(rng, rock, Terrain.ROCK, rng.randi_range(4, 14))
 	_clear_around(starts[0], START_CLEARANCE)
 	_clear_around(mirror(starts[0]), START_CLEARANCE)
-	_oil_field(rng, starts[0] + Vector2i(9, -2), 2)
-	_oil_field(rng, starts[0] + Vector2i(1, -10), 2)
-	_oil_field(rng, Vector2i(31, 31), 2)
+	for offset: Vector2i in BASE_FIELDS + EXPANSION_FIELDS:
+		_oil_field(rng, starts[0] + offset, 2)
+	_oil_field(rng, Vector2i(Fx.div(width, 2) - 1, Fx.div(height, 2) - 1), 2)
 	_place_derricks(rng)
 
 
@@ -155,7 +160,7 @@ func _oil_field(rng: RandomNumberGenerator, center: Vector2i, radius: int) -> vo
 
 
 func _place_derricks(rng: RandomNumberGenerator) -> void:
-	var d0 := Vector2i(rng.randi_range(13, 21), rng.randi_range(13, 21))
+	var d0 := Vector2i(rng.randi_range(22, 32), rng.randi_range(22, 32))
 	var d1 := Vector2i(width - 2 - d0.x, height - 2 - d0.y)
 	derricks = [d0, d1]
 	for top_left: Vector2i in derricks:
