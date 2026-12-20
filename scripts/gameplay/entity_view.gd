@@ -71,6 +71,8 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -
 	if def.is_kamikaze:
 		_pusher_prop = model.find_child("PusherProp", true, false) as Node3D
 	set_owner_id(entity.owner)
+	if def.category == EntityDef.Category.VEHICLE:
+		VehicleMaterials.apply_variation(model, entity.id)
 	if def.is_super_bomber:
 		_marker.visible = false
 	elif def.is_kamikaze:

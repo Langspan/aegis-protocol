@@ -13,8 +13,13 @@ const INFANTRY_LOD0_END := 28.0
 const INFANTRY_LOD1_BEGIN := 26.0
 const INFANTRY_LOD1_END := 220.0
 
-## Hero tanks receive 2K weathered armor textures; all other vehicles share 1K maps.
-const HERO_ROLES := {"tank_light": true, "tank_heavy": true, "tank_urban": true}
+## Priority hero vehicles receive 2K weathered armor, grime, rust, rubber & fabric PBR maps.
+const HERO_ROLES := {
+	"tank_light": true,
+	"tank_heavy": true,
+	"tank_urban": true,
+	"ifv": true,
+}
 
 ## Accent specs: [albedo, metallic, roughness, specular, clearcoat, emission, energy]
 const ACCENT_RECIPES := {
@@ -150,6 +155,28 @@ static func apply_to(root: Node3D, role: String) -> void:
 				mi.set_surface_override_material(s, upgraded)
 
 
+## Applies deterministic per-vehicle instance uniforms so groups never look cloned.
+static func apply_variation(root: Node3D, seed_id: int) -> void:
+	var vec := variation_for_seed(seed_id)
+	for child: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := child as GeometryInstance3D
+		if gi != null:
+			gi.set_instance_shader_parameter("vehicle_var", vec)
+
+
+## Pure deterministic variation vector from entity id: (paint_shift, wear_delta, dust_mul, uv_off).
+static func variation_for_seed(seed_id: int) -> Vector4:
+	var h1 := absi((seed_id * 1103515245 + 12345) & 0x7FFFFFFF)
+	var h2 := absi((h1 * 1664525 + 1013904223) & 0x7FFFFFFF)
+	var h3 := absi((h2 * 22695477 + 1) & 0x7FFFFFFF)
+	var h4 := absi((h3 * 69069 + 1) & 0x7FFFFFFF)
+	var paint_shift := (float(h1 % 1000) / 500.0) - 1.0
+	var wear_delta := (float(h2 % 1000) / 500.0) - 1.0
+	var dust_mul := 0.68 + (float(h3 % 1000) / 1000.0) * 0.78
+	var uv_off := float(h4 % 1200) / 100.0
+	return Vector4(paint_shift, wear_delta, dust_mul, uv_off)
+
+
 static func _set_visibility_range(
 	root: Node3D, begin_dist: float, end_dist: float, begin_margin: float, end_margin: float
 ) -> void:
@@ -165,7 +192,7 @@ static func _set_visibility_range(
 
 
 static func _get_material(mat_name: String, is_hero: bool) -> Material:
-	var tier := "2k" if is_hero and mat_name.begins_with("Paint_") else "1k"
+	var tier := "2k" if is_hero else "1k"
 	var key := "%s:%s" % [tier, mat_name]
 	if _materials.has(key):
 		return _materials[key]
@@ -186,9 +213,10 @@ static func _build_shader_material(spec: Dictionary, is_hero: bool) -> ShaderMat
 	var mat := ShaderMaterial.new()
 	mat.shader = _shader
 	_bind_family_textures(mat, str(spec["family"]), is_hero)
-	mat.set_shader_parameter("grime_albedo_tex", _tex("desert_grime_1k_albedo.jpg"))
-	mat.set_shader_parameter("grime_normal_tex", _tex("desert_grime_1k_normal.jpg"))
-	mat.set_shader_parameter("grime_roughness_tex", _tex("desert_grime_1k_roughness.jpg"))
+	var grime_prefix := "mud_dust_2k_" if is_hero else "desert_grime_1k_"
+	mat.set_shader_parameter("grime_albedo_tex", _tex(grime_prefix + "albedo.jpg"))
+	mat.set_shader_parameter("grime_normal_tex", _tex(grime_prefix + "normal.jpg"))
+	mat.set_shader_parameter("grime_roughness_tex", _tex(grime_prefix + "roughness.jpg"))
 	for param: String in spec:
 		if param != "family":
 			mat.set_shader_parameter(param, spec[param])
@@ -203,23 +231,31 @@ static func _bind_family_textures(mat: ShaderMaterial, family: String, is_hero: 
 		mat.set_shader_parameter("roughness_tex", _tex(prefix + "roughness.jpg"))
 		mat.set_shader_parameter("metallic_tex", _tex(prefix + "metallic.jpg"))
 	elif family == "steel":
-		mat.set_shader_parameter("albedo_tex", _tex("dark_steel_1k_albedo.jpg"))
-		mat.set_shader_parameter("normal_tex", _tex("dark_steel_1k_normal.jpg"))
-		mat.set_shader_parameter("roughness_tex", _tex("dark_steel_1k_roughness.jpg"))
-		mat.set_shader_parameter("metallic_tex", _tex("dark_steel_1k_metallic.jpg"))
+		var prefix := "painted_armor_2k_" if is_hero else "dark_steel_1k_"
+		mat.set_shader_parameter("albedo_tex", _tex(prefix + "albedo.jpg"))
+		mat.set_shader_parameter("normal_tex", _tex(prefix + "normal.jpg"))
+		mat.set_shader_parameter("roughness_tex", _tex(prefix + "roughness.jpg"))
+		mat.set_shader_parameter("metallic_tex", _tex(prefix + "metallic.jpg"))
 	elif family == "track":
-		mat.set_shader_parameter("albedo_tex", _tex("track_iron_1k_albedo.jpg"))
-		mat.set_shader_parameter("normal_tex", _tex("track_iron_1k_normal.jpg"))
-		mat.set_shader_parameter("roughness_tex", _tex("track_iron_1k_roughness.jpg"))
-		mat.set_shader_parameter("metallic_tex", _tex("track_iron_1k_metallic.jpg"))
+		var prefix := "rust_2k_" if is_hero else "track_iron_1k_"
+		mat.set_shader_parameter("albedo_tex", _tex(prefix + "albedo.jpg"))
+		mat.set_shader_parameter("normal_tex", _tex(prefix + "normal.jpg"))
+		mat.set_shader_parameter("roughness_tex", _tex(prefix + "roughness.jpg"))
+		mat.set_shader_parameter("metallic_tex", _tex(prefix + "metallic.jpg"))
 	elif family == "rubber":
-		mat.set_shader_parameter("albedo_tex", _tex("rubber_1k_albedo.jpg"))
-		mat.set_shader_parameter("normal_tex", _tex("rubber_1k_normal.jpg"))
-		mat.set_shader_parameter("roughness_tex", _tex("rubber_1k_roughness.jpg"))
+		var prefix := "rubber_2k_" if is_hero else "rubber_1k_"
+		mat.set_shader_parameter("albedo_tex", _tex(prefix + "albedo.jpg"))
+		mat.set_shader_parameter("normal_tex", _tex(prefix + "normal.jpg"))
+		mat.set_shader_parameter("roughness_tex", _tex(prefix + "roughness.jpg"))
 	elif family == "canvas":
-		mat.set_shader_parameter("albedo_tex", _tex("canvas_1k_albedo.jpg"))
-		mat.set_shader_parameter("normal_tex", _tex("canvas_1k_normal.jpg"))
-		mat.set_shader_parameter("roughness_tex", _tex("canvas_1k_arm.jpg"))
+		if is_hero:
+			mat.set_shader_parameter("albedo_tex", _tex("canvas_2k_albedo.jpg"))
+			mat.set_shader_parameter("normal_tex", _tex("canvas_2k_normal.jpg"))
+			mat.set_shader_parameter("roughness_tex", _tex("canvas_2k_roughness.jpg"))
+		else:
+			mat.set_shader_parameter("albedo_tex", _tex("canvas_1k_albedo.jpg"))
+			mat.set_shader_parameter("normal_tex", _tex("canvas_1k_normal.jpg"))
+			mat.set_shader_parameter("roughness_tex", _tex("canvas_1k_arm.jpg"))
 
 
 static func _build_accent_material(spec: Array) -> StandardMaterial3D:
