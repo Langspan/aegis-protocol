@@ -70,6 +70,8 @@ func setup() -> void:
 	_build_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_build_scroll)
+	# WHY: queue strip below grid so queuing never shifts tiles under the cursor.
+	move_child(_queue_panel, -1)
 
 	var pages_host := VBoxContainer.new()
 	pages_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL

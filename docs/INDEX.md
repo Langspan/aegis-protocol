@@ -77,6 +77,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Real-place maps | ⬜ | Hand-made maps inspired by real places (an airbase, a desert town, an oil terminal) | ⬜ |
 | Unit stats panel | ✅ | Selected unit shows cost, armor, sight, speed and each weapon's numbers | `test_unit_stats_panel_lists_stats_and_weapons` |
 | Military command UI and HUD | ✅ | Dark industrial StyleBox theme, 3D-rendered portrait icons, 6-tab production with progressive-disclosure detail card, queue strip & cancel refunds, collapsible selection intel, spectate scoreboard, and order/shift-preview feedback | `test_ui_theme_applied_to_sidebar_hud_and_spectate_controls`, `test_sidebar_queue_cancel_refunds_and_selection_panel_updates`, `test_order_feedback_shift_preview_and_attack_lines`, `test_sidebar_progressive_disclosure_detail_card_via_real_input` |
+| End-to-end real-input playthrough | ✅ | Windowed (`tools/playthrough_bot.gd`) and headless real-input bot exercising start menu, camera controls, MCV deploy, base building, queue/cancel refunds, box select, move/attack-move, groups, Shift+click, stop, rally, spectator/cinematic, and 3-min stability | `test_full_human_playthrough_via_real_input`, `test_queuing_unit_keeps_tile_stable_for_second_click_and_edge_pan_tracks_motion` |
 
 
 ## 3. Units and buildings

@@ -61,6 +61,7 @@ var _cine_time := 0.0
 var _cine_dist_mul := 1.0
 var _cine_orbit := 0.0
 var _cine_dof: CameraAttributesPractical
+var _mouse_pos := Vector2(-1.0, -1.0)
 
 
 func _ready() -> void:
@@ -257,13 +258,7 @@ func _process(delta: float) -> void:
 	var move := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	var vp := get_viewport()
 	if edge_scroll and vp != null and DisplayServer.window_is_focused():
-		var m := vp.get_mouse_position()
-		var sz := vp.get_visible_rect().size
-		if Rect2(Vector2.ZERO, sz).has_point(m):
-			move += Vector2(
-				float(m.x > sz.x - EDGE_MARGIN) - float(m.x < EDGE_MARGIN),
-				float(m.y > sz.y - EDGE_MARGIN) - float(m.y < EDGE_MARGIN)
-			)
+		move += ZoomInput.edge_pan(_mouse_pos, vp.get_visible_rect().size, EDGE_MARGIN)
 	if move != Vector2.ZERO:
 		var v := Vector3(move.x, 0.0, move.y).limit_length(1.0)
 		position += (
@@ -275,7 +270,15 @@ func _process(delta: float) -> void:
 		_apply_zoom()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_mouse_pos = Vector2(-1.0, -1.0)
+
+
 func _input(event: InputEvent) -> void:
+	var mm := event as InputEventMouseMotion
+	if mm != null:
+		_mouse_pos = mm.position
 	if _mode != Mode.FLY_IN:
 		return
 	var k := event as InputEventKey
@@ -382,11 +385,8 @@ func _apply_zoom() -> void:
 		if _shake_trauma > 0.0:
 			_apply_shake_offset()
 	var blur := lerpf(0.09, 0.0, smoothstep(0.0, 0.65, bt)) if bt < 0.65 else 0.0
-	_cine_dof = (
-		SpectatorCamera.update_dof(_cine_dof, zoom, maxf(zoom * 0.35, 1.5), blur)
-		if blur > 0.0
-		else _cine_dof
-	)
+	if blur > 0.0:
+		_cine_dof = SpectatorCamera.update_dof(_cine_dof, zoom, maxf(zoom * 0.35, 1.5), blur)
 	camera.attributes = _cine_dof if blur > 0.0 else null
 	Presentation.update_from_zoom(zoom)
 	WorldLook.sync_presentation(bt)

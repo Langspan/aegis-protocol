@@ -333,7 +333,8 @@ func _update_ghost() -> void:
 		return
 	var cell := _placement_cell()
 	var def := Rules.get_def(placing)
-	var ok := game.sim.pathing.can_place(def, cell, game.sim.buildings_of(game.local_player))
+	var p := game.local_player
+	var ok := game.sim.pathing.can_place(def, cell, game.sim.buildings_of(p), game.sim.fog, p)
 	world.show_ghost(def, cell, ok)
 
 

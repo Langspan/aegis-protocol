@@ -82,6 +82,7 @@ def check_file(p: Path, classes: dict[str, str]) -> None:
 
     mine = layer_of(path)
     is_test = path.startswith("tests/")
+    is_tool = path.startswith("tools/")
     for ref in refs:
         if ref.startswith("prototypes/") and not (path.startswith("prototypes/") or is_test):
             errors.append(f"{path}: uses {ref}. Game code must not depend on prototypes; "
@@ -94,8 +95,9 @@ def check_file(p: Path, classes: dict[str, str]) -> None:
                           "core <- gameplay <- ui <- scenes; pass data down or emit a signal up.")
 
     if p.suffix == ".gd" and path != SAVE_OWNER and not is_test and SAVE_APIS.search(code):
-        errors.append(f"{path}: touches save files directly. Use SaveData + SaveStore "
-                      "(see docs/ARCHITECTURE.md#saving).")
+        if not is_tool or "user://" in code:
+            errors.append(f"{path}: touches save files directly. Use SaveData + SaveStore "
+                          "(see docs/ARCHITECTURE.md#saving).")
     if mine == 0 and p.suffix == ".gd" and path not in NOT_SIM:
         for n, line in enumerate(code_lines, 1):
             if CORE_NONDETERMINISM.search(line):

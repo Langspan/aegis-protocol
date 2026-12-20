@@ -25,6 +25,7 @@ func _ready() -> void:
 	start_menu.start_requested.connect(start)
 	hud.play_again.connect(_show_menu)
 	sidebar.visible = false
+	hud.visible = false
 
 
 ## Launches a local skirmish match with the chosen faction, difficulty, seed, AI style and biome.
@@ -53,6 +54,7 @@ func start(
 		rts_camera.start_fly_in(_local_mcv_world(start_pos), focus_pos)
 	start_menu.visible = false
 	sidebar.visible = true
+	hud.visible = true
 	input.select([])
 
 
@@ -65,3 +67,4 @@ func _local_mcv_world(fallback: Vector3) -> Vector3:
 
 func _show_menu() -> void:
 	start_menu.visible = true
+	hud.visible = false

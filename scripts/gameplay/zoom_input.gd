@@ -20,3 +20,13 @@ static func step(event: InputEvent, wheel_step: float) -> float:
 	if pan != null and pan.delta.y != 0.0:
 		return pow(wheel_step, pan.delta.y * 0.5)
 	return 1.0
+
+
+## Screen-edge pan direction from the last viewport mouse motion, or ZERO if unseen/outside.
+static func edge_pan(mouse: Vector2, size: Vector2, margin: float) -> Vector2:
+	if not Rect2(Vector2.ZERO, size).has_point(mouse):
+		return Vector2.ZERO
+	return Vector2(
+		float(mouse.x > size.x - margin) - float(mouse.x < margin),
+		float(mouse.y > size.y - margin) - float(mouse.y < margin)
+	)
