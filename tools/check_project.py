@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Project rules that lint can't express. Every failure says how to fix the root cause."""
+import json
 import os
 import re
 import sys
@@ -178,12 +179,34 @@ def check_private_words() -> None:
 
 
 def check_design_index() -> None:
-    """docs/INDEX.md must list every unit and building in Rules, and only name tests that exist."""
+    """docs/INDEX.md must list every unit and building in data/units/*.json, and only name tests that exist."""
     index_path = ROOT / "docs" / "INDEX.md"
     if not index_path.exists():
         errors.append("docs/INDEX.md is missing: it is the design index of every mechanic and unit.")
         return
     index = index_path.read_text()
+    units_dir = ROOT / "data" / "units"
+    unit_files = sorted(units_dir.glob("*.json")) if units_dir.exists() else []
+    if not unit_files:
+        errors.append("data/units/*.json: no unit data files found.")
+    for uf in unit_files:
+        try:
+            payload = json.loads(uf.read_text())
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel(uf)}: invalid JSON ({exc}).")
+            continue
+        units = payload.get("units")
+        if not isinstance(units, list):
+            errors.append(f"{rel(uf)}: missing 'units' array.")
+            continue
+        for entry in units:
+            if not isinstance(entry, dict) or not entry.get("id"):
+                continue
+            def_id = str(entry["id"])
+            if f"`{def_id}`" not in index:
+                errors.append(
+                    f"docs/INDEX.md: no row for `{def_id}` (it is in {rel(uf)}). Add it."
+                )
     rules = (ROOT / "scripts" / "core" / "rules.gd").read_text()
     for def_id in re.findall(r'_(?:unit|building|add)\("(\w+)"', rules):
         if f"`{def_id}`" not in index:
