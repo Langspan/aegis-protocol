@@ -2,7 +2,9 @@
 # WHY: one gate for humans, Claude's Stop hook, the pre-commit hook and CI.
 # Godot exits 0 even when scripts fail to parse, so its output is scanned for errors.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+# WHY: LangSpan runs this script from the base commit, so the project is the working dir, not "$0".
+[ -f project.godot ] || cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)" || exit 1
+[ -f project.godot ] || { echo "Run tools/check.sh from inside the project."; exit 1; }
 GODOT="${GODOT:-godot}"
 # WHY: LangSpan runs the declared gate in a fresh detached checkout with no Godot import cache;
 # copying the working checkout's cache (minus the caches that list uncommitted files) saves minutes.
