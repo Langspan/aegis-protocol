@@ -27,6 +27,8 @@ var minimap := Minimap.new()
 var _credits := Label.new()
 var _power := Label.new()
 var _power_bar := ProgressBar.new()
+var _build_scroll := ScrollContainer.new()
+var _spectate := SpectatePanel.new()
 var _info_scroll := ScrollContainer.new()
 var _info := Label.new()
 var _actions := HBoxContainer.new()
@@ -58,15 +60,15 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 	_power_bar.custom_minimum_size.y = 8
 	rows.add_child(_power)
 	rows.add_child(_power_bar)
+	rows.add_child(_spectate.header_label())
 	rows.add_child(minimap)
 	_strike_grid.columns = 2
 	rows.add_child(_strike_grid)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rows.add_child(scroll)
+	_build_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_build_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rows.add_child(_build_scroll)
 	var list := VBoxContainer.new()
-	scroll.add_child(list)
+	_build_scroll.add_child(list)
 	for section: Array in SECTIONS:
 		var title := Label.new()
 		title.text = str(section[0])
@@ -76,6 +78,7 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 		grid.columns = 2
 		list.add_child(grid)
 		_grids.append(grid)
+	rows.add_child(_spectate)
 	_setup_actions(rows)
 	_info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_info_scroll.custom_minimum_size = Vector2(WIDTH - 12, 165)
@@ -113,6 +116,8 @@ func _rebuild() -> void:
 	for child in _strike_grid.get_children():
 		child.queue_free()
 	_strike_buttons.clear()
+	var play_ui: Array[Control] = [_credits, _power, _power_bar, _strike_grid, _build_scroll]
+	_spectate.apply_mode(game.spectating, play_ui, game.sim)
 	if game.spectating:
 		return
 	var faction := game.local_state().faction
@@ -152,6 +157,10 @@ func _process(delta: float) -> void:
 	if _refresh > 0.0:
 		return
 	_refresh = REFRESH_SECONDS
+	if game.spectating:
+		_spectate.refresh(game.sim)
+		_refresh_selection(input.selected)
+		return
 	var p := game.local_state()
 	_credits.text = "$ %d" % p.credits
 	_power.text = (
@@ -378,3 +387,7 @@ func _on_deploy_pressed() -> void:
 	if not ews.is_empty():
 		game.issue(Command.make(Command.Type.DEPLOY, 0, ews))
 		input.world.effects.play_sound("click")
+
+
+func is_build_panel_visible() -> bool:
+	return _build_scroll.visible
