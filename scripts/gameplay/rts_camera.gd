@@ -62,14 +62,16 @@ var _cine_dist_mul := 1.0
 var _cine_orbit := 0.0
 var _cine_dof: CameraAttributesPractical
 var _mouse_pos := Vector2(-1.0, -1.0)
+var _pan_vel := Vector2.ZERO
+var _safe_lift_y := 0.0
 
 
 func _ready() -> void:
 	camera.fov = RTS_FOV
-	camera.near = 0.15
+	camera.near = CameraMotion.near_plane_for_zoom(zoom)
 	camera.far = 400.0
 	add_child(camera)
-	_apply_zoom()
+	_apply_zoom(0.0, true)
 
 
 static func pitch_deg_for_zoom(zoom_m: float) -> float:
@@ -116,9 +118,10 @@ func is_spectator() -> bool:
 
 func focus(world: Vector3) -> void:
 	_return_to_rts()
+	_pan_vel = Vector2.ZERO
 	position = Vector3(world.x, 0.0, world.z)
 	_clamp()
-	_apply_zoom()
+	_apply_zoom(0.0, true)
 
 
 func start_fly_in(mcv_world: Vector3, end_focus: Vector3, duration := FLY_IN_DURATION) -> void:
@@ -202,7 +205,7 @@ func apply_spectator_pose(world_pos: Vector3, world_look: Vector3, focus_dist: f
 
 
 func shake(world_pos: Vector3, strength: float) -> void:
-	if _mode == Mode.SPECTATOR:
+	if _mode == Mode.SPECTATOR or not CameraMotion.shake_enabled or CameraMotion.reduced_motion:
 		return
 	var dist := Vector2(world_pos.x - position.x, world_pos.z - position.z).length()
 	var atten := clampf(1.0 - dist / SHAKE_RADIUS, 0.0, 1.0)
@@ -211,10 +214,7 @@ func shake(world_pos: Vector3, strength: float) -> void:
 
 
 func ground_point(screen: Vector2) -> Vector3:
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(
-		camera.project_ray_origin(screen), camera.project_ray_normal(screen)
-	)
-	return hit if hit is Vector3 else Vector3.ZERO
+	return CameraMotion.ground_point(camera, screen, _game, bounds)
 
 
 func _return_to_rts() -> void:
@@ -246,28 +246,29 @@ func _process(delta: float) -> void:
 	if _mode == Mode.CINEMATIC:
 		_update_cinematic(delta, false)
 		return
+	var dt := CameraMotion.safe_dt(delta)
 	var zoom_changed := false
-	if absf(_target_zoom - zoom) > 0.005:
+	if absf(_target_zoom - zoom) > 0.004:
 		_smoothing_zoom = true
-		zoom = lerpf(zoom, _target_zoom, 1.0 - exp(-delta * ZOOM_DAMP))
+		zoom = CameraMotion.step_log_zoom(zoom, _target_zoom, ZOOM_DAMP, dt)
 		_smoothing_zoom = false
 		zoom_changed = true
 	if absf(_target_yaw_deg - yaw_deg) > 0.01:
-		yaw_deg = lerpf(yaw_deg, _target_yaw_deg, 1.0 - exp(-delta * YAW_DAMP))
+		yaw_deg = lerpf(yaw_deg, _target_yaw_deg, 1.0 - exp(-dt * YAW_DAMP))
 		zoom_changed = true
 	var move := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 	var vp := get_viewport()
 	if edge_scroll and vp != null and DisplayServer.window_is_focused():
 		move += ZoomInput.edge_pan(_mouse_pos, vp.get_visible_rect().size, EDGE_MARGIN)
-	if move != Vector2.ZERO:
-		var v := Vector3(move.x, 0.0, move.y).limit_length(1.0)
-		position += (
-			v.rotated(Vector3.UP, deg_to_rad(yaw_deg)) * pan_speed * (zoom / DEFAULT_ZOOM) * delta
-		)
+	var max_spd := pan_speed * CameraMotion.pan_speed_scale(zoom)
+	_pan_vel = CameraMotion.step_pan_velocity(_pan_vel, move, max_spd, dt)
+	if _pan_vel != Vector2.ZERO:
+		var step := Vector3(_pan_vel.x, 0.0, _pan_vel.y).rotated(Vector3.UP, deg_to_rad(yaw_deg))
+		position += step * dt
 		_clamp()
-		_apply_zoom()
-	elif zoom_changed or _shake_trauma > 0.0:
-		_apply_zoom()
+		_apply_zoom(dt, false)
+	elif zoom_changed or _shake_trauma > 0.0 or _safe_lift_y > 0.001:
+		_apply_zoom(dt, false)
 
 
 func _notification(what: int) -> void:
@@ -313,17 +314,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			var d := Vector3(m.relative.x, 0.0, m.relative.y).rotated(
 				Vector3.UP, deg_to_rad(yaw_deg)
 			)
-			position -= d * zoom * 0.0025
+			position -= d * zoom * 0.0025 * CameraMotion.pan_sensitivity
+			_pan_vel = Vector2.ZERO
 			_clamp()
-			_apply_zoom()
+			_apply_zoom(0.016, false)
 
 
 func _apply_fly_in(t: float) -> void:
 	var u := t * t * (3.0 - 2.0 * t)
-	var wp := (
-		(_fly["start_pos"] as Vector3).lerp(_fly["end_pos"] as Vector3, u)
-		+ Vector3(0.0, sin(u * PI) * 2.2, 0.0)
-	)
+	var sp := _fly["start_pos"] as Vector3
+	var wp := sp.lerp(_fly["end_pos"] as Vector3, u) + Vector3(0.0, sin(u * PI) * 2.2, 0.0)
 	var wl := (_fly["start_look"] as Vector3).lerp(_fly["end_pivot"] as Vector3, u)
 	position = Vector3(wl.x, 0.0, wl.z)
 	camera.fov = lerpf(FLY_IN_FOV, RTS_FOV, u)
@@ -339,15 +339,19 @@ func _update_cinematic(delta: float, snap: bool) -> void:
 	var dist := clampf(11.5 + spread * 1.35, 11.5, 25.0) * _cine_dist_mul
 	var cam_y := maxf(center.y + clampf(2.6 + spread * 0.22, 2.6, 5.8), 2.2)
 	var d_look := center + Vector3(0.0, 0.45, 0.0)
-	var d_pos := Vector3(center.x + sin(angle) * dist, cam_y, center.z + cos(angle) * dist)
-	var k := 1.0 if snap or delta <= 0.0 else (1.0 - exp(-delta * CINE_DAMP))
+	var raw_pos := Vector3(center.x + sin(angle) * dist, cam_y, center.z + cos(angle) * dist)
+	var d_pos := SpectatorCamera.clamp_safe_camera_pos(_game, raw_pos, MIN_CAM_HEIGHT)
+	var dt := CameraMotion.safe_dt(delta)
+	var k := 1.0 if snap or dt <= 0.0 else (1.0 - exp(-dt * CINE_DAMP))
 	_cine_pos = d_pos if k >= 1.0 else _cine_pos.lerp(d_pos, k)
 	_cine_look = d_look if k >= 1.0 else _cine_look.lerp(d_look, k)
 	camera.fov = CINE_FOV if k >= 1.0 else lerpf(camera.fov, CINE_FOV, k)
+	var cdist := _cine_pos.distance_to(_cine_look)
+	camera.near = CameraMotion.near_plane_for_zoom(cdist)
 	position = Vector3(_cine_look.x, 0.0, _cine_look.z)
 	_aim_local(_cine_pos, _cine_look)
-	_cine_dof = SpectatorCamera.update_dof(_cine_dof, _cine_pos.distance_to(_cine_look), spread)
-	Presentation.update_from_zoom(_cine_pos.distance_to(_cine_look))
+	_cine_dof = SpectatorCamera.update_dof(_cine_dof, cdist, spread)
+	Presentation.update_from_zoom(cdist)
 
 
 func _aim_local(world_pos: Vector3, world_look: Vector3) -> void:
@@ -358,32 +362,31 @@ func _aim_local(world_pos: Vector3, world_look: Vector3) -> void:
 		fwd = (world_look - position) - lp
 	camera.transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), lp)
 	if _shake_trauma > 0.0 and _mode != Mode.SPECTATOR:
-		_apply_shake_offset()
+		_shake_cam()
 
 
-func _apply_shake_offset() -> void:
-	var m := _shake_trauma * _shake_trauma
-	var ox := sin(_shake_phase * 1.13) * cos(_shake_phase * 0.47) * SHAKE_MAX_OFFSET * m
-	var oy := cos(_shake_phase * 1.37) * sin(_shake_phase * 0.61) * SHAKE_MAX_OFFSET * m
-	camera.position += Vector3(ox, oy, 0.0)
-	camera.rotation.z += sin(_shake_phase * 0.91) * SHAKE_MAX_ROLL * m
+func _shake_cam() -> void:
+	CameraMotion.apply_shake(camera, _shake_trauma, _shake_phase, SHAKE_MAX_OFFSET, SHAKE_MAX_ROLL)
 
 
-func _apply_zoom() -> void:
+func _apply_zoom(delta: float = 0.0, immediate := true) -> void:
 	var pitch := deg_to_rad(pitch_deg_for_zoom(zoom))
 	var yaw_rad := deg_to_rad(yaw_deg)
 	var bt := Presentation.compute_t(zoom)
+	camera.near = CameraMotion.near_plane_for_zoom(zoom)
 	var look_y := lerpf(CLOSE_LOOK_HEIGHT, 0.0, bt)
 	var wl := Vector3(position.x, look_y, position.z)
 	var off := Vector3(0.0, -sin(pitch) * zoom, cos(pitch) * zoom).rotated(Vector3.UP, yaw_rad)
-	var safe_w := SpectatorCamera.clamp_safe_camera_pos(_game, wl + off, MIN_CAM_HEIGHT)
-	if safe_w.y > wl.y + off.y + 0.001 or absf(yaw_rad) > 0.0005:
-		_aim_local(safe_w, wl)
+	var desired := wl + off
+	var safe_w := SpectatorCamera.clamp_safe_camera_pos(_game, desired, MIN_CAM_HEIGHT)
+	_safe_lift_y = CameraMotion.step_safe_lift(_safe_lift_y, safe_w.y - desired.y, delta, immediate)
+	if _safe_lift_y > 0.001 or absf(yaw_rad) > 0.0005:
+		_aim_local(Vector3(safe_w.x, desired.y + _safe_lift_y, safe_w.z), wl)
 	else:
 		camera.position = Vector3(0.0, look_y - sin(pitch) * zoom, cos(pitch) * zoom)
 		camera.rotation = Vector3(pitch, 0.0, 0.0)
 		if _shake_trauma > 0.0:
-			_apply_shake_offset()
+			_shake_cam()
 	var blur := lerpf(0.09, 0.0, smoothstep(0.0, 0.65, bt)) if bt < 0.65 else 0.0
 	if blur > 0.0:
 		_cine_dof = SpectatorCamera.update_dof(_cine_dof, zoom, maxf(zoom * 0.35, 1.5), blur)
@@ -393,8 +396,5 @@ func _apply_zoom() -> void:
 
 
 func _clamp() -> void:
-	position = Vector3(
-		clampf(position.x, bounds.position.x, bounds.end.x),
-		0.0,
-		clampf(position.z, bounds.position.y, bounds.end.y)
-	)
+	var cx := clampf(position.x, bounds.position.x, bounds.end.x)
+	position = Vector3(cx, 0.0, clampf(position.z, bounds.position.y, bounds.end.y))

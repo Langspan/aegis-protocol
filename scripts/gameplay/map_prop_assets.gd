@@ -62,6 +62,26 @@ static func weather_concrete(meshes: Array[Mesh]) -> Array[Mesh]:
 	return out
 
 
+## Applies hardware dithered camera-proximity fade so zooming through tree crowns never clips/pops.
+static func apply_camera_fade(
+	meshes: Array[Mesh], fade_min: float = 1.6, fade_max: float = 4.8
+) -> Array[Mesh]:
+	var out: Array[Mesh] = []
+	for src_mesh: Mesh in meshes:
+		var dup := src_mesh.duplicate() as Mesh
+		for s: int in dup.get_surface_count():
+			var orig := dup.surface_get_material(s) as BaseMaterial3D
+			if orig == null:
+				continue
+			var mat := orig.duplicate() as BaseMaterial3D
+			mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			mat.distance_fade_min_distance = fade_min
+			mat.distance_fade_max_distance = fade_max
+			dup.surface_set_material(s, mat)
+		out.append(dup)
+	return out
+
+
 static func fit_scale(mesh: Mesh, target: float, axis: String) -> float:
 	var sz := mesh.get_aabb().size
 	var extent := sz.z
@@ -95,7 +115,8 @@ static func make_multimesh(
 	node.name = node_name
 	node.multimesh = mm
 	node.visibility_range_end = vis_end
-	node.visibility_range_end_margin = 6.0
+	node.visibility_range_end_margin = 10.0
+	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	node.cast_shadow = (
 		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if cast_shadows

@@ -15,10 +15,10 @@ static func step(event: InputEvent, wheel_step: float) -> float:
 			return wheel_step
 	var pinch := event as InputEventMagnifyGesture
 	if pinch != null and pinch.factor > 0.0:
-		return 1.0 / pinch.factor
+		return clampf(1.0 / pinch.factor, 0.72, 1.38)
 	var pan := event as InputEventPanGesture
 	if pan != null and pan.delta.y != 0.0:
-		return pow(wheel_step, pan.delta.y * 0.5)
+		return clampf(pow(wheel_step, pan.delta.y * 0.5), 0.72, 1.38)
 	return 1.0
 
 

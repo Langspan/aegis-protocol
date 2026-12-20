@@ -53,6 +53,7 @@ func enter(cam: RtsCamera, game: Game) -> void:
 	track_entity_id = -1
 	_track_init = false
 	cam.camera.fov = FOV
+	cam.camera.near = CameraMotion.NEAR_CLOSE
 	_apply(cam)
 
 
@@ -303,7 +304,7 @@ static func resolve_follow_target(
 		var e := game.sim.get_entity(id)
 		if e != null and not e.dead:
 			tracked.append(e)
-	if tracked.is_empty():
+	if tracked.is_empty() and follow_ids.is_empty():
 		var best := _fallback_entity(game, pivot_pos)
 		if best != null:
 			tracked.append(best)

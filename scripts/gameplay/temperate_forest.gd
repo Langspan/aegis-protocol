@@ -12,9 +12,12 @@ static func place(
 	record_cb: Callable,
 	commit_cb: Callable
 ) -> void:
-	var meshes := MapPropAssets.load_meshes("conifer")
-	if meshes.is_empty():
+	var raw_meshes := MapPropAssets.load_meshes("conifer")
+	if raw_meshes.is_empty():
 		return
+	var meshes := MapPropAssets.apply_camera_fade(
+		raw_meshes, CameraMotion.TREE_FADE_MIN, CameraMotion.TREE_FADE_MAX
+	)
 	var batches := MapPropAssets.empty_batches(meshes.size())
 	var seeds_pool: Array[Vector2i] = []
 	for y: int in range(6, map.height - 6, 3):
