@@ -279,11 +279,25 @@ license and changes. License texts are in `assets/licenses/`.
   `grass_medium_01` (CC0, 17 clumps packed into one GLB) for MultiMesh grass. Five ambientCG 1k
   PBR material/terrain sets (`gravel_desert`, `corrugated_steel`, `painted_metal`,
   `weathered_concrete`, `rust_metal`, CC0).
-- Asset quality notes & next priorities: Grab3D's soldier is a major visual jump over vinish.dev's
-  smooth-shaded soldiers; vinish.dev vehicles remain single-mesh (no separate turret/barrel/wheel
-  nodes yet). Highest-impact next free grabs: Sketchfab CC0 `britdawgmasterfunk` Military
-  Landvehicle Kit 1.2 & Military Character Kit (blocked on Sketchfab login), bespoke Geran-2 /
-  B-2 / Ka-52 models, and turret-separated vehicle meshes.
+- Sketchfab kitbashes (2026-12-19, `britdawgmasterfunk` on Sketchfab, CC BY 4.0):
+  - **Realistic faction infantry** (`tools/blender/kitbash_infantry.py`): dressed Grab3D's 24-bone
+    cm-scaled Armature (CC0) with `Military_Character_Kit_Textured` helmet, plate carrier/body
+    armor, pouches, radio, hydration pack, MOLLE belt, shirt, trousers, boots, gloves, and
+    kneepads in two distinct variants — `soldier_us` (coyote/multicam FAST helmet + triple-mag
+    plate carrier, 15.1k LOD0 / 5.2k LOD1) and `soldier_ru` (EMR green 6B47-style helmet + 6B45
+    vest + radio/pouches, 15.1k LOD0 / 5.2k LOD1), each with 1 shared 2K PBR atlas, proper
+    two-handed rifle `Idle_Gun`/`Idle_Gun_Pointing`/`Idle_Gun_Shoot`/`Run`/`Walk` animations, and
+    retargeted Quaternius SWAT `Death` animation. Shared `Skeleton3D`/`AnimationLibrary`/materials
+    keep 200+ soldiers fast (`tests/test_detail.gd`, `tests/test_sketchfab_kitbash.gd`).
+  - **MBT 120mm guns & details** (`tools/blender/kitbash_tank_guns.py`): replaced thin tank
+    barrels in `tank_urban_turret_{hq,lod1}.glb` (Abrams) and `tank_heavy_turret_{hq,lod1}.glb`
+    (T-90M) with `Military Landvehicle Kit 1.2` 120mm / smoothbore barrels (bellows, thermal
+    sleeves, fume extractor, MRS collimator, muzzle), plus CITV commander's sight, front tow
+    hooks, pioneer tools, and T-90M bolted side-skirt armor plates, all COLOR_0 baked for
+    `vehicle_pbr.gdshader`.
+- Asset quality notes & next priorities: US/Russia infantry and Abrams/T-90M guns/turrets are now
+  upgraded and separated (`tools/blender/split_turrets.py` + `kitbash_tank_guns.py`). Next
+  highest-impact asset grabs: bespoke Geran-2 / B-2 / Ka-52 / 8x8 Pantsir-S1 / M-SHORAD turrets.
 - Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
   Reaper drone fallback, effects.
 
@@ -299,9 +313,9 @@ with baked geometric AO, convex edge-wear, height grime masks, shared CC0 ambien
 
 | Role | In-game unit(s) | Original GLB | HQ → LOD1 tris | Scale (`size_m`) | Status & quality notes | MultiMesh |
 |---|---|---|---|---|---|---|
-| `tank_heavy` | T-90M Proryv | `modern_main_battle_tank.glb` | 36.5k → 12.7k (35%) | 3.9×5.2×11.1 m | Upgraded (2K PBR); Western MBT silhouette — **recreate as T-90M** when AI 3D key available | High (LOD1) |
-| `tank_light` | M1A2 Abrams | `light_recon_tank.glb` | 23.2k → 8.3k (36%) | 2.8×4.0×5.6 m | Upgraded (2K PBR); light recon stand-in — **recreate as M1A2 Abrams** (top priority) | High (LOD1) |
-| `tank_urban` | (extra MBT) | `urban_combat_tank.glb` | 40.4k → 14.7k (36%) | 4.1×5.2×11.2 m | Upgraded (2K PBR); high-poly urban MBT, ready for variant/hero use | High (LOD1) |
+| `tank_heavy` | T-90M Proryv | `modern_main_battle_tank.glb` | 40.9k → 14.0k (34%) | 3.9×5.2×11.1 m | Upgraded (2K PBR) + split turret + Sketchfab kit smoothbore gun, CITV sight, side-skirt armor, tow hooks & tools | High (LOD1) |
+| `tank_light` | (reserve MBT) | `light_recon_tank.glb` | 23.2k → 8.3k (36%) | 2.8×4.0×5.6 m | Upgraded (2K PBR); light recon stand-in | High (LOD1) |
+| `tank_urban` | M1A2 Abrams | `urban_combat_tank.glb` | 44.2k → 15.6k (35%) | 4.1×5.2×11.2 m | Upgraded (2K PBR) + split turret + Sketchfab kit 120mm gun (bellows/sleeves/fume extractor/MRS/muzzle), CITV, tow hooks & tools | High (LOD1) |
 | `ifv` | M2 Bradley / BMP-3 | `ifv.glb` | 34.0k → 12.5k (37%) | 3.3×4.6×6.9 m | Upgraded (1K PBR); good generic tracked IFV; later split Bradley vs BMP-3 | High (LOD1) |
 | `aa_vehicle` | Pantsir-S1 | `anti_aircraft_tank.glb` | 33.8k → 12.0k (36%) | 3.5×3.8×6.8 m | Upgraded (1K PBR); tracked twin-gun Gepard stand-in — **recreate as 8x8 Pantsir-S1** | Low |
 | `aa_vehicle_us` | M-SHORAD Stryker | `aa_vehicle_us.glb` | 15.2k → 5.8k (38%) | 3.1×5.0×9.7 m | Upgraded (1K PBR); 8x8 gun MGS stand-in — **recreate with RIwP missile/gun turret** | Low |

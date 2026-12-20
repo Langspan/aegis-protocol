@@ -17,9 +17,9 @@ const ROLE_BY_DEF := {
 	"repair_depot": "repair_depot",
 	"reaper": "attack_drone",
 	"scout_car": "recon",
-	"rifleman": "special_forces",
-	"rocket_soldier": "special_forces",
-	"aa_soldier": "special_forces",
+	"rifleman": "soldier_us",
+	"rocket_soldier": "soldier_us",
+	"aa_soldier": "soldier_us",
 	"ifv": "ifv",
 	"mshorad": "aa_vehicle_us",
 	"rocket_artillery": "rocket_artillery",
@@ -112,7 +112,7 @@ static func height_of(e: Entity) -> float:
 
 
 ## A new node showing `def`, facing -Z, sized for the map grid.
-static func build(def: EntityDef) -> Node3D:
+static func build(def: EntityDef, faction: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "Model"
 	if def.id == "guard_turret":
@@ -132,8 +132,10 @@ static func build(def: EntityDef) -> Node3D:
 	elif def.category == EntityDef.Category.INFANTRY:
 		var offsets := SquadAnimator.offsets_for(def)
 		var prop_role: String = SquadAnimator.WEAPON_PROP_BY_DEF.get(def.id, "")
+		var resolved := def.faction if def.faction != "" else faction
+		var soldier_role := "soldier_ru" if resolved == "russia" else "soldier_us"
 		for i: int in offsets.size():
-			var soldier := _imported(def.id, "y", INFANTRY_HEIGHT)
+			var soldier := _imported(soldier_role, "y", INFANTRY_HEIGHT)
 			soldier.name = "Soldier_%d" % i
 			if prop_role != "":
 				_attach_prop(soldier, prop_role)

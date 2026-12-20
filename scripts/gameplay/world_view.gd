@@ -137,7 +137,10 @@ func _process(delta: float) -> void:
 
 func _create_view(e: Entity) -> EntityView:
 	var view := EntityView.new()
-	view.setup(e, _vfx)
+	var faction := ""
+	if game != null and game.sim != null and e.owner >= 0 and e.owner < game.sim.players.size():
+		faction = game.sim.players[e.owner].faction
+	view.setup(e, _vfx, faction)
 	view.position = WorldSpace.to_world(e.pos)
 	_units.add_child(view)
 	_views[e.id] = view

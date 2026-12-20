@@ -105,21 +105,25 @@ static func _build_weapon_holder(prop: Node3D, prop_role: String, entry: Diction
 	muzzle.name = "Muzzle"
 	match prop_role:
 		"lowpoly_rifle_prop":
-			prop.position = Vector3(-0.02, -0.04, 0.0)
-			muzzle.position = Vector3(-0.02, 0.82, 0.0)
+			prop.basis = prop.basis.scaled(Vector3.ONE * 0.84)
+			prop.position = Vector3(0.06, -0.09, 0.0)
+			muzzle.position = Vector3(-0.08, 0.62, 0.0)
 		"lowpoly_carbine_prop":
-			prop.position = Vector3(-0.02, 0.14, 0.0)
-			muzzle.position = Vector3(-0.02, 0.56, 0.0)
+			prop.basis = prop.basis.scaled(Vector3.ONE * 0.86)
+			prop.position = Vector3(0.04, 0.16, 0.0)
+			muzzle.position = Vector3(-0.04, 0.50, 0.0)
 		"sniper_rifle_prop":
-			prop.position = Vector3(0.08, 0.14, 0.0)
-			muzzle.position = Vector3(-0.08, 0.85, 0.0)
+			prop.basis = prop.basis.scaled(Vector3.ONE * 0.86)
+			prop.position = Vector3(0.04, 0.16, 0.0)
+			muzzle.position = Vector3(-0.08, 0.74, 0.0)
 		"aa_launcher_prop":
-			prop.position = Vector3(-0.06, 0.10, -0.04)
-			muzzle.position = Vector3(-0.12, 0.86, -0.04)
+			prop.basis = prop.basis.scaled(Vector3.ONE * 0.90)
+			prop.position = Vector3(-0.08, 0.10, -0.04)
+			muzzle.position = Vector3(-0.14, 0.78, -0.04)
 		"rocket_launcher_prop":
-			prop.basis = prop.basis.scaled(Vector3.ONE * 0.34)
-			prop.position = Vector3(-0.04, 0.08, -0.04)
-			muzzle.position = Vector3(-0.04, 0.62, -0.04)
+			prop.basis = prop.basis.scaled(Vector3.ONE * 0.32)
+			prop.position = Vector3(-0.06, 0.08, -0.04)
+			muzzle.position = Vector3(-0.06, 0.58, -0.04)
 		_:
 			prop.position = Vector3(0.04, 0.10, 0.0)
 			muzzle.position = Vector3(-0.04, 0.60, 0.0)

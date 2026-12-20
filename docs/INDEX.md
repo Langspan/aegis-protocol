@@ -64,8 +64,8 @@ needs buildings from the tier before it, and every step costs oil money.
 
 | Mechanic | Status | How it works | Test |
 |---|---|---|---|
-| Detail: vehicle models | ✅ | Turret and gun nodes that aim at the target; recoil; hull keeps its own facing | `test_vehicle_turrets_split_aim_toward_target_and_recoil_on_shot` |
-| Detail: infantry squads | ✅ | 6 (rifles) / 3 (teams) animated soldiers who run, aim, fire with muzzle flash, hold weapon props, and fall one by one as HP drops | `test_infantry_squad_shows_soldiers_for_hp_with_weapons_and_animations`, `test_two_hundred_soldiers_share_animation_library_and_materials` |
+| Detail: vehicle models | ✅ | Turret and gun nodes that aim at the target; recoil; hull keeps its own facing; upgraded 120mm Abrams & T-90M guns and details | `test_vehicle_turrets_split_aim_toward_target_and_recoil_on_shot`, `test_abrams_and_t90m_have_kitbashed_guns_hierarchy_and_vehicle_pbr` |
+| Detail: infantry squads | ✅ | 6 (rifles) / 3 (teams) animated US (coyote/multicam) & Russia (EMR green) soldiers who run, aim, fire two-handed with muzzle flash, hold weapon props, share LOD1/materials, and fall one by one as HP drops | `test_infantry_squad_shows_soldiers_for_hp_with_weapons_and_animations`, `test_two_hundred_soldiers_share_animation_library_and_materials`, `test_kitbashed_soldiers_meet_budget_have_lod1_and_two_handed_animations` |
 | Weapon systems | ✅ | Several weapons per unit (main gun + MG), each with damage, penetration, range, aim time, burst; armor value | `test_tank_mg_kills_infantry_while_main_gun_hits_vehicle`, `test_penetration_below_armor_does_little_or_no_damage` |
 | Suppression | ✅ | Infantry under heavy fire get pinned: slower, slower fire rate, decays out of fire | `test_suppressed_infantry_moves_slower_fires_slower_and_recovers` |
 | Detail: map props and ground cover | ⬜ | Cars, hangars, fences, lamp posts, sandbags, grass and scrub | ⬜ |
@@ -104,13 +104,13 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 
 | ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
 |---|---|---|---|---|---|---|---|---|
-| `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `rifleman` | ✅ | `test_ai_beats_a_passive_player` |
-| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `rocket_soldier` | ✅ | `test_armor_matters` |
-| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `sniper` + `aa_launcher_prop` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks` |
-| `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `engineer` | ✅ | `test_engineer_captures_enemy_building` |
-| `sniper` | Sniper Team (M2010) | Sniper Team (SV-98) | 2 | Long-range anti-infantry marksmen | ✅ | `sniper` + `sniper_rifle_prop` | ✅ | `test_sniper_kills_rifle_squad_before_it_can_get_in_range` |
-| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ✅ | `special_forces` | ✅ | `test_delta_destroys_enemy_war_factory_with_demolition_charge` |
-| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ✅ | `special_forces` | ✅ | `test_spetsnaz_steals_half_of_enemy_credits_from_refinery`, `test_spetsnaz_blackouts_enemy_power_for_sixty_seconds` |
+| `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_ai_beats_a_passive_player` |
+| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_armor_matters` |
+| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `soldier_us` / `soldier_ru` + `aa_launcher_prop` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks` |
+| `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_engineer_captures_enemy_building` |
+| `sniper` | Sniper Team (M2010) | Sniper Team (SV-98) | 2 | Long-range anti-infantry marksmen | ✅ | `soldier_us` / `soldier_ru` + `sniper_rifle_prop` | ✅ | `test_sniper_kills_rifle_squad_before_it_can_get_in_range` |
+| `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ✅ | `soldier_us` | ✅ | `test_delta_destroys_enemy_war_factory_with_demolition_charge` |
+| `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ✅ | `soldier_ru` | ✅ | `test_spetsnaz_steals_half_of_enemy_credits_from_refinery`, `test_spetsnaz_blackouts_enemy_power_for_sixty_seconds` |
 
 ### Vehicles
 

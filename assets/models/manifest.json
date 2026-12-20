@@ -954,5 +954,27 @@
     ],
     "forward": "unknown",
     "notes": "Poly Haven Grass Medium 01 (CC0 1.0, 1k PBR textures). Packed from 1k glTF+bin into single GLB with 17 grass clump meshes (~1450 tris avg per clump) for MultiMeshInstance3D ground cover scattering."
+  },
+  "soldier_us": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "Kitbashed US modern infantry soldier (Grab3D 24-bone cm-scaled rig CC0 + britdawgmasterfunk Military_Character_Kit_Textured CC BY 4.0 + Quaternius SWAT Death retarget CC0). Coyote/multicam FAST helmet, plate carrier with triple mag pouches, hydration pack, MOLLE belt, combat shirt/trousers, boots, gloves, kneepads. Two-handed rifle Idle_Gun/Idle_Gun_Pointing/Idle_Gun_Shoot/Run/Walk + Death. 15,142 tris LOD0 / 5,199 tris LOD1; 1 shared PBR atlas material."
+  },
+  "soldier_ru": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "Kitbashed Russian modern infantry soldier (Grab3D 24-bone cm-scaled rig CC0 + britdawgmasterfunk Military_Character_Kit_Textured CC BY 4.0 + Quaternius SWAT Death retarget CC0). Green EMR/Ratnik 6B47-style helmet, 6B45-style body armor with mag/utility pouches and radio, hydration pack, MOLLE belt, EMR shirt/trousers, black boots, gloves, kneepads. Two-handed rifle Idle_Gun/Idle_Gun_Pointing/Idle_Gun_Shoot/Run/Walk + Death. 15,079 tris LOD0 / 5,199 tris LOD1; 1 shared PBR atlas material."
   }
 }

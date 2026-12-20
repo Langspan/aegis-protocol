@@ -27,12 +27,17 @@ var _ew_beacon: Node3D
 var _pusher_prop: Node3D
 
 
-func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
+func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -> void:
 	entity_id = entity.id
 	def = entity.def
 	_vfx_assets = vfx_assets
 	name = "%s_%d" % [def.id, entity.id]
-	model = ModelLibrary.build(def)
+	var resolved_faction := faction
+	if resolved_faction == "":
+		resolved_faction = (
+			def.faction if def.faction != "" else ("russia" if entity.owner == 1 else "usa")
+		)
+	model = ModelLibrary.build(def, resolved_faction)
 	model.position.y = ModelLibrary.height_of(entity)
 	add_child(model)
 	_marker = MeshInstance3D.new()

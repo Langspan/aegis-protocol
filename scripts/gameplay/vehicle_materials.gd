@@ -9,6 +9,9 @@ const LOD0_MARGIN := 2.0
 const LOD1_BEGIN := 40.0
 const LOD1_END := 260.0
 const LOD1_MARGIN := 2.0
+const INFANTRY_LOD0_END := 28.0
+const INFANTRY_LOD1_BEGIN := 26.0
+const INFANTRY_LOD1_END := 220.0
 
 ## Hero tanks receive 2K weathered armor textures; all other vehicles share 1K maps.
 const HERO_ROLES := {"tank_light": true, "tank_heavy": true, "tank_urban": true}
@@ -28,6 +31,7 @@ static var _shader: Shader
 static var _textures: Dictionary[String, Texture2D] = {}
 static var _materials: Dictionary[String, Material] = {}
 static var _lod_scenes: Dictionary[String, PackedScene] = {}
+static var _infantry_lod1_meshes: Dictionary[String, Dictionary] = {}
 static var _recipes: Dictionary = {}
 
 
@@ -37,6 +41,7 @@ static func clear_cache() -> void:
 	_textures.clear()
 	_materials.clear()
 	_lod_scenes.clear()
+	_infantry_lod1_meshes.clear()
 	_recipes.clear()
 
 
@@ -44,6 +49,9 @@ static func clear_cache() -> void:
 static func enhance_imported(model: Node3D, role: String, entry: Dictionary) -> void:
 	var lod1_path := str(entry.get("lod1", ""))
 	if lod1_path == "":
+		return
+	if str(entry.get("path", "")).begins_with("res://assets/models/infantry/"):
+		_attach_infantry_lod1(model, lod1_path)
 		return
 	apply_to(model, role)
 	_set_visibility_range(model, 0.0, LOD0_END, 0.0, LOD0_MARGIN)
@@ -61,6 +69,56 @@ static func enhance_imported(model: Node3D, role: String, entry: Dictionary) -> 
 	apply_to(lod1, role)
 	_set_visibility_range(lod1, LOD1_BEGIN, LOD1_END, LOD1_MARGIN, LOD1_MARGIN)
 	model.add_child(lod1)
+
+
+## Shares an infantry soldier's Skeleton3D, AnimationPlayer, and material with its decimated LOD1.
+static func _attach_infantry_lod1(soldier: Node3D, lod1_path: String) -> void:
+	if not ResourceLoader.exists(lod1_path):
+		return
+	var skels := soldier.find_children("*", "Skeleton3D", true, false)
+	if skels.is_empty():
+		return
+	var skel := skels[0] as Skeleton3D
+	var lod0_mi: MeshInstance3D = null
+	for ch: Node in skel.get_children():
+		if ch is MeshInstance3D:
+			lod0_mi = ch as MeshInstance3D
+			break
+	if lod0_mi == null:
+		return
+	if not _infantry_lod1_meshes.has(lod1_path):
+		var packed := load(lod1_path) as PackedScene
+		if packed == null:
+			return
+		var tmp := packed.instantiate()
+		var src_mis := tmp.find_children("*", "MeshInstance3D", true, false)
+		var info := {}
+		if not src_mis.is_empty():
+			var smi := src_mis[0] as MeshInstance3D
+			info = {"mesh": smi.mesh, "skin": smi.skin}
+		tmp.free()
+		_infantry_lod1_meshes[lod1_path] = info
+	var cached: Dictionary = _infantry_lod1_meshes[lod1_path]
+	var lod_mesh := cached.get("mesh") as Mesh
+	if lod_mesh == null:
+		return
+	lod0_mi.visibility_range_begin = 0.0
+	lod0_mi.visibility_range_end = INFANTRY_LOD0_END
+	lod0_mi.visibility_range_end_margin = LOD0_MARGIN
+	lod0_mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	var lod1_mi := MeshInstance3D.new()
+	lod1_mi.name = "LOD1"
+	lod1_mi.mesh = lod_mesh
+	lod1_mi.skin = cached.get("skin") as Skin
+	var shared_mat := lod0_mi.get_active_material(0)
+	if shared_mat != null:
+		lod1_mi.set_surface_override_material(0, shared_mat)
+	lod1_mi.visibility_range_begin = INFANTRY_LOD1_BEGIN
+	lod1_mi.visibility_range_end = INFANTRY_LOD1_END
+	lod1_mi.visibility_range_begin_margin = LOD1_MARGIN
+	lod1_mi.visibility_range_end_margin = LOD1_MARGIN
+	lod1_mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+	skel.add_child(lod1_mi)
 
 
 ## Configures a standalone vehicle prefab scene that already contains LOD0 and LOD1 children.
