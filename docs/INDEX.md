@@ -44,7 +44,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Airfield sorties | ✅ | Jets park (2 per airfield), bomb per pass, fly home, rearm | `test_jet_bombs_a_building_then_flies_home_and_rearms`, `test_airfield_parks_two_jets_only` |
 | Stealth | ✅ | Air defense must be twice as close to lock on | `test_stealth_halves_air_defense_range` |
 | Splash damage | ✅ | Bombs hit everything near the impact | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
-| Skirmish AI | ✅ | Builds, trains, defends, attacks in waves, uses jets | `test_ai_beats_a_passive_player`, `test_ai_builds_an_airfield_and_strikes` |
+| Skirmish AI | ✅ | Builds, trains, defends, expands, attacks in waves, uses jets, 4 personalities (`rush`/`boom`/`tech`/`turtle`) | `test_ai_beats_a_passive_player`, `test_ai_builds_an_airfield_and_strikes`, `test_each_ai_personality_beats_passive_ai_and_is_distinct` |
 | Victory | ✅ | Lose your Construction Yards and MCVs and you lose | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | Base defenses | ✅ | Guard turret, AT bunker, SAM site, point defense and walls in Defense tab | `test_guard_turret_shoots_enemy_tank`, `test_bunker_kills_approaching_tank`, `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks`, `test_point_defense_kills_drone` |
 | Walls | ✅ | Cheap 1-cell barriers (HESCO/concrete) that block ground units | `test_wall_blocks_pathing_and_tanks_can_destroy_it` |
@@ -59,6 +59,9 @@ needs buildings from the tier before it, and every step costs oil money.
 | Superweapons | ✅ | Tier 4, long cooldown, warning, countdown and minimap ping to the enemy | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
 | Veterancy | ✅ | Units earn XP from kills (by victim cost) across 3 ranks (Veteran, Hardened, Elite) with chevrons over the unit and in the stats panel, modest damage/armor/rate bonuses, and slow Elite self-heal | `test_veterancy_xp_ranks_bonuses_elite_heal_and_ui` |
 | Wreckage and craters | ✅ | Destroyed vehicles leave darkened charred wrecks with askew turrets that smoke and fade; big explosions leave normal-mapped crater decals | `test_destroyed_vehicles_leave_smoking_wreckage_and_blast_craters` |
+| Expansion tension and forward refineries | ✅ | Tiered oil fields (base 85–105 drying ~6–8 min, expansions 145–190, center 210–260, richer derricks); forward refineries beside explored wells and $2000 MCVs; fog-honest AI expansion & defense | `test_map_oil_tiers_and_derrick_richness`, `test_forward_refinery_requires_explored_oil_and_grants_defense_build_radius`, `test_ai_expands_on_purpose_and_defends_expansion_under_fog` |
+| AI personalities | ✅ | Four distinct personalities (`rush`, `boom`, `tech`, `turtle`) chosen by seed (`auto`) or Start Menu; lockstep deterministic | `test_each_ai_personality_beats_passive_ai_and_is_distinct`, `test_personalities_and_expansion_stay_lockstep_deterministic` |
+| Early / mid / late progression | ✅ | Early mech (IFV/Scout/MCV) → mid Radar (MBTs/arty/drones) → late Tech Center/Air/Tier 4; multi-factory production scaling; balanced Abrams vs T-90M | `test_early_mid_late_progression_and_abrams_vs_t90m_balance` |
 
 ### Detail level (target: the Systemic War comp, see `docs/COMP_SYSTEMIC_WAR.md`)
 

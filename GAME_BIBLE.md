@@ -65,10 +65,15 @@ Shared for now: Rifle Squad, Rocket Team, Engineer, Fuel Tanker, MCV and every s
 
 ## Resource system
 
-- **Oil fields**: each base has two fields and there's a contested field in the
-  middle. A field is 5 **wells**, each with a pumpjack holding 70–110 loads of
-  crude. Wells run dry and don't refill (optional slow seep: `SimTuning.oil_seeps`).
+- **Oil fields**: each base has two safe fields (85–105 loads/well, running dry around minute
+  6–8 in a normal game), two richer mid-map expansion fields per side (145–190 loads/well), and a
+  contested center field (210–260 loads/well), plus two flank Oil Derricks ($30 every 2 s = $900/min).
+  A field is 5 **wells**; wells run dry and don't refill (optional slow seep: `SimTuning.oil_seeps`).
   Pumpjacks block movement and building.
+- **Expanding**: players can place a **forward Refinery** beside any explored oil well (which also
+  grants build radius for expansion defenses) or build an **MCV** ($2000 at War Factory) to deploy a
+  second Construction Yard. Multiple War Factories / Barracks speed up unit production (+50% per
+  extra factory, up to 250%) so expanded economies translate directly into larger armies.
 - A **Fuel Tanker** pumps 20 loads × $35 = $700 a trip at a well and unloads
   next to the nearest **Refinery**. Tankers are automatic, spread across wells,
   and skip wells they can't reach.
@@ -83,13 +88,24 @@ Shared for now: Rifle Squad, Rocket Team, Engineer, Fuel Tanker, MCV and every s
 ```
 Construction Yard (from MCV)
 └─ Power Plant
-   ├─ Barracks ─────────── Rifle Squad, Rocket Team, Engineer
-   │  └─ Guard Turret
-   └─ Refinery (+ free Fuel Tanker)
-      ├─ War Factory ───── Fuel Tanker, Abrams / T-90M, Pantsir-S1 (Russia)
-      └─ Radar Station ─── minimap; with War Factory: MCV, MQ-9 Reaper (US)
-         └─ Airfield ───── F-35A (US) / Su-34 (Russia), two jets per airfield
+   ├─ Barracks ─────────── Rifle Squad, Rocket Team, AA Team, Engineer
+   │  └─ Guard Turret, AT Bunker, Point Defense
+   └─ Refinery (+ free Fuel Tanker; can also be placed forward beside explored oil)
+      ├─ War Factory ───── Early mech: Fuel Tanker, MCV ($2000), Scout Car ($400), IFV ($550), M-SHORAD / Pantsir
+      └─ Radar Station ─── Minimap, Tomahawk/Kinzhal; Mid tier: Abrams ($800) / T-90M ($1000), Snipers, Reaper / Geran-2, HIMARS / Msta-S
+         ├─ Airfield ───── Late tier: F-35A ($1650) / Su-34 ($1550), two jets per airfield
+         ├─ Helipad ────── Late tier: Apache / Ka-52 ($1100), Transport Heli
+         └─ Tech Center ── Patriot / S-400, Delta / Spetsnaz, Krasukha EW, TOS-1A → Tier 4 Strategic Command / Iskander-M
 ```
+
+**Early / mid / late progression reasoning (2026-12-19):** previously Abrams ($800) and T-90M ($950)
+unlocked immediately at War Factory alongside IFVs ($600), so early mechanized skirmishes were
+skipped and T-90M (650 HP, 85 dmg) outperformed Abrams (420 HP, 55 dmg) heavily (Russia 8–2 USA).
+Gating MBTs behind `War Factory + Radar` gives Scout Cars ($400) and Bradley/BMP-3 IFVs ($550) a
+real early-game role; tuning Abrams (500 HP, 62 dmg, $800) vs T-90M (620 HP, 84 dmg, $1000) keeps
+T-90M stronger 1v1 while making equal-cost armies even; moving TOS-1A to `Tech Center`, raising
+Geran-2 to $550, and slightly lowering Apache/Ka-52 ($1100) and jet costs ($1650/$1550) shifts late
+armies cleanly toward combined arms, air power and superweapons.
 
 ## Unit roles and counters
 
@@ -305,7 +321,7 @@ goals; every system is judged against them.
 | Economy and base building | Tankers, pumpjacks, power, derricks | Power and production status not shown on buildings; idle tankers not flagged |
 | Distinct units and counters | 40+ units with weapon and armor stats | Several vehicles look alike from above |
 | Faction personality | Real names, unique units per side | No voice lines, music or faction UI identity |
-| Skirmish AI | Builds, attacks, uses air, strikes and specials; fog of war in progress | One personality; difficulty is only aggression |
+| Skirmish AI | Blind fog-honest AI with 4 distinct personalities (`rush`, `boom`, `tech`, `turtle`) selectable via seed (`auto`) or Start Menu; scouts & expands with forward refineries/MCVs, defends expansions, fans out in fog to finish games | Smarter tactical micro (focus fire, kiting, counter-picking enemy army comps) still future work |
 | Longevity | Seeded map generator | No hand-made maps; rules live in code, not data files |
 | Atmosphere | Kenney and OpenGameArt sounds, desert sky and haze | No music, voices or ambient battle sound |
 | Dual-scale presentation | Upgraded PBR vehicles with LOD1, split turrets, kitted soldiers, cinematic follow camera, wrecks and craters | Zoom stops at 22 m; no zoom-based pitch, post or VFX; no free camera; pumpjacks and some buildings are crude |
@@ -432,6 +448,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | 2026-12-19 | 😀 (AI vs AI) | After adding tier-3 buildings/units, P1 won 9/9 (top-left `find_spot` put P1's refinery on its oil field and P0's behind its base) and seed 6 stalemated to 30:00 because exact waypoint matching deadlocked crowded tanks/tankers and broke AIs couldn't cancel non-vehicle queues | Added half-cell waypoint arrival tolerance (`SimMovement`), center-scored fair placement + full-queue economy rescue (`AiPlanner`), and stalled-AI army commit; `tests/test_balance.gd` guards it. Seeds 1–10 now end in 4:01–13:23 (median ~7:17) with 0 stalemates (USA 6–4 Russia), zero stat changes |
 | 2026-12-19 | 😀 (AI vs AI) | Added support powers (Tomahawk / Kinzhal), Tier-4 superweapons (Strategic Command B-2 / Iskander-M Site), Geran-2 x5 one-way drone swarms, and Krasukha EW jamming | 10-seed balance sweep (aggression 5, seeds 1–10) ended in 4:36–7:33 (median 5:56) with 0 stalemates (USA 7–3 Russia); `tests/test_strikes.gd` guards all 4 mechanics and counters |
 | 2026-12-19 | 😀 (AI vs AI) | Added sim-side fog of war / shroud (`SimFog`, smooth depth-projected `FogView`, last-known building ghosts, fog-aware minimap, spectate/F1 toggle, blind scouting AI) and 3-rank unit veterancy (`SimVeterancy`, chevrons, Elite self-heal). Initially P0 won 10/10 because top-left `find_spot` tie-breaking plus refinery dock overlap gave P0 zero-drive unloads while P1's refinery sat behind base | Added mirror-symmetric `find_spot` tie-breaking + 2-cell refinery dock oil margin (`AiPlanner`), symmetric scout waypoints + Geran/heli recon (`SimFog`/`AiStrikes`/`AiHelis`), and modest non-snowballing veterancy bonuses. Isolated 10-seed sweep on 96x96 map (aggression 5, seeds 1–10) ended in 5:09–11:12 (median 7:53, one 18:20 outlier) with 0 stalemates and both sides winning (Russia 8–2 USA); `tests/test_fog_veterancy.gd` guards both features |
+| 2026-12-19 | 😀 (AI vs AI) | Core loop & strategy pass: tuned map oil tiers (base 85–105 drying ~6–8 min, expansions 145–190, center 210–260, derricks $30/2s), added fog-honest forward refineries and practical $2000 MCV expansion, multi-factory production speed bonus, early/mid/late unit gates (MBTs behind Radar, TOS-1A behind Tech Center, balanced Abrams vs T-90M), and 4 AI personalities (`rush`, `boom`, `tech`, `turtle`) in `StartMenu` & `tools/balance_report.gd -- pairs` | 24-match personality-pair sweep (aggression 5, seeds 1–2, both sides) ran 6:26–13:27 with 0 stalemates, 48/48 AI expansions, balanced factions (USA 14–10 Russia), and all 4 styles winning (`rush` 8/12, `boom` 8/12, `tech` 5/12, `turtle` 3/12); `tests/test_coreloop.gd` guards every mechanic |
 
 ## Asset sources and credits
 
