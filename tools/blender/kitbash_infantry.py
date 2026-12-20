@@ -481,69 +481,169 @@ def skin_transfer_from_body(obj, body_ref, arm):
 
 
 def build_clean_tactical_head(arm, faction):
-    """Creates a clean watertight head, neck gaiter, and ballistic goggles under the kit helmet.
+    """Creates a sculpted human head with painted face features, shemagh/balaclava collar,
+    and helmet-mounted ballistic goggles under the kit helmet.
 
-    Avoids the torn face triangles from Grab3D's 4.5% decimation while fitting Grab3D's
-    `Head` and `neck` bones seamlessly. Uses tile 0 (procedural skin/gaiter/goggles texture).
+    Fits Grab3D's `Head` and `neck` bones seamlessly. Uses tile 0 (high-res cylindrical
+    face texture + woven shemagh/balaclava + matte goggle frame + smoked lens).
     """
     bm = bmesh.new()
+    hc_y = -0.024
+    hc_z = 1.652
 
-    # 1. Head cranium + jaw (UV v in [0.05..0.48] = skin/face band of tile 0).
-    ret_h = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=12, radius=1.0)
+    # 1. Sculpted human head (24x18 sphere deformed into realistic skull, brow, nose, jaw, chin).
+    ret_h = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=18, radius=1.0)
     head_verts = ret_h["verts"]
     for v in head_verts:
         x, y, z = v.co.x, v.co.y, v.co.z
-        # Sculpt realistic human head + tapered chin/jaw centered around (0, -0.025, 1.655).
-        sx = 0.088 * (0.82 if z < -0.2 else 1.0)
-        sy = 0.102 * (0.90 if z < -0.2 else 1.0)
+        # Base cranial ellipsoid with narrower lower jaw and chin taper.
+        jaw_t = max(0.0, (-z - 0.15) / 0.85)
+        sx = 0.088 * (1.0 - 0.24 * jaw_t * jaw_t)
+        sy = 0.104 * (1.0 - 0.14 * jaw_t)
         sz = 0.118
-        ny = y * sy - 0.022
-        if z < -0.35 and y < 0.0:
-            ny -= 0.012 * (-z - 0.35)
-        v.co = Vector((x * sx, ny, z * sz + 1.638))
+        px = x * sx
+        py = y * sy + hc_y
+        pz = z * sz + hc_z
 
-    # 2. Tactical neck gaiter / balaclava collar (UV v in [0.55..0.78] = gaiter fabric band).
+        # Front face sculpting (y < 0 faces forward -Y).
+        if y < -0.15:
+            front_w = min(1.0, (-y - 0.15) / 0.65)
+            # Brow ridge protrusion (z ~ +0.16..+0.34).
+            brow = math.exp(-((z - 0.22) / 0.12) ** 2) * math.exp(-((x / 0.58) ** 2))
+            py -= 0.009 * brow * front_w
+            # Orbital eye-socket recesses (x ~ +-0.24, z ~ +0.06).
+            for ex in (-0.24, 0.24):
+                eye_d = math.exp(-(((x - ex) / 0.14) ** 2 + ((z - 0.06) / 0.10) ** 2))
+                py += 0.009 * eye_d * front_w
+            # Nose bridge & nose tip (center x ~ 0, z ~ -0.18..+0.12).
+            nose_bridge = math.exp(-((x / 0.13) ** 2)) * math.exp(-(((z + 0.06) / 0.18) ** 2))
+            nose_tip = math.exp(-((x / 0.11) ** 2)) * math.exp(-(((z + 0.17) / 0.09) ** 2))
+            py -= (0.014 * nose_bridge + 0.011 * nose_tip) * front_w
+            # Cheekbone fullness (x ~ +-0.48, z ~ -0.12).
+            for cx in (-0.48, 0.48):
+                cheek = math.exp(-(((x - cx) / 0.22) ** 2 + ((z + 0.12) / 0.18) ** 2))
+                py -= 0.006 * cheek * front_w
+            # Subtle mouth/lips contour & defined chin (z ~ -0.44 and -0.74).
+            lips = math.exp(-((x / 0.24) ** 2)) * math.exp(-(((z + 0.42) / 0.09) ** 2))
+            chin = math.exp(-((x / 0.26) ** 2)) * math.exp(-(((z + 0.72) / 0.16) ** 2))
+            py -= (0.005 * lips + 0.011 * chin) * front_w
+
+        # Subtle ear bumps on sides under helmet cut.
+        if abs(x) > 0.80 and -0.25 < z < 0.18 and -0.22 < y < 0.32:
+            ear = math.exp(-(((z + 0.04) / 0.18) ** 2 + ((y - 0.05) / 0.20) ** 2))
+            px += (0.012 if x > 0 else -0.012) * ear
+
+        v.co = Vector((px, py, pz))
+
+    # 2. Anatomical neck tucked cleanly inside collar.
     ret_n = bmesh.ops.create_cone(
         bm,
         cap_ends=True,
         cap_tris=False,
-        segments=14,
-        radius1=0.072,
-        radius2=0.058,
-        depth=0.12,
+        segments=16,
+        radius1=0.064,
+        radius2=0.054,
+        depth=0.115,
     )
     neck_verts = ret_n["verts"]
     for v in neck_verts:
-        v.co += Vector((0.0, -0.015, 1.522))
+        v.co += Vector((0.0, -0.012, 1.515))
 
-    # 3. Ballistic eye-pro goggles / tactical shades across brow (UV v in [0.82..0.96] = dark lens).
-    ret_g = bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=1.0)
-    goggle_verts = ret_g["verts"]
-    for v in goggle_verts:
+    # 3. Draped tactical shemagh (US) / ribbed balaclava collar (RU) bridging neck & shirt collar.
+    ret_s = bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=10, radius=1.0)
+    scarf_verts = ret_s["verts"]
+    for v in scarf_verts:
         x, y, z = v.co.x, v.co.y, v.co.z
-        # Curved wrap-around visor sitting cleanly over eye line (z ~ 1.645, front -Y).
-        ang = x * 0.95
-        rad = 0.094 + (0.014 if y < 0.0 else -0.008)
+        ang = math.atan2(x, -y)
+        fold = 1.0 + 0.07 * math.sin(ang * 5.0 + z * 4.0) + 0.05 * math.cos(z * 9.0)
+        # Wider at bottom to sit over shirt collar & tuck neatly under jaw.
+        taper = 1.0 - 0.24 * ((z + 1.0) * 0.5)
+        rx = (0.106 if faction == "us" else 0.092) * taper * fold
+        ry = (0.104 if faction == "us" else 0.090) * taper * fold
+        rz = 0.062 if faction == "us" else 0.056
+        # Drop slightly lower in front like a wrapped shemagh fold.
+        front_drop = -0.016 * max(0.0, -y) if faction == "us" else -0.008 * max(0.0, -y)
+        v.co = Vector((x * rx, y * ry - 0.016, z * rz + 1.508 + front_drop))
+
+    # 4. Helmet-mounted ballistic goggles (matte polymer frame + dark smoked dual lens).
+    # Resting on the front brow of the helmet so the soldier's real face stays clearly visible!
+    goggle_frame_verts = []
+    goggle_lens_verts = []
+    ret_gf = bmesh.ops.create_uvsphere(bm, u_segments=18, v_segments=8, radius=1.0)
+    goggle_frame_verts = ret_gf["verts"]
+    for v in goggle_frame_verts:
+        x, y, z = v.co.x, v.co.y, v.co.z
+        ang = x * 0.88
+        rad = 0.138 + (0.015 if y < 0.0 else -0.010)
         gx = math.sin(ang) * rad
         gy = -math.cos(ang) * rad - 0.022
-        gz = 1.644 + z * 0.026
+        # Subtle nose-bridge notch in bottom center of frame.
+        notch = 0.009 * math.exp(-((x / 0.22) ** 2)) if z < 0.0 else 0.0
+        gz = 1.734 + z * 0.030 + notch
         v.co = Vector((gx, gy, gz))
 
+    ret_gl = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=6, radius=1.0)
+    goggle_lens_verts = ret_gl["verts"]
+    for v in goggle_lens_verts:
+        x, y, z = v.co.x, v.co.y, v.co.z
+        ang = x * 0.78
+        rad = 0.144 + (0.012 if y < 0.0 else -0.006)
+        gx = math.sin(ang) * rad
+        gy = -math.cos(ang) * rad - 0.022
+        notch = 0.008 * math.exp(-((x / 0.22) ** 2)) if z < 0.0 else 0.0
+        gz = 1.734 + z * 0.023 + notch
+        v.co = Vector((gx, gy, gz))
+
+    # Elastic goggle strap wrapping around helmet sides & rear.
+    ret_st = bmesh.ops.create_cone(
+        bm,
+        cap_ends=False,
+        cap_tris=False,
+        segments=20,
+        radius1=0.136,
+        radius2=0.136,
+        depth=0.026,
+    )
+    strap_verts = ret_st["verts"]
+    for v in strap_verts:
+        v.co = Vector((v.co.x * 0.99, v.co.y * 1.08 - 0.018, v.co.z + 1.726))
+
     uv_layer = bm.loops.layers.uv.new("UVMap")
+    head_set = set(head_verts)
     neck_set = set(neck_verts)
-    goggle_set = set(goggle_verts)
+    scarf_set = set(scarf_verts)
+    frame_set = set(goggle_frame_verts) | set(strap_verts)
+    lens_set = set(goggle_lens_verts)
+
     for f in bm.faces:
         f.smooth = True
-        in_g = all(v in goggle_set for v in f.verts)
-        in_n = all(v in neck_set for v in f.verts)
+        in_head = all(v in head_set for v in f.verts)
+        in_lens = all(v in lens_set for v in f.verts)
+        in_frame = all(v in frame_set for v in f.verts)
+        in_scarf = all(v in scarf_set for v in f.verts)
+        in_neck = all(v in neck_set for v in f.verts)
         for loop in f.loops:
             vp = loop.vert.co
-            if in_g:
-                loop[uv_layer].uv = (0.5, 0.89)
-            elif in_n or vp.z < 1.592:
-                loop[uv_layer].uv = (0.5, 0.66)
+            if in_lens:
+                loop[uv_layer].uv = (0.5, 0.96)
+            elif in_frame:
+                loop[uv_layer].uv = (0.5, 0.88)
+            elif in_scarf or in_neck:
+                ang = math.atan2(vp.x, -(vp.y + 0.016))
+                u = 0.5 + (ang / (2.0 * math.pi)) * 0.90
+                v_coord = 0.71 + max(0.0, min(1.0, (vp.z - 1.44) / 0.14)) * 0.12
+                loop[uv_layer].uv = (max(0.02, min(0.98, u)), v_coord)
+            elif in_head:
+                # Cylindrical frontal projection centered on -Y face into v in [0.02..0.68].
+                dx = vp.x
+                dy = -(vp.y - hc_y)
+                theta = math.atan2(dx, dy)  # 0 = dead front, +-pi = back of head.
+                u = 0.5 + (theta / math.pi) * 0.46
+                v_norm = (vp.z - (hc_z - 0.122)) / 0.244
+                v_coord = 0.02 + max(0.0, min(1.0, v_norm)) * 0.66
+                loop[uv_layer].uv = (max(0.02, min(0.98, u)), v_coord)
             else:
-                loop[uv_layer].uv = (0.5, 0.25)
+                loop[uv_layer].uv = (0.5, 0.35)
 
     mesh = bpy.data.meshes.new("Tactical_HeadNeck_Mesh")
     bm.to_mesh(mesh)
@@ -552,7 +652,6 @@ def build_clean_tactical_head(arm, faction):
     obj = bpy.data.objects.new("Tactical_HeadNeck", mesh)
     bpy.context.collection.objects.link(obj)
 
-    # Weight head + goggles to Head, lower neck to neck (blended cleanly).
     inv_arm = arm.matrix_world.inverted()
     vg_head = obj.vertex_groups.new(name="Head")
     vg_neck = obj.vertex_groups.new(name="neck")
@@ -560,10 +659,10 @@ def build_clean_tactical_head(arm, faction):
         wz = v.co.z
         if wz >= 1.565:
             vg_head.add([v.index], 1.0, "REPLACE")
-        elif wz <= 1.515:
+        elif wz <= 1.505:
             vg_neck.add([v.index], 1.0, "REPLACE")
         else:
-            t = (wz - 1.515) / 0.050
+            t = (wz - 1.505) / 0.060
             vg_head.add([v.index], t, "REPLACE")
             vg_neck.add([v.index], 1.0 - t, "REPLACE")
         v.co = inv_arm @ v.co
@@ -576,7 +675,8 @@ def build_clean_tactical_head(arm, faction):
 
 
 def make_head_tile_arrays(tile_size, faction):
-    """Generates clean skin + tactical gaiter + dark ballistic lens tile for tile 0."""
+    """Generates a detailed 512x512 face texture (skin, eyes, brows, nose, lips, stubble,
+    hairline, RU half-balaclava), woven shemagh/gaiter band, and goggle frame/lens bands."""
     alb = np.zeros((tile_size, tile_size, 4), dtype=np.float32)
     alb[:, :, 3] = 1.0
     orm = np.zeros((tile_size, tile_size, 4), dtype=np.float32)
@@ -590,23 +690,191 @@ def make_head_tile_arrays(tile_size, faction):
     nrm[:, :, 2] = 1.0
     nrm[:, :, 3] = 1.0
 
-    # Band 1: v in [0.0..0.52] -> warm natural skin tone (slightly sun-weathered).
-    h1 = int(tile_size * 0.52)
-    alb[:h1, :, :3] = (0.76, 0.58, 0.46)
-    orm[:h1, :, 1] = 0.68
+    # Coordinate grids in [0..1]: u horizontal (0.5 = nose center), v vertical (0 = bottom).
+    u = np.linspace(0.0, 1.0, tile_size, dtype=np.float32)[None, :]
+    v = np.linspace(0.0, 1.0, tile_size, dtype=np.float32)[:, None]
+    du = u - 0.5
 
-    # Band 2: v in [0.52..0.80] -> coyote tan (US) or olive-charcoal (RU) neck gaiter/balaclava.
-    h2 = int(tile_size * 0.80)
+    # --- Region 1: v in [0.0..0.70] Cylindrical Human Face + Buzzcut Hair ---
+    face_mask = v < 0.70
+    # Warm sun-weathered rugged skin base with subtle cheek warmth and fine micro-grain.
+    grain = (
+        np.sin(u * 145.0) * np.cos(v * 163.0) * 0.014
+        + np.sin((u + v) * 230.0) * 0.010
+    )
+    skin_r = np.full((tile_size, tile_size), 0.73, dtype=np.float32) + grain
+    skin_g = np.full((tile_size, tile_size), 0.53, dtype=np.float32) + grain * 0.85
+    skin_b = np.full((tile_size, tile_size), 0.40, dtype=np.float32) + grain * 0.75
+
+    # Natural facial warmth on cheeks & nose bridge.
+    cheek_warm = (
+        np.exp(-(((du - 0.075) / 0.048) ** 2 + ((v - 0.31) / 0.048) ** 2))
+        + np.exp(-(((du + 0.075) / 0.048) ** 2 + ((v - 0.31) / 0.048) ** 2))
+    )
+    skin_r += cheek_warm * 0.040
+    skin_g -= cheek_warm * 0.015
+    skin_b -= cheek_warm * 0.020
+
+    # Rugged 5-o'clock beard stubble across lower jaw, chin, and upper lip.
+    stubble = (
+        np.exp(-((du / 0.115) ** 2))
+        * np.clip((0.285 - v) / 0.070, 0.0, 1.0)
+        * np.clip((v - 0.075) / 0.055, 0.0, 1.0)
+    )
+    stubble_tex = 0.72 + 0.28 * np.sin(u * 420.0) * np.cos(v * 410.0)
+    stubble_amt = stubble * stubble_tex * 0.21
+    skin_r -= stubble_amt * 1.05
+    skin_g -= stubble_amt * 0.92
+    skin_b -= stubble_amt * 0.72
+
+    # Orbital eye-socket shading (natural brow & temple depth).
+    orbit = (
+        np.exp(-(((du - 0.046) / 0.032) ** 2 + ((v - 0.376) / 0.026) ** 2))
+        + np.exp(-(((du + 0.046) / 0.032) ** 2 + ((v - 0.376) / 0.026) ** 2))
+    )
+    skin_r -= orbit * 0.14
+    skin_g -= orbit * 0.13
+    skin_b -= orbit * 0.10
+
+    # Nose bridge highlight + side-nose shadow + under-nose shadow & nostrils.
+    nose_hi = np.exp(-((du / 0.011) ** 2 + ((v - 0.340) / 0.048) ** 2))
+    skin_r += nose_hi * 0.065
+    skin_g += nose_hi * 0.055
+    skin_b += nose_hi * 0.040
+    nose_sides = (
+        np.exp(-(((du - 0.020) / 0.011) ** 2 + ((v - 0.332) / 0.042) ** 2))
+        + np.exp(-(((du + 0.020) / 0.011) ** 2 + ((v - 0.332) / 0.042) ** 2))
+    )
+    under_nose = np.exp(-((du / 0.020) ** 2 + ((v - 0.290) / 0.010) ** 2))
+    nostrils = (
+        np.exp(-(((du - 0.010) / 0.0055) ** 2 + ((v - 0.294) / 0.005) ** 2))
+        + np.exp(-(((du + 0.010) / 0.0055) ** 2 + ((v - 0.294) / 0.005) ** 2))
+    )
+    nose_sh = nose_sides * 0.11 + under_nose * 0.18 + nostrils * 0.36
+    skin_r -= nose_sh
+    skin_g -= nose_sh * 0.88
+    skin_b -= nose_sh * 0.75
+
+    # Natural mouth & lip line (v ~ 0.236, cleanly visible above helmet chinstrap).
+    lips_m = np.exp(-((du / 0.034) ** 2 + ((v - 0.236) / 0.012) ** 2))
+    lip_line = np.exp(-((du / 0.031) ** 2 + ((v - 0.237) / 0.0036) ** 2))
+    chin_sh = np.exp(-((du / 0.030) ** 2 + ((v - 0.208) / 0.012) ** 2))
+    skin_r = skin_r * (1.0 - lips_m * 0.22) + lips_m * 0.11 - lip_line * 0.30 - chin_sh * 0.10
+    skin_g = skin_g * (1.0 - lips_m * 0.35) + lips_m * 0.06 - lip_line * 0.26 - chin_sh * 0.08
+    skin_b = skin_b * (1.0 - lips_m * 0.38) + lips_m * 0.05 - lip_line * 0.22 - chin_sh * 0.07
+
+    # Eyes: anatomically spaced (eu = +-0.045), almond sclera, iris, pupil, lash line, eyebrows!
+    for sign in (-1.0, 1.0):
+        eu = sign * 0.045
+        ev = 0.372
+        dx_e = (du - eu) / 0.0195
+        dy_e = (v - ev) / 0.0092
+        eye_r2 = dx_e * dx_e + dy_e * dy_e
+        sclera = np.clip((1.0 - eye_r2) * 3.0, 0.0, 1.0)
+        skin_r = skin_r * (1.0 - sclera) + 0.82 * sclera
+        skin_g = skin_g * (1.0 - sclera) + 0.79 * sclera
+        skin_b = skin_b * (1.0 - sclera) + 0.76 * sclera
+
+        ir_r = np.sqrt(((du - eu) / 0.0092) ** 2 + ((v - ev) / 0.0088) ** 2)
+        iris = np.clip((1.0 - ir_r) * 3.5, 0.0, 1.0) * sclera
+        pupil = np.clip((0.48 - ir_r) * 5.0, 0.0, 1.0) * sclera
+        ir_col = (0.20, 0.27, 0.24) if faction == "us" else (0.19, 0.16, 0.13)
+        skin_r = skin_r * (1.0 - iris) + ir_col[0] * iris
+        skin_g = skin_g * (1.0 - iris) + ir_col[1] * iris
+        skin_b = skin_b * (1.0 - iris) + ir_col[2] * iris
+        skin_r = skin_r * (1.0 - pupil) + 0.03 * pupil
+        skin_g = skin_g * (1.0 - pupil) + 0.03 * pupil
+        skin_b = skin_b * (1.0 - pupil) + 0.03 * pupil
+
+        spec = np.exp(-(((du - (eu - 0.003)) / 0.0024) ** 2 + ((v - (ev + 0.0025)) / 0.0024) ** 2))
+        skin_r += spec * 0.38 * sclera
+        skin_g += spec * 0.38 * sclera
+        skin_b += spec * 0.38 * sclera
+
+        # Crisp dark upper eyelid / lash crease.
+        lash = np.exp(-(((du - eu) / 0.022) ** 2 + ((v - (ev + 0.0085)) / 0.0038) ** 2))
+        skin_r = skin_r * (1.0 - lash * 0.76) + 0.10 * lash * 0.76
+        skin_g = skin_g * (1.0 - lash * 0.76) + 0.07 * lash * 0.76
+        skin_b = skin_b * (1.0 - lash * 0.76) + 0.05 * lash * 0.76
+
+        # Determined, slightly furrowed eyebrows right above the orbital ridge.
+        brow_arch = 0.402 + 0.005 * np.cos((du - eu) * 42.0) + 0.004 * sign * (du - eu) * 14.0
+        brow_m = np.exp(-(((du - eu) / 0.027) ** 2 + ((v - brow_arch) / 0.0068) ** 2))
+        brow_m = np.clip(brow_m * 1.45, 0.0, 0.92)
+        b_col = (0.14, 0.10, 0.07) if faction == "us" else (0.12, 0.09, 0.07)
+        skin_r = skin_r * (1.0 - brow_m) + b_col[0] * brow_m
+        skin_g = skin_g * (1.0 - brow_m) + b_col[1] * brow_m
+        skin_b = skin_b * (1.0 - brow_m) + b_col[2] * brow_m
+
+    # Military buzzcut hair on back/sides & upper forehead under the helmet.
+    hair_edge = 0.49 + 0.04 * np.cos(du * 12.0) - np.clip((np.abs(du) - 0.17) * 1.4, 0.0, 0.34)
+    hair_m = np.clip((v - hair_edge) * 28.0, 0.0, 1.0)
+    back_m = np.clip((np.abs(du) - 0.23) * 22.0, 0.0, 1.0) * np.clip((v - 0.14) * 18.0, 0.0, 1.0)
+    hair_tot = np.clip(np.maximum(hair_m, back_m), 0.0, 1.0)
+    h_noise = 0.86 + 0.14 * np.sin(u * 310.0) * np.cos(v * 290.0)
+    skin_r = skin_r * (1.0 - hair_tot) + 0.14 * h_noise * hair_tot
+    skin_g = skin_g * (1.0 - hair_tot) + 0.10 * h_noise * hair_tot
+    skin_b = skin_b * (1.0 - hair_tot) + 0.07 * h_noise * hair_tot
+
+    # Russian soldiers wear a full-hood olive-charcoal balaclava with a crisp eye opening!
+    balaclava_mask = np.zeros((tile_size, tile_size), dtype=np.float32)
+    if faction == "ru":
+        hem_bot = 0.328 + 0.018 * np.exp(-((du / 0.045) ** 2))
+        hem_top = 0.422 + 0.010 * np.cos(du * 18.0)
+        eye_window = (
+            np.clip((v - hem_bot) * 65.0, 0.0, 1.0)
+            * np.clip((hem_top - v) * 65.0, 0.0, 1.0)
+            * np.clip((0.108 - np.abs(du)) * 45.0, 0.0, 1.0)
+        )
+        balaclava_mask = (1.0 - eye_window) * face_mask.astype(np.float32)
+        rib = 0.88 + 0.12 * np.sin(u * 260.0) * np.cos(v * 240.0) + 0.06 * np.sin(v * 95.0)
+        skin_r = skin_r * (1.0 - balaclava_mask) + (0.15 * rib) * balaclava_mask
+        skin_g = skin_g * (1.0 - balaclava_mask) + (0.20 * rib) * balaclava_mask
+        skin_b = skin_b * (1.0 - balaclava_mask) + (0.13 * rib) * balaclava_mask
+
+    alb[:, :, 0] = np.where(face_mask, np.clip(skin_r, 0.0, 1.0), alb[:, :, 0])
+    alb[:, :, 1] = np.where(face_mask, np.clip(skin_g, 0.0, 1.0), alb[:, :, 1])
+    alb[:, :, 2] = np.where(face_mask, np.clip(skin_b, 0.0, 1.0), alb[:, :, 2])
+    face_rough = 0.64 * (1.0 - balaclava_mask) + 0.92 * balaclava_mask + hair_tot * 0.22
+    orm[:, :, 1] = np.where(face_mask, np.clip(face_rough, 0.45, 0.96), orm[:, :, 1])
+
+    # --- Region 2: v in [0.70..0.84] Woven Shemagh (US) / Ribbed Gaiter (RU) ---
+    h1 = int(tile_size * 0.70)
+    h2 = int(tile_size * 0.84)
+    su = u[:, :]
+    sv = v[h1:h2, :]
     if faction == "us":
-        alb[h1:h2, :, :3] = (0.50, 0.43, 0.31)
+        # Desert coyote tan woven keffiyeh/shemagh pattern with dark olive-brown checks.
+        weave_a = (np.sin(su * 160.0) * np.sin(sv * 160.0)) > 0.15
+        stripe = np.abs(np.sin((su + sv) * 48.0)) > 0.86
+        pat = np.where(weave_a | stripe, 0.70, 1.0).astype(np.float32)
+        fold_sh = (0.86 + 0.14 * np.sin(sv * 75.0 + su * 14.0)).astype(np.float32)
+        alb[h1:h2, :, 0] = np.clip(0.56 * pat * fold_sh, 0.0, 1.0)
+        alb[h1:h2, :, 1] = np.clip(0.47 * pat * fold_sh, 0.0, 1.0)
+        alb[h1:h2, :, 2] = np.clip(0.33 * pat * fold_sh, 0.0, 1.0)
     else:
-        alb[h1:h2, :, :3] = (0.19, 0.25, 0.16)
-    orm[h1:h2, :, 1] = 0.90
+        knit = (0.86 + 0.14 * np.sin(su * 220.0) * np.cos(sv * 190.0)).astype(np.float32)
+        fold_sh = (0.88 + 0.12 * np.sin(sv * 85.0)).astype(np.float32)
+        alb[h1:h2, :, 0] = np.clip(0.16 * knit * fold_sh, 0.0, 1.0)
+        alb[h1:h2, :, 1] = np.clip(0.22 * knit * fold_sh, 0.0, 1.0)
+        alb[h1:h2, :, 2] = np.clip(0.14 * knit * fold_sh, 0.0, 1.0)
+    orm[h1:h2, :, 1] = 0.92
+    nrm[h1:h2, :, 0] = np.clip(0.5 + 0.12 * np.sin(su * 190.0), 0.2, 0.8)
+    nrm[h1:h2, :, 1] = np.clip(0.5 + 0.12 * np.cos(sv * 180.0), 0.2, 0.8)
 
-    # Band 3: v in [0.80..1.0] -> dark ballistic goggles / smoked eye-pro lens.
-    alb[h2:, :, :3] = (0.05, 0.06, 0.07)
-    orm[h2:, :, 1] = 0.14
-    orm[h2:, :, 2] = 0.35
+    # --- Region 3: v in [0.84..0.92] Ballistic Goggle Polymer Frame & Strap ---
+    h3 = int(tile_size * 0.92)
+    if faction == "us":
+        alb[h2:h3, :, :3] = (0.34, 0.29, 0.21)
+    else:
+        alb[h2:h3, :, :3] = (0.14, 0.16, 0.13)
+    orm[h2:h3, :, 1] = 0.72
+    orm[h2:h3, :, 2] = 0.08
+
+    # --- Region 4: v in [0.92..1.00] Dark Smoked Ballistic Goggle Lens ---
+    alb[h3:, :, :3] = (0.04, 0.055, 0.07)
+    orm[h3:, :, 1] = 0.12
+    orm[h3:, :, 2] = 0.35
     return alb, orm, nrm
 
 
