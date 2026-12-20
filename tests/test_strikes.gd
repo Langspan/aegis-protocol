@@ -331,6 +331,7 @@ func test_strikes_models_and_ai_use() -> void:
 		model.free()
 	ModelLibrary.clear_cache()
 	var sim := SimHelpers.new_match(7, [false, false])
+	sim.tuning.ai_difficulty = AiDifficulty.HARD
 	_clear_units(sim)
 	_base(
 		sim,

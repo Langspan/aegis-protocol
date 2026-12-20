@@ -203,6 +203,7 @@ func test_special_models_and_ai_trains_specialist_with_tech_center() -> void:
 		model.free()
 	ModelLibrary.clear_cache()
 	var sim := SimHelpers.new_match(7, [false, false])
+	sim.tuning.ai_difficulty = AiDifficulty.HARD
 	_base(
 		sim,
 		0,

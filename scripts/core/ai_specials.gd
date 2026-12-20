@@ -25,7 +25,7 @@ static func pick_infantry(sim: Sim, p: PlayerState, pid: int, enemy_air: bool) -
 
 static func command(sim: Sim, pid: int, strike: Entity, cmds: Array[Command]) -> void:
 	SimDerricks.ai_command_engineers(sim, pid, cmds)
-	if sim.tuning.ai_aggression <= 0:
+	if not AiDifficulty.can_air_strike(sim):
 		return
 	for u in sim.units_of(pid):
 		if u.order != Entity.Order.IDLE:

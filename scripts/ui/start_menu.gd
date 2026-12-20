@@ -8,7 +8,8 @@ signal start_requested(
 	map_seed: int,
 	spectate: bool,
 	personality: String,
-	biome: String
+	biome: String,
+	difficulty: String
 )
 
 const CREDIT_LINE := (
@@ -17,7 +18,11 @@ const CREDIT_LINE := (
 	+ "Sounds: Kenney, OpenGameArt (CC0). Textures and skies: ambientCG, Poly Haven (CC0). "
 	+ "Full list: assets/CREDITS.txt"
 )
-const DIFFICULTY := [["Easy", 2], ["Normal", 5], ["Hard", 9]]
+const DIFFICULTY := [
+	["Easy", 2, AiDifficulty.EASY],
+	["Normal", 5, AiDifficulty.NORMAL],
+	["Hard", 9, AiDifficulty.HARD],
+]
 const BIOMES := [["Desert", "desert"], ["Temperate (Eastern Europe)", "temperate"]]
 
 var _faction := OptionButton.new()
@@ -50,7 +55,7 @@ func _ready() -> void:
 	for d: Array in DIFFICULTY:
 		_difficulty.add_item(str(d[0]))
 	_difficulty.selected = 1
-	_row(rows, "Enemy AI", _difficulty)
+	_row(rows, "Difficulty", _difficulty)
 	for style: String in AiPersonality.MENU_OPTIONS:
 		_personality.add_item(AiPersonality.display_name(style))
 	_personality.selected = 0
@@ -90,6 +95,11 @@ func _row(rows: VBoxContainer, text: String, control: Control) -> void:
 	rows.add_child(row)
 
 
+## Currently selected AI difficulty id ("easy", "normal", "hard").
+func selected_difficulty() -> String:
+	return str(DIFFICULTY[_difficulty.selected][2])
+
+
 ## Currently selected AI personality id ("auto", "rush", "boom", "tech", "turtle").
 func selected_personality() -> String:
 	return AiPersonality.MENU_OPTIONS[_personality.selected]
@@ -109,5 +119,6 @@ func _on_start() -> void:
 		int(_seed.value),
 		_spectate.button_pressed,
 		selected_personality(),
-		selected_biome()
+		selected_biome(),
+		selected_difficulty()
 	)

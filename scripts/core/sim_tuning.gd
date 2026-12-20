@@ -15,3 +15,5 @@ extends Resource
 var ai_personality: String = "auto"
 ## Optional per-player personality overrides (index -> personality id).
 var ai_personalities: Array[String] = []
+## AI difficulty ("easy", "normal", "hard", or "" to infer from ai_aggression).
+var ai_difficulty: String = ""

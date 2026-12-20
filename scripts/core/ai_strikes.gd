@@ -65,8 +65,10 @@ static func command(
 ) -> void:
 	if sim.tuning.ai_aggression <= 0:
 		return
-	_fire_powers(sim, player_id, cmds)
-	_command_gerans(sim, player_id, strike_target, base_cell, cmds)
+	if AiDifficulty.can_use_strikes(sim):
+		_fire_powers(sim, player_id, cmds)
+	if AiDifficulty.can_air_strike(sim):
+		_command_gerans(sim, player_id, strike_target, base_cell, cmds)
 	_command_ew(sim, player_id, base_cell, cmds)
 
 

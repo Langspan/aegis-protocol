@@ -110,6 +110,7 @@ func test_ai_builds_helipad_and_sends_helis_at_vehicles() -> void:
 		model.free()
 	ModelLibrary.clear_cache()
 	var sim := SimHelpers.new_match(7, [true, false])
+	sim.tuning.ai_difficulty = AiDifficulty.HARD
 	sim.players[0].credits = 15000
 	SimHelpers.deploy_mcv(sim, 0)
 	for id: String in ["power_plant", "power_plant", "refinery", "radar", "airfield"]:

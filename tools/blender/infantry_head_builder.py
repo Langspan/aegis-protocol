@@ -1237,10 +1237,19 @@ def _retint_grab3d_body_for_faction(alb: np.ndarray, faction: str, keep_skin_mas
         ng = np.clip(g * 1.06 + r * 0.12 + 0.01, 0.0, 1.0)
         nb = np.clip(b * 0.74 + lum * 0.08, 0.0, 1.0)
     else:
-        # Deep dark Russian EMR Ratnik forest/olive camo (rich dark green contrast against desert sand!).
-        nr = np.clip(r * 0.56 + g * 0.06, 0.0, 1.0)
-        ng = np.clip(g * 0.86 + r * 0.05 + 0.01, 0.0, 1.0)
-        nb = np.clip(b * 0.52, 0.0, 1.0)
+        # Muted desaturated Russian EMR / Ratnik olive-green with darker brown-grey digital breakup.
+        t = np.clip((lum - 0.07) / 0.31, 0.0, 1.0)
+        olive_mix = t * t * (3.0 - 2.0 * t)
+        brown_r = lum * 1.12 + 0.014
+        brown_g = lum * 1.04 + 0.010
+        brown_b = lum * 0.87 + 0.008
+        olive_r = lum * 0.98 + 0.012
+        olive_g = lum * 1.08 + 0.014
+        olive_b = lum * 0.82 + 0.009
+        scale = np.clip(0.92 + 0.12 * olive_mix, 0.86, 1.04)
+        nr = np.clip((brown_r * (1.0 - olive_mix) + olive_r * olive_mix) * scale, 0.0, 1.0)
+        ng = np.clip((brown_g * (1.0 - olive_mix) + olive_g * olive_mix) * scale, 0.0, 1.0)
+        nb = np.clip((brown_b * (1.0 - olive_mix) + olive_b * olive_mix) * scale, 0.0, 1.0)
     if keep_skin_mask is not None:
         nr = np.where(keep_skin_mask, r, nr)
         ng = np.where(keep_skin_mask, g, ng)

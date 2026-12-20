@@ -80,7 +80,8 @@ func step() -> void:
 		e.prev_pos = e.pos
 	_apply_commands()
 	fog.step(self)
-	if tick % AI_THINK_INTERVAL == 0:
+	var ai_interval := AiDifficulty.think_interval(AiDifficulty.effective(tuning))
+	if tick % ai_interval == 0:
 		for pid in ais:
 			if not players[pid].defeated:
 				for cmd in ais[pid].think(self):

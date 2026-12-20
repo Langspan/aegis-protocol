@@ -1,7 +1,7 @@
 ## Wires the match together: Game (sim clock), WorldView (3D), camera and UI.
 extends Node3D
 
-var _last_choice: Array = ["usa", 5, 7, false, "auto", "desert"]
+var _last_choice: Array = ["usa", 5, 7, false, "auto", "desert", AiDifficulty.NORMAL]
 
 @onready var game: Game = $Game
 @onready var world: WorldView = $WorldView
@@ -35,13 +35,20 @@ func start(
 	map_seed: int,
 	spectate: bool,
 	personality: String = "auto",
-	biome: String = "desert"
+	biome: String = "desert",
+	difficulty: String = ""
 ) -> void:
-	_last_choice = [faction, aggression, map_seed, spectate, personality, biome]
+	var resolved_diff := (
+		AiDifficulty.normalize(difficulty)
+		if AiDifficulty.ALL.has(difficulty)
+		else AiDifficulty.from_aggression(aggression)
+	)
+	_last_choice = [faction, aggression, map_seed, spectate, personality, biome, resolved_diff]
 	var env: WorldEnvironment = $WorldEnvironment
 	WorldLook.apply(env.environment, $Sun, biome)
 	game.tuning.ai_aggression = aggression
 	game.tuning.ai_personality = personality
+	game.tuning.ai_difficulty = resolved_diff
 	game.start_match(map_seed, faction, spectate, biome)
 	var map := game.sim.map
 	rts_camera.bounds = Rect2(

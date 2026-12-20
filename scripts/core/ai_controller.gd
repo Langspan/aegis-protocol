@@ -15,6 +15,7 @@ const MAX_RING := 14
 var player_id: int = 0
 var personality: String = AiPersonality.BOOM
 var attacking: bool = false
+var last_wave_tick: int = -999999
 
 
 func _init(id: int, style: String = "") -> void:
@@ -227,25 +228,36 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		if not idle.is_empty():
 			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, threat))
 		return
+	if not AiDifficulty.can_attack(sim):
+		attacking = false
+		return
 	var aggression := sim.tuning.ai_aggression
 	var wave := AiPersonality.wave_size(personality, aggression)
 	# WHY: keep late-game Turtle and Tech AIs pushing decisively so long matches never stalemate.
 	if sim.tick >= 7200:
 		wave = mini(wave, 8)
 	var stalled := army.size() > 0 and AiPlanner.is_stalled(sim, player_id, p)
-	if aggression > 0 and (army.size() >= wave or stalled):
+	var wave_cd := AiDifficulty.wave_cooldown_ticks(sim)
+	var cd_ready := sim.tick - last_wave_tick >= wave_cd
+	if aggression > 0 and cd_ready and (army.size() >= wave or stalled):
 		attacking = true
 	elif army.size() <= Fx.div(wave, 3) and not stalled:
 		attacking = false
 	if attacking and not idle.is_empty():
+		var send := AiDifficulty.select_wave(sim, idle)
+		if send.is_empty():
+			return
+		if wave_cd > 0:
+			last_wave_tick = sim.tick
+			attacking = false
 		var target := _enemy_target(sim)
 		if target != Pathing.NO_CELL:
-			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, target))
+			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, send, target))
 		else:
 			# WHY: fan out across unseen sectors when hunting hidden expansion yards in fog.
 			var squads: Array = [[], [], []]
-			for i: int in idle.size():
-				(squads[i % 3] as Array).append(idle[i])
+			for i: int in send.size():
+				(squads[i % 3] as Array).append(send[i])
 			for s_idx: int in squads.size():
 				var group: Array[int] = []
 				group.assign(squads[s_idx])
@@ -284,7 +296,7 @@ func _train_jet(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 
 ## Ready jets strike the enemy's power, then its economy, then anything.
 func _command_jets(sim: Sim, cmds: Array[Command]) -> void:
-	if sim.tuning.ai_aggression <= 0:
+	if not AiDifficulty.can_air_strike(sim):
 		return
 	var ready: Array[int] = []
 	for u in sim.units_of(player_id):

@@ -174,12 +174,17 @@ static func command_scouts(
 		if need_exp_scout
 		else Pathing.NO_CELL
 	)
+	var can_attack := AiDifficulty.can_attack(sim)
+	if not can_attack and not known_empty:
+		_recall_early_scouts(sim, player_id, base, cmds)
+		if exp_spot == Pathing.NO_CELL:
+			return
 	var scouts: Array[Entity] = []
 	var fallback_rifle: Entity = null
 	var active_rifle_scout := false
 	var rifle_count := 0
 	for u: Entity in sim.units_of(player_id):
-		if u.def.id == "scout_car" or u.def.id == "reaper":
+		if u.def.id == "scout_car" or (can_attack and u.def.id == "reaper"):
 			if u.order == Entity.Order.IDLE and not SimEw.is_jammed(u):
 				scouts.append(u)
 		elif (known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "rifleman":
@@ -196,6 +201,8 @@ static func command_scouts(
 		and fallback_rifle != null
 	):
 		scouts.append(fallback_rifle)
+	if not can_attack and scouts.size() > 1:
+		scouts = scouts.slice(0, 1)
 	for i: int in scouts.size():
 		var u: Entity = scouts[i]
 		var spot := Pathing.NO_CELL
@@ -205,10 +212,24 @@ static func command_scouts(
 			spot = sim.fog.next_scout_cell(sim, player_id, base, not known_empty, i)
 		if spot != Pathing.NO_CELL:
 			var rush_scout := (
-				(known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "scout_car"
+				not can_attack
+				or ((known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "scout_car")
 			)
 			var cmd_type := Command.Type.MOVE if rush_scout else Command.Type.ATTACK_MOVE
 			cmds.append(Command.make(cmd_type, player_id, [u.id], spot))
+
+
+static func _recall_early_scouts(
+	sim: Sim, player_id: int, base: Vector2i, cmds: Array[Command]
+) -> void:
+	for u: Entity in sim.units_of(player_id):
+		if u.def.id != "scout_car" and u.def.id != "rifleman":
+			continue
+		if Fx.dist_sq(u.center_cell(), base) <= 400:
+			continue
+		# WHY: early recon pulls back after spotting the enemy instead of solo-killing a new player.
+		if u.order != Entity.Order.MOVE or Fx.dist_sq(u.goal, base) > 100:
+			cmds.append(Command.make(Command.Type.MOVE, player_id, [u.id], base))
 
 
 static func _cancel_stalled(player_id: int, p: PlayerState, cmds: Array[Command]) -> void:

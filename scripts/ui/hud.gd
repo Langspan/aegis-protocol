@@ -22,6 +22,7 @@ var _banner := PanelContainer.new()
 var _banner_title := Label.new()
 var _banner_sub := Label.new()
 var _was_low_power := false
+var _toasts: HudToasts
 
 
 func setup(game_node: Game, input: PlayerInput) -> void:
@@ -35,6 +36,7 @@ func setup(game_node: Game, input: PlayerInput) -> void:
 	_log.add_theme_constant_override("separation", 4)
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_log)
+	_toasts = HudToasts.new(_log)
 
 	_super_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_super_box.offset_left = -(Sidebar.WIDTH + 296.0)
@@ -74,39 +76,21 @@ func _on_match_started() -> void:
 	_banner.visible = false
 	_was_low_power = false
 	order_feedback.clear()
-	for child: Node in _log.get_children():
-		child.queue_free()
+	if _toasts != null:
+		_toasts.clear()
+
+
+## Returns the text of every currently active toast in display order.
+func active_toast_texts() -> Array[String]:
+	return _toasts.active_texts() if _toasts != null else []
 
 
 ## Posts a styled tactical notification toast to the top-left feed.
-func say(text: String, accent: Color = Color(0.32, 0.62, 0.96)) -> void:
-	var col := accent
-	if accent == Color(0.32, 0.62, 0.96):
-		var up := text.to_upper()
-		if up.contains("WARNING") or up.contains("LOW POWER") or up.contains("SABOTAGED"):
-			col = UiTheme.COL_ALERT
-		elif up.contains("COMPLETE") or up.contains("READY") or up.contains("PROMOTED"):
-			col = UiTheme.COL_READY
-		elif up.contains("CAN'T") or up.contains("JAMMED") or up.contains("NO FREE"):
-			col = UiTheme.COL_POWER_WARN
-	var toast := PanelContainer.new()
-	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.add_theme_stylebox_override(
-		"panel", UiTheme.make_accent_card(Color(0.055, 0.075, 0.102, 0.88), col, 3, 10, 5)
-	)
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override("font_size", 14)
-	label.add_theme_color_override("font_color", UiTheme.COL_TEXT_PRIMARY)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.add_child(label)
-	_log.add_child(toast)
-	if _log.get_child_count() > MAX_MESSAGES:
-		_log.get_child(0).queue_free()
-	var tween := toast.create_tween()
-	tween.tween_interval(MESSAGE_SECONDS)
-	tween.tween_property(toast, "modulate:a", 0.0, 0.45)
-	tween.tween_callback(toast.queue_free)
+## Identical consecutive toasts merge into a single line with a count suffix, e.g. "(x3)".
+func say(text: String, accent: Color = HudToasts.DEFAULT_ACCENT) -> void:
+	if _toasts == null:
+		_toasts = HudToasts.new(_log)
+	_toasts.say(text, accent)
 
 
 ## Normalized strategic zoom blend in [0.0, 1.0]: 0.0 close (<= 14 m), 1.0 strategic (>= 40 m).
@@ -192,7 +176,14 @@ func _on_events(events: Array[Dictionary]) -> void:
 		match str(ev["type"]):
 			"ready":
 				if mine:
-					say("Construction complete. Click it, then click the map.", UiTheme.COL_READY)
+					var bdef := Rules.get_def(str(ev.get("def", "")))
+					var fac := game.local_state().faction if game.is_running() else "usa"
+					var bname := bdef.name_for(fac) if bdef != null else "Structure"
+					var rmsg := (
+						"%s ready - click it in the sidebar, then click the map to place it."
+						% bname
+					)
+					say(rmsg, UiTheme.COL_READY)
 			"trained":
 				if mine:
 					say("Unit ready.", UiTheme.COL_READY)

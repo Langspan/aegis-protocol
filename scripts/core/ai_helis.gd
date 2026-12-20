@@ -35,7 +35,7 @@ static func train(sim: Sim, player_id: int, p: PlayerState, cmds: Array[Command]
 
 ## Ready helicopters hunt enemy vehicles, falling back to ground targets if none exist.
 static func command(sim: Sim, player_id: int, base_cell: Vector2i, cmds: Array[Command]) -> void:
-	if sim.tuning.ai_aggression <= 0:
+	if not AiDifficulty.can_air_strike(sim):
 		return
 	SimTransport.ai_step(sim, player_id, base_cell, cmds)
 	var ready: Array[int] = []
