@@ -1177,6 +1177,60 @@ via Blender 5.3.1 headless using tools/blender/split_turrets.py (our original co
                   trunnion) and Muzzle marker nodes while preserving all original triangles,
                   normals, UVs, materials and baked COLOR_0 attributes.
 
+------------------------------------------------------------------------------
+12. SKETCHFAB KITBASHES - britdawgmasterfunk (CC BY 4.0 - attribution REQUIRED)
+------------------------------------------------------------------------------
+Author:      britdawgmasterfunk (Sketchfab)
+License:     Creative Commons Attribution 4.0 International (CC BY 4.0)
+             (Sketchfab model titles mention CC0, but Sketchfab's official license metadata
+             is CC BY 4.0; treated as CC BY 4.0 with full attribution. Full license text:
+             assets/licenses/CC-BY-4.0-legalcode.txt)
+License URL: https://creativecommons.org/licenses/by/4.0/
+Required credit line:
+  "Military_Character_Kit_Textured" and "Military Landvehicle Kit 1.2" by
+  britdawgmasterfunk (Sketchfab), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+  assets/models/infantry/soldier_us_hq.glb
+  assets/models/infantry/soldier_us_lod1.glb
+  assets/models/infantry/soldier_ru_hq.glb
+  assets/models/infantry/soldier_ru_lod1.glb
+    Derived from:
+      - "Military_Character_Kit_Textured" by britdawgmasterfunk (Sketchfab), CC BY 4.0
+        Source page: https://sketchfab.com/3d-models/military-character-kit-textured-cc0-7103a15d0c0141d6b3372e781e2f4e92
+      - "Soldier (Rigged)" by Grab3D (CC0 1.0, section 10B: 24-bone cm-scaled Armature & Walk/Run)
+      - "SWAT" by Quaternius via Poly Pizza (CC0 1.0, section B: Death animation retargeted)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Created:      2026-12-19 (Blender 5.3.1 headless via tools/blender/kitbash_infantry.py)
+    Changes:      extracted and decimated helmet, plate carrier/body armor, mag/utility pouches,
+                  radio, hydration pack, MOLLE belt, combat shirt, trousers, boots, gloves, and
+                  kneepads from the unrigged kit; fitted and skinned them onto Grab3D's untouched
+                  24-bone cm-scaled Armature (weight transfer for uniform/boots, rigid bone
+                  skinning for hard gear); replaced torn Grab3D face geometry with a clean
+                  watertight head/gaiter/ballistic-goggles mesh; consolidated textures into one
+                  2048x2048 PBR atlas per faction retinted for US (coyote/multicam) and Russia
+                  (green EMR/Ratnik); built two-handed rifle Idle_Gun, Idle_Gun_Pointing,
+                  Idle_Gun_Shoot, Run, and Walk animations via 2-bone IK plus retargeted
+                  Quaternius SWAT Death animation; exported LOD0 (~15.1k tris) and decimated
+                  LOD1 (~5.2k tris). Raw source kit GLB not committed.
+
+  assets/models/vehicles/tank_urban_turret_hq.glb
+  assets/models/vehicles/tank_urban_turret_lod1.glb
+  assets/models/vehicles/tank_heavy_turret_hq.glb
+  assets/models/vehicles/tank_heavy_turret_lod1.glb
+    Derived from:
+      - "Urban Combat Tank" and "Modern Main Battle Tank" by vinish.dev (CC BY 4.0, sections 1 & 10A)
+      - "Military Landvehicle Kit 1.2" by britdawgmasterfunk (Sketchfab), CC BY 4.0
+        Source page: https://sketchfab.com/3d-models/military-landvehicle-kit-12-cc0-91f495435f624d8b97a768f692aa6ce9
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Created:      2026-12-19 (Blender 5.3.1 headless via tools/blender/kitbash_tank_guns.py)
+    Changes:      replaced thin Gun barrels in the split-turret GLBs with decimated kit 120mm
+                  gun (bellows, thermal sleeves, fume extractor, MRS mirror shroud, muzzle) on
+                  tank_urban (Abrams) and kit 120mm smoothbore gun on tank_heavy (T-90M); added
+                  kit CITV commander's sight, front tow hooks, pioneer shovel/axe, and bolted
+                  side-skirt armor plates (tank_heavy); preserved Hull/Turret/Gun/Muzzle
+                  hierarchy, assigned VehicleMaterials slots, baked COLOR_0 AO/wear/height, and
+                  exported matching HQ and LOD1 GLBs. Raw source kit GLB not committed.
+
 
 
 
