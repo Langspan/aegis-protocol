@@ -212,13 +212,13 @@ func wait_ready(def_id: String) -> bool:
 	return game.local_state().ready_structure == def_id
 
 
+## Waits for two real sidebar refreshes, so the UI shows every state change made before the call.
+## WHY: guessing elapsed time per frame broke headless, where frames run faster than 60 fps.
 func wait_sidebar_refresh() -> void:
-	var elapsed := 0.0
+	var target := Sidebar.refresh_count + 2
 	var guard := 0
-	while elapsed < Sidebar.REFRESH_SECONDS + 0.08 and guard < 30:
-		var t0 := Time.get_ticks_usec()
+	while Sidebar.refresh_count < target and guard < 600:
 		await frames(1)
-		elapsed += maxf(float(Time.get_ticks_usec() - t0) / 1000000.0, 1.0 / 60.0)
 		guard += 1
 
 

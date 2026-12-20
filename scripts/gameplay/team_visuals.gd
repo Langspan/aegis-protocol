@@ -59,7 +59,8 @@ static func sync_presentation() -> void:
 
 ## Applies team color markings to a unit or building model without breaking material sharing.
 static func apply_team(model: Node3D, def: EntityDef, owner_id: int) -> void:
-	var role: String = ModelLibrary.ROLE_BY_DEF.get(def.id, def.id)
+	var fac := def.faction if def.faction != "" else ("russia" if owner_id == 1 else "usa")
+	var role := ModelLibrary.role_for_def(def.id, fac)
 	if def.category == EntityDef.Category.INFANTRY:
 		_apply_infantry_team(model, def.id, owner_id)
 		return

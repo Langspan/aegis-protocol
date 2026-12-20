@@ -83,12 +83,9 @@ static func tune(veh: Node3D, def_id: String) -> void:
 			_scale_parts(veh, "Hull", Vector3(1.06, 1.0, 1.04))
 			_scale_parts(veh, "Gun", Vector3(1.32, 1.32, 1.28))
 		"ifv":
-			veh.scale *= Vector3(0.84, 1.12, 0.88)
-			_scale_parts(veh, "Turret", Vector3(0.76, 0.88, 0.78))
-			_scale_parts(veh, "Gun", Vector3(1.15, 1.15, 0.48))
+			_scale_parts(veh, "Gun", Vector3(1.0, 1.0, 0.92))
 			_attach_ifv_kit(veh)
 		"pantsir":
-			_scale_parts(veh, "Turret", Vector3(1.16, 1.28, 1.16))
 			_attach_aa_kit(veh, false, 1.42, -0.65, 1.85)
 		"mshorad":
 			_scale_parts(veh, "Gun", Vector3(0.82, 0.82, 0.48))
@@ -99,12 +96,9 @@ static func tune(veh: Node3D, def_id: String) -> void:
 			_scale_parts(veh, "Gun", Vector3(1.30, 1.30, 1.34))
 			_tilt_guns(veh, -0.22)
 		"rocket_artillery":
-			_scale_parts(veh, "Turret", Vector3(1.26, 1.34, 1.26))
-			_tilt_guns(veh, -0.38)
+			pass
 		"tos1":
-			veh.scale.x *= 1.18
-			_scale_parts(veh, "Turret", Vector3(1.40, 1.38, 1.16))
-			_tilt_guns(veh, -0.28)
+			_tilt_guns(veh, -0.18)
 
 
 static func _scale_parts(root: Node3D, node_name: String, factor: Vector3) -> void:

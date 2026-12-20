@@ -52,12 +52,12 @@
     "lod1": "res://assets/models/vehicles/aa_vehicle_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle.tscn",
     "size_m": [
-      3.65,
-      3.974,
-      6.833
+      3.12,
+      5.329,
+      10.804
     ],
     "forward": "+z",
-    "notes": "Upgraded Pantsir-S1 mobile air defense (vinish.dev anti_aircraft_tank.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, Russian green paint, twin 6-tube 57E6 SAM missile pods (12 tubes), twin 30mm autocannons, spinning phased-array AaRadarBar, EO sensor ball, bolted side skirts, smoke launchers, rear stowage & tow cable. 28,456 tris LOD0 / 13,110 tris LOD1 (46.1%)."
+    "notes": "Russian Pantsir-S1 KamAZ 8x8 AA vehicle (SanderWolf_ on Sketchfab, CC BY 4.0): 8x8 KamAZ chassis with separate Hull/Turret/Gun/Muzzle/AaRadarBar and 8 Wheel_* nodes, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 38112 tris LOD0 / 13736 tris LOD1 (36.0%)."
   },
   "recon": {
     "path": "res://assets/models/vehicles/recon_turret_hq.glb",
@@ -300,6 +300,12 @@
       "albedo": "res://assets/textures/terrain/temperate_forest_albedo.jpg",
       "normal": "res://assets/textures/terrain/temperate_forest_normal.jpg",
       "roughness": "res://assets/textures/terrain/temperate_forest_roughness.jpg"
+    },
+    "weapons_atlas": {
+      "albedo": "res://assets/textures/weapons/weapons_atlas_albedo.jpg",
+      "normal": "res://assets/textures/weapons/weapons_atlas_normal.jpg",
+      "roughness": "res://assets/textures/weapons/weapons_atlas_roughness.jpg",
+      "metallic": "res://assets/textures/weapons/weapons_atlas_metallic.jpg"
     }
   },
   "stealth_fighter": {
@@ -335,12 +341,13 @@
   "transport_helicopter": {
     "path": "res://assets/models/aircraft/utility_helicopter.glb",
     "size_m": [
-      16.4,
-      4.9,
-      18.6
+      16.521,
+      5.34,
+      19.76
     ],
     "forward": "+z",
-    "notes": "Utility Helicopter (vinish.dev): grey twin-engine military utility helo with sliding doors, 4-blade rotor, fixed wheels (Black Hawk/Mi-8-like). Spin nodes Main_Rotor (y=4.1, z=-1.2) and Tail_Rotor (z=-10). Size includes rotor disc. Nose at +z. No insignia. Uses KHR_materials_clearcoat. Bounds min [-8.2, -0.0, -11.6] max [8.2, 4.9, 7.0]; 16922 tris; 545 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+    "notes": "US Sikorsky UH-60 Black Hawk (helijah on Sketchfab, CC BY 4.0): separate Hull, Main_Rotor and Tail_Rotor nodes, AircraftMaterials vehicle_pbr matte olive + panel lines, single-surface LOD1 + ShadowProxy. 24093 tris LOD0 / 7028 tris LOD1.",
+    "lod1": "res://assets/models/aircraft/utility_helicopter_lod1.glb"
   },
   "attack_drone": {
     "path": "res://assets/models/aircraft/vtol_fixed_wing_drone.glb",
@@ -357,24 +364,24 @@
     "lod1": "res://assets/models/vehicles/sam_launcher_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/sam_launcher.tscn",
     "size_m": [
-      2.45,
-      2.358,
-      4.773
+      3.04,
+      6.551,
+      10.2
     ],
     "forward": "+z",
-    "notes": "Towed Rocket Launcher (vinish.dev): 2-wheel trailer with a raised 12-tube box launcher on a turntable, jacks down. Tubes point +z (bores at z 1.1-1.3, y ~2). Single mesh node, turntable not separate. Reads well as a short-range SAM battery. Tail lamps at -z. Bounds min [-1.225, 0.0, -3.181] max [1.225, 2.358, 1.592]; 7394 tris; 506 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+    "notes": "US Patriot MAN 8x8 PAC-2 launcher (xFORTUNAx on Sketchfab, CC BY 4.0): MAN 8x8 carrier with elevated 4-cell PAC-2 canister launcher (Hull/Turret/Gun/Muzzle), US desert tan CARC, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 33158 tris LOD0 / 13422 tris LOD1 (40.5%)."
   },
   "sam_launcher_alt": {
     "path": "res://assets/models/vehicles/ballistic_launcher_hq.glb",
     "lod1": "res://assets/models/vehicles/ballistic_launcher_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/ballistic_launcher.tscn",
     "size_m": [
-      3.1,
-      6.27,
-      7.994
+      4.224,
+      7.302,
+      12.7
     ],
     "forward": "+z",
-    "notes": "Rocket On Erector Trailer (vinish.dev): 4-wheel trailer, hydraulic erector raising a ~7 m white finned rocket to ~40 deg. Single mesh node (rocket not separate). Good for a long-range SAM / ballistic launcher. Drawbar end +z, tail lamps at -z. Bounds min [-1.55, 0.0, -5.194] max [1.55, 6.27, 2.8]; 7896 tris; 576 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+    "notes": "Russian 9P78-1 Iskander-M 8x8 TEL (dofash_76 on Sketchfab, CC BY 4.0): MZKT-7930 8x8 chassis with raised ballistic missile and 8 Wheel_* nodes, Russian green CARC, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 15508 tris LOD0 / 7641 tris LOD1 (49.3%)."
   },
   "aa_gun": {
     "path": "res://assets/models/vehicles/aa_gun_hq.glb",
@@ -497,24 +504,24 @@
     "lod1": "res://assets/models/vehicles/ifv_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/ifv.tscn",
     "size_m": [
-      3.59,
-      4.578,
-      7.54
+      3.659,
+      3.199,
+      6.55
     ],
     "forward": "+z",
-    "notes": "Upgraded M2 Bradley / BMP-3 hero IFV (vinish.dev ifv.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, upgraded 25mm Bushmaster autocannon, elevated twin-tube TOW/ATGM armored launcher pod, bolted appliqué/BRAT side skirts, detailed roof troop hatches, CIV optics ball, bustle stowage rack with packs/boxes/jerry cans/tarp roll, trim vane, smoke launchers, tow cables & pioneer tools. Cross-part COLOR_0 AO/wear baked for 2K vehicle_pbr. 31,489 tris LOD0 / 14,322 tris LOD1 (45.5%)."
+    "notes": "US M2/M3 Bradley tracked IFV (mansoorsajidp on Sketchfab, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, US desert tan CARC paint, 25mm Bushmaster & TOW pod, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 29955 tris LOD0 / 10879 tris LOD1 (36.3%)."
   },
   "rocket_artillery": {
     "path": "res://assets/models/vehicles/rocket_artillery_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/rocket_artillery_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/rocket_artillery.tscn",
     "size_m": [
-      2.96,
-      4.8,
-      8.19
+      3.064,
+      3.382,
+      7.0
     ],
     "forward": "+z",
-    "notes": "6x6 truck, cab at front, 12-tube rocket box on a rotating mount at rear; antenna raises Y to 4.8 m. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.48,0,-4.06] max [1.48,4.8,4.132]; 12148 tris; 799 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-launcher-6x6.glb."
+    "notes": "US M142 HIMARS 6x6 rocket artillery (Denys.Cherkasov on Sketchfab, CC BY 4.0): separate Hull/Turret/Gun/Muzzle and 6 Wheel_* nodes, US desert tan CARC, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 22706 tris LOD0 / 9505 tris LOD1 (41.9%)."
   },
   "howitzer_sp": {
     "path": "res://assets/models/vehicles/howitzer_sp_turret_hq.glb",
@@ -545,24 +552,24 @@
     "lod1": "res://assets/models/vehicles/ballistic_launcher_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/ballistic_launcher.tscn",
     "size_m": [
-      3.1,
-      6.27,
-      7.99
+      4.224,
+      7.302,
+      12.7
     ],
     "forward": "+z",
-    "notes": "WEAK STAND-IN: two-wheel trailer with stabiliser feet and a large white missile raised on an erector (about 60 deg); not self-propelled and not a truck. Forward/tow end not verified. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.55,0,-5.194] max [1.55,6.27,2.8]; 7896 tris; 576 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-on-erector-trailer.glb."
+    "notes": "Russian 9P78-1 Iskander-M 8x8 TEL (dofash_76 on Sketchfab, CC BY 4.0): MZKT-7930 8x8 chassis with raised ballistic missile and 8 Wheel_* nodes, Russian green CARC, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 15508 tris LOD0 / 7641 tris LOD1 (49.3%)."
   },
   "thermobaric_launcher": {
     "path": "res://assets/models/vehicles/rocket_artillery_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/rocket_artillery_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/rocket_artillery.tscn",
     "size_m": [
-      2.96,
-      4.8,
-      8.19
+      3.064,
+      3.382,
+      7.0
     ],
     "forward": "+z",
-    "notes": "STAND-IN, shares rocket_artillery.glb (multi-rocket launcher truck). 6x6 truck, cab at front, 12-tube rocket box on a rotating mount at rear; antenna raises Y to 4.8 m. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.48,0,-4.06] max [1.48,4.8,4.132]; 12148 tris; 799 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-launcher-6x6.glb."
+    "notes": "STAND-IN for the TOS-1A: shares the M142 HIMARS model (rocket_artillery) until a clean, original TOS-1A model is found."
   },
   "special_forces": {
     "path": "res://assets/models/infantry/special_forces.glb",
@@ -1115,5 +1122,149 @@
     ],
     "forward": "unknown",
     "notes": "Game-ready Eastern-European spruce and pine conifer trees (Blender 5.3 via tools/blender/build_conifers.py, CC0 1.0) using Poly Haven CC0 bark (pine_tree_01) and fir needle (fir_sapling_medium) PBR textures by Rob Tuytel & Rico Cilliers. 467-563 tris each, MultiMesh-ready, 7.4-9.3 m tall, 3.4-3.8 m canopy width."
+  },
+  "recon_ru": {
+    "path": "res://assets/models/vehicles/recon_ru_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/recon_ru_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/recon_ru.tscn",
+    "size_m": [
+      3.402,
+      2.978,
+      5.7
+    ],
+    "forward": "+z",
+    "notes": "Russian GAZ-2975 Tigr-M 4x4 armored scout car (maxwikdahl on Sketchfab, CC BY 4.0): separate Hull/Turret/Gun/Muzzle (roof Kord 12.7mm HMG) and 4 Wheel_* nodes, Russian olive CARC, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 19146 tris LOD0 / 7927 tris LOD1 (41.4%)."
+  },
+  "transport_heli_ru": {
+    "path": "res://assets/models/aircraft/transport_heli_ru.glb",
+    "size_m": [
+      18.74,
+      6.152,
+      25.3
+    ],
+    "forward": "+z",
+    "notes": "Russian Mi-8 Transport Helicopter (jeandiz on Sketchfab, CC BY 4.0): separate Hull, Main_Rotor (5-blade) and Tail_Rotor nodes, AircraftMaterials vehicle_pbr matte grey-olive + panel lines, single-surface LOD1 + ShadowProxy. 15797 tris LOD0 / 4381 tris LOD1.",
+    "lod1": "res://assets/models/aircraft/transport_heli_ru_lod1.glb"
+  },
+  "loitering_munition": {
+    "path": "res://assets/models/aircraft/geran2_hq.glb",
+    "size_m": [
+      2.649,
+      0.622,
+      3.501
+    ],
+    "forward": "+z",
+    "notes": "Russian Geran-2 / Shahed-136 delta attack drone (Chenzoss on Sketchfab, CC BY 4.0): separate spinning PusherProp node, matte dark grey airframe, single-surface LOD1 + ShadowProxy. 14199 tris LOD0 / 5720 tris LOD1.",
+    "lod1": "res://assets/models/aircraft/geran2_lod1.glb"
+  },
+  "tomahawk": {
+    "path": "res://assets/models/props/tomahawk.glb",
+    "size_m": [
+      2.468,
+      1.252,
+      5.56
+    ],
+    "forward": "+z",
+    "notes": "US BGM-109 Tomahawk cruise missile (rickslash on Sketchfab, CC BY 4.0): low-vis grey cruise missile with deployed wings, ventral intake and yellow warhead band. 4596 tris LOD0."
+  },
+  "weapon_m4a1": {
+    "path": "res://assets/models/weapons/m4a1.glb",
+    "size_m": [
+      0.84,
+      0.204,
+      0.063
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon m4a1 (Sketchfab CC BY 4.0, decimated <=4k tris, 2162 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_ak74m": {
+    "path": "res://assets/models/weapons/ak74m.glb",
+    "size_m": [
+      0.94,
+      0.261,
+      0.065
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon ak74m (Sketchfab CC BY 4.0, decimated <=4k tris, 3300 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_ak12": {
+    "path": "res://assets/models/weapons/ak12.glb",
+    "size_m": [
+      0.94,
+      0.35,
+      0.065
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon ak12 (Sketchfab CC BY 4.0, decimated <=4k tris, 3299 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_kornet": {
+    "path": "res://assets/models/weapons/kornet.glb",
+    "size_m": [
+      1.21,
+      0.563,
+      0.289
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon kornet (Sketchfab CC BY 4.0, decimated <=4k tris, 3199 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_stinger": {
+    "path": "res://assets/models/weapons/stinger.glb",
+    "size_m": [
+      1.52,
+      0.35,
+      0.345
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon stinger (Sketchfab CC BY 4.0, decimated <=4k tris, 3197 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_igla": {
+    "path": "res://assets/models/weapons/igla.glb",
+    "size_m": [
+      1.65,
+      0.274,
+      0.129
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon igla (Sketchfab CC BY 4.0, decimated <=4k tris, 3188 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_svd": {
+    "path": "res://assets/models/weapons/svd.glb",
+    "size_m": [
+      1.24,
+      0.179,
+      0.046
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon svd (Sketchfab CC BY 4.0, decimated <=4k tris, 3399 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_m110": {
+    "path": "res://assets/models/weapons/m110.glb",
+    "size_m": [
+      1.029,
+      0.222,
+      0.059
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon m110 (Sketchfab CC BY 4.0, decimated <=4k tris, 3400 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_pkm": {
+    "path": "res://assets/models/weapons/pkm.glb",
+    "size_m": [
+      1.191,
+      0.275,
+      0.219
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon pkm (Sketchfab CC BY 4.0, decimated <=4k tris, 3375 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_m249": {
+    "path": "res://assets/models/weapons/m249.glb",
+    "size_m": [
+      1.039,
+      0.303,
+      0.209
+    ],
+    "forward": "+x",
+    "notes": "Infantry weapon m249 (Sketchfab CC BY 4.0, decimated <=4k tris, 3393 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
   }
 }

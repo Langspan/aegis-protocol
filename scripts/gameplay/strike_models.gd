@@ -4,23 +4,48 @@ class_name StrikeModels
 extends RefCounted
 
 const EW_LENGTH := 2.5
+const B2_SPAN := 7.8
+const GERAN_LENGTH := 1.85
 
 
 static func handles(def: EntityDef) -> bool:
 	return def.id in ["strategic_ru", "ew_truck", "b2", "geran"]
 
 
-static func try_build(def: EntityDef, import_fn: Callable) -> Node3D:
+static func try_build(
+	def: EntityDef, import_fn: Callable, scenes: Dictionary[String, PackedScene] = {}
+) -> Node3D:
 	if def.id == "strategic_ru":
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
-		return strategic_ru_pad(def, import_fn.call("strategic_ru", "xz", span * 0.6))
+		return strategic_ru_pad(def, import_fn.call("strategic_ru", "xz", span * 0.80))
 	if def.id == "ew_truck":
 		return attach_ew_array(import_fn.call(def.id, "z", EW_LENGTH))
 	if def.id == "b2":
-		return b2_bomber()
+		return _imported_strike_air("stealth_bomber", "x", B2_SPAN, import_fn, scenes, b2_bomber)
 	if def.id == "geran":
-		return geran_drone()
+		return _imported_strike_air(
+			"loitering_munition", "z", GERAN_LENGTH, import_fn, scenes, geran_drone
+		)
 	return null
+
+
+static func _imported_strike_air(
+	role: String,
+	axis: String,
+	target: float,
+	import_fn: Callable,
+	scenes: Dictionary[String, PackedScene],
+	fallback_fn: Callable
+) -> Node3D:
+	var entry: Dictionary = ModelLibrary.manifest().get(role, {})
+	var path := str(entry.get("path", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return fallback_fn.call() as Node3D
+	var model := import_fn.call(role, axis, target) as Node3D
+	if model == null:
+		return fallback_fn.call() as Node3D
+	AircraftMaterials.tune_and_attach_lod1(model, role, scenes)
+	return model
 
 
 ## Iconic B-2 Spirit flying-wing stealth bomber facing -Z.

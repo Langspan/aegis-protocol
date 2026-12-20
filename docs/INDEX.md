@@ -60,7 +60,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Veterancy | ✅ | Units earn XP from kills (by victim cost) across 3 ranks (Veteran, Hardened, Elite) with chevrons over the unit and in the stats panel, modest damage/armor/rate bonuses, and slow Elite self-heal | `test_veterancy_xp_ranks_bonuses_elite_heal_and_ui` |
 | Wreckage and craters | ✅ | Destroyed vehicles leave darkened charred wrecks with askew turrets that smoke and fade; big explosions leave normal-mapped crater decals | `test_destroyed_vehicles_leave_smoking_wreckage_and_blast_craters` |
 | Dual-scale camera and look | ✅ | 4–80 m camera bands with pitch curve (−60° to −15°), subtle yaw, free spectator (`V`: pause, orbit, fly, entity tracking, slow-mo 0.25×, no shake), `zoom_t`-driven post/ACES bloom/DOF/volumetric haze, 5.7× close VFX density, 256-cap persistent marks, and fading LOD transitions | `test_camera_bands_zoom_pitch_and_no_clipping`, `test_free_spectator_camera_toggle_pause_slowmo_orbit_fly_and_no_shake`, `test_post_processing_and_dof_driven_by_presentation_t`, `test_zooming_in_increases_vfx_density_and_battlefield_marks_accumulate`, `test_lod_transitions_fade_and_use_lod0_close_up`, `test_zoom_t_mapping_and_ui_fade_thresholds` |
-| Grounded presentation, temperate biome & combat VFX | ✅ | Selectable Desert & Temperate (Eastern-European conifer) biomes, ACES + HDR bloom, UH-60/Mi-8 hot-drop flight & blurred rotor discs, ~9.5 s linger + 10 s fade rotor-wash dust, vehicle suspension/dust, building rubble, starburst flares, opaque smoke screens, batched smoke-piercing tactical nameplates, and glowing 3D sector/range overlays | `test_zoom_t_mapping_and_ui_fade_thresholds`, `test_rotor_wash_linger_and_fade_timing`, `test_transport_hotdrop_sim_and_lockstep_hash`, `test_temperate_biome_conifers_and_particle_budget` |
+| Grounded presentation, temperate biome & combat VFX | ✅ | Selectable Desert & Temperate (Eastern-European conifer + natural grass/dirt/gravel) biomes, ACES + HDR bloom, UH-60/Apache `vehicle_pbr` matte olive/grey + feathered motion-blurred rotor discs, soft `smoke_billow.gdshader` smoke & ~9.5 s linger + 10 s fade rotor-wash dust, pinpoint HDR flares with continuous curling smoke ribbons, batched smoke-piercing nameplates, and thin selective 40 m range overlays | `test_zoom_t_mapping_and_ui_fade_thresholds`, `test_rotor_wash_linger_and_fade_timing`, `test_transport_hotdrop_sim_and_lockstep_hash`, `test_temperate_biome_conifers_and_particle_budget`, `test_closeup_smoke_and_vfx_emitters_are_soft_and_capped`, `test_rotor_disc_and_wash_have_zero_rim_alpha_and_linger_fade`, `test_helicopters_use_vehicle_pbr_pipeline_with_panel_lines`, `test_temperate_terrain_avoids_striped_mud_and_range_circles_are_thin_and_selective` |
 | Expansion tension and forward refineries | ✅ | Tiered oil fields (base 85–105 drying ~6–8 min, expansions 145–190, center 210–260, richer derricks); forward refineries beside explored wells and $2000 MCVs; fog-honest AI expansion & defense | `test_map_oil_tiers_and_derrick_richness`, `test_forward_refinery_requires_explored_oil_and_grants_defense_build_radius`, `test_ai_expands_on_purpose_and_defends_expansion_under_fog` |
 | AI personalities | ✅ | Four distinct personalities (`rush`, `boom`, `tech`, `turtle`) chosen by seed (`auto`) or Start Menu; lockstep deterministic | `test_each_ai_personality_beats_passive_ai_and_is_distinct`, `test_personalities_and_expansion_stay_lockstep_deterministic` |
 | Early / mid / late progression | ✅ | Early mech (IFV/Scout/MCV) → mid Radar (MBTs/arty/drones) → late Tech Center/Air/Tier 4; multi-factory production scaling; balanced Abrams vs T-90M | `test_early_mid_late_progression_and_abrams_vs_t90m_balance` |
@@ -102,21 +102,21 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only`, `test_priority_buildings_meet_lod_budget_and_footprint_fill` |
 | `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ✅ | `helipad` | ✅ | `test_helipad_parks_one_heli_only`, `test_priority_buildings_meet_lod_budget_and_footprint_fill` |
 | `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ✅ | `tech_center` | ✅ | `test_tech_center_gates_sam_site_and_specialists`, `test_priority_buildings_meet_lod_budget_and_footprint_fill` |
-| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ✅ | `sam_site` | ✅ | `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks`, `test_priority_buildings_meet_lod_budget_and_footprint_fill` |
+| `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ✅ | `sam_launcher` / `sam_site` | ✅ | `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks`, `test_priority_buildings_meet_lod_budget_and_footprint_fill`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
 | `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ✅ | `point_defense_us` / `point_defense_ru` | ✅ | `test_point_defense_kills_drone`, `test_upgraded_defense_and_repair_depot_models_and_turret_aim` |
 | `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ✅ | `command_center` | 🟡 radome | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
-| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ✅ | `ballistic_launcher` | 🟡 towed erector | `test_superweapons_require_tech_center_warn_enemy_and_fire` |
+| `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ✅ | `ballistic_launcher` | ✅ | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `oil_derrick` | Oil Derrick (neutral) | Oil Derrick (neutral) | 0 | Capturable map structure giving steady passive income | ✅ | `oil_derrick` | ✅ | `test_neutral_oil_derricks_mirror_yield_income_and_ai_captures_them` |
 
 ### Infantry
 
 | ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
 |---|---|---|---|---|---|---|---|---|
-| `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_ai_beats_a_passive_player` |
-| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_armor_matters` |
-| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `soldier_us` / `soldier_ru` + `aa_launcher_prop` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks` |
+| `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `soldier_us` / `soldier_ru` + `weapon_m4a1`/`weapon_m249`/`weapon_ak12`/`weapon_ak74m`/`weapon_pkm` | ✅ | `test_ai_beats_a_passive_player`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
+| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `soldier_us` / `soldier_ru` + `weapon_m4a1`/`weapon_kornet` | ✅ | `test_armor_matters`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
+| `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `soldier_us` / `soldier_ru` + `weapon_stinger`/`weapon_igla` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
 | `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_engineer_captures_enemy_building` |
-| `sniper` | Sniper Team (M2010) | Sniper Team (SV-98) | 2 | Long-range anti-infantry marksmen | ✅ | `soldier_us` / `soldier_ru` + `sniper_rifle_prop` | ✅ | `test_sniper_kills_rifle_squad_before_it_can_get_in_range` |
+| `sniper` | Sniper Team (M2010) | Sniper Team (SV-98) | 2 | Long-range anti-infantry marksmen | ✅ | `soldier_us` / `soldier_ru` + `weapon_m110`/`weapon_svd` | ✅ | `test_sniper_kills_rifle_squad_before_it_can_get_in_range`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
 | `delta` | Delta Operators (unique) | — | 3 | Demolish buildings with charges | ✅ | `soldier_us` | ✅ | `test_delta_destroys_enemy_war_factory_with_demolition_charge` |
 | `spetsnaz` | — | Spetsnaz (unique) | 3 | Infiltrate: sabotage power or steal credits | ✅ | `soldier_ru` | ✅ | `test_spetsnaz_steals_half_of_enemy_credits_from_refinery`, `test_spetsnaz_blackouts_enemy_power_for_sixty_seconds` |
 
@@ -126,15 +126,15 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 |---|---|---|---|---|---|---|---|---|
 | `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
-| `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank` |
-| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle; carries one squad | ✅ | `ifv` | ✅ | `test_ifv_beats_infantry_and_loses_to_tank`, `test_squad_boards_ifv_rides_and_unloads_elsewhere` |
+| `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` / `recon_ru` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
+| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle; carries one squad | ✅ | `ifv` (both, BMP-3 model pending) | ✅ | `test_ifv_beats_infantry_and_loses_to_tank`, `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
 | `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_urban` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
-| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ✅ | `aa_vehicle_us` | 🟡 8x8 gun vehicle | `test_mshorad_shoots_su34` |
-| `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range` |
-| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ✅ | `rocket_artillery` | ✅ | `test_artillery_hits_long_range_and_respects_min_range` |
+| `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ✅ | `aa_vehicle_us` | ✅ | `test_mshorad_shoots_su34` |
+| `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
+| `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ✅ | `rocket_artillery` | ✅ | `test_artillery_hits_long_range_and_respects_min_range`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ✅ | `howitzer_sp` | ✅ | `test_howitzer_bombards_at_long_range_with_splash` |
-| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ✅ | `thermobaric_launcher` | 🟡 rocket truck | `test_tos1_flattens_infantry_with_huge_splash` |
+| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ✅ | `thermobaric_launcher` (HIMARS stand-in) | ✅ | `test_tos1_flattens_infantry_with_huge_splash`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ✅ | `command_vehicle` | 🟡 armored comms + EW dish | `test_ew_truck_jams_reaper_drones_and_blinds_enemy_radar` |
 
 ### Aircraft
@@ -142,12 +142,12 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
 |---|---|---|---|---|---|---|---|---|
 | `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player` |
-| `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ✅ | `loitering_munition` | 🟡 procedural delta wing | `test_geran_launches_in_fives_explodes_on_impact_and_aa_counters_it` |
+| `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ✅ | `loitering_munition` | ✅ | `test_geran_launches_in_fives_explodes_on_impact_and_aa_counters_it`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ✅ | `attack_helicopter` | ✅ | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_aa_team_and_pantsir_shoot_helis` |
-| `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ✅ | `transport_helicopter` | ✅ | `test_transport_heli_flies_squad_over_ridge` |
+| `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ✅ | `transport_helicopter` / `transport_heli_ru` | ✅ | `test_transport_heli_flies_squad_over_ridge`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
 | `f35` | F-35A Lightning II (unique) | — | 3 | Stealth strike jet | ✅ | `stealth_fighter` | ✅ | `test_jet_bombs_a_building_then_flies_home_and_rearms` |
 | `su34` | — | Su-34 Fullback (unique) | 3 | Armored strike jet, 3 bombs | ✅ | `fighter_alt` | ✅ | `test_ai_builds_an_airfield_and_strikes` |
-| `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ✅ | `stealth_bomber` | 🟡 procedural flying wing | `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
+| `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ✅ | `stealth_bomber` | ✅ | `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 
 ### Iran (third faction, after the US and Russia are complete)
 

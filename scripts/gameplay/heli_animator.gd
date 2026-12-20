@@ -39,7 +39,11 @@ func setup(entity: Entity, model: Node3D) -> void:
 	_rotor_rpm = 1.0 if _altitude > 0.4 else 0.15
 	model.position.y = _altitude
 	_main_rotor = model.find_child("Main_Rotor", true, false) as Node3D
+	if _main_rotor == null:
+		_main_rotor = model.find_child("MainRotor", true, false) as Node3D
 	_tail_rotor = model.find_child("Tail_Rotor", true, false) as Node3D
+	if _tail_rotor == null:
+		_tail_rotor = model.find_child("TailRotor", true, false) as Node3D
 	if _main_rotor == null:
 		for child: Node in model.find_children("*rotor*", "Node3D", true, false):
 			if not child.name.to_lower().contains("tail"):

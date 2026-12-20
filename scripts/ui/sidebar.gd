@@ -13,6 +13,9 @@ const ARMOR_NAMES := {
 	EntityDef.Armor.AIR: "Air",
 }
 
+## Completed sidebar refreshes since start; tests wait on this instead of guessing timing.
+static var refresh_count := 0
+
 var game: Game
 var input: PlayerInput
 var minimap := Minimap.new()
@@ -233,6 +236,7 @@ func _process(delta: float) -> void:
 	if _refresh > 0.0:
 		return
 	_refresh = REFRESH_SECONDS
+	refresh_count += 1
 	_refresh_radar_status()
 	if game.spectating:
 		_spectate.refresh(game.sim)

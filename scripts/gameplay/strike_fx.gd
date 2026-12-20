@@ -11,15 +11,21 @@ var _preview: Node3D
 var _preview_ring: MeshInstance3D
 var _preview_line: MeshInstance3D
 var _missile_scene: PackedScene
+var _tomahawk_scene: PackedScene
 var _pulse := 0.0
 
 
 func setup(assets: VfxAssets) -> void:
 	_assets = assets
-	var entry: Dictionary = ModelLibrary.manifest().get("missile", {})
+	var manifest := ModelLibrary.manifest()
+	var entry: Dictionary = manifest.get("missile", {})
 	var path := str(entry.get("path", ""))
 	if path != "" and ResourceLoader.exists(path):
 		_missile_scene = load(path)
+	var tom_entry: Dictionary = manifest.get("tomahawk", {})
+	var tom_path := str(tom_entry.get("path", ""))
+	if tom_path != "" and ResourceLoader.exists(tom_path):
+		_tomahawk_scene = load(tom_path)
 	_build_preview()
 
 
@@ -132,8 +138,13 @@ static func _missile_height(power: String, t: float) -> float:
 func _create_missile(power: String) -> Node3D:
 	var root := Node3D.new()
 	var body := Node3D.new()
-	var scale_len := 4.4 if power == "iskander" else (2.7 if power == "kinzhal" else 2.5)
-	if _missile_scene != null:
+	var scale_len := 4.4 if power == "iskander" else (2.7 if power == "kinzhal" else 2.8)
+	if power == "tomahawk" and _tomahawk_scene != null:
+		var tm := _tomahawk_scene.instantiate() as Node3D
+		tm.rotation.y = PI
+		tm.scale = Vector3.ONE * (scale_len / 5.56)
+		body.add_child(tm)
+	elif _missile_scene != null:
 		var m := _missile_scene.instantiate() as Node3D
 		m.rotation.x = -PI / 2.0
 		m.scale = Vector3.ONE * (scale_len / 5.0)

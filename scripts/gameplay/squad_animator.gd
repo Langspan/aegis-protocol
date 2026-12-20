@@ -9,15 +9,8 @@ const FLASH_LIFE := 0.09
 const DEATH_VISIBLE_TIME := 2.4
 const DEATH_MOVE_HIDE_TIME := 0.35
 
-## Weapon prop attached to each infantry unit's right hand bone.
-const WEAPON_PROP_BY_DEF := {
-	"rifleman": "lowpoly_rifle_prop",
-	"rocket_soldier": "rocket_launcher_prop",
-	"aa_soldier": "aa_launcher_prop",
-	"sniper": "sniper_rifle_prop",
-	"delta": "lowpoly_carbine_prop",
-	"spetsnaz": "lowpoly_rifle_prop",
-}
+## Default weapon prop role per infantry unit (faction-specific overrides via weapon_role_for).
+const WEAPON_PROP_BY_DEF := InfantryWeapons.WEAPON_PROP_BY_DEF
 ## Loose tactical formation offsets for 6-soldier rifle squads.
 const RIFLE_SQUAD_OFFSETS: Array[Vector3] = [
 	Vector3(0.0, 0.0, -0.52),
@@ -56,7 +49,7 @@ static func offsets_for(def: EntityDef) -> Array[Vector3]:
 static func attach_weapon(
 	soldier: Node3D, prop: Node3D, prop_role: String, entry: Dictionary
 ) -> void:
-	var holder := _build_weapon_holder(prop, prop_role, entry)
+	var holder := InfantryWeapons.build_holder(prop, prop_role, entry)
 	var skels := soldier.find_children("*", "Skeleton3D", true, false)
 	if not skels.is_empty():
 		var skel := skels[0] as Skeleton3D
@@ -91,54 +84,22 @@ static func _ancestor_scale(node: Node3D, stop_at: Node3D) -> float:
 	return total
 
 
-static func _build_weapon_holder(prop: Node3D, prop_role: String, entry: Dictionary) -> Node3D:
-	var holder := Node3D.new()
-	holder.name = "WeaponHolder"
-	var forward := str(entry.get("forward", "+z"))
-	if forward == "+x":
-		# WHY: map prop +X (barrel) -> bone +Y (aim forward), prop +Y (sights) -> bone -X (up).
-		prop.basis = Basis(Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0))
-	else:
-		# WHY: map prop +Z (barrel) -> bone +Y (aim forward), prop +Y (sights) -> bone -X (up).
-		prop.basis = Basis(Vector3(0.0, 0.0, -1.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0))
-	var muzzle := Node3D.new()
-	muzzle.name = "Muzzle"
-	match prop_role:
-		"lowpoly_rifle_prop":
-			prop.basis = prop.basis.scaled(Vector3.ONE * 0.84)
-			prop.position = Vector3(0.06, -0.09, 0.0)
-			muzzle.position = Vector3(-0.08, 0.62, 0.0)
-		"lowpoly_carbine_prop":
-			prop.basis = prop.basis.scaled(Vector3.ONE * 0.86)
-			prop.position = Vector3(0.04, 0.16, 0.0)
-			muzzle.position = Vector3(-0.04, 0.50, 0.0)
-		"sniper_rifle_prop":
-			prop.basis = prop.basis.scaled(Vector3.ONE * 0.86)
-			prop.position = Vector3(0.04, 0.16, 0.0)
-			muzzle.position = Vector3(-0.08, 0.74, 0.0)
-		"aa_launcher_prop":
-			prop.basis = prop.basis.scaled(Vector3.ONE * 0.90)
-			prop.position = Vector3(-0.08, 0.10, -0.04)
-			muzzle.position = Vector3(-0.14, 0.78, -0.04)
-		"rocket_launcher_prop":
-			prop.basis = prop.basis.scaled(Vector3.ONE * 0.32)
-			prop.position = Vector3(-0.06, 0.08, -0.04)
-			muzzle.position = Vector3(-0.06, 0.58, -0.04)
-		_:
-			prop.position = Vector3(0.04, 0.10, 0.0)
-			muzzle.position = Vector3(-0.04, 0.60, 0.0)
-	for ch: Node in prop.find_children("*", "GeometryInstance3D", true, false):
-		(ch as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if prop is GeometryInstance3D:
-		(prop as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(prop)
-	holder.add_child(muzzle)
-	return holder
+## Faction- and role-specific weapon manifest role for one soldier in a squad.
+static func weapon_role_for(
+	def_id: String, faction: String, soldier_idx: int, squad_size: int
+) -> String:
+	return InfantryWeapons.role_for(def_id, faction, soldier_idx, squad_size)
+
+
+## Returns the single shared 1K PBR atlas material used by all 11 infantry weapons.
+static func shared_weapon_material() -> StandardMaterial3D:
+	return InfantryWeapons.shared_material()
 
 
 ## Releases cached library state (for test cleanup).
 static func clear_cache() -> void:
 	_configured_libs.clear()
+	InfantryWeapons.clear_cache()
 	InfantryMaterials.clear_cache()
 
 

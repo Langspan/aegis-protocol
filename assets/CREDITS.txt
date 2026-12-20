@@ -1446,6 +1446,213 @@ Required credit line:
                   conifer green; downscaled bark diffuse/normal to 512 px; built 3 game-ready
                   MultiMesh conifer variants (467-563 tris each).
 
+------------------------------------------------------------------------------
+9. SKETCHFAB ROSTER VEHICLES, AIRCRAFT & INFANTRY WEAPONS (CC BY 4.0)
+------------------------------------------------------------------------------
+License:     Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+Full text:   assets/licenses/CC-BY-4.0-legalcode.txt
+Note:        Raw Sketchfab downloads are never committed. Only processed game-ready
+             LOD0/LOD1 GLBs, prefabs, and CC0-derived PBR textures are committed.
+Excluded:    BMP-3 (scout.), TOS-1A (L_elo), B-2 Spirit (Immersive3A) and FGM-148 Javelin
+             (STALKER72) were processed then removed on 2026-12-20: their internal material and
+             node names (ussr_bmp_3_*, vehicle_generic_smallspecmap, SK_West_Bomber_B2_LOD0,
+             t_wep_launcher_*) point to assets extracted from commercial games.
+
+  assets/models/vehicles/ifv_turret_hq.glb
+  assets/models/vehicles/ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/ifv.tscn
+    "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Scaled to 6.57 m length (+Z forward, ground origin), split Hull/Turret/Gun/Muzzle,
+                  assigned VehicleMaterials slots, decimated 303k -> 30.0k LOD0 and 10.9k 1-surface
+                  palette-atlas LOD1 + voxel shadow proxies, baked COLOR_0 AO/wear/height.
+
+  assets/models/vehicles/rocket_artillery_turret_hq.glb
+  assets/models/vehicles/rocket_artillery_turret_lod1.glb
+  assets/models/vehicles/prefabs/rocket_artillery.tscn
+    "M142 HIMARS | FREE MODEL" by Denis.Cherkasov1 (Denys.Cherkasov) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/9335f45a54e74ffea9301acf17615630
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Removed floating launch missile prop, rotated 180 deg to +Z forward, scaled to 7.00 m,
+                  split Hull/Turret/Gun/Muzzle + 6 Wheel_* nodes, assigned VehicleMaterials slots,
+                  decimated 79k -> 22.2k LOD0 and 9.2k 1-surface LOD1 + shadow proxies, baked COLOR_0.
+
+  assets/models/vehicles/ballistic_launcher_hq.glb
+  assets/models/vehicles/ballistic_launcher_lod1.glb
+  assets/models/vehicles/prefabs/ballistic_launcher.tscn
+    "ISKANDER" by dofash_76 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/244b511ee2ca4f3794d118b872ee229c
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Rotated +90 deg to +Z forward, scaled to 12.70 m 8x8 TEL, split 8 Wheel_* nodes,
+                  assigned VehicleMaterials slots, decimated 21.7k -> 15.5k LOD0 and 7.6k 1-surface
+                  LOD1 + shadow proxy, baked COLOR_0 AO/wear/height.
+
+  assets/models/vehicles/sam_launcher_hq.glb
+  assets/models/vehicles/sam_launcher_lod1.glb
+  assets/models/vehicles/prefabs/sam_launcher.tscn
+    "Patriot Launcher (MAN 8x8) with PAC-2 Missiles" by xFORTUNAx on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/c02eb6f436074d62a6d24ac8dc79f04b
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Removed standalone display missile/stand and stray clutter, rotated 180 deg to +Z
+                  forward, scaled to 10.20 m, split Hull/Turret/Gun/Muzzle, elevated launcher 32 deg,
+                  decimated 153k -> 33.2k LOD0 and 13.4k 1-surface LOD1 + shadow proxies, baked COLOR_0.
+
+  assets/models/vehicles/aa_vehicle_turret_hq.glb
+  assets/models/vehicles/aa_vehicle_turret_lod1.glb
+  assets/models/vehicles/prefabs/aa_vehicle.tscn
+    "Pantsir-S1" by SanderWolf (SanderWolf_) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/3cb67b0bae10418190e7ce32142231e4
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Rotated 180 deg to +Z forward, scaled to 10.79 m 8x8 carrier, split Hull/Turret/Gun/
+                  Muzzle/AaRadarBar + 8 Wheel_* nodes, assigned VehicleMaterials slots, decimated
+                  87k -> 38.1k LOD0 and 13.7k 1-surface LOD1 + shadow proxies, baked COLOR_0.
+
+  assets/models/vehicles/recon_ru_turret_hq.glb
+  assets/models/vehicles/recon_ru_turret_lod1.glb
+  assets/models/vehicles/prefabs/recon_ru.tscn
+    "GAZ-2975 Tigr" by maxwikdahl on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/3822ce58f7534f4fa1c032d750ac0246
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Scaled to 5.70 m (+Z forward, ground origin), separated 4 Wheel_* nodes, mounted
+                  original roof turret ring and Kord 12.7mm HMG (Turret/Gun/Muzzle), assigned
+                  VehicleMaterials slots, decimated 24k -> 19.1k LOD0 and 7.9k 1-surface LOD1 +
+                  shadow proxies, baked COLOR_0 AO/wear/height.
+
+  assets/models/aircraft/utility_helicopter.glb
+  assets/models/aircraft/utility_helicopter_lod1.glb
+    "Sikorsky UH-60 Black Hawk" by helijah on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/ee81eb66006b4d8980d0cf9ff6304b69
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_aircraft.py)
+    Changes:      Removed hidden internal cockpit instrument dials, rotated +90 deg to +Z forward,
+                  scaled to 19.76 m, separated Main_Rotor and Tail_Rotor nodes, assigned
+                  AircraftMaterials vehicle_pbr slots, decimated 85.6k -> 24.1k LOD0, built 7.0k
+                  single-surface LOD1 fuselage + voxel ShadowProxy, baked COLOR_0.
+
+  assets/models/aircraft/transport_heli_ru.glb
+  assets/models/aircraft/transport_heli_ru_lod1.glb
+    "Russian Transport Heli" (Mi-8) by Mateusz Wolinski (jeandiz) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/ab981d28f7124a489cd1b1992b2e467b
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_aircraft.py)
+    Changes:      Scaled to 25.30 m (+Z forward, ground origin), separated Main_Rotor and Tail_Rotor,
+                  decimated rotor hubs (41.4k -> 15.8k LOD0), assigned AircraftMaterials vehicle_pbr
+                  slots, built 4.4k single-surface LOD1 fuselage + voxel ShadowProxy, baked COLOR_0.
+
+  assets/models/aircraft/geran2_hq.glb
+  assets/models/aircraft/geran2_lod1.glb
+    "Iranian Shahed-136 military drone" by Chenzoss on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/af8ac3d45ade494fb280c99922513ae2
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_aircraft.py)
+    Changes:      Rotated 180 deg to +Z forward, scaled to 3.50 m length, separated spinning PusherProp
+                  node, decimated 120k -> 14.2k LOD0 and 5.7k single-surface LOD1 + ShadowProxy,
+                  baked COLOR_0.
+
+  assets/models/props/tomahawk.glb
+    "BGM-109 Tomahawk missile" by RickSlash (rickslash) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/da71eb1c023b444aba15ff37710e9613
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_aircraft.py)
+    Changes:      Normalized to 5.56 m centered flight pose (+Z forward, 4.6k tris), assigned low-vis
+                  tactical grey PBR with yellow warhead band, baked COLOR_0.
+
+  assets/textures/weapons/weapons_atlas_{albedo,normal,roughness,metallic}.jpg
+    Author:       Aegis Protocol (derived from CC0 dark_steel_1k & rubber_1k + procedural grain/stipple)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Created:      2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      1024x1024 4x4 PBR swatch atlas shared by all 11 infantry weapons as 1 material.
+
+  assets/models/weapons/m4a1.glb
+    "Colt M4A1 Carbine" by 8sianDude (haoliu95) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/fa4a73faf4234e5db4066335074a7655
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed loose ammo and spare mag, normalized to 0.84 m (+X barrel, grip origin),
+                  decimated 84k -> 2.2k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/ak74m.glb
+    "AK-74M Assault Rifle" by FJH on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/9084c3bae8224d338103997bc3101480
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed loose rounds, normalized to 0.94 m (+X barrel, grip origin), decimated
+                  17.6k -> 3.3k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/ak12.glb
+    "AK-12" by rwroclav on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/f78ad7ae10ad4335b3ad81be3ec15bb0
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Normalized to 0.94 m (+X barrel, grip origin), decimated 11.8k -> 3.3k tris, mapped
+                  to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/kornet.glb
+    "9M133 Kornet / AT-14 Spriggan" by XEPCOH_552 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/8b1d8e081c9744598b2ec4127d1c72df
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed ground tripod and loose display missile for shoulder carry, normalized to
+                  1.21 m (+X forward, grip origin), decimated 8.6k -> 3.2k tris, mapped to shared 1K
+                  weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/stinger.glb
+    "FIM-92 Stinger MANPADS Launcher and Missile" by xFORTUNAx on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/f03b574e2907406399925efb401b0073
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed loose display missile, normalized to 1.52 m (+X forward, grip origin),
+                  decimated 10.9k -> 3.2k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/igla.glb
+    "9K338 Igla-S MANPADS and 9M342 missile" by xFORTUNAx on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/c6915db171ee4bcf8438074c3ddece91
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed loose display missile, normalized to 1.65 m (+X forward, grip origin),
+                  decimated 15.2k -> 3.2k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/svd.glb
+    "SVD (Dragunov) *Updated*" by WillyG99 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/d4a9412275aa4974b146ad8ce9dc5fc2
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed stray Icosphere and rig, normalized to 1.24 m (+X barrel, grip origin),
+                  decimated 40.5k -> 3.4k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/m110.glb
+    "low-poly M110 SASS" by D_U (DU1701) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/3253ae4c38a540ff9ed5f948886ad722
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed loose rounds and spare mag, normalized to 1.03 m (+X barrel, grip origin),
+                  decimated 23.5k -> 3.4k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/pkm.glb
+    "Low-Poly PKM" by TastyTony on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/626082c669c740efa06e03c63b7bc2d9
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Removed rig and Icosphere, normalized to 1.19 m (+X barrel, grip origin), decimated
+                  14.2k -> 3.4k tris, mapped to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/m249.glb
+    "Low-Poly M249 SAW" by TastyTony on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/76011c365636451c90a8e3a46c2d8ca5
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Baked evaluated pose and removed rig/Icosphere, normalized to 1.04 m (+X barrel,
+                  grip origin), decimated 12.4k -> 3.4k tris, mapped to shared 1K weapon atlas,
+                  baked COLOR_0 AO.
+
 ## Terrain3D (addon)
 - addons/terrain_3d/ : Terrain3D v1.1.0-stable by Cory Petkovsek, Roope Palmroos and contributors.
   Source: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable  License: MIT

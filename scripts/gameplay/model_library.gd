@@ -37,6 +37,14 @@ const ROLE_BY_DEF := {
 	"strategic_us": "command_center",
 	"strategic_ru": "ballistic_launcher",
 	"ew_truck": "command_vehicle",
+	"geran": "loitering_munition",
+}
+## Faction-specific manifest role overrides for shared unit/structure defs.
+const FACTION_ROLE_BY_DEF := {
+	"scout_car": {"usa": "recon", "russia": "recon_ru"},
+	"transport_heli": {"usa": "transport_helicopter", "russia": "transport_heli_ru"},
+	"point_defense": {"usa": "point_defense_us", "russia": "point_defense_ru"},
+	"sam_site": {"usa": "sam_launcher", "russia": "sam_site"},
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
@@ -118,14 +126,24 @@ static func height_of(e: Entity) -> float:
 	return flight_height(e.def)
 
 
+## Resolves the manifest model role for `def_id` and `faction`.
+static func role_for_def(def_id: String, faction: String = "") -> String:
+	if faction != "" and FACTION_ROLE_BY_DEF.has(def_id):
+		var by_fac: Dictionary = FACTION_ROLE_BY_DEF[def_id]
+		if by_fac.has(faction):
+			return str(by_fac[faction])
+	return str(ROLE_BY_DEF.get(def_id, def_id))
+
+
 ## A new node showing `def`, facing -Z, sized for the map grid.
 static func build(def: EntityDef, faction: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "Model"
+	var resolved := def.faction if def.faction != "" else faction
 	if def.id == "guard_turret":
 		root.add_child(_guard_turret(def))
 	elif def.id == "point_defense":
-		root.add_child(_point_defense(def, faction))
+		root.add_child(_point_defense(def, resolved))
 	elif def.id == "airfield":
 		root.add_child(_airfield(def))
 	elif def.id == "helipad":
@@ -133,19 +151,18 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 	elif def.id == "repair_depot":
 		root.add_child(_repair_depot(def))
 	elif def.id == "sam_site":
-		root.add_child(_sam_site(def))
+		root.add_child(_sam_site(def, resolved))
 	elif StrikeModels.handles(def):
-		root.add_child(StrikeModels.try_build(def, _imported))
+		root.add_child(StrikeModels.try_build(def, _imported, _scenes))
 	elif def.is_air():
-		root.add_child(_aircraft(def))
+		root.add_child(_aircraft(def, resolved))
 	elif def.category == EntityDef.Category.INFANTRY:
 		var offsets := SquadAnimator.offsets_for(def)
-		var prop_role: String = SquadAnimator.WEAPON_PROP_BY_DEF.get(def.id, "")
-		var resolved := def.faction if def.faction != "" else faction
 		var soldier_role := "soldier_ru" if resolved == "russia" else "soldier_us"
 		for i: int in offsets.size():
 			var soldier := _imported(soldier_role, "y", INFANTRY_HEIGHT)
 			soldier.name = "Soldier_%d" % i
+			var prop_role := SquadAnimator.weapon_role_for(def.id, resolved, i, offsets.size())
 			if prop_role != "":
 				_attach_prop(soldier, prop_role)
 			soldier.position = offsets[i]
@@ -154,7 +171,8 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
 		root.add_child(_imported(def.id, "xz", span))
 	else:
-		var veh := _imported(def.id, "z", VEHICLE_LENGTH.get(def.id, 2.0))
+		var role := role_for_def(def.id, resolved)
+		var veh := _imported(role, "z", VEHICLE_LENGTH.get(def.id, 2.0))
 		VehicleSilhouettes.tune(veh, def.id)
 		root.add_child(veh)
 	return root
@@ -184,7 +202,7 @@ static func _imported(def_id: String, axis: String, target: float) -> Node3D:
 		model.rotation.y = PI
 	if BuildingMaterials.uses_building_pbr(entry):
 		BuildingMaterials.enhance_imported(model, role, entry)
-	else:
+	elif not path.begins_with("res://assets/models/aircraft/"):
 		VehicleMaterials.enhance_imported(model, role, entry)
 	return model
 
@@ -238,11 +256,11 @@ static func _point_defense(def: EntityDef, faction: String) -> Node3D:
 	return pd
 
 
-static func _aircraft(def: EntityDef) -> Node3D:
-	var role: String = ROLE_BY_DEF.get(def.id, def.id)
+static func _aircraft(def: EntityDef, faction: String = "") -> Node3D:
+	var role := role_for_def(def.id, faction)
 	if not manifest().has(role):
 		return _drone()
-	var model := _imported(def.id, "z", VEHICLE_LENGTH.get(def.id, 2.0))
+	var model := _imported(role, "z", VEHICLE_LENGTH.get(def.id, 2.0))
 	for side: String in ["L", "R"]:
 		var wing := model.find_child("Wing_Fold_" + side, true, false) as Node3D
 		if wing != null:
@@ -276,10 +294,11 @@ static func _repair_depot(def: EntityDef) -> Node3D:
 	return depot
 
 
-## Integrated fortified SAM battery emplacement with rotating canister launcher & radar.
-static func _sam_site(def: EntityDef) -> Node3D:
+## Integrated SAM site: US Patriot MAN 8x8 launcher or Russian S-400 fortified battery.
+static func _sam_site(def: EntityDef, faction: String = "") -> Node3D:
 	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
-	var site := _imported("sam_site", "xz", span)
+	var role := "sam_launcher" if faction == "usa" else "sam_site"
+	var site := _imported(role, "xz", span)
 	site.position.y = 0.06
 	return site
 

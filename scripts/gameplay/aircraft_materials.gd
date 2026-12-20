@@ -6,10 +6,13 @@ extends RefCounted
 const HELI_LOD1_BY_ROLE := {
 	"attack_helicopter": "res://assets/models/aircraft/attack_helicopter_lod1.glb",
 	"transport_helicopter": "res://assets/models/aircraft/utility_helicopter_lod1.glb",
+	"transport_heli_ru": "res://assets/models/aircraft/transport_heli_ru_lod1.glb",
+	"loitering_munition": "res://assets/models/aircraft/geran2_lod1.glb",
 }
 const HELI_ROLES := {
 	"attack_helicopter": true,
 	"transport_helicopter": true,
+	"transport_heli_ru": true,
 }
 
 static var _air_mats: Dictionary[String, Material] = {}
@@ -71,10 +74,10 @@ static func _attach_lod1(
 		var mi := child as MeshInstance3D
 		if mi == null:
 			continue
-		if mi.name == "Tail_Rotor":
+		if mi.name == "Tail_Rotor" or mi.name == "TailRotor":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
-		if mi.name == "Main_Rotor":
+		if mi.name == "Main_Rotor" or mi.name == "MainRotor" or mi.name == "PusherProp":
 			continue
 		mi.visibility_range_begin = 0.0
 		mi.visibility_range_end = lod0_end
@@ -351,6 +354,11 @@ static func _air_paint_spec(role: String, mname: String) -> Array:
 			"Plastic_White": [Color(0.48, 0.52, 0.56), 0.7, 0.08, 0.28],
 			"Paint_DarkGrey": [Color(0.22, 0.25, 0.29), 0.64, 0.14, 0.32],
 			"Paint_Yellow": [Color(0.42, 0.39, 0.32), 0.66, 0.1, 0.32],
+		},
+		"loitering_munition":
+		{
+			"Paint_DarkGrey": [Color(0.34, 0.36, 0.33), 0.72, 0.10, 0.26],
+			"Dark_Metal": [Color(0.16, 0.17, 0.18), 0.52, 0.48, 0.32],
 		},
 	}
 	var by_role: Dictionary = table.get(role, {})
