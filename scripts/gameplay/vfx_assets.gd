@@ -8,6 +8,7 @@ var smoke_tex: ImageTexture
 var spark_tex: ImageTexture
 var ring_tex: ImageTexture
 var scorch_tex: ImageTexture
+var scorch_normal_tex: ImageTexture
 var muzzle_tex: ImageTexture
 var dust_tex: ImageTexture
 
@@ -41,6 +42,7 @@ func _init() -> void:
 	spark_tex = _make_spark_tex(64)
 	ring_tex = _make_ring_tex(128)
 	scorch_tex = _make_scorch_tex(128)
+	scorch_normal_tex = WreckageFx.make_crater_normal_tex(128)
 	muzzle_tex = _make_muzzle_tex(64)
 	dust_tex = _make_dust_tex(128)
 	_build_meshes()
@@ -87,9 +89,19 @@ func _build_materials() -> void:
 	missile_mat = _additive_aligned(spark_tex, Color(3.4, 2.2, 0.95, 1.0))
 	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.95, 0.93, 0.9, 0.86), 0.35)
 	wreck_mat = StandardMaterial3D.new()
-	wreck_mat.albedo_color = Color(0.13, 0.12, 0.11)
-	wreck_mat.roughness = 0.94
-	wreck_mat.metallic = 0.22
+	wreck_mat.albedo_color = Color(0.14, 0.12, 0.11)
+	wreck_mat.roughness = 0.90
+	wreck_mat.metallic = 0.34
+	wreck_mat.uv1_triplanar = true
+	wreck_mat.uv1_scale = Vector3.ONE * 0.65
+	var rust_norm := ModelLibrary.texture_path("rust_metal", "normal")
+	if rust_norm != "" and ResourceLoader.exists(rust_norm):
+		wreck_mat.normal_enabled = true
+		wreck_mat.normal_texture = load(rust_norm) as Texture2D
+		wreck_mat.normal_scale = 0.85
+	var rust_rough := ModelLibrary.texture_path("rust_metal", "roughness")
+	if rust_rough != "" and ResourceLoader.exists(rust_rough):
+		wreck_mat.roughness_texture = load(rust_rough) as Texture2D
 
 
 func _emissive_billboard(tex: Texture2D, tint: Color, fade_dist: float) -> StandardMaterial3D:
@@ -232,10 +244,15 @@ func _make_scorch_tex(size: int) -> ImageTexture:
 			var ray_noise := noise.get_noise_2d(dx * 30.0, dy * 30.0) * 4.0
 			var rays := 0.5 + 0.5 * sin(angle * 11.0 + ray_noise)
 			var n := noise.get_noise_2d(float(x), float(y)) * 0.5 + 0.5
-			var edge := dist - (n - 0.5) * 0.3 - rays * 0.12
-			var a := clampf(1.0 - smoothstep(0.18, 0.92, edge), 0.0, 1.0) * 0.88
-			var soot := lerpf(0.05, 0.18, smoothstep(0.0, 0.65, dist))
-			img.set_pixel(x, y, Color(soot, soot * 0.9, soot * 0.82, a))
+			var edge := dist - (n - 0.5) * 0.28 - rays * 0.14
+			var a := clampf(1.0 - smoothstep(0.22, 0.94, edge), 0.0, 1.0) * 0.92
+			var rim := exp(-pow((dist - 0.56) / 0.16, 2.0)) * (0.65 + 0.35 * n)
+			var pit := 1.0 - smoothstep(0.08, 0.52, dist)
+			var base := lerpf(0.22, 0.04, pit)
+			var r := clampf(base + rim * 0.24, 0.0, 1.0)
+			var g := clampf(base * 0.88 + rim * 0.18, 0.0, 1.0)
+			var b := clampf(base * 0.76 + rim * 0.12, 0.0, 1.0)
+			img.set_pixel(x, y, Color(r, g, b, a))
 	return ImageTexture.create_from_image(img)
 
 

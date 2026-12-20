@@ -3,14 +3,15 @@
 class_name WreckageFx
 extends Node3D
 
-const SCORCH_POOL := 48
-const MAX_WRECKS := 20
-const WRECK_SMOKE_TIME := 20.0
-const WRECK_FADE_TIME := 2.5
+const SCORCH_POOL := 64
+const MAX_WRECKS := 24
+const WRECK_SMOKE_TIME := 22.0
+const WRECK_FADE_TIME := 3.0
 
 var _assets: VfxAssets
 var _scorches: Array[Decal] = []
 var _scorch_cursor := 0
+var _wreck_seq := 0
 var _wrecks: Array[Dictionary] = []
 
 
@@ -19,9 +20,11 @@ func setup(assets: VfxAssets) -> void:
 	for i in SCORCH_POOL:
 		var d := Decal.new()
 		d.texture_albedo = assets.scorch_tex
+		d.texture_normal = assets.scorch_normal_tex
 		d.albedo_mix = 1.0
-		d.upper_fade = 0.25
-		d.lower_fade = 0.25
+		d.normal_fade = 0.35
+		d.upper_fade = 0.2
+		d.lower_fade = 0.2
 		d.visible = false
 		add_child(d)
 		_scorches.append(d)
@@ -31,6 +34,7 @@ func clear_all() -> void:
 	for d in _scorches:
 		d.visible = false
 	_scorch_cursor = 0
+	_wreck_seq = 0
 	for entry in _wrecks:
 		var node: Node3D = entry["node"]
 		if is_instance_valid(node):
@@ -38,21 +42,34 @@ func clear_all() -> void:
 	_wrecks.clear()
 
 
-## Stamps a pooled ground scorch Decal at `at` with diameter `diameter`.
+func wreck_count() -> int:
+	return _wrecks.size()
+
+
+func active_crater_count() -> int:
+	var count := 0
+	for d: Decal in _scorches:
+		if d.visible:
+			count += 1
+	return count
+
+
+## Stamps a pooled normal-mapped blast crater Decal at `at` with diameter `diameter`.
 func add_scorch(at: Vector3, diameter: float) -> void:
 	if _scorches.is_empty():
 		return
 	var d := _scorches[_scorch_cursor]
 	_scorch_cursor = (_scorch_cursor + 1) % _scorches.size()
+	var rng := _pose_rng(at, _scorch_cursor)
 	# WHY: thin vertical projection hits desert sand and building slabs without marking tank turrets.
-	d.position = Vector3(at.x, 0.02, at.z)
-	d.size = Vector3(diameter, 0.36, diameter)
-	d.rotation.y = randf() * TAU
-	d.modulate = Color(1.0, 1.0, 1.0, randf_range(0.82, 0.98))
+	d.position = Vector3(at.x, 0.0, at.z)
+	d.size = Vector3(diameter, 0.24, diameter)
+	d.rotation.y = rng.randf() * TAU
+	d.modulate = Color(1.0, 1.0, 1.0, rng.randf_range(0.86, 0.98))
 	d.visible = true
 
 
-## Leaves a dark charred husk of a destroyed vehicle with lingering smoke.
+## Leaves a dark charred husk of a destroyed vehicle with lingering smoke and blast crater.
 func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 	if _assets == null:
 		return
@@ -61,16 +78,34 @@ func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 		var old_node: Node3D = oldest["node"]
 		if is_instance_valid(old_node):
 			old_node.queue_free()
+	_wreck_seq += 1
+	var rng := _pose_rng(at, _wreck_seq)
 	var holder := Node3D.new()
+	holder.name = "Wreck_%s_%d" % [def.id, _wreck_seq]
 	holder.position = Vector3(at.x, 0.0, at.z)
 	holder.rotation = Vector3(
-		randf_range(-0.11, 0.11), yaw + randf_range(-0.18, 0.18), randf_range(-0.12, 0.12)
+		rng.randf_range(-0.12, 0.12),
+		yaw + rng.randf_range(-0.22, 0.22),
+		rng.randf_range(-0.14, 0.14)
 	)
 	var husk := ModelLibrary.build(def)
-	husk.position.y = -0.04
+	husk.position.y = -0.06
+	# WHY: remove LOD1 duplicates on wrecks so one charred hull renders cleanly at all RTS zoom levels.
+	for lod: Node in husk.find_children("LOD1", "Node3D", true, false):
+		lod.free()
 	for child in husk.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
+		mi.visibility_range_begin = 0.0
+		mi.visibility_range_end = 180.0
 		mi.material_override = _assets.wreck_mat
+	for turret_node: Node in husk.find_children("Turret", "Node3D", true, false):
+		var turret := turret_node as Node3D
+		turret.rotation.y += rng.randf_range(-0.55, 0.55)
+		turret.rotation.x += rng.randf_range(-0.16, 0.18)
+		turret.rotation.z += rng.randf_range(-0.22, 0.22)
+		turret.position += Vector3(
+			rng.randf_range(-0.12, 0.12), -0.04, rng.randf_range(-0.12, 0.12)
+		)
 	for child in husk.find_children("*", "AnimationPlayer", true, false):
 		(child as AnimationPlayer).stop()
 	holder.add_child(husk)
@@ -79,11 +114,16 @@ func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 	var fire := _make_wreck_glow()
 	holder.add_child(fire)
 	add_child(holder)
-	add_scorch(at, 4.4)
-	_wrecks.append({"node": holder, "smoke": smoke, "fire": fire, "age": 0.0})
+	add_scorch(at, 4.6)
+	_wrecks.append({"node": holder, "def": def.id, "smoke": smoke, "fire": fire, "age": 0.0})
 
 
 func _process(delta: float) -> void:
+	step_fx(delta)
+
+
+## Advances active wrecks (fire cool-down, smoke cut-off, sink/fade and cleanup).
+func step_fx(delta: float) -> void:
 	var keep: Array[Dictionary] = []
 	for entry in _wrecks:
 		var node: Node3D = entry["node"]
@@ -93,18 +133,27 @@ func _process(delta: float) -> void:
 		entry["age"] = age
 		var smoke: GPUParticles3D = entry["smoke"]
 		var fire: GPUParticles3D = entry["fire"]
-		if age > 7.0 and fire.emitting:
+		if age > 7.5 and fire.emitting:
 			fire.emitting = false
 		if age >= WRECK_SMOKE_TIME and smoke.emitting:
 			smoke.emitting = false
 		if age >= WRECK_SMOKE_TIME:
 			var t := clampf((age - WRECK_SMOKE_TIME) / WRECK_FADE_TIME, 0.0, 1.0)
-			node.position.y = lerpf(0.0, -1.6, t * t)
+			node.position.y = lerpf(0.0, -1.65, t * t)
+			node.scale = Vector3.ONE * lerpf(1.0, 0.72, t * t)
 			if t >= 1.0:
 				node.queue_free()
 				continue
 		keep.append(entry)
 	_wrecks = keep
+
+
+func _pose_rng(at: Vector3, salt: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(
+		int(roundf(at.x * 31.0)) * 73856093 ^ int(roundf(at.z * 97.0)) * 19349663 ^ salt
+	)
+	return rng
 
 
 func _make_wreck_smoke() -> GPUParticles3D:
@@ -176,3 +225,39 @@ func _make_wreck_glow() -> GPUParticles3D:
 	p.position.y = 0.45
 	p.visibility_aabb = AABB(Vector3(-4.0, -1.0, -4.0), Vector3(8.0, 8.0, 8.0))
 	return p
+
+
+## Generates an OpenGL tangent-space normal map for a concave blast crater with raised dirt rim.
+static func make_crater_normal_tex(size: int) -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.seed = 419
+	noise.frequency = 0.085
+	noise.fractal_octaves = 3
+	var heights := PackedFloat32Array()
+	heights.resize(size * size)
+	var half := float(size) * 0.5
+	for y in size:
+		for x in size:
+			var dx := (float(x) + 0.5 - half) / half
+			var dy := (float(y) + 0.5 - half) / half
+			var dist := sqrt(dx * dx + dy * dy)
+			var n := noise.get_noise_2d(float(x), float(y)) * 0.12
+			var pit := -1.15 * exp(-pow(dist / 0.36, 2.2))
+			var rim := 0.58 * exp(-pow((dist - 0.56) / 0.14, 2.0))
+			var fade := 1.0 - smoothstep(0.72, 0.96, dist)
+			heights[y * size + x] = (pit + rim + n * 0.65) * fade
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var strength := 2.4
+	for y in size:
+		var ym := maxi(y - 1, 0)
+		var yp := mini(y + 1, size - 1)
+		for x in size:
+			var xm := maxi(x - 1, 0)
+			var xp := mini(x + 1, size - 1)
+			var hx := (heights[y * size + xp] - heights[y * size + xm]) * strength
+			var hy := (heights[yp * size + x] - heights[ym * size + x]) * strength
+			var normal := Vector3(-hx, hy, 1.0).normalized()
+			img.set_pixel(
+				x, y, Color(normal.x * 0.5 + 0.5, normal.y * 0.5 + 0.5, normal.z * 0.5 + 0.5)
+			)
+	return ImageTexture.create_from_image(img)

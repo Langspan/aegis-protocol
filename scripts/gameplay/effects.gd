@@ -194,6 +194,10 @@ func wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 	_wreckage.add_wreck(def, at, yaw)
 
 
+func wreckage() -> WreckageFx:
+	return _wreckage
+
+
 ## Fires a muzzle flash, luminous tracer or smoking missile, and throttled audio.
 func fire_shot(
 	from: Vector3,
