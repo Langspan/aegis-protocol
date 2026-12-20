@@ -16,12 +16,13 @@ var _ring: MeshInstance3D
 var _ring_mat: StandardMaterial3D
 var _ring_scale := 1.0
 var _big := false
+var _smoke_active := false
 
 
 func setup(assets: VfxAssets, big: bool) -> void:
 	_big = big
 	var s := 1.7 if big else 0.85
-	duration = 10.5 if big else 7.2
+	duration = 5.4 if big else 3.6
 	_fire = _make_fire(assets, s, big)
 	_flash = _make_flash(assets, s, big)
 	_sparks = _make_sparks(assets, s, big)
@@ -43,15 +44,20 @@ func setup(assets: VfxAssets, big: bool) -> void:
 	visible = false
 
 
-func trigger(at: Vector3, scale_mul := 1.0) -> void:
+func trigger(at: Vector3, scale_mul := 1.0, emit_smoke := true) -> void:
 	position = at
 	scale = Vector3.ONE * scale_mul
 	age = 0.0
 	visible = true
-	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris, _smoke]:
+	_smoke_active = emit_smoke
+	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris]:
 		emitter.emitting = false
 		emitter.restart()
 		emitter.emitting = true
+	_smoke.emitting = false
+	if emit_smoke:
+		_smoke.restart()
+		_smoke.emitting = true
 	if _ring != null:
 		_ring_scale = 1.0
 		_ring.scale = Vector3(1.0, 1.0, 1.0)
@@ -59,9 +65,20 @@ func trigger(at: Vector3, scale_mul := 1.0) -> void:
 		_ring.visible = true
 
 
+func is_smoking() -> bool:
+	return visible and _smoke_active and age < _smoke.lifetime
+
+
+func stop_smoke() -> void:
+	_smoke_active = false
+	if _smoke != null:
+		_smoke.emitting = false
+
+
 func reset_idle() -> void:
 	age = duration + 1.0
 	visible = false
+	_smoke_active = false
 	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris, _smoke]:
 		emitter.emitting = false
 	if _ring != null:
@@ -196,33 +213,33 @@ func _make_debris(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 func _make_smoke(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.6 * s
-	pm.direction = Vector3(0.12, 1.0, 0.06)
-	pm.spread = 32.0
-	pm.initial_velocity_min = 2.0 * s
-	pm.initial_velocity_max = 4.6 * s
-	pm.damping_min = 0.4
-	pm.damping_max = 0.85
-	pm.gravity = Vector3(1.05, 1.45, 0.48)
+	pm.emission_sphere_radius = 0.45 * s
+	pm.direction = Vector3(0.14, 1.0, 0.07)
+	pm.spread = 26.0
+	pm.initial_velocity_min = 1.8 * s
+	pm.initial_velocity_max = 3.8 * s
+	pm.damping_min = 0.55
+	pm.damping_max = 1.05
+	pm.gravity = Vector3(1.0, 1.25, 0.45)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -20.0
 	pm.angular_velocity_max = 20.0
-	pm.scale_min = 1.25 * s
-	pm.scale_max = 2.15 * s
+	pm.scale_min = 0.78 * s
+	pm.scale_max = 1.32 * s
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.5), Vector2(0.18, 1.15), Vector2(0.65, 2.15), Vector2(1.0, 2.85)]
+		[Vector2(0.0, 0.48), Vector2(0.22, 1.1), Vector2(0.65, 1.6), Vector2(1.0, 1.9)]
 	)
 	var smoke_cols: Array[Color] = [
-		Color(0.32, 0.16, 0.08, 0.0),
-		Color(0.09, 0.09, 0.09, 0.94),
-		Color(0.13, 0.12, 0.12, 0.84),
-		Color(0.22, 0.21, 0.2, 0.4),
-		Color(0.28, 0.26, 0.24, 0.0),
+		Color(0.36, 0.20, 0.10, 0.0),
+		Color(0.16, 0.15, 0.14, 0.74),
+		Color(0.22, 0.21, 0.20, 0.52),
+		Color(0.30, 0.28, 0.26, 0.22),
+		Color(0.38, 0.36, 0.34, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.08, 0.28, 0.72, 1.0], smoke_cols)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.08, 0.32, 0.70, 1.0], smoke_cols)
 	return _particles(
-		pm, assets.quad_mesh, assets.dark_smoke_mat, 44 if big else 22, 7.4 if big else 5.2, 0.25
+		pm, assets.quad_mesh, assets.dark_smoke_mat, 18 if big else 10, 4.0 if big else 2.8, 0.30
 	)
 
 

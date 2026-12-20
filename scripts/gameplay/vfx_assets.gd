@@ -3,6 +3,13 @@
 class_name VfxAssets
 extends RefCounted
 
+const SMOKE_CINE_HEIGHT := 7.5
+const SMOKE_RTS_HEIGHT := 24.0
+const SMOKE_ALPHA_CINE := 0.92
+const SMOKE_ALPHA_RTS := 0.40
+const DARK_SMOKE_ALPHA_CINE := 1.0
+const DARK_SMOKE_ALPHA_RTS := 0.44
+
 var fire_tex: ImageTexture
 var smoke_tex: ImageTexture
 var spark_tex: ImageTexture
@@ -64,8 +71,8 @@ func _build_meshes() -> void:
 func _build_materials() -> void:
 	fire_mat = _emissive_billboard(fire_tex, Color(1.0, 1.0, 1.0, 1.0), 0.5)
 	fire_add_mat = _additive_billboard(fire_tex, Color(1.0, 0.9, 0.75, 1.0), 0.4)
-	smoke_mat = _smoke_billboard(smoke_tex, Color(0.82, 0.79, 0.75, 0.9), 0.7)
-	dark_smoke_mat = _smoke_billboard(smoke_tex, Color(0.55, 0.53, 0.5, 0.95), 0.7)
+	smoke_mat = _smoke_billboard(smoke_tex, Color(0.82, 0.79, 0.76, SMOKE_ALPHA_RTS), 0.7)
+	dark_smoke_mat = _smoke_billboard(smoke_tex, Color(0.44, 0.42, 0.40, DARK_SMOKE_ALPHA_RTS), 0.7)
 	spark_mat = _additive_aligned(spark_tex, Color(2.4, 1.85, 0.95, 1.0))
 	debris_mat = StandardMaterial3D.new()
 	debris_mat.albedo_color = Color(0.16, 0.14, 0.13)
@@ -102,6 +109,19 @@ func _build_materials() -> void:
 	var rust_rough := ModelLibrary.texture_path("rust_metal", "roughness")
 	if rust_rough != "" and ResourceLoader.exists(rust_rough):
 		wreck_mat.roughness_texture = load(rust_rough) as Texture2D
+
+
+## Thins smoke opacity from the high RTS view while keeping richer plumes at cinematic height.
+func update_smoke_for_camera_height(cam_y: float) -> void:
+	var rts_blend := clampf(
+		(cam_y - SMOKE_CINE_HEIGHT) / (SMOKE_RTS_HEIGHT - SMOKE_CINE_HEIGHT), 0.0, 1.0
+	)
+	if smoke_mat != null:
+		smoke_mat.albedo_color.a = lerpf(SMOKE_ALPHA_CINE, SMOKE_ALPHA_RTS, rts_blend)
+	if dark_smoke_mat != null:
+		var shade := lerpf(0.28, 0.48, rts_blend)
+		var alpha := lerpf(DARK_SMOKE_ALPHA_CINE, DARK_SMOKE_ALPHA_RTS, rts_blend)
+		dark_smoke_mat.albedo_color = Color(shade, shade * 0.96, shade * 0.92, alpha)
 
 
 func _emissive_billboard(tex: Texture2D, tint: Color, fade_dist: float) -> StandardMaterial3D:

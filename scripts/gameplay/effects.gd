@@ -6,6 +6,7 @@ extends Node3D
 const TRACER_LIFE := 0.12
 const SMALL_BLAST_POOL := 16
 const BIG_BLAST_POOL := 10
+const MAX_EXPLOSION_SMOKE := 3
 const LIGHT_POOL := 8
 const MAX_SHOT_SOUNDS_PER_SEC := 8
 const VOICES := 12
@@ -79,6 +80,7 @@ func clear_all() -> void:
 		entry["age"] = 1.0
 	_projectiles.clear_all()
 	_wreckage.clear_all()
+	DamageFire.clear_smoke_budget()
 
 
 func _exit_tree() -> void:
@@ -89,6 +91,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_shot_budget = minf(_shot_budget + delta * MAX_SHOT_SOUNDS_PER_SEC, 2.0)
+	_sync_smoke_to_camera()
 	for entry in _lights:
 		var light: OmniLight3D = entry["light"]
 		if not light.visible:
@@ -149,7 +152,7 @@ func bomb(at: Vector3) -> void:
 	for i in 2:
 		var angle := TAU * float(i) / 2.0 + randf() * 1.4
 		var offset := Vector3(cos(angle), 0.0, sin(angle)) * randf_range(1.6, 2.8)
-		_trigger_pool(_small_blasts, at + offset, 1.05)
+		_trigger_pool(_small_blasts, at + offset, 1.05, false)
 	play_sound("bomb")
 
 
@@ -165,7 +168,9 @@ func strike_impact(at: Vector3, is_super: bool) -> void:
 	for i: int in ring_count:
 		var angle := TAU * float(i) / float(ring_count) + randf() * 0.4
 		var offset := Vector3(cos(angle), 0.0, sin(angle)) * radius
-		_trigger_pool(_big_blasts if is_super and i % 2 == 0 else _small_blasts, at + offset, 1.2)
+		_trigger_pool(
+			_big_blasts if is_super and i % 2 == 0 else _small_blasts, at + offset, 1.2, false
+		)
 	play_sound("bomb")
 	if is_super:
 		play_sound("explosion")
@@ -243,9 +248,51 @@ func _fade_out(node: Node3D, life: float) -> void:
 	tween.tween_callback(node.queue_free)
 
 
-func _trigger_pool(pool: Array[ExplosionFx], at: Vector3, scale_mul: float) -> void:
+func active_explosion_smoke_count() -> int:
+	var count := 0
+	for fx: ExplosionFx in _big_blasts:
+		if fx.is_smoking():
+			count += 1
+	for fx: ExplosionFx in _small_blasts:
+		if fx.is_smoking():
+			count += 1
+	return count
+
+
+func _sync_smoke_to_camera() -> void:
+	if _assets == null:
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var cam := vp.get_camera_3d()
+	if cam != null:
+		_assets.update_smoke_for_camera_height(cam.global_position.y)
+
+
+func _cap_explosion_smoke() -> void:
+	var active: Array[ExplosionFx] = []
+	for fx: ExplosionFx in _big_blasts:
+		if fx.is_smoking():
+			active.append(fx)
+	for fx: ExplosionFx in _small_blasts:
+		if fx.is_smoking():
+			active.append(fx)
+	if active.size() < MAX_EXPLOSION_SMOKE:
+		return
+	active.sort_custom(func(a: ExplosionFx, b: ExplosionFx) -> bool: return a.age > b.age)
+	var to_stop := active.size() - MAX_EXPLOSION_SMOKE + 1
+	for i: int in mini(to_stop, active.size()):
+		active[i].stop_smoke()
+
+
+func _trigger_pool(
+	pool: Array[ExplosionFx], at: Vector3, scale_mul: float, emit_smoke := true
+) -> void:
 	if pool.is_empty():
 		return
+	if emit_smoke:
+		_cap_explosion_smoke()
 	var best: ExplosionFx = pool[0]
 	for fx in pool:
 		if not fx.visible:
@@ -253,7 +300,7 @@ func _trigger_pool(pool: Array[ExplosionFx], at: Vector3, scale_mul: float) -> v
 			break
 		if fx.age > best.age:
 			best = fx
-	best.trigger(at, scale_mul)
+	best.trigger(at, scale_mul, emit_smoke)
 
 
 func _flash_light(at: Vector3, energy: float, light_range: float, life: float) -> void:

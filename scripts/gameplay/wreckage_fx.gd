@@ -5,7 +5,9 @@ extends Node3D
 
 const SCORCH_POOL := 64
 const MAX_WRECKS := 24
-const WRECK_SMOKE_TIME := 22.0
+const MAX_SMOKING_WRECKS := 4
+const WRECK_ACTIVE_SMOKE_TIME := 7.0
+const WRECK_SMOKE_TIME := 16.0
 const WRECK_FADE_TIME := 3.0
 
 var _assets: VfxAssets
@@ -44,6 +46,15 @@ func clear_all() -> void:
 
 func wreck_count() -> int:
 	return _wrecks.size()
+
+
+func smoking_wreck_count() -> int:
+	var count := 0
+	for entry: Dictionary in _wrecks:
+		var smoke: GPUParticles3D = entry["smoke"]
+		if is_instance_valid(smoke) and smoke.emitting:
+			count += 1
+	return count
 
 
 func active_crater_count() -> int:
@@ -116,6 +127,19 @@ func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 	add_child(holder)
 	add_scorch(at, 4.6)
 	_wrecks.append({"node": holder, "def": def.id, "smoke": smoke, "fire": fire, "age": 0.0})
+	_cap_smoking_wrecks()
+
+
+func _cap_smoking_wrecks() -> void:
+	var smoking: Array[Dictionary] = []
+	for entry: Dictionary in _wrecks:
+		var s: GPUParticles3D = entry["smoke"]
+		if is_instance_valid(s) and s.emitting:
+			smoking.append(entry)
+	var excess := smoking.size() - MAX_SMOKING_WRECKS
+	for i: int in maxi(excess, 0):
+		var old_smoke: GPUParticles3D = smoking[i]["smoke"]
+		old_smoke.emitting = false
 
 
 func _process(delta: float) -> void:
@@ -133,9 +157,9 @@ func step_fx(delta: float) -> void:
 		entry["age"] = age
 		var smoke: GPUParticles3D = entry["smoke"]
 		var fire: GPUParticles3D = entry["fire"]
-		if age > 7.5 and fire.emitting:
+		if age > 5.0 and fire.emitting:
 			fire.emitting = false
-		if age >= WRECK_SMOKE_TIME and smoke.emitting:
+		if age >= WRECK_ACTIVE_SMOKE_TIME and smoke.emitting:
 			smoke.emitting = false
 		if age >= WRECK_SMOKE_TIME:
 			var t := clampf((age - WRECK_SMOKE_TIME) / WRECK_FADE_TIME, 0.0, 1.0)
@@ -159,39 +183,39 @@ func _pose_rng(at: Vector3, salt: int) -> RandomNumberGenerator:
 func _make_wreck_smoke() -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.45
-	pm.direction = Vector3(0.14, 1.0, 0.06)
-	pm.spread = 18.0
-	pm.initial_velocity_min = 1.2
-	pm.initial_velocity_max = 2.2
-	pm.damping_min = 0.25
-	pm.damping_max = 0.45
-	pm.gravity = Vector3(0.8, 0.75, 0.35)
+	pm.emission_sphere_radius = 0.34
+	pm.direction = Vector3(0.15, 1.0, 0.07)
+	pm.spread = 15.0
+	pm.initial_velocity_min = 1.1
+	pm.initial_velocity_max = 1.9
+	pm.damping_min = 0.35
+	pm.damping_max = 0.60
+	pm.gravity = Vector3(0.85, 0.72, 0.35)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -16.0
 	pm.angular_velocity_max = 16.0
-	pm.scale_min = 0.95
-	pm.scale_max = 1.6
+	pm.scale_min = 0.60
+	pm.scale_max = 1.05
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.45), Vector2(0.3, 1.15), Vector2(0.75, 2.0), Vector2(1.0, 2.6)]
+		[Vector2(0.0, 0.45), Vector2(0.32, 1.05), Vector2(0.75, 1.5), Vector2(1.0, 1.75)]
 	)
 	var smoke_cols: Array[Color] = [
-		Color(0.11, 0.1, 0.09, 0.0),
-		Color(0.11, 0.1, 0.09, 0.8),
-		Color(0.18, 0.17, 0.16, 0.5),
-		Color(0.26, 0.24, 0.22, 0.0),
+		Color(0.18, 0.17, 0.16, 0.0),
+		Color(0.18, 0.17, 0.16, 0.62),
+		Color(0.26, 0.25, 0.23, 0.38),
+		Color(0.34, 0.32, 0.30, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.6, 1.0], smoke_cols)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.58, 1.0], smoke_cols)
 	var p := GPUParticles3D.new()
 	p.process_material = pm
 	p.draw_pass_1 = _assets.quad_mesh
 	p.material_override = _assets.dark_smoke_mat
-	p.amount = 18
-	p.lifetime = 4.6
+	p.amount = 11
+	p.lifetime = 3.2
 	p.local_coords = false
-	p.position.y = 0.6
-	p.visibility_aabb = AABB(Vector3(-14.0, -2.0, -14.0), Vector3(28.0, 24.0, 28.0))
+	p.position.y = 0.55
+	p.visibility_aabb = AABB(Vector3(-12.0, -2.0, -12.0), Vector3(24.0, 20.0, 24.0))
 	return p
 
 
