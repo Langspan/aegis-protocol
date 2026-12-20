@@ -4,9 +4,9 @@
 class_name MapProps
 extends Node3D
 
-const BASE_EXCLUSION_RADIUS := 11
-const WELL_EXCLUSION_RADIUS := 3
-const CORRIDOR_PADDING := 2
+const BASE_EXCLUSION_RADIUS := 13
+const WELL_EXCLUSION_RADIUS := 4
+const CORRIDOR_PADDING := 3
 const RUIN_OFFSETS: Array[Vector2i] = [
 	Vector2i(3, 1),
 	Vector2i(-3, -1),
@@ -125,12 +125,12 @@ func _place_urban_and_fortifications() -> void:
 	var edges := _collect_shoulder_cells()
 	MapPropAssets.shuffle_cells(edges, _rng)
 	var specs := [
-		["cars", "civilian_car", 8, 2.55, "z", 175.0, true, 1],
-		["lamp_posts", "lamp_post", 10, 3.3, "y", 140.0, true, 1],
-		["fences", "fence", 10, 3.6, "x", 150.0, true, 1],
-		["sandbags", "sandbags", 10, 2.2, "xz", 135.0, true, 1],
-		["hedgehogs", "at_hedgehog", 14, 1.1, "xz", 130.0, true, 0],
-		["razor_wire", "razor_wire", 10, 2.6, "x", 120.0, false, 1],
+		["cars", "civilian_car", 5, 2.45, "z", 120.0, true, 1],
+		["lamp_posts", "lamp_post", 6, 3.1, "y", 110.0, false, 1],
+		["fences", "fence", 6, 3.4, "x", 115.0, false, 1],
+		["sandbags", "sandbags", 6, 2.1, "xz", 115.0, false, 1],
+		["hedgehogs", "at_hedgehog", 8, 1.05, "xz", 110.0, false, 0],
+		["razor_wire", "razor_wire", 6, 2.5, "x", 105.0, false, 1],
 	]
 	for sp: Array in specs:
 		_scatter_role(sp, edges)
@@ -198,24 +198,24 @@ func _place_scatter_boulders() -> void:
 	var cols := MapPropAssets.empty_batches(meshes.size())
 	var shoulders := _collect_shoulder_cells()
 	MapPropAssets.shuffle_cells(shoulders, _rng)
-	for i in mini(shoulders.size(), 55):
+	for i in mini(shoulders.size(), 34):
 		var c := shoulders[i]
 		if not _is_open_prop_cell(c, 0):
 			continue
 		var v := i % meshes.size()
 		var mesh: Mesh = meshes[v]
 		var aabb := mesh.get_aabb()
-		var s := _rng.randf_range(0.55, 1.15) / maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
+		var s := _rng.randf_range(0.50, 1.02) / maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
 		var euler := Vector3(
 			_rng.randf_range(-0.18, 0.18), _rng.randf() * TAU, _rng.randf_range(-0.18, 0.18)
 		)
-		var basis := Basis.from_euler(euler).scaled(Vector3(s, s * _rng.randf_range(0.65, 1.05), s))
+		var basis := Basis.from_euler(euler).scaled(Vector3(s, s * _rng.randf_range(0.65, 1.0), s))
 		var off := Vector3(
 			_rng.randf_range(-0.5, 0.5), -aabb.position.y * s - 0.12, _rng.randf_range(-0.5, 0.5)
 		)
 		batches[v].append(Transform3D(basis, WorldSpace.cell_center(c) + off))
-		var val := _rng.randf_range(0.84, 1.08)
-		cols[v].append(Color(val * 1.02, val * 0.96, val * 0.88))
+		var val := _rng.randf_range(0.88, 1.00)
+		cols[v].append(Color(val * 0.99, val * 0.95, val * 0.90))
 		_record_cell("boulders", c)
 	for i in meshes.size():
 		var xf: Array[Transform3D] = []
@@ -223,7 +223,7 @@ func _place_scatter_boulders() -> void:
 		var ca: Array[Color] = []
 		ca.assign(cols[i])
 		if not xf.is_empty():
-			_add_mm("Prop_Boulders_%d" % i, "boulders", meshes[i], xf, ca, 150.0, true)
+			_add_mm("Prop_Boulders_%d" % i, "boulders", meshes[i], xf, ca, 120.0, false)
 
 
 func _place_ground_cover() -> void:
@@ -239,26 +239,25 @@ func _place_ground_cover() -> void:
 			var c := Vector2i(x, y)
 			if _map.terrain_at(c) != MapData.Terrain.GROUND or _map.is_well(c):
 				continue
-			if _near_start_pad(c, 5) or _near_any_well(c, 2):
+			if _near_start_pad(c, 12) or _near_any_well(c, 4):
 				continue
 			var nw := _has_neighbor_terrain(c, MapData.Terrain.WATER)
 			var nr := _has_neighbor_terrain(c, MapData.Terrain.ROCK)
 			var near_edge := nr or _too_close_to_ruins(c, 4)
-			var g_p := 0.72 if nw else (0.34 if near_edge else 0.055)
+			var g_p := 0.34 if nw else (0.14 if near_edge else 0.014)
 			if not grass_meshes.is_empty() and _rng.randf() < g_p:
-				for k in 2 if nw else 1:
-					var gv := _rng.randi_range(0, grass_meshes.size() - 1)
-					var th := _rng.randf_range(0.42, 0.72) if nw else _rng.randf_range(0.30, 0.52)
-					_append_cover(grass_b, gv, grass_meshes[gv], c, th, 0.78, -0.02)
-			var s_p := 0.30 if nw else (0.14 if nr else 0.018)
+				var gv := _rng.randi_range(0, grass_meshes.size() - 1)
+				var th := _rng.randf_range(0.36, 0.58) if nw else _rng.randf_range(0.24, 0.42)
+				_append_cover(grass_b, gv, grass_meshes[gv], c, th, 0.78, -0.02)
+			var s_p := 0.14 if nw else (0.06 if nr else 0.005)
 			if not scrub_meshes.is_empty() and not _occupied.has(c) and _rng.randf() < s_p:
 				var sv := _rng.randi_range(0, scrub_meshes.size() - 1)
 				_append_cover(
-					scrub_b, sv, scrub_meshes[sv], c, _rng.randf_range(0.48, 0.92), 0.62, -0.04
+					scrub_b, sv, scrub_meshes[sv], c, _rng.randf_range(0.42, 0.78), 0.62, -0.04
 				)
-	# WHY: grass clumps skip shadows and cull at 56 m to keep desert frame time fast.
-	_commit_batches("Cover_Grass", "grass", grass_meshes, grass_b, 56.0, false)
-	_commit_batches("Cover_Scrub", "scrub", scrub_meshes, scrub_b, 92.0, true)
+	# WHY: grass and scrub skip shadows and cull cleanly to keep the desert calm and fast.
+	_commit_batches("Cover_Grass", "grass", grass_meshes, grass_b, 52.0, false)
+	_commit_batches("Cover_Scrub", "scrub", scrub_meshes, scrub_b, 80.0, false)
 
 
 func _append_cover(

@@ -127,6 +127,10 @@ static func _build_weapon_holder(prop: Node3D, prop_role: String, entry: Diction
 		_:
 			prop.position = Vector3(0.04, 0.10, 0.0)
 			muzzle.position = Vector3(-0.04, 0.60, 0.0)
+	for ch: Node in prop.find_children("*", "GeometryInstance3D", true, false):
+		(ch as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if prop is GeometryInstance3D:
+		(prop as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(prop)
 	holder.add_child(muzzle)
 	return holder

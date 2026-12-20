@@ -20,7 +20,10 @@ void fragment() {
 	vec3 col = mix(sand, patch, m.r * 0.9);
 	col = mix(col, rock, m.g * 0.85);
 	float water = smoothstep(0.35, 0.65, m.b);
-	col = mix(col, vec3(0.04, 0.16, 0.18), water);
+	col = mix(col, vec3(0.06, 0.20, 0.22), water);
+	// Slightly desaturate terrain so saturated team colors on units read first.
+	float luma = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(luma), col, mix(0.76, 0.86, water));
 	ALBEDO = col;
 	NORMAL_MAP = texture(base_normal, tuv).rgb;
 	NORMAL_MAP_DEPTH = 1.0 - water;

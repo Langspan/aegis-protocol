@@ -3,7 +3,7 @@
 class_name StrikeModels
 extends RefCounted
 
-const EW_LENGTH := 2.4
+const EW_LENGTH := 2.5
 
 
 static func handles(def: EntityDef) -> bool:
@@ -139,8 +139,8 @@ static func attach_ew_array(hull: Node3D) -> Node3D:
 	var mast := _cylinder(0.08, 0.45, Color(0.28, 0.31, 0.28))
 	mast.position.y = 0.22
 	dish_pivot.add_child(mast)
-	var dish := _cylinder(0.46, 0.1, Color(0.72, 0.76, 0.74))
-	dish.position = Vector3(0.0, 0.48, -0.12)
+	var dish := _cylinder(0.62, 0.14, Color(0.76, 0.80, 0.78))
+	dish.position = Vector3(0.0, 0.58, -0.14)
 	dish.rotation.x = 0.9
 	dish_pivot.add_child(dish)
 	var beacon := MeshInstance3D.new()

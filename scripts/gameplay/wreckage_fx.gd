@@ -6,7 +6,7 @@ extends Node3D
 const SCORCH_POOL := 64
 const MAX_WRECKS := 24
 const MAX_SMOKING_WRECKS := 4
-const WRECK_ACTIVE_SMOKE_TIME := 7.0
+const WRECK_ACTIVE_SMOKE_TIME := 6.0
 const WRECK_SMOKE_TIME := 16.0
 const WRECK_FADE_TIME := 3.0
 
