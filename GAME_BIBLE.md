@@ -758,6 +758,83 @@ smooth fade-mode LOD transitions (`0–31 m` ±3 m fade LOD0, `31–260 m` LOD1)
 - **Current status:** All 5 priority combat vehicles (Abrams, T-90M, IFV, Pantsir-S1, M-SHORAD 8x8) now ship separate `Hull`/`Turret`/`Gun`/`Muzzle` (plus 8 separate `Wheel_*` on M-SHORAD and spinning `AaRadarBar` on AA), LOD0 ≤ 40k tris, 41–46% fade LOD1, 2K hero PBR, and per-vehicle instance variation.
 - **Next highest-impact vehicles to upgrade:** (1) **TOS-1A** (dedicated tracked thermobaric rocket chassis separate from HIMARS), (2) **Iskander-M TEL** (8x8 ballistic missile transporter-erector-launcher), (3) **BMP-3** (separate Russian IFV mesh distinct from M2 Bradley).
 
+## Trailer
+
+The 90.0-second cinematic launch trailer is captured 100% in-engine at `1920×1080 @ 60 fps` (8× MSAA + FXAA, 4096 px soft shadows, ultra SSAO) via `tools/record_trailer.gd` and its modular shot helpers (`tools/trailer_shots_{acts,extra,combat,climax}.gd`, `tools/trailer_cards.gd`). Video files are rendered into the gitignored scratchpad and never committed to the repository.
+
+### Direction, Visual Treatment & Dual-Scale Choreography
+
+- **Five-part accelerating structure (90.0 s, zero mid-trailer intertitle dead air):**
+  1. `0–12 s` **Cold Open / World Establishment** — no UI, pure Temperate overcast atmosphere, moving armor patrol past persistent battle scars, culminating in a close 120mm cannon kill.
+  2. `12–28 s` **Strategic View Introduction** — player as commander: continuous close→strategic base pullback (`8 m → 40 m`), one intentional oil-economy beat, and a 40 m strategic commander beat with deliberate dark military Sidebar UI and flashing move orders.
+  3. `28–55 s` **Escalation & Combined Arms** — accelerating cuts (`5.0 → 4.0 → 3.5 s`) mixing strategic bridge fighting with mid-tactical armor pushes, HIMARS artillery, stealth F-35A strikes, Patriot SAM intercepts, and drones/EW.
+  4. `55–75 s` **Cinematic Close-Ups & Dual-Scale Dive** — zero HUD, close spectator fidelity (`4.4–6.8 m`) showcasing UH-60 rotor wash & HDR flares, 21k-tri SSS infantry + Bradley, Abrams close kill, and an unbroken `62 m → 40 m → 5.0 m` strategic-to-close dive.
+  5. `75–90 s` **Climax & Clean Logo Hit** — rapid Tier-4 superweapon crescendo (B-2 Spirit carpet run, Iskander-M ballistic launch & impact) cutting cleanly on the `83.52 s` logo impact hit into the `AEGIS PROTOCOL` end card.
+- **Lighting & grade:** 16 of 18 3D shots use the **Temperate late-afternoon overcast** look (`farmland_overcast_2k.hdr`, trailer sun pitch `−21°`, yaw `52°`, `angular_distance 2.8°` long soft shadows, `tonemap_exposure 0.90`, subtle cool distance haze `fog_density 0.0028–0.0058`, desaturated military grade `saturation 0.74–0.78` in-engine + `0.86` cool-shadow master grade). Two contrast beats (`s07_himars_barrage`, `s09_f35_run`) use **late-afternoon Desert** (`goegap_2k.hdr`, sun pitch `−18°`, `angular_distance 2.1°`, muted warm-dust light, never flat midday sand). High-intensity HDR emissives (tracers, muzzle flashes, decoy flares, fire cores) bloom vividly against the muted terrain.
+- **UI & framing discipline:** UI is absent in Act I, Act III mid/air beats, Act IV close-ups, and Act V climax; shown intentionally in `s04_command_ui` (full 6-tab Sidebar + selection + move lines) and faded live through `Presentation.zoom_t()` in `s02_base_pullback` and `s15_dual_scale_dive`. Pumpjacks appear only in the single intentional oil beat (`s03_oil_convoy`) and are framed out elsewhere. Untextured low-poly `civilian_car` props are hidden during capture, and zero TOS-1A close-ups appear.
+- **Persistent scars & physical impacts:** `seed_battle_scars` and `grounded_impact` plant normal-mapped blast craters, charred turret-askew vehicle wrecks, physical bouncing debris chunks, and billowing `smoke_billow.gdshader` plumes across Acts I–V while omitting the flat top-down ground shockwave ring mesh.
+- **Two continuous dual-scale `zoom_t` moves:**
+  1. `s02_base_pullback` (`12.0–18.0 s`): unbroken `RtsCamera` pull-back `8.0 m → 40.0 m` (`zoom_t 0.11 → 1.00`, pitch `−24° → −55°`) from MCV unfolding into Construction Yard out to full strategic base ownership.
+  2. `s15_dual_scale_dive` (`65.5–75.0 s`): unbroken `RtsCamera` exponential dive `62.0 m → 40.0 m → 5.0 m` (`zoom_t 1.00 → 0.03`, pitch `−60° → −55° → −16°`) from a 20-unit scarred strategic battle with live tactical nameplates down to ground-level Abrams combat as UI fades cleanly out and DOF/volumetric haze/micro-VFX fade in.
+
+### Shot List
+
+| # | Shot ID | Time (s) | Dur (s) | Act | Biome · Map | Dist (m) | Pitch (°) | `zoom_t` | Camera Path & Action |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `s01a_cold_establish` | `0.0–6.0` | `6.0` | I: Cold Open | Temperate · `crossroads` | `14.5 → 7.6` | `−25° → −16°` | `0.29 → 0.10` | Low gliding push-in + gentle orbit (`+31° → +9°`) past a burning charred T-90M wreck & crater as an Abrams, Bradley & Rifle Squad advance through conifer mist (no UI). |
+| 2 | `s01b_cold_contact` | `6.0–12.0` | `6.0` | I: Cold Open | Temperate · `crossroads` | `6.0 → 4.6` | `−14° → −11°` | `0.06 → 0.02` | Continues forward motion into low close orbit (`+18° → −21°`) around the Abrams firing a 120mm AP shell (`0.42×` slow-mo) that destroys a Russian T-90M & bunker in dark smoke & debris (no UI). |
+| 3 | `s02_base_pullback` | `12.0–18.0` | `6.0` | II: Strategic Intro | Temperate · `crossroads` | **`8.0 → 40.0`** | **`−24° → −55°`** | **`0.11 → 1.00`** | **Dual-Scale Move #1:** real `RtsCamera` exponential pull-back + yaw (`−18° → +4°`) from MCV deploying into Construction Yard & War Factory rolling out armor to full 40 m strategic base footprint. |
+| 4 | `s03_oil_convoy` | `18.0–22.5` | `4.5` | II: Strategic Intro | Temperate · `oil_terminal` | `19.0 → 24.5` | `−34° → −38°` | `0.42 → 0.57` | Single intentional oil beat: smooth sweeping dolly right-to-left over Refinery flare stack, nodding pumpjacks, Oil Derrick & three Fuel Tankers hauling crude past an escort JLTV (no UI). |
+| 5 | `s04_command_ui` | `22.5–28.0` | `5.5` | II: Strategic Intro | Temperate · `crossroads` | `40.0 → 36.0` | `−55° → −53°` | `1.00 → 0.89` | Intentional strategic commander beat: smooth diagonal pan + yaw (`−4° → +6°`) with 6-tab Sidebar, active War Factory production queue, selected battlegroup & flashing attack-move orders. |
+| 6 | `s05_bridge_assault` | `28.0–33.0` | `5.0` | III: Escalation | Temperate · `crossroads` | `40.0 → 28.0` | `−55° → −49°` | `1.00 → 0.67` | Strategic-to-mid push + orbit (`−10° → +12°`) over the modular concrete river bridge as US Abrams, Bradleys, infantry & Apache clash with Russian T-90Ms, BMP-3s & Pantsir past bridgehead scars. |
+| 7 | `s06_armor_ridge_mid` | `33.0–37.0` | `4.0` | III: Escalation | Temperate · `crossroads` | `21.5 → 15.0` | `−33° → −27°` | `0.49 → 0.31` | Sweeping mid-tactical tracking dolly (`+32° → +7°`) alongside US combined-arms armor & infantry pushing across open mottled grass past smoking wrecks & craters (UI off). |
+| 8 | `s07_himars_barrage` | `37.0–41.0` | `4.0` | III: Escalation | Desert (late-afternoon) · `ridge_line` | `10.4 → 7.8` | `−12° → +19°` | `0.18 → 0.11` | Desert contrast beat #1 (low sun `−18°`, zero pumpjacks): tight crane-up & tilt tracking twin M142 HIMARS ripple-firing 6 rockets into the dusk mountain sky. |
+| 9 | `s08_arty_impact` | `41.0–44.5` | `3.5` | III: Escalation | Temperate · `crossroads` | `15.6 → 11.4` | `−22° → −16°` | `0.32 → 0.21` | Matches rocket flight direction into a low tracking push (`0.58×` slow-mo) as artillery rockets slam into a Russian T-90M/BMP-3 column, raising deep dark smoke plumes, debris & charred wrecks. |
+| 10 | `s09_f35_run` | `44.5–48.0` | `3.5` | III: Escalation | Desert (late-afternoon) · `airbase` | `22.5 → 15.8` | `−12° → −21°` | `0.51 → 0.33` | Desert contrast beat #2 (low sun `−18°`, zero pumpjacks): sweeping track following twin F-35A stealth jets past ATC tower & shelters, bombing a Russian depot through Pantsir AA fire (`0.50×`). |
+| 11 | `s10_sam_intercept` | `48.0–51.5` | `3.5` | III: Escalation | Temperate · `airbase` | `16.3 → 15.3` | `−8° → +14°` | `0.34 → 0.31` | Low orbit + upward sky tilt over overcast airfield apron as Patriot Batteries & M-SHORAD fire twin SAM arcs that shred incoming Su-34 Fullbacks mid-air (`0.50×`). |
+| 12 | `s11_drone_ew` | `51.5–55.0` | `3.5` | III: Escalation | Temperate · `crossroads` | `16.0 → 11.5` | `−20° → −14°` | `0.33 → 0.21` | Continuous orbit (`−32° → +22°`) over a scarred meadow as MQ-9 Reaper & Geran-2 drone swarm dive through C-RAM flak tracers above a deployed Krasukha EW cyan jamming dome. |
+| 13 | `s12_blackhawk_hotdrop` | `55.0–59.0` | `4.0` | IV: Close-Ups | Temperate · `crossroads` | `6.8 → 5.0` | `−15° → −11°` | `0.08 → 0.03` | Intimate tracking orbit (`+13° → −19°`, `0.55×` slow-mo) around a UH-60 Black Hawk flaring nose-up into low hover, swirling rotor wash, pinpoint HDR flares & curling smoke ribbons as infantry dismount beside Abrams & Bradley. |
+| 14 | `s13_infantry_close` | `59.0–62.5` | `3.5` | IV: Close-Ups | Temperate · `crossroads` | `4.4 → 5.5` | `−12° → −11°` | `0.01 → 0.04` | Eye-level tracking dolly (`+36° → +16°`) beside US Rifle Squad & Javelin Team (21k-tri SSS heads + M4/Javelin) charging & firing past a burning T-90M wreck alongside an M2 Bradley. |
+| 15 | `s14_tank_crest` | `62.5–65.5` | `3.0` | IV: Close-Ups | Temperate · `crossroads` | `5.0 → 6.2` | `−12° → −9°` | `0.03 → 0.06` | Hero close dolly-orbit (`+26° → −18°`, `0.48×` slow-mo) on an M1A2 Abrams (TUSK skirts, stowage, 120mm gun) firing at point-blank range and destroying a Russian T-90M in billowing dust & debris. |
+| 16 | `s15_dual_scale_dive` | `65.5–75.0` | `9.5` | IV: Close-Ups | Temperate · `crossroads` | **`62.0 → 40.0 → 5.0`** | **`−60° → −55° → −16°`** | **`1.00 → 0.03`** | **Dual-Scale Move #2:** unbroken `RtsCamera` exponential dive + yaw (`+8° → −28°`) from a 20-unit scarred strategic fight down to `5.0 m` ground-level close-up between blazing Abrams tanks (`0.45×` slow-mo T-90M kill). |
+| 17 | `s16_climax_b2` | `75.0–79.0` | `4.0` | V: Climax & Logo | Temperate · `airbase` | `15.5 → 20.8` | `+12° → −22°` | `0.32 → 0.47` | Low upward reveal (`0.36×`) of the stealth B-2 Spirit gliding across overcast clouds over hardened shelters, tilting down & pulling back across rolling JDAM rubble & dark smoke columns. |
+| 18 | `s17_climax_iskander_launch` | `79.0–81.2` | `2.2` | V: Climax & Logo | Temperate · `oil_terminal` | `14.4 → 19.2` | `−4° → +9°` | `0.29 → 0.42` | Rapid low-angle tilt-up crane (`0.42×`) framed between giant steel oil storage tanks as the Russian Iskander-M ballistic missile blasts skyward in an HDR exhaust plume. |
+| 19 | `s18_climax_impact` | `81.2–83.5` | `2.3` | V: Climax & Logo | Temperate · `airbase` | `16.4 → 24.6` | `−16° → −25°` | `0.34 → 0.57` | High-energy pull-back across the scarred airfield command complex as the Iskander plunges into the pulsing red reticle (`0.42×`) and erupts in a massive multi-layered blast at `82.6 s`, cutting sharply to black at `83.5 s`. |
+| 20 | `s19_title_card` | `83.5–90.0` | `6.5` | V: Climax & Logo | 2D Tactical Slate | — | — | — | Clean, loud logo impact hit at `83.52 s` locking in **AEGIS PROTOCOL** · **COMMAND THE MODERN WAR** · `github.com/Langspan/aegis-protocol` over dark ops-room slate, fading cleanly to black at `90.0 s`. |
+
+### Music Cue Structure
+
+All music is assembled strictly from the three already-credited **Alexandr Zhelanov** tracks in `assets/sounds/` (normalized & mixed to `−14 LUFS`, `−1.0 dBTP` true peak, 48 kHz stereo AAC):
+
+1. **`0.0–12.0 s` (Sparse / Tense Cold Open):** `"Iron wasteland"` (`assets/sounds/music_menu.ogg`, CC BY 4.0, segment `40.0–53.6 s`), warm low-pass (`4.2 kHz`) at `0.48` gain with `1.0 s` fade-in so overcast wind and the `9.0 s` Abrams cannon kill dominate.
+2. **`12.0–28.0 s` (Tactical Build-Up):** `1.8 s` crossfade at `12.0 s` into `"Enemy spotted"` (`assets/sounds/music_calm.ogg`, CC BY 3.0, segment `12.0–29.2 s`), ramping smoothly from `0.60 → 0.78` gain as base production and strategic command come online.
+3. **`28.0–83.45 s` (Driving Escalation → Climax Peak at `70–83.45 s`):** `1.2 s` crossfade at `28.0 s` into `"Act of War"` (`assets/sounds/music_combat.ogg`, CC BY 3.0, native 80 BPM, segment `28.0–83.45 s`). Progressive gain envelope drives Act III at `0.76`, swells through Act IV close-ups (`55–70 s`, `0.76 → 0.92`), and peaks (`0.92 → 1.10`) across the `70–83.45 s` dual-scale payoff + B-2/Iskander climax before cutting sharply (`0.15 s` tail) at `83.45 s` to leave clean space for the logo hit.
+
+### Sound Design
+
+- **Distance-layered EQ & dynamics (100% existing credited `assets/sounds/` files, zero TTS/voices):**
+  - *Strategic shots (`28–40 m`)*: `3.0 kHz` low-pass + `70 Hz` high-pass, restrained gain (`0.30–0.55`), layered with `ambience_distant_artillery.ogg` and `ambience_distant_small_arms.ogg` for battlefield scale.
+  - *Mid-tactical shots (`11–24 m`)*: `6.8 kHz` low-pass, medium punch (`0.55–0.90`) for HIMARS missile volleys, F-35/Su-34 `jet_roar.ogg`, Patriot SAM launches, and artillery impacts.
+  - *Close spectator shots (`4.4–6.8 m`)*: full-bandwidth crisp transient detail (`0.72–1.00`) for UH-60 `rotor_loop.wav`, infantry `shot_rifle.ogg`/`shot_mg.ogg`, point-blank 120mm `shot_cannon.ogg`, and close vehicle kills (`bomb_explosion.wav` + `explosion.ogg`).
+- **Sparse procedural radio tones:** used on only 3 strategic/transition moments (`radio_construction_complete.ogg` at `13.45 s`, `radio_us_move.ogg` at `24.25 s`, `radio_superweapon_alert.ogg` at `74.60 s`) — never over the cold open, close-ups, or logo.
+- **Clean logo hit (`83.52 s`):** tight layered sub-thump (`explosion.ogg`, +4 dB @ 90 Hz, `0.95 s` decay) + mechanical lock (`building_place.ogg`, `0.75 s`) landing directly on the `AEGIS PROTOCOL` reveal, followed by quiet `ambience_temperate_wind.ogg` decay.
+
+### Assets Used & Licensing
+
+Every 3D model, PBR texture, HDRI sky, music track, and sound effect in frame is free CC0 or CC BY and logged in `assets/CREDITS.txt` with full license texts under `assets/licenses/`:
+- **Music:** Alexandr Zhelanov (`Iron wasteland` CC BY 4.0, `Enemy spotted` CC BY 3.0, `Act of War` CC BY 3.0).
+- **SFX & Ambience:** Kenney (CC0), OpenGameArt CC0/CC BY contributors (`AntumDeluge`/InspectorJ, `Flixberry Entertainment`, `NenadSimic`, `KuraiWolf`, `Vincent Sevedge`, `aquinn`, `xhunterko`) + original CC0 procedural radio tones.
+- **3D Models, Skies & Textures:** `vinish.dev` (CC BY 4.0), vetted Sketchfab CC BY 4.0 kits (`britdawgmasterfunk`, `mansoorsajidp`, `Denys.Cherkasov`, `dofash_76`, `xFORTUNAx`, `SanderWolf_`, `helijah`, `Tyler V Howell`, `Chenzoss`, weapon authors), Grab3D + MakeHuman/MPFB2 `hm08` infantry (CC0), Poly Haven skies (`farmland_overcast_2k.hdr`, `goegap_2k.hdr`) & terrain PBR (CC0), ambientCG PBR materials (CC0), original Blender buildings/conifers/modular bridges/airbase & oil-terminal landmarks (CC0).
+- **End-card fonts (rendered externally in `trailer_cards.gd`, not committed):** Chakra Petch Bold, Barlow Condensed SemiBold, Share Tech Mono (SIL OFL 1.1).
+
+### Known Visual Gaps (Free-Asset Limits)
+
+- **B-2 Spirit (`StrikeModels.b2_bomber`):** no clean CC0/CC BY B-2 model exists, so it uses a procedural stealth flying-wing mesh; convincing as a moody overcast silhouette at mid distance, not suitable for extreme close-ups.
+- **Krasukha EW (`ew_truck`):** uses an upgraded armored comms truck with a procedural EW dish rather than a bespoke KamAZ-6350/Krasukha-4 shelter mesh.
+- **Strike jets (`f35`, `su34`):** `vinish.dev` faceted/carrier jet meshes lack animated control surfaces, landing gear, and volumetric afterburner cones.
+- **Civilian scatter props (`civilian_car`):** flat untextured low-poly pickup meshes read as placeholders below 10 m and were hidden in `record_trailer.gd` during trailer capture.
+- **Infantry & audio limits:** rigged soldiers have walk/run/aim/shoot/death animations but no crouch/prone/cover stances or spoken unit voice lines (only non-voice procedural radio tones are used).
+
 ## Words we've learned
 
 - **RTS**: real-time strategy; everyone plays at the same time, no turns.
