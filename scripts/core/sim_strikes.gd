@@ -46,6 +46,8 @@ static func launch(sim: Sim, player: int, power_id: String, target_cell: Vector2
 		return false
 	var spec := RulesStrikes.power_def(power_id)
 	sim.players[player].power_cooldowns[power_id] = int(spec["cooldown"])
+	if bool(spec["superweapon"]):
+		sim.players[player].superweapons_used += 1
 	var edge := Vector2i(sim.map.width - 1, sim.map.height - 1)
 	var clamped := target_cell.clamp(Vector2i.ZERO, edge)
 	var target_pos := Fx.cell_center(clamped)

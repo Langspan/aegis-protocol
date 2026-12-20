@@ -10,7 +10,7 @@ const IMPOSING_FRICTION_PCT := 80
 
 ## Recomputes integer GDP, oil income, industry level, imports, and net income for every nation.
 static func recompute_all(sim: CampaignSim) -> void:
-	for nid: String in CampaignWorldData.NATION_ORDER:
+	for nid: String in CampaignWorldData.ALL_NATION_ORDER:
 		if not sim.nations.has(nid):
 			continue
 		var n: Dictionary = sim.nations[nid]
@@ -28,14 +28,15 @@ static func recompute_all(sim: CampaignSim) -> void:
 		n["oil_income"] = int(n["oil_income"]) + reg_oil
 		n["industry_level"] = int(n["industry_level"]) + int(r.get("factories", 0))
 		r["income"] = reg_gdp + reg_oil
-	for nid: String in CampaignWorldData.NATION_ORDER:
+	for nid: String in CampaignWorldData.ALL_NATION_ORDER:
 		if not sim.nations.has(nid):
 			continue
 		var n: Dictionary = sim.nations[nid]
 		var team := int(n["team"])
-		var other_team := 1 - team
-		var is_sanctioned := sim.is_team_sanctioned(team)
-		var imposing := sim.is_team_sanctioned(other_team)
+		var team_sanctioned := team >= 0 and sim.is_team_sanctioned(team)
+		var is_sanctioned := team_sanctioned or CampaignDiplomacy.is_nation_sanctioned(sim, nid)
+		var imposing_team := team >= 0 and sim.is_team_sanctioned(1 - team)
+		var imposing := imposing_team or CampaignDiplomacy.is_imposing_nation_sanctions(sim, nid)
 		var base_imp := int(n.get("base_imports", 100))
 		var eff_imp := base_imp
 		if is_sanctioned:
@@ -75,7 +76,7 @@ static func set_sanctions(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
 ## Pays each nation's recomputed turn income into its treasury.
 static func pay_turn_income(sim: CampaignSim) -> void:
 	recompute_all(sim)
-	for nid: String in CampaignWorldData.NATION_ORDER:
+	for nid: String in CampaignWorldData.ALL_NATION_ORDER:
 		if sim.nations.has(nid):
 			var n: Dictionary = sim.nations[nid]
 			n["treasury"] = int(n["treasury"]) + int(n["income"])
@@ -84,7 +85,7 @@ static func pay_turn_income(sim: CampaignSim) -> void:
 ## Returns the total per-turn income of a coalition (0 = Blue, 1 = Red).
 static func coalition_income(sim: CampaignSim, team: int) -> int:
 	var total := 0
-	for nid: String in CampaignWorldData.NATION_ORDER:
+	for nid: String in CampaignWorldData.ALL_NATION_ORDER:
 		if not sim.nations.has(nid):
 			continue
 		var n: Dictionary = sim.nations[nid]

@@ -13,10 +13,17 @@ enum Kind {
 	SET_SANCTIONS,
 	QUEUE_PRODUCTION,
 	CANCEL_PRODUCTION,
+	IMPROVE_RELATIONS,
+	OFFER_ALLIANCE,
+	SANCTION_NATION,
+	REQUEST_REINFORCEMENTS,
+	OFFER_CEASEFIRE,
+	DEESCALATE,
 }
 
 var kind: Kind = Kind.END_TURN
 var nation: String = ""
+var target_nation: String = ""
 var division_id: int = -1
 var region_id: String = ""
 var front_id: String = ""
@@ -28,6 +35,7 @@ var sanctions_active: bool = false
 var attacker_won: bool = false
 var attacker_surv_pct: int = 100
 var defender_surv_pct: int = 100
+var superweapons_used: int = 0
 
 
 ## Moves a division via strategic rail to another friendly region.
@@ -51,9 +59,14 @@ static func push_front(actor_nation: String, target_front_id: String) -> Campaig
 	return cmd
 
 
-## Applies the outcome of a real-time Aegis battle to front_id.
+## Applies the outcome of a real-time Aegis battle to front_id (with optional superweapon count).
 static func resolve_battle(
-	actor_nation: String, target_front_id: String, won: bool, atk_surv_pct: int, def_surv_pct: int
+	actor_nation: String,
+	target_front_id: String,
+	won: bool,
+	atk_surv_pct: int,
+	def_surv_pct: int,
+	superweapons: int = 0
 ) -> CampaignCommand:
 	var cmd := CampaignCommand.new()
 	cmd.kind = Kind.RESOLVE_BATTLE
@@ -62,6 +75,7 @@ static func resolve_battle(
 	cmd.attacker_won = won
 	cmd.attacker_surv_pct = clampi(atk_surv_pct, 0, 100)
 	cmd.defender_surv_pct = clampi(def_surv_pct, 0, 100)
+	cmd.superweapons_used = maxi(superweapons, 0)
 	return cmd
 
 
@@ -124,6 +138,63 @@ static func raise_division(
 	actor_nation: String, target_region_id: String, div_template: String = "armored"
 ) -> CampaignCommand:
 	return queue_production(actor_nation, target_region_id, div_template)
+
+
+## Spends cash and influence to improve bilateral relations with target_nation.
+static func improve_relations(actor_nation: String, target: String) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.IMPROVE_RELATIONS
+	cmd.nation = actor_nation
+	cmd.target_nation = target
+	return cmd
+
+
+## Offers or demands an alliance with a neutral nation (evaluated deterministically).
+static func offer_alliance(actor_nation: String, target: String) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.OFFER_ALLIANCE
+	cmd.nation = actor_nation
+	cmd.target_nation = target
+	return cmd
+
+
+## Imposes or lifts bilateral economic sanctions on target_nation (ties into CampaignEconomy).
+static func sanction_nation(actor_nation: String, target: String, active: bool) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.SANCTION_NATION
+	cmd.nation = actor_nation
+	cmd.target_nation = target
+	cmd.sanctions_active = active
+	return cmd
+
+
+## Requests an expeditionary division from an allied nation to deploy on a friendly front region.
+static func request_reinforcements(
+	actor_nation: String, ally_nation: String, target_region_id: String = ""
+) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.REQUEST_REINFORCEMENTS
+	cmd.nation = actor_nation
+	cmd.target_nation = ally_nation
+	cmd.region_id = target_region_id
+	return cmd
+
+
+## Offers a local ceasefire on one active front (pauses pushes for 2 turns and lowers escalation).
+static func offer_ceasefire(actor_nation: String, target_front_id: String) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.OFFER_CEASEFIRE
+	cmd.nation = actor_nation
+	cmd.front_id = target_front_id
+	return cmd
+
+
+## Uses diplomatic hot-line influence to step the global escalation ladder down by 1 level.
+static func deescalate(actor_nation: String) -> CampaignCommand:
+	var cmd := CampaignCommand.new()
+	cmd.kind = Kind.DEESCALATE
+	cmd.nation = actor_nation
+	return cmd
 
 
 ## Ends the current turn, runs deterministic AI nations, ticks production/supply and pays income.

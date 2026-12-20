@@ -1,20 +1,23 @@
-## Deterministic serialization, Milestone-1 save migration, and SaveStore bridge for CampaignSim.
+## Deterministic serialization, Milestone-1/2 save migration, and SaveStore bridge for CampaignSim.
 ## Uses SaveStore as the sole owner of user:// save files.
 class_name CampaignSerializer
 extends RefCounted
 
-const CAMPAIGN_SCHEMA_VERSION := 2
+const CAMPAIGN_SCHEMA_VERSION := 3
 
 
 ## Serializes full deterministic campaign state into a JSON-safe Dictionary.
 static func to_dict(sim: CampaignSim) -> Dictionary:
 	var nation_out: Dictionary = {}
-	for nid: String in CampaignWorldData.NATION_ORDER:
+	for nid: String in CampaignWorldData.ALL_NATION_ORDER:
 		if not sim.nations.has(nid):
 			continue
 		var n: Dictionary = sim.nations[nid]
 		nation_out[nid] = {
+			"team": int(n["team"]),
+			"battle_faction": str(n.get("battle_faction", "")),
 			"treasury": int(n["treasury"]),
+			"influence": int(n.get("influence", 40)),
 			"income": int(n["income"]),
 			"strike_used": bool(n.get("strike_used", false)),
 		}
@@ -84,7 +87,7 @@ static func to_dict(sim: CampaignSim) -> Dictionary:
 			"by_team": int(info["by_team"]),
 			"turns_left": int(info["turns_left"]),
 		}
-	return {
+	var out := {
 		"campaign_version": CAMPAIGN_SCHEMA_VERSION,
 		"seed": sim.seed_value,
 		"rng_state": str(sim.rng.state),
@@ -101,9 +104,11 @@ static func to_dict(sim: CampaignSim) -> Dictionary:
 		"divisions": div_out,
 		"log_entries": sim.log_entries.duplicate(),
 	}
+	CampaignDiplomacy.serialize_into(sim, out)
+	return out
 
 
-## Migrates a Milestone-1 campaign dictionary (version < 2) to the Milestone-2 schema.
+## Migrates Milestone-1/2 campaign dictionaries (version < 3) to the Milestone-3 schema.
 static func migrate_dict(raw: Dictionary) -> Dictionary:
 	var d := raw.duplicate(true)
 	var ver := _to_int(d.get("campaign_version"), 1)
@@ -129,11 +134,28 @@ static func migrate_dict(raw: Dictionary) -> Dictionary:
 						reg["cut_penalty"] = 0
 					if not reg.has("production_queue"):
 						reg["production_queue"] = []
+	if ver < 3:
+		if not d.has("escalation"):
+			d["escalation"] = CampaignDiplomacy.ESC_START
+		if not d.has("deescalated_this_turn"):
+			d["deescalated_this_turn"] = false
+		if not d.has("relations"):
+			d["relations"] = {}
+		if not d.has("nation_sanctions"):
+			d["nation_sanctions"] = {}
+		if not d.has("front_ceasefires"):
+			d["front_ceasefires"] = {}
+		if not d.has("reinforce_cooldowns"):
+			d["reinforce_cooldowns"] = {}
+		if not d.has("diplo_used_pairs"):
+			d["diplo_used_pairs"] = {}
+		if not d.has("diplomacy_log"):
+			d["diplomacy_log"] = []
 	d["campaign_version"] = CAMPAIGN_SCHEMA_VERSION
 	return d
 
 
-## Restores a CampaignSim from a Dictionary (auto-migrating Milestone-1 saves if needed).
+## Restores a CampaignSim from a Dictionary (auto-migrating Milestone-1/2 saves if needed).
 static func from_dict(raw: Dictionary) -> CampaignSim:
 	var data := migrate_dict(raw)
 	var sim := CampaignSim.new()
@@ -145,7 +167,9 @@ static func from_dict(raw: Dictionary) -> CampaignSim:
 	sim.turn = maxi(_to_int(data.get("turn"), 1), 1)
 	sim.next_division_id = maxi(_to_int(data.get("next_division_id"), 100), 100)
 	sim.next_queue_id = maxi(_to_int(data.get("next_queue_id"), 1), 1)
-	sim.winner_team = clampi(_to_int(data.get("winner_team"), -1), -1, 1)
+	sim.winner_team = clampi(
+		_to_int(data.get("winner_team"), -1), -1, CampaignSim.OUTCOME_SHARED_LOSS
+	)
 	var rng_raw: Variant = data.get("rng_state", "")
 	if rng_raw is String and (rng_raw as String).is_valid_int():
 		sim.rng.state = (rng_raw as String).to_int()
@@ -154,6 +178,7 @@ static func from_dict(raw: Dictionary) -> CampaignSim:
 	_restore_sanctions(sim, data.get("sanctions_on_team", [false, false]))
 	_restore_interdictions(sim, data.get("interdicted_links", {}))
 	_restore_nations(sim, data.get("nations", {}))
+	CampaignDiplomacy.deserialize_from(sim, data)
 	_restore_regions(sim, data.get("regions", []))
 	_restore_divisions(sim, data.get("divisions", []))
 	sim.refresh_derived()
@@ -223,7 +248,17 @@ static func _restore_nations(sim: CampaignSim, n_raw: Variant) -> void:
 		if dict.has(nid) and dict[nid] is Dictionary:
 			var src: Dictionary = dict[nid]
 			var dst: Dictionary = sim.nations[nid]
+			if src.has("team"):
+				dst["team"] = clampi(_to_int(src.get("team"), int(dst["team"])), -1, 1)
+			if src.has("battle_faction"):
+				dst["battle_faction"] = str(src.get("battle_faction", dst["battle_faction"]))
 			dst["treasury"] = maxi(_to_int(src.get("treasury"), int(dst["treasury"])), 0)
+			if src.has("influence"):
+				dst["influence"] = clampi(
+					_to_int(src.get("influence"), int(dst.get("influence", 40))),
+					0,
+					CampaignDiplomacy.MAX_INFLUENCE
+				)
 			dst["strike_used"] = bool(src.get("strike_used", false))
 
 

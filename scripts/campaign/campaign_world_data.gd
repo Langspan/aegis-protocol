@@ -5,6 +5,19 @@ extends RefCounted
 
 const COORD_SCALE := 1000
 const NATION_ORDER: Array[String] = ["usa", "poland", "ukraine", "russia", "iran", "china"]
+const NEUTRAL_NATION_ORDER: Array[String] = ["turkey", "saudi_arabia", "india", "kazakhstan"]
+const ALL_NATION_ORDER: Array[String] = [
+	"usa",
+	"poland",
+	"ukraine",
+	"russia",
+	"iran",
+	"china",
+	"turkey",
+	"saudi_arabia",
+	"india",
+	"kazakhstan",
+]
 const DIVISION_TEMPLATES: Array[String] = [
 	"mechanized", "armored", "air_assault", "air_defense", "artillery"
 ]
@@ -42,16 +55,24 @@ const REGION_TRAITS := {
 }
 
 
-## Returns the 6 nations across Blue (team 0) and Red (team 1) coalitions.
+## Returns the 6 belligerent nations plus 4 neutral diplomatic actors.
 static func make_nations() -> Dictionary:
-	return {
-		"usa": _nation("usa", "United States", 0, "usa", [61, 143, 250], 420, 300, 140),
-		"poland": _nation("poland", "Poland", 0, "usa", [36, 209, 235], 240, 110, 90),
-		"ukraine": _nation("ukraine", "Ukraine", 0, "usa", [245, 204, 46], 220, 90, 110),
-		"russia": _nation("russia", "Russia", 1, "russia", [240, 69, 69], 380, 180, 130),
-		"iran": _nation("iran", "Iran", 1, "russia", [20, 199, 128], 260, 100, 100),
-		"china": _nation("china", "China", 1, "russia", [250, 122, 36], 400, 260, 160),
+	var out := {
+		"usa":
+		make_nation_entry("usa", "United States", 0, "usa", [61, 143, 250], 420, 300, 140, 60, 20),
+		"poland":
+		make_nation_entry("poland", "Poland", 0, "usa", [36, 209, 235], 240, 110, 90, 40, 14),
+		"ukraine":
+		make_nation_entry("ukraine", "Ukraine", 0, "usa", [245, 204, 46], 220, 90, 110, 40, 14),
+		"russia":
+		make_nation_entry("russia", "Russia", 1, "russia", [240, 69, 69], 380, 180, 130, 60, 20),
+		"iran":
+		make_nation_entry("iran", "Iran", 1, "russia", [20, 199, 128], 260, 100, 100, 40, 14),
+		"china":
+		make_nation_entry("china", "China", 1, "russia", [250, 122, 36], 400, 260, 160, 60, 20),
 	}
+	CampaignNeutralData.populate_neutrals(out)
+	return out
 
 
 ## Returns the 15 operational theater regions spanning Eastern Europe, Middle East, East Asia.
@@ -243,7 +264,23 @@ static func template_spec(kind: String) -> Dictionary:
 	return DIVISION_SPECS.get(kind, DIVISION_SPECS["armored"]) as Dictionary
 
 
-static func _nation(
+## Returns the preferred reinforcement target region for ally_nation when aligned with team.
+static func reinforce_region_for(ally_nation: String, team: int) -> String:
+	return CampaignNeutralData.reinforce_region_for(ally_nation, team)
+
+
+## Returns the preferred division template kind sent by ally_nation as reinforcements.
+static func reinforce_kind_for(ally_nation: String) -> String:
+	return CampaignNeutralData.reinforce_kind_for(ally_nation)
+
+
+## Returns starting relation of neutral_id toward coalition team (0 = Blue, 1 = Red).
+static func neutral_initial_relation(neutral_id: String, team: int) -> int:
+	return CampaignNeutralData.initial_relation(neutral_id, team)
+
+
+## Builds one nation state dictionary for belligerent or neutral actors.
+static func make_nation_entry(
 	nid: String,
 	title: String,
 	team: int,
@@ -251,7 +288,9 @@ static func _nation(
 	color_rgb: Array[int],
 	cash: int,
 	base_gdp: int,
-	base_imports: int
+	base_imports: int,
+	influence: int = 40,
+	influence_regen: int = 14
 ) -> Dictionary:
 	return {
 		"id": nid,
@@ -269,6 +308,12 @@ static func _nation(
 		"sanctioned": false,
 		"income": 0,
 		"strike_used": false,
+		"influence": influence,
+		"influence_regen": influence_regen,
+		"is_neutral_actor": false,
+		"theater": "",
+		"center_mdeg": Vector2i.ZERO,
+		"div_kind": "mechanized",
 	}
 
 

@@ -4,7 +4,7 @@
 class_name SaveData
 extends RefCounted
 
-const VERSION := 3
+const VERSION := 4
 
 var best_score: int = 0
 var campaign_state: Dictionary = {}
@@ -36,6 +36,10 @@ static func migrate(raw: Dictionary) -> Dictionary:
 		var camp: Dictionary = d["campaign_state"]
 		if not camp.is_empty() and not camp.has("campaign_version"):
 			camp["campaign_version"] = 1
+	if ver < 4 and d.get("campaign_state") is Dictionary:
+		var camp4: Dictionary = d["campaign_state"]
+		if not camp4.is_empty() and not camp4.has("campaign_version"):
+			camp4["campaign_version"] = 2
 	d["version"] = VERSION
 	return d
 

@@ -30,6 +30,8 @@ var blackout_ticks: int = 0
 var power_cooldowns: Dictionary[String, int] = {}
 ## Optional def-id allowlist for campaign battles (empty = unrestricted skirmish roster).
 var allowed_defs: Dictionary[String, bool] = {}
+## Count of Tier-4 superweapons launched by this player during the match.
+var superweapons_used: int = 0
 
 
 func low_power() -> bool:

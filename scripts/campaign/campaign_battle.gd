@@ -173,6 +173,9 @@ static func evaluate_battle_result(
 	var def_val := _surviving_value(battle_sim, enemy_player)
 	var atk_pct := clampi(Fx.div(atk_val * 100, atk_base), 10 if won else 0, 100)
 	var def_pct := clampi(Fx.div(def_val * 100, def_base), 0 if won else 10, 100)
+	var super_used := 0
+	for p: PlayerState in battle_sim.players:
+		super_used += p.superweapons_used
 	return {
 		"front_id": str(setup.get("front_id", "")),
 		"attacker_won": won,
@@ -180,6 +183,7 @@ static func evaluate_battle_result(
 		"defender_surv_pct": def_pct,
 		"attacker_value": atk_val,
 		"defender_value": def_val,
+		"superweapons_used": super_used,
 	}
 
 
@@ -190,7 +194,8 @@ static func apply_result(campaign: CampaignSim, result: Dictionary) -> Dictionar
 		str(result.get("front_id", "")),
 		bool(result.get("attacker_won", false)),
 		int(result.get("attacker_surv_pct", 50)),
-		int(result.get("defender_surv_pct", 50))
+		int(result.get("defender_surv_pct", 50)),
+		int(result.get("superweapons_used", 0))
 	)
 	return campaign.issue(cmd)
 

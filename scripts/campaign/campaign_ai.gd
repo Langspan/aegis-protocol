@@ -12,6 +12,7 @@ const SANCTION_MIN_TURN := 2
 
 ## Runs deterministic AI turns for every non-player nation in canonical order.
 static func run_ai_turns(sim: CampaignSim) -> void:
+	CampaignDiplomacyAi.run_ai_diplomacy(sim)
 	_plan_coalition_sanctions(sim)
 	for nid: String in CampaignWorldData.NATION_ORDER:
 		if nid == sim.player_nation:
@@ -60,6 +61,12 @@ static func _plan_rail_interdiction(sim: CampaignSim, nid: String, team: int) ->
 			continue
 		var ra: Dictionary = sim.regions_by_id[a]
 		var rb: Dictionary = sim.regions_by_id[b]
+		if CampaignDiplomacyAi.should_hold_escalation(sim):
+			if (
+				str(ra.get("supply_hub", "")) == "capital"
+				or str(rb.get("supply_hub", "")) == "capital"
+			):
+				continue
 		var score := sim.strength_in(a) + sim.strength_in(b)
 		if active_regs.has(a) or active_regs.has(b):
 			score += 120
@@ -142,10 +149,18 @@ static func _plan_front_pushes(sim: CampaignSim, nid: String, team: int) -> void
 	for f: Dictionary in sim.fronts:
 		if bool(f["pushed_this_turn"]):
 			continue
+		if CampaignDiplomacy.ceasefire_turns_left(sim, str(f["id"])) > 0:
+			continue
 		var atk_rid := str(f["a"]) if team == 0 else str(f["b"])
 		var def_rid := str(f["b"]) if team == 0 else str(f["a"])
 		var atk_reg: Dictionary = sim.regions_by_id[atk_rid]
+		var def_reg: Dictionary = sim.regions_by_id[def_rid]
 		if str(atk_reg["owner"]) != nid:
+			continue
+		if (
+			CampaignDiplomacyAi.should_hold_escalation(sim)
+			and str(def_reg.get("supply_hub", "")) == "capital"
+		):
 			continue
 		var atk_str := sim.strength_in(atk_rid)
 		var def_str := sim.strength_in(def_rid)

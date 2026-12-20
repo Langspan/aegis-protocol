@@ -211,6 +211,7 @@ func state_hash() -> int:
 			p.progress.get(0, 0),
 			p.blackout_ticks,
 			p.allowed_defs.size(),
+			p.superweapons_used,
 		]
 		parts.append_array(p_row)
 		for pid: String in RulesStrikes.powers_for(p.faction):

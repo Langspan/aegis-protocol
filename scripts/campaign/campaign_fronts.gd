@@ -8,6 +8,8 @@ static func push_front(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
 	var front := sim.find_front(cmd.front_id)
 	if front.is_empty():
 		return {"ok": false, "reason": "unknown_front"}
+	if CampaignDiplomacy.ceasefire_turns_left(sim, cmd.front_id) > 0:
+		return {"ok": false, "reason": "ceasefire_active"}
 	var atk_team := sim.nation_team(cmd.nation)
 	if atk_team < 0 or bool(front["pushed_this_turn"]):
 		return {"ok": false, "reason": "already_pushed"}
@@ -38,6 +40,8 @@ static func resolve_battle(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary
 	var front := sim.find_front(cmd.front_id)
 	if front.is_empty():
 		return {"ok": false, "reason": "unknown_front"}
+	if CampaignDiplomacy.ceasefire_turns_left(sim, cmd.front_id) > 0:
+		return {"ok": false, "reason": "ceasefire_active"}
 	var atk_team := sim.nation_team(cmd.nation)
 	if atk_team < 0:
 		return {"ok": false, "reason": "unknown_nation"}
@@ -50,7 +54,16 @@ static func resolve_battle(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary
 	)
 	var atk_loss := clampi(Fx.div((100 - cmd.attacker_surv_pct) * 24, 100), 4, 24)
 	var def_loss := clampi(Fx.div((100 - cmd.defender_surv_pct) * 30, 100), 4, 30)
-	return apply_outcome(sim, front, atk_team, atk_rid, def_rid, delta, atk_loss, def_loss)
+	sim.front_ceasefires.erase(cmd.front_id)
+	var out := apply_outcome(sim, front, atk_team, atk_rid, def_rid, delta, atk_loss, def_loss)
+	if cmd.superweapons_used > 0:
+		CampaignDiplomacy.raise_escalation(
+			sim,
+			cmd.superweapons_used,
+			"Superweapon deployed in battle (%dx)" % cmd.superweapons_used
+		)
+		out["escalation"] = sim.escalation
+	return out
 
 
 ## Moves front progress, applies casualties, handles capture at 100% / 0%, and emits events.
@@ -76,6 +89,7 @@ static func apply_outcome(
 	var mid_mdeg := Vector2i(Fx.div(ca.x + cb.x, 2), Fx.div(ca.y + cb.y, 2))
 	var captured := (atk_team == 0 and next_prog >= 100) or (atk_team == 1 and next_prog <= 0)
 	if captured:
+		var was_capital := str(rb.get("supply_hub", "")) == "capital"
 		var new_owner := str(ra["owner"])
 		rb["owner"] = new_owner
 		rb["cut_penalty"] = 0
@@ -92,6 +106,8 @@ static func apply_outcome(
 			"delta": delta,
 		}
 		sim.events.append(ev)
+		if was_capital:
+			CampaignDiplomacy.raise_escalation(sim, 1, "Capital captured (%s)" % str(rb["name"]))
 	else:
 		var a_sup := sim.region_supply_pct(atk_rid)
 		var d_sup := sim.region_supply_pct(def_rid)

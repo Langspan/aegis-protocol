@@ -101,6 +101,51 @@ static func can_interdict(sim: CampaignSim, actor_nation: String, target_link_id
 	return not is_link_interdicted(sim, a, b)
 
 
+## Moves a division via strategic rail to another friendly region.
+static func redeploy(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
+	var div := sim.find_division(cmd.division_id)
+	if div.is_empty() or not sim.regions_by_id.has(cmd.region_id):
+		return {"ok": false, "reason": "invalid_target"}
+	var actor_team := sim.nation_team(cmd.nation)
+	if actor_team < 0 or sim.nation_team(str(div["owner"])) != actor_team:
+		return {"ok": false, "reason": "wrong_team"}
+	if not sim.can_redeploy_to(cmd.division_id, cmd.region_id):
+		return {"ok": false, "reason": "cannot_redeploy"}
+	var from_rid := str(div["region"])
+	div["region"] = cmd.region_id
+	div["moved"] = true
+	sim.recompute_front_supply()
+	var reg: Dictionary = sim.regions_by_id[cmd.region_id]
+	sim.record_log("Redeployed %s to %s." % [str(div["name"]), str(reg["name"])])
+	var ev := {"type": "redeployed", "division_id": cmd.division_id, "from": from_rid}
+	ev["to"] = cmd.region_id
+	sim.events.append(ev)
+	return {"ok": true, "division_id": cmd.division_id, "to": cmd.region_id}
+
+
+## Upgrades regional rail capacity (+2) to raise front supply %.
+static func upgrade_rail(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
+	if not sim.regions_by_id.has(cmd.region_id):
+		return {"ok": false, "reason": "unknown_region"}
+	var reg: Dictionary = sim.regions_by_id[cmd.region_id]
+	var actor_team := sim.nation_team(cmd.nation)
+	if actor_team < 0 or sim.region_team(cmd.region_id) != actor_team:
+		return {"ok": false, "reason": "wrong_team"}
+	var payer_id := cmd.nation if cmd.nation == sim.player_nation else str(reg["owner"])
+	var payer: Dictionary = sim.nations[payer_id]
+	if int(payer["treasury"]) < CampaignSim.RAIL_UPGRADE_COST:
+		return {"ok": false, "reason": "insufficient_funds"}
+	payer["treasury"] = int(payer["treasury"]) - CampaignSim.RAIL_UPGRADE_COST
+	reg["rail_cap"] = int(reg["rail_cap"]) + CampaignSim.RAIL_UPGRADE_STEP
+	sim.recompute_front_supply()
+	sim.record_log("Rail upgraded in %s (Cap %d)." % [str(reg["name"]), int(reg["rail_cap"])])
+	var ev := {
+		"type": "rail_upgraded", "region_id": cmd.region_id, "rail_cap": int(reg["rail_cap"])
+	}
+	sim.events.append(ev)
+	return {"ok": true, "region_id": cmd.region_id, "rail_cap": int(reg["rail_cap"])}
+
+
 ## Executes a turn strike cutting an enemy rail link.
 static func interdict_rail(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary:
 	if not can_interdict(sim, cmd.nation, cmd.link_id):
@@ -131,6 +176,12 @@ static func interdict_rail(sim: CampaignSim, cmd: CampaignCommand) -> Dictionary
 		"mid_mdeg": mid_mdeg,
 	}
 	sim.events.append(ev)
+	if str(ra.get("supply_hub", "")) == "capital" or str(rb.get("supply_hub", "")) == "capital":
+		CampaignDiplomacy.raise_escalation(
+			sim,
+			1,
+			"Homeland rail strike (%s -- %s)" % [str(ra["short_name"]), str(rb["short_name"])]
+		)
 	return {"ok": true, "link_id": canonical, "mid_mdeg": mid_mdeg}
 
 
