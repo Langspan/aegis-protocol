@@ -67,6 +67,30 @@ Decided with the user after the Systemic War comp (`docs/COMP_SYSTEMIC_WAR.md`):
    - **Save migration (`SaveData` v3 + `CampaignSerializer` v2):** Milestone-1 saves auto-migrate
      cleanly; Milestone-2 saves preserve exact `state_hash()`. Guarded by `tests/test_campaign_m2.gd`
      and the 8-step real-input `tools/campaign_bot.gd`.
-4. Nations and roster scale-up toward 150+ units (data-driven roster, national variants), then
-   diplomacy escalation ladder.
-5. Real-place battle maps for key nodes.
+4. **Done (2026-12-20): Campaign Milestone 3 (Diplomacy & Escalation Ladder).**
+   - **Pair relations & neutral actors (`CampaignDiplomacy`, `CampaignNeutralData`):** integer
+     relation scores (`-100..100`) per nation pair driving `allied`, `friendly`, `neutral`,
+     `hostile`, and `at_war` states; coalitions start at war (`-85`) while 4 neutral actors
+     (`Turkey`, `Saudi Arabia`, `India`, `Kazakhstan`) can be courted by either side and display
+     live diplomatic badges on the world map.
+   - **Diplomatic turn actions (`CampaignDiplomacyActions` + `CampaignCommand`):** spend treasury
+     and regenerating national **Influence** (`0..100`) to `improve_relations`, `offer_alliance`
+     (evaluated deterministically by relation, front momentum, and economic advantage), impose/lift
+     bilateral `sanction_nation` (tied directly into `CampaignEconomy` `-65%` imports),
+     `request_reinforcements` (spawns an allied expeditionary division onto a shared front with a
+     3-turn cooldown), `offer_ceasefire` (2-turn truce on one front, `-1` escalation), and crisis
+     hot-line `deescalate`.
+   - **Escalation ladder (`0..5`):** Pressure → Proxy Conflict → Limited War (start, Lv 2) →
+     Regional War → Total War → Nuclear Threshold (Lv 5). Raised by superweapon launches in
+     battles (`PlayerState.superweapons_used` → `CampaignBattle`), capital captures, and homeland
+     rail strikes; reaching Level 5 ends the campaign in **mutual nuclear defeat** (`winner_team = 2`),
+     prompting AI nations (`CampaignDiplomacyAi`) to actively de-escalate and avoid homeland
+     strikes or capital pushes at Level 4.
+   - **Diplomacy UI & save migration (`CampaignDiplomacyPanel`, `CampaignDiplomacyWidgets`,
+     `SaveData` v4 / `CampaignSerializer` v3):** 1080p `UiTheme`-styled Diplomacy modal (nations
+     list with relation bars & states, action costs/effects, escalation ladder, ceasefire control,
+     recent events log), persistent top-bar 6-pip Escalation Gauge with trigger tooltip, and
+     Milestone-1/2 save migration. Guarded by `tests/test_campaign_m3.gd` and the 10-step
+     real-input `tools/campaign_bot.gd`.
+5. Nations and roster scale-up toward 150+ units (data-driven roster, national variants).
+6. Real-place battle maps for key nodes.

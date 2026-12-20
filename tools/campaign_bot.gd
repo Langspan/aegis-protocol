@@ -1,4 +1,4 @@
-## Real-input end-to-end Campaign bot (Fronts Milestone 2) using Viewport.push_input.
+## Real-input end-to-end Campaign bot (Fronts Milestone 3) using Viewport.push_input.
 ## Windowed with screenshots: godot --path . -s res://tools/campaign_bot.gd -- <out_dir>
 ## Headless check:            godot --headless --path . -s res://tools/campaign_bot.gd
 extends SceneTree
@@ -74,6 +74,8 @@ class BotRunner:
 		await _step_toggle_sanctions()
 		await _step_queue_division_and_wait()
 		await _step_push_and_autoresolve()
+		await _step_diplomacy_court_neutral_to_alliance()
+		await _step_superweapon_battle_escalation()
 		await _step_save_and_continue()
 
 		main.queue_free()
@@ -275,6 +277,83 @@ class BotRunner:
 			)
 		)
 
+	func _step_diplomacy_court_neutral_to_alliance() -> void:
+		await io.push_click(screen.diplomacy_button.get_global_rect().get_center())
+		await io.frames(4)
+		var panel := screen.diplomacy_panel
+		var opened := panel.visible
+		var turkey_btn: Button = panel.nation_buttons.get("turkey") as Button
+		if turkey_btn != null:
+			await io.push_click(turkey_btn.get_global_rect().get_center())
+			await io.frames(3)
+		await io.shot("11_diplomacy_panel_open")
+		var rel0 := CampaignDiplomacy.get_relation(screen.sim, "usa", "turkey")
+		await io.push_click(panel.improve_button.get_global_rect().get_center())
+		await io.frames(4)
+		await io.push_click(panel.close_button.get_global_rect().get_center())
+		await io.frames(3)
+		await io.push_click(screen.end_turn_button.get_global_rect().get_center())
+		await io.frames(4)
+		await io.push_click(screen.diplomacy_button.get_global_rect().get_center())
+		await io.frames(4)
+		var turkey_btn2: Button = panel.nation_buttons.get("turkey") as Button
+		if turkey_btn2 != null:
+			await io.push_click(turkey_btn2.get_global_rect().get_center())
+			await io.frames(3)
+		if not panel.improve_button.disabled:
+			await io.push_click(panel.improve_button.get_global_rect().get_center())
+			await io.frames(4)
+		var rel1 := CampaignDiplomacy.get_relation(screen.sim, "usa", "turkey")
+		if not panel.alliance_button.disabled:
+			await io.push_click(panel.alliance_button.get_global_rect().get_center())
+			await io.frames(4)
+		var allied := screen.sim.nation_team("turkey") == 0
+		var divs_before := screen.sim.divisions.size()
+		if allied and not panel.reinforce_button.disabled:
+			await io.push_click(panel.reinforce_button.get_global_rect().get_center())
+			await io.frames(4)
+		var reinf_ok := screen.sim.divisions.size() > divs_before
+		await io.shot("12_diplomacy_turkey_allied")
+		await io.push_click(panel.close_button.get_global_rect().get_center())
+		await io.frames(3)
+		var ok := opened and rel1 > rel0 and allied and reinf_ok
+		_rec(
+			8,
+			"Open Diplomacy, Court Neutral to Alliance & Reinforce",
+			ok,
+			"rel %d->%d allied=%s reinf=%s" % [rel0, rel1, allied, reinf_ok]
+		)
+
+	func _step_superweapon_battle_escalation() -> void:
+		var esc_before := screen.sim.escalation
+		var fid := "levant__west_iran"
+		if screen.sim.find_front(fid).is_empty() and not screen.sim.fronts.is_empty():
+			fid = str(screen.sim.fronts[0]["id"])
+		(
+			screen
+			. apply_battle_result(
+				{
+					"front_id": fid,
+					"attacker_won": true,
+					"attacker_surv_pct": 75,
+					"defender_surv_pct": 25,
+					"superweapons_used": 1,
+				}
+			)
+		)
+		await io.frames(4)
+		var esc_after := screen.sim.escalation
+		await io.shot("13_escalation_after_superweapon")
+		var ok := (
+			esc_after > esc_before and screen.escalation_label.text.contains("%d/5" % esc_after)
+		)
+		_rec(
+			9,
+			"Escalation Rises After Superweapon Battle Result",
+			ok,
+			"escalation %d->%d (%s)" % [esc_before, esc_after, screen.escalation_label.text]
+		)
+
 	func _step_save_and_continue() -> void:
 		await io.push_click(screen.save_button.get_global_rect().get_center())
 		await io.frames(3)
@@ -291,7 +370,7 @@ class BotRunner:
 		)
 		var ok := can_continue and resumed_ok
 		_rec(
-			8,
+			10,
 			"Save, Return to Menu & Continue",
 			ok,
 			"continue=%s hash_match=%s" % [can_continue, resumed_ok]

@@ -23,7 +23,7 @@ static func run_ai_diplomacy(sim: CampaignSim) -> void:
 
 ## True when an AI nation should avoid an escalating strike or capital push near Level 5.
 static func should_hold_escalation(sim: CampaignSim) -> bool:
-	return sim.escalation >= AI_DEESCALATE_THRESHOLD
+	return sim.escalation >= AI_DEESCALATE_THRESHOLD or sim.deescalated_this_turn
 
 
 static func _plan_nuclear_deescalation(sim: CampaignSim) -> void:

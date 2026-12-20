@@ -194,7 +194,7 @@ static func build_economy_panel(
 	var nat_opt := OptionButton.new()
 	nat_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nat_opt.focus_mode = Control.FOCUS_NONE
-	for nid: String in CampaignWorldData.NATION_ORDER:
+	for nid: String in CampaignWorldData.ALL_NATION_ORDER:
 		nat_opt.add_item(nid.capitalize())
 	nat_opt.selected = 0
 	nat_opt.item_selected.connect(on_nation_selected)
@@ -230,11 +230,12 @@ static func refresh_economy_panel(ui: Dictionary, sim: CampaignSim) -> void:
 	var info: RichTextLabel = ui["info_label"] as RichTextLabel
 	var sanc_btn: Button = ui["sanctions_button"] as Button
 
-	for i: int in CampaignWorldData.NATION_ORDER.size():
-		var nid := CampaignWorldData.NATION_ORDER[i]
+	for i: int in CampaignWorldData.ALL_NATION_ORDER.size():
+		var nid := CampaignWorldData.ALL_NATION_ORDER[i]
 		if sim.nations.has(nid):
 			nat_opt.set_item_text(i, str((sim.nations[nid] as Dictionary)["name"]))
-	var sel_nid := CampaignWorldData.NATION_ORDER[clampi(nat_opt.selected, 0, 5)]
+	var max_idx := CampaignWorldData.ALL_NATION_ORDER.size() - 1
+	var sel_nid := CampaignWorldData.ALL_NATION_ORDER[clampi(nat_opt.selected, 0, max_idx)]
 	var n: Dictionary = sim.nations[sel_nid]
 	var gdp := int(n["gdp"])
 	var gdp_tax := Fx.div(gdp * CampaignEconomy.GDP_TAX_PCT, 100)

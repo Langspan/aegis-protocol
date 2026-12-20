@@ -195,7 +195,7 @@ func test_campaign_real_input_playthrough_and_map_controls() -> void:
 	var runner := CampaignBot.BotRunner.new(tree, "", true)
 	var result := await runner.run_all()
 	var steps: Array = result["steps"]
-	check_eq(steps.size(), 8, "campaign bot executes all 8 real-input steps")
+	check_eq(steps.size(), 10, "campaign bot executes all 10 real-input steps")
 	for s_v: Variant in steps:
 		var s := s_v as Dictionary
 		check(

@@ -32,6 +32,7 @@ static func draw_overlay(canvas: CampaignMapCanvas) -> void:
 	_draw_region_polygons(canvas, sim)
 	_draw_rail_links(canvas, sim)
 	_draw_region_labels(canvas, sim)
+	_draw_neutral_actors(canvas, sim)
 	_draw_fronts(canvas, sim)
 	if show_detail_chips(canvas.get_zoom()):
 		_draw_divisions(canvas, sim)
@@ -228,37 +229,78 @@ static func _draw_fronts(canvas: CampaignMapCanvas, sim: CampaignSim) -> void:
 		var perp := Vector2(-dir.y, dir.x) * (28.0 if detail else 18.0)
 		var sel := fid == canvas.selected_front_id
 		var pushed := bool(f["pushed_this_turn"])
-		canvas.draw_line(
-			mid - perp, mid + perp, Color(0.95, 0.24, 0.30, 0.34), 11.0 if sel else 7.0, true
-		)
+		var cf := CampaignDiplomacy.ceasefire_turns_left(sim, fid)
+		var glow_col := Color(0.28, 0.72, 0.98, 0.34) if cf > 0 else Color(0.95, 0.24, 0.30, 0.34)
+		canvas.draw_line(mid - perp, mid + perp, glow_col, 11.0 if sel else 7.0, true)
 		var line_col := (
 			UiTheme.COL_CREDITS
 			if sel
-			else (UiTheme.COL_TEXT_DIM if pushed else CampaignMapCanvas.RED_ACCENT)
+			else (
+				UiTheme.COL_PROGRESS
+				if cf > 0
+				else (UiTheme.COL_TEXT_DIM if pushed else CampaignMapCanvas.RED_ACCENT)
+			)
 		)
-		canvas.draw_line(mid - perp, mid + perp, line_col, 3.0, true)
-		if not detail and not sel:
+		if cf > 0:
+			_draw_dashed_line(canvas, mid - perp, mid + perp, line_col, 3.0, 6.0, 4.0)
+		else:
+			canvas.draw_line(mid - perp, mid + perp, line_col, 3.0, true)
+		if not detail and not sel and cf <= 0:
 			continue
 		var rect := Rect2(mid + Vector2(-42.0, -28.0), Vector2(84.0, 32.0))
 		canvas.draw_rect(rect, UiTheme.COL_BG_SHELL, true)
 		var fill_w := 80.0 * float(int(f["progress"])) / 100.0
 		var prog_rect := Rect2(rect.position + Vector2(2.0, 27.0), Vector2(fill_w, 3.0))
 		canvas.draw_rect(prog_rect, CampaignMapCanvas.BLUE_ACCENT, true)
-		canvas.draw_rect(
-			rect, UiTheme.COL_CREDITS if sel else CampaignMapCanvas.RED_ACCENT, false, 1.6
+		var box_border := (
+			UiTheme.COL_CREDITS
+			if sel
+			else (UiTheme.COL_PROGRESS if cf > 0 else CampaignMapCanvas.RED_ACCENT)
 		)
+		canvas.draw_rect(rect, box_border, false, 1.6)
+		var top_txt := "TRUCE %dt" % cf if cf > 0 else "FR %d%%" % int(f["progress"])
 		canvas.draw_string(
 			font,
 			rect.position + Vector2(5.0, 12.5),
-			"FR %d%%" % int(f["progress"]),
+			top_txt,
 			0,
 			-1,
 			badge_sz,
-			UiTheme.COL_TEXT_PRIMARY
+			UiTheme.COL_PROGRESS if cf > 0 else UiTheme.COL_TEXT_PRIMARY
 		)
 		var sup_txt := "%d/%d%%" % [int(f["blue_supply"]), int(f["red_supply"])]
 		canvas.draw_string(
 			font, rect.position + Vector2(5.0, 24.5), sup_txt, 0, -1, 11, UiTheme.COL_PROGRESS
+		)
+
+
+static func _draw_neutral_actors(canvas: CampaignMapCanvas, sim: CampaignSim) -> void:
+	var font := ThemeDB.fallback_font
+	var sz := badge_font_size(canvas.get_zoom())
+	for nid: String in CampaignWorldData.NEUTRAL_NATION_ORDER:
+		if not sim.nations.has(nid):
+			continue
+		var n: Dictionary = sim.nations[nid]
+		var mdeg := n.get("center_mdeg", Vector2i.ZERO) as Vector2i
+		if mdeg == Vector2i.ZERO:
+			continue
+		var pos := canvas.geo_to_screen(Vector2(float(mdeg.x) / 1000.0, float(mdeg.y) / 1000.0))
+		var team := int(n["team"])
+		var stripe := (
+			UiTheme.COL_CREDITS
+			if team == -1
+			else (CampaignMapCanvas.BLUE_ACCENT if team == 0 else CampaignMapCanvas.RED_ACCENT)
+		)
+		var rel := CampaignDiplomacy.get_relation(sim, sim.player_nation, nid)
+		var tag := "NEU %+d" % rel if team == -1 else ("BLUE ALLY" if team == 0 else "RED ALLY")
+		var label := "%s · %s" % [str(n["name"]), tag]
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var rect := Rect2(pos - Vector2((tw + 14.0) * 0.5, 11.0), Vector2(tw + 14.0, 22.0))
+		canvas.draw_rect(rect, Color(0.06, 0.08, 0.12, 0.88), true)
+		canvas.draw_rect(Rect2(rect.position, Vector2(3.5, rect.size.y)), stripe, true)
+		canvas.draw_rect(rect, stripe.lightened(0.1), false, 1.2)
+		canvas.draw_string(
+			font, rect.position + Vector2(8.0, 15.0), label, 0, -1, sz, UiTheme.COL_TEXT_PRIMARY
 		)
 
 

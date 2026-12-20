@@ -10,6 +10,10 @@ signal return_to_menu_requested
 var sim: CampaignSim
 var map_canvas: CampaignMapCanvas
 var battle_dialog: CampaignBattleDialog
+var diplomacy_panel: CampaignDiplomacyPanel
+var diplomacy_button: Button
+var escalation_gauge_button: Button
+var escalation_label: Label
 var push_button: Button
 var rail_button: Button
 var interdict_button: Button
@@ -30,8 +34,10 @@ var _standings_label := RichTextLabel.new()
 var _log_label: RichTextLabel
 var _victory_panel: PanelContainer
 var _victory_title: Label
+var _victory_detail: Label
 var _prod_ui: Dictionary = {}
 var _econ_ui: Dictionary = {}
+var _esc_gauge: Dictionary = {}
 
 
 func _ready() -> void:
@@ -87,18 +93,9 @@ func refresh_ui() -> void:
 	if sim == null:
 		return
 	var usa: Dictionary = sim.nations[sim.player_nation]
-	var strike_txt := "READY" if not bool(usa.get("strike_used", false)) else "USED"
 	_turn_label.text = "TURN %d" % sim.turn
-	_treasury_label.text = (
-		"%s  %s (+$%d/turn)  |  Fronts: %d  |  Strike: %s"
-		% [
-			str(usa["name"]),
-			UiTheme.format_credits(int(usa["treasury"])),
-			int(usa["income"]),
-			sim.fronts.size(),
-			strike_txt,
-		]
-	)
+	_treasury_label.text = CampaignInspector.format_top_status(sim)
+	CampaignDiplomacyWidgets.refresh_top_bar_gauge(_esc_gauge, sim)
 	_refresh_buttons(int(usa["treasury"]))
 	_inspector_label.text = CampaignInspector.format_inspector(
 		sim,
@@ -111,36 +108,34 @@ func refresh_ui() -> void:
 	)
 	CampaignPanels.refresh_economy_panel(_econ_ui, sim)
 	_standings_label.text = CampaignInspector.format_standings(sim)
-	var start_idx := maxi(0, sim.log_entries.size() - 6)
-	var recent: Array[String] = []
-	for i: int in range(start_idx, sim.log_entries.size()):
-		recent.append(sim.log_entries[i])
-	_log_label.text = "\n".join(recent)
-	_victory_panel.visible = sim.winner_team != -1
-	if sim.winner_team == 0:
-		_victory_title.text = "CAMPAIGN VICTORY — COALITION PREVAILS"
-	elif sim.winner_team == 1:
-		_victory_title.text = "CAMPAIGN DEFEAT — FRONTS COLLAPSED"
+	if diplomacy_panel.visible:
+		diplomacy_panel.refresh(sim)
+	_log_label.text = CampaignInspector.format_recent_log(sim, 6)
+	CampaignInspector.update_victory_banner(
+		_victory_panel, _victory_title, _victory_detail, sim.winner_team
+	)
 	map_canvas.queue_redraw()
 
 
 func _bind_sim() -> void:
 	map_canvas.sim = sim
-	map_canvas.selected_region_id = ""
-	map_canvas.selected_front_id = ""
-	map_canvas.selected_link_id = ""
-	map_canvas.selected_division_id = -1
+	_select_target("", "", "")
 	map_canvas.battle_flashes.clear()
 	battle_dialog.visible = false
+	diplomacy_panel.visible = false
 	_status_label.text = ""
 
 
 func _build_layout() -> void:
 	map_canvas = CampaignMapCanvas.new()
-	map_canvas.front_clicked.connect(_on_front_clicked)
-	map_canvas.link_clicked.connect(_on_link_clicked)
+	map_canvas.front_clicked.connect(
+		func(fid: String) -> void: _pick_and_refresh(map_canvas.selected_region_id, fid, "")
+	)
+	map_canvas.link_clicked.connect(
+		func(lid: String) -> void: _pick_and_refresh(map_canvas.selected_region_id, "", lid)
+	)
 	map_canvas.region_clicked.connect(_on_region_clicked)
-	map_canvas.empty_clicked.connect(_on_empty_clicked)
+	map_canvas.empty_clicked.connect(func() -> void: _pick_and_refresh("", "", ""))
 	add_child(map_canvas)
 	_build_top_bar()
 	_build_right_panel()
@@ -150,10 +145,14 @@ func _build_layout() -> void:
 	)
 	_victory_panel = vic["panel"] as PanelContainer
 	_victory_title = vic["title"] as Label
+	_victory_detail = vic["detail"] as Label
 	battle_dialog = CampaignBattleDialog.new()
 	battle_dialog.fight_chosen.connect(func(s: Dictionary) -> void: battle_requested.emit(s))
 	battle_dialog.auto_resolve_chosen.connect(_on_auto_resolve)
 	add_child(battle_dialog)
+	diplomacy_panel = CampaignDiplomacyPanel.new()
+	diplomacy_panel.command_requested.connect(_issue_and_refresh)
+	add_child(diplomacy_panel)
 
 
 func _build_top_bar() -> void:
@@ -173,24 +172,28 @@ func _build_top_bar() -> void:
 	hbox.add_child(UiTheme.style_label(_turn_label, 15, UiTheme.COL_CREDITS))
 	hbox.add_child(UiTheme.style_label(_treasury_label, 12, UiTheme.COL_TEXT_PRIMARY, true))
 	hbox.add_child(UiTheme.style_label(_status_label, 11, UiTheme.COL_READY))
+	_esc_gauge = CampaignDiplomacyWidgets.build_top_bar_gauge(_on_diplomacy_pressed)
+	escalation_gauge_button = _esc_gauge["button"] as Button
+	escalation_label = _esc_gauge["label"] as Label
+	hbox.add_child(escalation_gauge_button)
 	for entry: Array in [
 		["World", "world"], ["E. Europe", "europe"], ["Mid East", "mideast"], ["E. Asia", "asia"]
 	]:
 		var t_key := str(entry[1])
-		hbox.add_child(_make_btn(str(entry[0]), func() -> void: map_canvas.focus_theater(t_key)))
-	push_button = _make_btn("Push Front", _on_push_pressed)
-	rail_button = _make_btn("Upgrade Rail $200", _on_rail_pressed)
-	interdict_button = _make_btn("Interdict Rail", _on_interdict_pressed)
-	save_button = _make_btn("Save", func() -> void: save_campaign())
-	menu_button = _make_btn("Menu", func() -> void: return_to_menu_requested.emit())
-	end_turn_button = _make_btn("END TURN", _on_end_turn_pressed)
+		_add_btn(hbox, str(entry[0]), func() -> void: map_canvas.focus_theater(t_key))
+	diplomacy_button = _add_btn(hbox, "Diplomacy", _on_diplomacy_pressed)
+	diplomacy_button.add_theme_stylebox_override(
+		"normal", UiTheme.make_box(Color(0.11, 0.22, 0.34), UiTheme.COL_PROGRESS, 1, 2, 1, 8.0, 5.0)
+	)
+	push_button = _add_btn(hbox, "Push Front", _on_push_pressed)
+	rail_button = _add_btn(hbox, "Upgrade Rail $200", _on_rail_pressed)
+	interdict_button = _add_btn(hbox, "Interdict Rail", _on_interdict_pressed)
+	save_button = _add_btn(hbox, "Save", func() -> void: save_campaign())
+	menu_button = _add_btn(hbox, "Menu", func() -> void: return_to_menu_requested.emit())
+	end_turn_button = _add_btn(hbox, "END TURN", _on_end_turn_pressed)
 	end_turn_button.add_theme_stylebox_override(
 		"normal", UiTheme.make_box(Color(0.10, 0.34, 0.24), UiTheme.COL_READY, 1, 2, 2, 10.0, 5.0)
 	)
-	for b: Button in [
-		push_button, rail_button, interdict_button, save_button, menu_button, end_turn_button
-	]:
-		hbox.add_child(b)
 
 
 func _build_right_panel() -> void:
@@ -232,17 +235,15 @@ func _build_right_panel() -> void:
 	vbox.add_child(_standings_label)
 
 
-func _on_front_clicked(front_id: String) -> void:
+func _select_target(region_id: String, front_id: String, link_id: String) -> void:
+	map_canvas.selected_region_id = region_id
 	map_canvas.selected_front_id = front_id
-	map_canvas.selected_link_id = ""
-	map_canvas.selected_division_id = -1
-	refresh_ui()
-
-
-func _on_link_clicked(link_id: String) -> void:
 	map_canvas.selected_link_id = link_id
-	map_canvas.selected_front_id = ""
 	map_canvas.selected_division_id = -1
+
+
+func _pick_and_refresh(region_id: String, front_id: String, link_id: String) -> void:
+	_select_target(region_id, front_id, link_id)
 	refresh_ui()
 
 
@@ -255,17 +256,11 @@ func _on_region_clicked(region_id: String) -> void:
 		var cmd := CampaignCommand.redeploy(
 			sim.player_nation, map_canvas.selected_division_id, region_id
 		)
-		var res := sim.issue(cmd)
-		if bool(res.get("ok", false)):
-			map_canvas.selected_region_id = region_id
-			map_canvas.selected_link_id = ""
-			map_canvas.selected_division_id = -1
+		if bool(sim.issue(cmd).get("ok", false)):
+			_select_target(region_id, map_canvas.selected_front_id, "")
 			refresh_ui()
 			return
-	map_canvas.selected_region_id = region_id
-	map_canvas.selected_front_id = ""
-	map_canvas.selected_link_id = ""
-	map_canvas.selected_division_id = -1
+	_select_target(region_id, "", "")
 	if sim.region_team(region_id) == 0:
 		for d: Dictionary in sim.divisions_in(region_id):
 			if not bool(d["moved"]):
@@ -275,14 +270,6 @@ func _on_region_clicked(region_id: String) -> void:
 	var own_idx := CampaignWorldData.NATION_ORDER.find(str(reg["owner"]))
 	if own_idx >= 0:
 		economy_nation_option.select(own_idx)
-	refresh_ui()
-
-
-func _on_empty_clicked() -> void:
-	map_canvas.selected_region_id = ""
-	map_canvas.selected_front_id = ""
-	map_canvas.selected_link_id = ""
-	map_canvas.selected_division_id = -1
 	refresh_ui()
 
 
@@ -308,9 +295,10 @@ func _on_auto_resolve(front_id: String) -> void:
 
 
 func _on_rail_pressed() -> void:
-	if sim != null and map_canvas.selected_region_id != "":
-		sim.issue(CampaignCommand.upgrade_rail(sim.player_nation, map_canvas.selected_region_id))
-		refresh_ui()
+	if map_canvas.selected_region_id != "":
+		_issue_and_refresh(
+			CampaignCommand.upgrade_rail(sim.player_nation, map_canvas.selected_region_id)
+		)
 
 
 func _on_interdict_pressed() -> void:
@@ -325,27 +313,38 @@ func _on_interdict_pressed() -> void:
 
 
 func _on_queue_pressed() -> void:
-	if sim == null:
-		return
 	var fac_rid := CampaignPanels.selected_factory_id(_prod_ui)
-	if fac_rid == "":
-		return
-	var tmpl := CampaignWorldData.DIVISION_TEMPLATES[maxi(0, template_option.selected)]
-	sim.issue(CampaignCommand.queue_production(sim.player_nation, fac_rid, tmpl))
-	refresh_ui()
+	if sim != null and fac_rid != "":
+		var tmpl := CampaignWorldData.DIVISION_TEMPLATES[maxi(0, template_option.selected)]
+		_issue_and_refresh(CampaignCommand.queue_production(sim.player_nation, fac_rid, tmpl))
 
 
 func _on_cancel_production(region_id: String, queue_idx: int) -> void:
 	if sim != null:
-		sim.issue(CampaignCommand.cancel_production(sim.player_nation, region_id, queue_idx))
-		refresh_ui()
+		_issue_and_refresh(
+			CampaignCommand.cancel_production(sim.player_nation, region_id, queue_idx)
+		)
 
 
 func _on_sanctions_pressed() -> void:
 	if sim != null:
-		sim.issue(
+		_issue_and_refresh(
 			CampaignCommand.set_sanctions(sim.player_nation, 1, not sim.is_team_sanctioned(1))
 		)
+
+
+func _on_diplomacy_pressed() -> void:
+	if sim == null:
+		return
+	if diplomacy_panel.visible:
+		diplomacy_panel.visible = false
+	else:
+		diplomacy_panel.open_for(sim)
+
+
+func _issue_and_refresh(cmd: CampaignCommand) -> void:
+	if sim != null:
+		sim.issue(cmd)
 		refresh_ui()
 
 
@@ -364,6 +363,7 @@ func _refresh_buttons(cash: int) -> void:
 	push_button.disabled = not (
 		not front.is_empty()
 		and not bool(front["pushed_this_turn"])
+		and CampaignDiplomacy.ceasefire_turns_left(sim, map_canvas.selected_front_id) == 0
 		and sim.strength_in(str(front["a"])) > 0
 		and sim.winner_team == -1
 	)
@@ -386,9 +386,10 @@ func _record_flash_from_result(res: Dictionary) -> void:
 		map_canvas.battle_flashes.append({"mid_mdeg": res["mid_mdeg"], "label": label})
 
 
-func _make_btn(text: String, cb: Callable) -> Button:
+func _add_btn(parent: Control, text: String, cb: Callable) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.pressed.connect(cb)
+	parent.add_child(btn)
 	return btn
