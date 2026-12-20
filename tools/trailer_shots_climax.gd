@@ -26,13 +26,9 @@ static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
 	var game: Game = ctx["game"]
 	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
-	var sidebar: Sidebar = ctx["sidebar"]
-	var hud: Hud = ctx["hud"]
 	var pi: PlayerInput = ctx["pi"]
 	var sim: Sim = game.sim
-	sidebar.visible = false
-	hud.visible = false
-	pi.visible = true
+	OverlayPolicy.set_capture_mode(OverlayPolicy.Mode.COMMANDER_CAPTURE, false, 1.0)
 	host.call("clear_sim", sim)
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
 
@@ -118,6 +114,8 @@ static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
 		cam.focus(mid_w.lerp(ab_pos + Vector3(1.2, 0.0, 0.2), su))
 		cam.set_yaw_deg(lerpf(8.0, -28.0, su), true)
 		cam.set_zoom(zoom_m, true)
+		# WHY: smoothly fade commander overlays out before the low cinematic close composition.
+		OverlayPolicy.set_capture_fade(smoothstep(14.0, 26.0, zoom_m))
 		if f == 60 or f == 220:
 			host.call("grounded_impact", world, mid_w + Vector3(4.5, 0.0, -2.5), false)
 		elif f == 310:

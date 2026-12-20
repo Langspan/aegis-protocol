@@ -34,15 +34,18 @@ static func sync_presentation() -> void:
 	VehicleMaterials.sync_presentation()
 	AircraftMaterials.sync_presentation()
 	BuildingMaterials.sync_presentation()
-	var ring_a := Presentation.ring_opacity()
+	var ring_a := Presentation.ring_opacity() * OverlayPolicy.selection_rings_alpha()
+	var sel_a := OverlayPolicy.selection_rings_alpha()
 	var strength := Presentation.team_color_strength()
 	for owner_id: int in _ring_mats:
 		_ring_mats[owner_id].albedo_color.a = ring_a
 	for owner_id: int in _frame_mats:
-		_frame_mats[owner_id].albedo_color.a = lerpf(0.04, 0.50, Presentation.tactical_ui_alpha())
+		_frame_mats[owner_id].albedo_color.a = (
+			lerpf(0.04, 0.50, Presentation.tactical_ui_alpha()) * sel_a
+		)
 	if _selection_mat != null:
 		_selection_mat.albedo_color.a = (
-			Presentation.tactical_ui_alpha() * Presentation.SELECTION_ALPHA_STRATEGIC
+			Presentation.tactical_ui_alpha() * Presentation.SELECTION_ALPHA_STRATEGIC * sel_a
 		)
 	for owner_id: int in _infantry_mats:
 		var base := _saturated_team(owner_id)
@@ -82,7 +85,7 @@ static func apply_team(model: Node3D, def: EntityDef, owner_id: int) -> void:
 static func ring_material(owner_id: int) -> StandardMaterial3D:
 	if not _ring_mats.has(owner_id):
 		var col := _saturated_team(owner_id)
-		col.a = Presentation.ring_opacity()
+		col.a = Presentation.ring_opacity() * OverlayPolicy.selection_rings_alpha()
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = col
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -97,7 +100,7 @@ static func ring_material(owner_id: int) -> StandardMaterial3D:
 static func frame_material(owner_id: int) -> StandardMaterial3D:
 	if not _frame_mats.has(owner_id):
 		var col := _saturated_team(owner_id)
-		col.a = lerpf(0.18, 0.50, Presentation.blend_t())
+		col.a = lerpf(0.18, 0.50, Presentation.blend_t()) * OverlayPolicy.selection_rings_alpha()
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = col
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -113,7 +116,11 @@ static func selection_material() -> StandardMaterial3D:
 	if _selection_mat == null:
 		var mat := StandardMaterial3D.new()
 		var col := SELECTION_COLOR
-		col.a = Presentation.tactical_ui_alpha() * Presentation.SELECTION_ALPHA_STRATEGIC
+		col.a = (
+			Presentation.tactical_ui_alpha()
+			* Presentation.SELECTION_ALPHA_STRATEGIC
+			* OverlayPolicy.selection_rings_alpha()
+		)
 		mat.albedo_color = col
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -383,15 +390,9 @@ static func _ancestor_scale(node: Node3D, stop_at: Node3D) -> float:
 
 
 static func _rect_strip(st: SurfaceTool, x0: float, z0: float, x1: float, z1: float) -> void:
-	_quad(
-		st, Vector3(x0, 0.0, z0), Vector3(x1, 0.0, z0), Vector3(x1, 0.0, z1), Vector3(x0, 0.0, z1)
-	)
+	_quad(st, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z1))
 
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	st.add_vertex(a)
-	st.add_vertex(b)
-	st.add_vertex(c)
-	st.add_vertex(a)
-	st.add_vertex(c)
-	st.add_vertex(d)
+	for v: Vector3 in [a, b, c, a, c, d]:
+		st.add_vertex(v)

@@ -35,6 +35,7 @@ var _prev_yaw := 0.0
 var _chassis_pitch := 0.0
 var _chassis_roll := 0.0
 var _motion_init := false
+var _is_selected := false
 
 
 func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -> void:
@@ -52,7 +53,9 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -
 	add_child(model)
 	_marker = MeshInstance3D.new()
 	_ring = MeshInstance3D.new()
-	_ring.mesh = TeamVisuals.selection_brackets_mesh(_radius(), def.is_building(), def.footprint)
+	_ring.mesh = TeamVisuals.selection_brackets_mesh(
+		entity_radius(def), def.is_building(), def.footprint
+	)
 	_ring.material_override = TeamVisuals.selection_material()
 	_ring.position.y = 0.06
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -115,7 +118,7 @@ func set_owner_id(player: int) -> void:
 		_marker.material_override = TeamVisuals.frame_material(player)
 		_add_slab(span)
 	else:
-		_marker.mesh = TeamVisuals.ground_ring_mesh(_radius())
+		_marker.mesh = TeamVisuals.ground_ring_mesh(entity_radius(def))
 		_marker.position.y = 0.04
 		_marker.material_override = TeamVisuals.ring_material(player)
 	TeamVisuals.apply_team(model, def, player)
@@ -138,7 +141,7 @@ func _add_slab(span: Vector2) -> void:
 
 func _add_infantry_shadow() -> void:
 	var disc := CylinderMesh.new()
-	disc.top_radius = _radius() * 0.92
+	disc.top_radius = entity_radius(def) * 0.92
 	disc.bottom_radius = disc.top_radius
 	disc.height = 0.01
 	disc.radial_segments = 16
@@ -180,7 +183,16 @@ static func _concrete_slab_material() -> StandardMaterial3D:
 
 
 func set_selected(selected: bool) -> void:
-	_ring.visible = selected
+	_is_selected = selected
+	_ring.visible = selected and OverlayPolicy.selection_rings_alpha() > 0.01
+
+
+## Syncs selection bracket and ground team-ring visibility to OverlayPolicy.
+func sync_overlay_policy() -> void:
+	var shown := OverlayPolicy.selection_rings_alpha() > 0.01
+	_ring.visible = _is_selected and shown
+	if _marker != null and def != null and not def.is_super_bomber:
+		_marker.visible = shown and not (def.is_jet() and model != null and model.position.y >= 0.5)
 
 
 func update_from(entity: Entity, alpha: float, delta: float, sim: Sim = null) -> void:
@@ -332,7 +344,7 @@ func _fly(entity: Entity, yaw: float, delta: float) -> void:
 	model.rotation.z = lerp_angle(model.rotation.z, bank, clampf(delta * 4.0, 0.0, 1.0))
 	# WHY: in the air the jet's shadow marks its spot; a team disc there looks detached.
 	var on_ground := model.position.y < 0.5
-	_marker.visible = on_ground
+	_marker.visible = on_ground and OverlayPolicy.selection_rings_alpha() > 0.01
 	_set_gear_visible(on_ground)
 
 
@@ -359,16 +371,11 @@ func _update_building_fire(entity: Entity) -> void:
 
 func _apply_unit_scale(s: float) -> void:
 	_applied_unit_scale = s
-	if model != null:
-		model.scale = Vector3.ONE * s
+	for pair: Array in [[model, Vector3.ONE * s], [_ring, Vector3(s, 1.0, s)]]:
+		if pair[0] != null:
+			(pair[0] as Node3D).scale = pair[1] as Vector3
 	if _marker != null and not def.is_kamikaze:
 		_marker.scale = Vector3(s, 1.0, s)
-	if _ring != null:
-		_ring.scale = Vector3(s, 1.0, s)
-
-
-func _radius() -> float:
-	return entity_radius(def)
 
 
 static func entity_radius(entity_def: EntityDef) -> float:

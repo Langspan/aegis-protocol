@@ -72,6 +72,7 @@ func setup(game_node: Game, input: PlayerInput) -> void:
 	game.match_over.connect(_on_match_over)
 	game.match_started.connect(_on_match_started)
 	input.notice.connect(say)
+	input.order_issued.connect(order_feedback.record_order)
 
 
 func _on_match_started() -> void:
@@ -118,8 +119,9 @@ func _process(delta: float) -> void:
 	if game == null or not game.is_running():
 		return
 	var zt := zoom_t_for(player_input.rts_camera if player_input != null else null)
-	_help_panel.modulate.a = lerpf(0.25, 1.0, zt)
-	_log.modulate.a = lerpf(0.75, 1.0, zt)
+	OverlayPolicy.sync_screen_widget(_help_panel, true, lerpf(0.25, 1.0, zt))
+	OverlayPolicy.sync_screen_widget(_log, true, lerpf(0.75, 1.0, zt))
+	OverlayPolicy.sync_screen_widget(_super_box, true, 1.0)
 	queue_redraw()
 	_refresh_superweapons()
 	if game.spectating:

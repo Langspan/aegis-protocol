@@ -135,10 +135,13 @@ static func collect_indicators(sim: Sim, viewer: int = -1) -> Dictionary:
 static func draw(canvas: Control, game: Game, camera: Camera3D, time_sec: float) -> void:
 	if game == null or not game.is_running() or camera == null:
 		return
-	var ui_alpha := Presentation.tactical_ui_alpha()
-	var pip_alpha := TacticalNameplates.pip_alpha()
-	var line_alpha := Presentation.fade(
-		Presentation.ORDER_LINE_FADE_START, Presentation.ORDER_LINE_FADE_END
+	var lbl_pol := OverlayPolicy.world_labels_alpha()
+	var line_pol := OverlayPolicy.order_lines_alpha()
+	var ui_alpha := Presentation.tactical_ui_alpha() * lbl_pol
+	var pip_alpha := TacticalNameplates.pip_alpha() * lbl_pol
+	var line_alpha := (
+		Presentation.fade(Presentation.ORDER_LINE_FADE_START, Presentation.ORDER_LINE_FADE_END)
+		* line_pol
 	)
 	if ui_alpha <= 0.01 and pip_alpha <= 0.01 and line_alpha <= 0.01:
 		return
@@ -181,7 +184,7 @@ static func draw(canvas: Control, game: Game, camera: Camera3D, time_sec: float)
 
 ## Draws a bordered health bar (used for buildings, or mobile units when nameplates are faded).
 static func draw_health_bar(canvas: Control, screen: Vector2, entity: Entity) -> void:
-	var ui_alpha := Presentation.tactical_ui_alpha()
+	var ui_alpha := Presentation.tactical_ui_alpha() * OverlayPolicy.world_labels_alpha()
 	# WHY: mobile unit nameplates already include a segmented HP bar at strategic zoom.
 	if ui_alpha <= 0.02 or (not entity.is_building() and ui_alpha > 0.25):
 		return

@@ -21,7 +21,7 @@ var _lines: Array[Dictionary] = []
 
 ## Records a brief fading order line from ordered units to a world target or entity.
 func record_order(
-	kind: String, unit_ids: Array[int], world_target: Vector3, target_id: int = -1
+	kind: String, unit_ids: Array, world_target: Vector3, target_id: int = -1
 ) -> void:
 	if unit_ids.is_empty():
 		return
@@ -82,9 +82,12 @@ func draw_orders(
 ) -> void:
 	if game == null or not game.is_running() or cam == null or cam.camera == null:
 		return
+	var pol_a := OverlayPolicy.order_lines_alpha()
+	if pol_a <= 0.01:
+		return
 	var sim := game.sim
 	var camera := cam.camera
-	var vis := lerpf(0.22, 1.0, clampf(zoom_t, 0.0, 1.0))
+	var vis := lerpf(0.22, 1.0, clampf(zoom_t, 0.0, 1.0)) * pol_a
 	_draw_fading_lines(canvas, game, camera, vis)
 	_draw_selected_active_lines(canvas, game, camera, selected, vis)
 	if shift_held and not selected.is_empty():
@@ -278,13 +281,16 @@ static func _draw_dashed_line(
 
 ## Draws veterancy rank chevrons above a unit's screen position.
 static func draw_chevrons(canvas: Control, base: Vector2, rank: int) -> void:
+	var lbl_a := OverlayPolicy.world_labels_alpha()
+	if lbl_a <= 0.01:
+		return
 	var count := clampi(rank, 1, SimVeterancy.MAX_RANK)
-	var col := Color(0.95, 0.72, 0.25)
+	var col := Color(0.95, 0.72, 0.25, lbl_a)
 	if count == 2:
-		col = Color(1.0, 0.86, 0.3)
+		col = Color(1.0, 0.86, 0.3, lbl_a)
 	elif count >= 3:
-		col = Color(1.0, 0.96, 0.35)
-	var outline := Color(0.05, 0.05, 0.05, 0.92)
+		col = Color(1.0, 0.96, 0.35, lbl_a)
+	var outline := Color(0.05, 0.05, 0.05, 0.92 * lbl_a)
 	for i: int in count:
 		var cy := base.y - float(i) * 5.5
 		var pts := PackedVector2Array(

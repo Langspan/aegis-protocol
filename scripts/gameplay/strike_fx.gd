@@ -78,6 +78,29 @@ func active_reticle_count() -> int:
 	return _reticles.size()
 
 
+## Returns active deployed Krasukha EW dome ring count (used by overlay inventory & tests).
+func active_ew_ring_count() -> int:
+	return _ew_rings.size()
+
+
+## Syncs warning reticles and EW domes to OverlayPolicy (preserves physical missiles/trails).
+func sync_overlay_policy() -> void:
+	var threat_a := OverlayPolicy.threat_rings_alpha()
+	var shown := threat_a > 0.01
+	for ret: MeshInstance3D in _reticles.values():
+		if is_instance_valid(ret):
+			ret.visible = shown
+			var rmat := ret.material_override as StandardMaterial3D
+			if rmat != null:
+				rmat.albedo_color.a = 0.72 * threat_a
+	for ring: MeshInstance3D in _ew_rings.values():
+		if is_instance_valid(ring):
+			ring.visible = shown
+			var emat := ring.material_override as StandardMaterial3D
+			if emat != null:
+				emat.albedo_color.a = 0.45 * threat_a
+
+
 ## Returns world position of an active strike missile, or Vector3.INF if absent.
 func missile_world_pos(strike_id: int) -> Vector3:
 	return _missiles[strike_id].position if _missiles.has(strike_id) else Vector3.INF
@@ -113,11 +136,12 @@ func hide_preview() -> void:
 		_preview.visible = false
 
 
-func update_from(sim: Sim, alpha: float, delta: float) -> void:
+func update_from(sim: Sim, alpha: float, delta: float, viewer: int = -1) -> void:
 	_pulse += delta * 5.0
 	_sync_missiles(sim, alpha)
 	_step_trails(delta)
-	_sync_ew_rings(sim)
+	_sync_ew_rings(sim, viewer)
+	sync_overlay_policy()
 
 
 func _sync_missiles(sim: Sim, alpha: float) -> void:
@@ -301,10 +325,12 @@ func _create_reticle(is_super: bool) -> MeshInstance3D:
 	return m
 
 
-func _sync_ew_rings(sim: Sim) -> void:
+func _sync_ew_rings(sim: Sim, viewer: int = -1) -> void:
 	var seen := {}
 	for e: Entity in sim.entities.values():
 		if e.dead or not e.deployed or e.def.ew_radius <= 0:
+			continue
+		if viewer >= 0 and not sim.fog.is_entity_visible(viewer, e, sim):
 			continue
 		seen[e.id] = true
 		var ring: MeshInstance3D = _ew_rings.get(e.id)

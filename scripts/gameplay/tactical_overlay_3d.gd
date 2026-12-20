@@ -71,13 +71,13 @@ func build(map: MapData) -> void:
 func update_from(sim: Sim, alpha: float, selected_ids: Dictionary) -> void:
 	if sim == null:
 		return
-	var sec_a := Presentation.fade(
+	var sec_a := _range_fade(
 		Presentation.SECTOR_BORDER_FADE_START, Presentation.SECTOR_BORDER_FADE_END
 	)
 	_sector_root.visible = sec_a > 0.01
 	if _sector_root.visible:
 		_update_objective_colors(sim, sec_a)
-	var rng_a := Presentation.fade(
+	var rng_a := _range_fade(
 		Presentation.RANGE_CIRCLE_FADE_START, Presentation.RANGE_CIRCLE_FADE_END
 	)
 	# WHY: show one faint hairline range circle only for a single useful selected unit.
@@ -110,7 +110,7 @@ func update_from(sim: Sim, alpha: float, selected_ids: Dictionary) -> void:
 
 
 func sync_presentation() -> void:
-	var sec_a := Presentation.fade(
+	var sec_a := _range_fade(
 		Presentation.SECTOR_BORDER_FADE_START, Presentation.SECTOR_BORDER_FADE_END
 	)
 	_sector_root.visible = sec_a > 0.01
@@ -119,13 +119,19 @@ func sync_presentation() -> void:
 		mat.albedo_color.a = (
 			sec_a * (OBJECTIVE_BEACON_ALPHA if key.begins_with("beacon") else SECTOR_BORDER_ALPHA)
 		)
-	var rng_a := Presentation.fade(
+	var rng_a := _range_fade(
 		Presentation.RANGE_CIRCLE_FADE_START, Presentation.RANGE_CIRCLE_FADE_END
 	)
+	if rng_a <= 0.01:
+		_range_root.visible = false
 	if _range_mat != null:
 		_range_mat.albedo_color.a = rng_a * RANGE_ALPHA
 	if _supply_mat != null:
 		_supply_mat.albedo_color.a = rng_a * SUPPLY_ALPHA
+
+
+static func _range_fade(start_zt: float, end_zt: float) -> float:
+	return Presentation.fade(start_zt, end_zt) * OverlayPolicy.range_rings_alpha()
 
 
 ## True when showing a range circle for `e` is useful (single selection, non-trivial range).
@@ -339,34 +345,18 @@ static func _build_frame_mesh(half: float, width: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
-	_quad(
-		st,
-		Vector3(-half, 0, -half),
-		Vector3(half, 0, -half),
-		Vector3(half, 0, -half + width),
-		Vector3(-half, 0, -half + width)
-	)
-	_quad(
-		st,
-		Vector3(-half, 0, half - width),
-		Vector3(half, 0, half - width),
-		Vector3(half, 0, half),
-		Vector3(-half, 0, half)
-	)
-	_quad(
-		st,
-		Vector3(-half, 0, -half),
-		Vector3(-half + width, 0, -half),
-		Vector3(-half + width, 0, half),
-		Vector3(-half, 0, half)
-	)
-	_quad(
-		st,
-		Vector3(half - width, 0, -half),
-		Vector3(half, 0, -half),
-		Vector3(half, 0, half),
-		Vector3(half - width, 0, half)
-	)
+	var rects := [
+		[-half, -half, half, -half + width],
+		[-half, half - width, half, half],
+		[-half, -half, -half + width, half],
+		[half - width, -half, half, half],
+	]
+	for r: Array in rects:
+		var x0 := float(r[0])
+		var z0 := float(r[1])
+		var x1 := float(r[2])
+		var z1 := float(r[3])
+		_quad(st, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z1))
 	return st.commit()
 
 
@@ -387,9 +377,5 @@ static func _build_dashed_line_mesh(
 
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	st.add_vertex(a)
-	st.add_vertex(b)
-	st.add_vertex(c)
-	st.add_vertex(a)
-	st.add_vertex(c)
-	st.add_vertex(d)
+	for v: Vector3 in [a, b, c, a, c, d]:
+		st.add_vertex(v)

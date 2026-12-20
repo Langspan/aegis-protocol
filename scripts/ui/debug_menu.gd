@@ -13,6 +13,7 @@ var _values: Dictionary[String, Label] = {}
 var _audio_sliders: Dictionary[StringName, HSlider] = {}
 var _fog_toggle := CheckButton.new()
 var _unit_voices_toggle := CheckButton.new()
+var _overlay_toggles: Dictionary[String, CheckButton] = {}
 
 
 ## Names of every SimTuning field that has a slider range.
@@ -61,7 +62,9 @@ func setup(game_node: Game) -> void:
 	_add_button("+%d credits" % CHEAT_CREDITS, give_credits)
 	_add_button("Destroy enemy Construction Yard", destroy_enemy_yard)
 	_add_audio_mixer()
+	_add_overlay_toggles()
 	visibility_changed.connect(_sync_audio_controls)
+	OverlayPolicy.notifier().changed.connect(_sync_overlay_toggles)
 
 
 ## Returns the dB volume slider for `bus_name`, or null if none.
@@ -72,6 +75,11 @@ func audio_slider(bus_name: StringName) -> HSlider:
 ## Returns the Unit voices on/off toggle in the F1 mixer.
 func unit_voices_toggle() -> CheckButton:
 	return _unit_voices_toggle
+
+
+## Returns the F1 overlay visibility CheckButton for `layer`, or null if unknown.
+func overlay_toggle(layer: String) -> CheckButton:
+	return _overlay_toggles.get(layer)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -193,6 +201,28 @@ func _on_unit_voices_toggled(enabled: bool) -> void:
 func _sync_audio_controls() -> void:
 	if visible:
 		_unit_voices_toggle.set_pressed_no_signal(UnitVoice.is_enabled())
+		_sync_overlay_toggles()
+
+
+func _add_overlay_toggles() -> void:
+	_rows.add_child(HSeparator.new())
+	var header := Label.new()
+	header.text = "Overlay Visibility"
+	header.add_theme_font_size_override("font_size", 16)
+	_rows.add_child(header)
+	for layer: String in OverlayPolicy.ALL_LAYERS:
+		var cb := CheckButton.new()
+		cb.text = str(OverlayPolicy.LAYER_LABELS.get(layer, layer))
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.button_pressed = OverlayPolicy.is_live_layer_enabled(layer)
+		cb.toggled.connect(func(on: bool) -> void: OverlayPolicy.set_live_layer(layer, on))
+		_rows.add_child(cb)
+		_overlay_toggles[layer] = cb
+
+
+func _sync_overlay_toggles(_rev: int = 0) -> void:
+	for layer: String in _overlay_toggles:
+		_overlay_toggles[layer].set_pressed_no_signal(OverlayPolicy.is_live_layer_enabled(layer))
 
 
 func _on_bus_db_changed(db: float, bus_name: StringName, key: String) -> void:

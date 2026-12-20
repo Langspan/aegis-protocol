@@ -7,6 +7,7 @@ extends Control
 
 signal selection_changed(ids: Array[int])
 signal notice(text: String)
+signal order_issued(kind: String, unit_ids: Array, world_target: Vector3, target_id: int)
 
 const DRAG_MIN := 6.0
 const BAR_WIDTH := 34.0
@@ -15,6 +16,7 @@ var game: Game
 var world: WorldView
 var rts_camera: RtsCamera
 var selected: Array[int] = []
+var hovered_id: int = -1
 var placing: String = ""
 var targeting_power: String = ""
 var attack_move_armed := false
@@ -90,6 +92,7 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		_mouse = motion.position
+		hovered_id = world.entity_at(rts_camera.ground_point(_mouse)) if world != null else -1
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
@@ -177,7 +180,9 @@ func _left_pressed() -> void:
 		var units := _own_units()
 		if not units.is_empty():
 			game.issue(Command.make(Command.Type.ATTACK_MOVE, 0, units, cell))
-			world.order_markers.show_attack_move(WorldSpace.cell_center(cell))
+			var dest_w := WorldSpace.cell_center(cell)
+			world.order_markers.show_attack_move(dest_w)
+			order_issued.emit("attack_move", units, dest_w, -1)
 			var shift := Input.is_key_pressed(KEY_SHIFT)
 			world.audio.unit_voice.play_game_voice(game, "attack", units, shift)
 		return
@@ -223,6 +228,7 @@ func _right_pressed(shift_pressed: bool = false) -> void:
 		var building := _single_own_building()
 		if building != null:
 			game.issue(Command.make(Command.Type.SET_RALLY, 0, [building.id], cell))
+			order_issued.emit("rally", [building.id], WorldSpace.cell_center(cell), -1)
 			world.audio.unit_voice.play_game_voice(game, "order", [building.id], shift_pressed)
 			notice.emit("Rally point set")
 		return
@@ -237,6 +243,7 @@ func _right_pressed(shift_pressed: bool = false) -> void:
 		var tpos := WorldSpace.to_world(target.pos)
 		var trad := EntityView.entity_radius(target.def)
 		world.order_markers.show_attack_target(tpos, trad, target.id)
+		order_issued.emit("attack", units, tpos, target.id)
 		world.audio.unit_voice.play_game_voice(game, "attack", units, shift_pressed)
 	elif game.sim.map.oil_at(cell) > 0 and _all_harvesters(units):
 		game.issue(Command.make(Command.Type.HARVEST, 0, units, cell))
@@ -244,7 +251,9 @@ func _right_pressed(shift_pressed: bool = false) -> void:
 		world.audio.unit_voice.play_game_voice(game, "move", units, shift_pressed)
 	else:
 		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))
-		world.order_markers.show_move(rts_camera.ground_point(_mouse))
+		var gpos := rts_camera.ground_point(_mouse)
+		world.order_markers.show_move(gpos)
+		order_issued.emit("move", units, gpos, -1)
 		world.audio.unit_voice.play_game_voice(game, "move", units, shift_pressed)
 
 
@@ -379,14 +388,6 @@ func _draw() -> void:
 			var vet_pos := screen - Vector2(0.0, 38.0 if show_bar else 26.0)
 			OrderFeedback.draw_chevrons(self, vet_pos, e.vet_rank)
 	if _dragging and _drag_from.distance_to(_mouse) > DRAG_MIN:
-		var box := Rect2(_drag_from, _mouse - _drag_from).abs()
-		draw_rect(box, Color(0.4, 1.0, 0.4, 0.12))
-		draw_rect(box, Color(0.4, 1.0, 0.4), false, 1.5)
-	if attack_move_armed:
-		draw_string(get_theme_default_font(), _mouse + Vector2(14, 0), "ATTACK-MOVE")
-	elif targeting_power != "":
-		var spec := RulesStrikes.power_def(targeting_power)
-		var lbl := "TARGET: %s" % str(spec.get("name", targeting_power)).to_upper()
-		draw_circle(_mouse, 14.0, Color(1.0, 0.25, 0.2, 0.25))
-		draw_arc(_mouse, 14.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2), 2.0)
-		draw_string(get_theme_default_font(), _mouse + Vector2(18, 4), lbl)
+		if OverlayPolicy.selection_rings_alpha() > 0.01:
+			OrderFeedback.draw_drag_box(self, game, rts_camera, _drag_from, _mouse)
+	OrderFeedback.draw_cursor_hint(self, _mouse, attack_move_armed, targeting_power)

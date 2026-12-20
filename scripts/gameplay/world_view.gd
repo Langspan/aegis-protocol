@@ -25,6 +25,7 @@ var _ghost_ok := ModelLibrary.flat(Color(0.3, 1.0, 0.4, 0.45))
 var _ghost_bad := ModelLibrary.flat(Color(1.0, 0.25, 0.2, 0.45))
 var _frame := 0
 var _last_pres_zoom := -1.0
+var _last_overlay_rev := -1
 
 
 func _ready() -> void:
@@ -194,7 +195,14 @@ func _process(delta: float) -> void:
 		effects.sync_presentation()
 		tactical_overlay.sync_presentation()
 		_atmosphere.sync_presentation()
-	strike_fx.update_from(sim, game.alpha, delta)
+	if OverlayPolicy.revision() != _last_overlay_rev:
+		_last_overlay_rev = OverlayPolicy.revision()
+		TeamVisuals.sync_presentation()
+		tactical_overlay.sync_presentation()
+		strike_fx.sync_overlay_policy()
+		order_markers.visible = OverlayPolicy.order_lines_alpha() > 0.01
+		_sync_entity_ring_visibility()
+	strike_fx.update_from(sim, game.alpha, delta, viewer)
 	order_markers.update_from(sim, game.alpha, delta)
 	tactical_overlay.update_from(sim, game.alpha, _selected)
 	_frame += 1
@@ -262,7 +270,13 @@ func _create_view(e: Entity) -> EntityView:
 	_units.add_child(view)
 	_views[e.id] = view
 	view.set_selected(_selected.has(e.id))
+	view.sync_overlay_policy()
 	return view
+
+
+func _sync_entity_ring_visibility() -> void:
+	for view: EntityView in _views.values():
+		view.sync_overlay_policy()
 
 
 func _on_sim_events(events: Array[Dictionary]) -> void:

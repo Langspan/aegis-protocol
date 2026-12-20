@@ -84,7 +84,8 @@ func start(
 		rts_camera.start_fly_in(_local_mcv_world(start_pos), focus_pos)
 	start_menu.visible = false
 	campaign_screen.visible = false
-	sidebar.visible = true
+	OverlayPolicy.clear_override()
+	sidebar.visible = OverlayPolicy.is_enabled(OverlayPolicy.LAYER_SCREEN_WIDGETS)
 	hud.visible = true
 	input.select([])
 

@@ -152,7 +152,6 @@ static func _s02_base_pullback(host: SceneTree, main: Node) -> void:
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "crossroads", 102, false)
 	var game: Game = ctx["game"]
 	var cam: RtsCamera = ctx["cam"]
-	var pi: PlayerInput = ctx["pi"]
 	var sim: Sim = game.sim
 	host.call("clear_sim", sim)
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
@@ -195,7 +194,7 @@ static func _s02_base_pullback(host: SceneTree, main: Node) -> void:
 
 	var mcv_start_w := WorldSpace.to_world(mcv.pos)
 	var base_w := WorldSpace.cell_center(origin + Vector2i(2, -1))
-	pi.visible = true
+	OverlayPolicy.set_capture_mode(OverlayPolicy.Mode.COMMANDER_CAPTURE, false)
 	cam.set_spectator(false)
 	cam.focus(mcv_start_w)
 	cam.set_zoom(8.0, true)
@@ -332,9 +331,7 @@ static func _s04_command_ui(host: SceneTree, main: Node) -> void:
 	cam.focus(base_w)
 	cam.set_zoom(40.0, true)
 	cam.set_yaw_deg(-4.0, true)
-	sidebar.visible = true
-	hud.visible = true
-	pi.visible = true
+	OverlayPolicy.set_capture_mode(OverlayPolicy.Mode.COMMANDER_CAPTURE, true)
 	sidebar.select_tab(3)
 	pi.select([ab1.id, ab2.id, brad.id, msh.id])
 	hud.say("Armored task force moving to river crossing.")

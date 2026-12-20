@@ -28,11 +28,10 @@ static func _s05_bridge_assault(host: SceneTree, main: Node) -> void:
 	var game: Game = ctx["game"]
 	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
-	var pi: PlayerInput = ctx["pi"]
 	var sim: Sim = game.sim
 	host.call("clear_sim", sim)
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
-	pi.visible = true
+	OverlayPolicy.set_capture_mode(OverlayPolicy.Mode.CINEMATIC_CAPTURE, false)
 
 	var br := Vector2i(28, 28)
 	var us_specs: Array[Array] = [

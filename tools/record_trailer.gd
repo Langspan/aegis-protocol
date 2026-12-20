@@ -50,6 +50,7 @@ func _run() -> void:
 		if not handled:
 			push_error("record_trailer: unknown shot_id '%s'" % shot_id)
 		_active_main = null
+		OverlayPolicy.clear_override()
 		main.queue_free()
 		await step_frames(2)
 		UiTheme.clear_cache()
@@ -118,9 +119,10 @@ func start_match(
 	cam.set_cinematic(false)
 	cam.set_yaw_deg(0.0, true)
 	cam.set_zoom(RtsCamera.DEFAULT_ZOOM, true)
-	sidebar.visible = show_hud
-	hud.visible = show_hud
-	pi.visible = show_hud
+	var cap_mode := (
+		OverlayPolicy.Mode.COMMANDER_CAPTURE if show_hud else OverlayPolicy.Mode.CINEMATIC_CAPTURE
+	)
+	OverlayPolicy.set_capture_mode(cap_mode, show_hud)
 	pi.select([])
 	_active_biome = biome
 	# WHY: omit untextured low-poly white civilian cars from trailer close-ups.

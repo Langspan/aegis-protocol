@@ -65,6 +65,8 @@ func show_harvest(world_pos: Vector3) -> void:
 
 
 func update_from(sim: Sim, alpha: float, delta: float) -> void:
+	var pol_a := OverlayPolicy.order_lines_alpha()
+	visible = pol_a > 0.01
 	if _active.is_empty():
 		return
 	var kept: Array[Dictionary] = []
@@ -99,7 +101,7 @@ func update_from(sim: Sim, alpha: float, delta: float) -> void:
 			var line_a := Presentation.fade(
 				Presentation.ORDER_LINE_FADE_START, Presentation.ORDER_LINE_FADE_END
 			)
-			var base_a := float(entry["alpha"]) * lerpf(0.15, 1.0, line_a)
+			var base_a := float(entry["alpha"]) * lerpf(0.15, 1.0, line_a) * pol_a
 			var flash := 1.0 if kind != "attack" else (0.72 + 0.28 * absf(sin(u * PI * 4.0)))
 			mat.albedo_color.a = base_a * (1.0 - u * u) * flash
 		kept.append(entry)

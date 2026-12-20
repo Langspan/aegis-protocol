@@ -46,6 +46,7 @@ func setup(game_node: Game, player_input: PlayerInput, cam: RtsCamera) -> void:
 	minimap.setup(game, cam)
 	game.match_started.connect(_rebuild)
 	input.selection_changed.connect(_on_selection_changed)
+	OverlayPolicy.notifier().changed.connect(_sync_overlay)
 
 	theme = UiTheme.load_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
@@ -219,12 +220,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if game.spectating or key.ctrl_pressed or key.meta_pressed or key.alt_pressed:
 		return
-	if (
-		input != null
-		and input.rts_camera != null
-		and input.rts_camera.has_method("is_spectator")
-		and bool(input.rts_camera.call("is_spectator"))
-	):
+	var cam := input.rts_camera if input != null else null
+	if cam != null and cam.is_spectator():
 		return
 	_prod_deck.handle_key(key)
 
@@ -378,6 +375,11 @@ func _issue_single_building(cmd_type: Command.Type) -> void:
 		if b != null and b.is_building() and b.owner == game.local_player:
 			game.issue(Command.make(cmd_type, 0, [b.id]))
 			input.world.audio.unit_voice.play_game_voice(game, "order", [b.id])
+
+
+func _sync_overlay(_rev: int = 0) -> void:
+	if is_inside_tree() and game != null and game.is_running():
+		OverlayPolicy.sync_screen_widget(self, true)
 
 
 func _issue_filtered(cmd_type: Command.Type, check_ew: bool) -> void:
