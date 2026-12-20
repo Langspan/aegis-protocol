@@ -158,15 +158,24 @@ hard-coded elsewhere, so that rename touches one file.
 Judge every model, map and effect **from the default camera first**. Close-up and cinematic views are
 a bonus; if something looks great close up but unreadable at play zoom, it is wrong.
 
-### Default camera (normal play)
+### Camera bands (dual-scale: readable strategy, cinematic close up)
 
-| Parameter | Value | Notes |
-|---|---|---|
-| Pitch | 55° down | Fixed in play; cinematic camera (C) is separate |
-| Field of view | 45° vertical | |
-| Default distance | 40 m from the look point (≈ 33 m high) | `RtsCamera.DEFAULT_ZOOM` |
-| Zoom range | 22–80 m | Close for detail, far for overview of a front |
-| Visible ground at default (16:9) | ≈ 30 × 20 cells (60 × 40 m) | About 1/3 of the map width |
+One number drives presentation: the **presentation blend** `t` from the camera distance
+(`t = 1` at the strategic camera and above, `t = 0` at close zoom, smooth in between, about 14–40 m).
+Team-color strength, the small size boost for units, VFX opacity and density, and post-processing all
+read `t`, so the game is clean when you play and dense and cinematic when you lean in.
+
+| Band | Distance | Pitch | What it is for | Presentation |
+|---|---|---|---|---|
+| Overview | 60–80 m | 60° | Watching a whole front | `t = 1`: strongest team color, units drawn up to 1.2× size, thinnest smoke, no DOF |
+| **Strategic (default)** | **40 m** (30–60) | **55°** | **Normal play; judge everything here first** | `t = 1`: as above, units 1.1× |
+| Tactical | 14–30 m | eases 55° → 40° | Micro in a fight | `t` blends toward real proportions and fuller effects |
+| Close | 4–14 m | eases 40° → 15° | Watching the battle like a film | `t = 0`: real proportions, full VFX, DOF, stronger grading |
+| Free / spectator | any | free | Pause, orbit, fly through, slow motion | As close, plus a free camera |
+
+Field of view 45° vertical. `RtsCamera.DEFAULT_ZOOM` = 40 m (about 33 m high); at 16:9 the default
+view shows about 30 × 20 cells (60 × 40 m), a third of the map width. The existing cinematic follow
+camera (C) is one of the spectator tools.
 
 ### Scale and spacing (1 cell = 2 m)
 
@@ -197,16 +206,44 @@ a bonus; if something looks great close up but unreadable at play zoom, it is wr
 5. **Orders always answer.** Selection is a bright bracket or ring; a move order flashes a marker on
    the ground, an attack order flashes the target; every accepted order plays a short sound.
 
-### VFX rules
+### VFX rules (dual-scale)
 
-- Effects say what happened, then get out of the way. A unit must never be hidden by smoke or fire
-  for more than about a second at the default camera.
-- Explosions: bright and short (flash ≤ 0.5 s, fireball ≤ 1.5 s). Smoke from hits and wrecks is thin,
-  low and fades within about 6 s.
-- Burning buildings: small flames and one thin smoke column, only below 50% health.
-- Cap simultaneous smoke emitters (about 12 on screen); the close cinematic camera may use thicker
-  smoke than the RTS camera.
-- Camera shake is small and only for big nearby blasts.
+Every effect is built in layers, and each layer has a strategic and a close setting chosen by `t`:
+
+| Layer | Close (`t = 0`) | Strategic (`t = 1`) |
+|---|---|---|
+| Muzzle flash, tracer | Bright, with a flash light and heat shimmer | Bright and small, no light |
+| Impact: sparks, dust, debris chunks | Dense, physical, debris bounces and stays | Small puff, a few sparks |
+| Explosion: flash, fireball, shockwave | Full fireball, shockwave dust ring, flying debris | Flash ≤ 0.5 s, fireball ≤ 1.5 s |
+| Smoke: hits, wrecks, burning buildings | Thick plumes that drift and linger, lit by fire | Thin, low, fades within about 6 s; at most about 12 sources |
+| Lingering battlefield haze | Light haze over long fights | Barely visible |
+| Ground marks: scorch, craters, track marks, debris | Persist all match | Persist all match |
+
+- At the strategic camera a unit is never hidden by smoke or fire for more than about a second.
+- **Battlefield persistence:** scorch marks, craters, debris and wrecks build up so the ground shows the
+  history of the fight. They are flat or low (decals and small meshes), pooled, and the oldest fade
+  out once a cap is reached (about 256 marks), so they never block the view.
+- Burning buildings: flames and smoke only below 50% health; more of both up close.
+- Camera shake is small, only for big nearby blasts, and off in the spectator camera.
+
+### Lighting and post-processing
+
+- Dynamic sun with shadows, SSAO, glow for fire and muzzle flashes, filmic tonemap and a desert grade.
+- Strategic (`t = 1`): clean and neutral, no DOF, light SSAO, little fog, shadows tuned for contrast.
+- Close (`t = 0`): stronger grade, DOF on the focus point, volumetric dust and smoke lit by fire,
+  fuller SSAO and contact shadows.
+- Post-processing never hides ownership or health at the strategic camera.
+
+### LOD strategy
+
+| Level | When | Budget |
+|---|---|---|
+| LOD0 (hero) | Closer than about 30 m | Vehicles ≤ 40k triangles, soldiers ≤ 20k, 2K textures for hero units, 1K for others; full PBR (normal, roughness, metal, AO, weathering, per-unit variation) |
+| LOD1 | 30–120 m | 35–55% of LOD0; still has turret, gun and wheels as separate parts |
+| LOD2 / far | Beyond 120 m | Simple meshes; infantry as baked animation (VAT) in MultiMesh |
+
+Transitions fade instead of popping. Props beyond about 120 m drop shadows. Every new model ships
+LOD0 and LOD1 and must look convincing at the close band, not only from above.
 
 ### Performance targets
 
@@ -227,6 +264,65 @@ and pooled effects.
 | Economy clarity | Unpowered buildings and idle tankers aren't shown on the unit; well fill level not shown |
 | Strategic space | One seeded generator; now 9 oil fields (2 safe + 2 expansions per side, 1 center) and 2 flank derricks. No hand-made maps yet |
 | Performance | Never measured with 200 units |
+
+## Design pillars (what players value in great RTS games, adopted 2026-12-19)
+
+From StarCraft, Red Alert 2, Age of Empires 2, Warcraft 3 and Company of Heroes. These are standing
+goals; every system is judged against them.
+
+1. **Core loop: economy → production → army → expansion → combat.** The player almost always has
+   something useful to do.
+2. **Several ways to win.** Early pressure, fast expansion, teching and defensive play are all viable;
+   no single build dominates.
+3. **Expansion tension.** Staying on one base forever is a risk, not the default: base oil runs out
+   and the richest oil is in contested ground.
+4. **Readability and control come first** (see "Readability, scale and camera"). Orders answer at
+   once; pathing is sensible; damage, health and ownership read at a glance.
+5. **Scale and pacing.** Room for front lines and maneuver; a clear early, mid and late game with
+   shifting army compositions; positioning and decisions matter more than APM.
+6. **Economy and base building feel good.** Harvesting is active and understandable, the base visibly
+   grows, and power and production status read from the default camera.
+7. **Distinct units and counters.** Every unit has a role and a look you can tell apart at normal
+   zoom; composition beats raw numbers.
+8. **Faction personality.** Even with real militaries: voice lines, visual identity, playstyle
+   leanings (US precision and air power, Russia mass, armor and layered air defense).
+9. **A strong skirmish AI.** Challenging but understandable; different personalities.
+10. **Longevity.** Map variety and room for modding (data-driven rules and maps).
+11. **Atmosphere.** Sound, feedback and the feeling of building and commanding a force are satisfying
+    in single-player.
+12. **Dual-scale presentation.** Clear at the strategic camera, a convincing modern battlefield up
+    close (see camera bands, VFX, lighting and LOD rules above).
+
+### Where we stand against the pillars (2026-12-19)
+
+| Pillar | Now | Biggest gap |
+|---|---|---|
+| Core loop | Works end to end; AI-vs-AI games run 6–12 min | No human play notes yet; downtime and pacing unmeasured |
+| Several ways to win | Tiers 1–4, armor and penetration counters, strikes and superweapons | The AI plays one build; balance only measured by AI mirror matches |
+| Expansion tension | Wells run dry; 2 expansion fields per side and 2 derricks since the bigger map | Base oil may last too long; AI doesn't expand on purpose; no forward refinery play |
+| Readability and control | Ack sounds, health bars, ground discs; default camera defined | Team color only on discs; similar silhouettes; no order markers; heavy smoke |
+| Scale and pacing | Map 96 × 96, bases about 100 cells apart | Unit and building scale not re-tuned; early/mid/late compositions not designed |
+| Economy and base building | Tankers, pumpjacks, power, derricks | Power and production status not shown on buildings; idle tankers not flagged |
+| Distinct units and counters | 40+ units with weapon and armor stats | Several vehicles look alike from above |
+| Faction personality | Real names, unique units per side | No voice lines, music or faction UI identity |
+| Skirmish AI | Builds, attacks, uses air, strikes and specials; fog of war in progress | One personality; difficulty is only aggression |
+| Longevity | Seeded map generator | No hand-made maps; rules live in code, not data files |
+| Atmosphere | Kenney and OpenGameArt sounds, desert sky and haze | No music, voices or ambient battle sound |
+| Dual-scale presentation | Upgraded PBR vehicles with LOD1, split turrets, kitted soldiers, cinematic follow camera, wrecks and craters | Zoom stops at 22 m; no zoom-based pitch, post or VFX; no free camera; pumpjacks and some buildings are crude |
+
+### Next steps, most important first
+
+1. **Readability pass with the presentation blend:** team color on models, unit scale and silhouettes,
+   fewer props, order markers, power/production/tanker status icons, VFX scaled by `t`, 200-unit perf probe.
+2. **Dual-scale camera and look:** zoom down to 4 m with the pitch curve, free spectator camera (pause,
+   orbit, fly, slow motion), post-processing and VFX layers driven by `t`, persistent battlefield marks.
+3. **Core loop and strategy:** expansion tension (smaller base fields, richer contested fields, forward
+   refineries), AI personalities (rush, boom, tech, turtle) that can each win, and a human playtest
+   session logged in the fun log.
+4. **Faction personality and atmosphere:** unit voice acknowledgements per faction, music, ambient
+   battle sound, faction UI accents (licensed CC0/CC-BY or original only).
+5. **Longevity:** hand-made maps on top of the generator, then move unit stats from `Rules` code into
+   data files for modding.
 
 ## Controls
 
@@ -262,6 +358,8 @@ AI vs AI matches end in 4:36–7:33 across seeds 1–10 with 0 stalemates.
 2. [x] Oil economy: pumpjack wells and fuel tankers.
 3. [x] Prototype winners promoted: airfield sorties (airstrike A) and midday desert (look A).
 4. [x] Real factions: United States vs Russia with real unit names.
+The ranked plan now lives in "Design pillars" → "Next steps"; the list below is the older roadmap.
+
 5. [x] **Fill out the roster** (table above): IFVs (Bradley / BMP-3), artillery (HIMARS /
    Msta-S / TOS-1A), attack helicopters (Apache / Ka-52), AA infantry, US M-SHORAD, Geran-2 swarm,
    Krasukha EW, and Tier-4 superweapons (Strategic Command B-2 / Iskander-M Site).
