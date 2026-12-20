@@ -270,16 +270,12 @@ static func _s18_climax_impact(host: SceneTree, main: Node) -> void:
 	host.call("place_clear", sim, "strategic_ru", 1, Vector2i(78, 18))
 
 	var target_cell := Vector2i(62, 54)
-	var b1: Entity = host.call("place_clear", sim, "refinery", 0, target_cell + Vector2i(-2, -1))
-	var b2: Entity = host.call("place_clear", sim, "war_factory", 0, target_cell + Vector2i(2, -1))
-	var b3: Entity = host.call("place_clear", sim, "power_plant", 0, target_cell + Vector2i(-3, 2))
+	host.call("place_clear", sim, "refinery", 0, target_cell + Vector2i(-2, -1))
+	host.call("place_clear", sim, "war_factory", 0, target_cell + Vector2i(2, -1))
+	host.call("place_clear", sim, "power_plant", 0, target_cell + Vector2i(-3, 2))
 	host.call("place_clear", sim, "guard_turret", 0, target_cell + Vector2i(3, 2))
-	var ab: Entity = sim.spawn_unit(
-		"abrams", 0, host.call("walkable", sim, target_cell + Vector2i(0, 3))
-	)
-	var brad: Entity = sim.spawn_unit(
-		"ifv", 0, host.call("walkable", sim, target_cell + Vector2i(4, 1))
-	)
+	sim.spawn_unit("abrams", 0, host.call("walkable", sim, target_cell + Vector2i(0, 3)))
+	sim.spawn_unit("ifv", 0, host.call("walkable", sim, target_cell + Vector2i(4, 1)))
 	# WHY: hide stray roadside lamp posts so the climax composition stays pure battlefield.
 	for lm: Node in world.terrain.find_children("Prop_Lamp*", "MultiMeshInstance3D", true, false):
 		(lm as Node3D).visible = false
@@ -309,14 +305,15 @@ static func _s18_climax_impact(host: SceneTree, main: Node) -> void:
 	cam.set_spectator(true)
 	cam.camera.fov = 38.0
 	var total := 138
+	var impact_seen := false
+	var impact_frame := -1
 	host.call("begin_shot", "s18_climax_impact", total)
 	for f: int in total:
-		Engine.time_scale = 0.42 if f >= 58 else 0.85
-		# WHY: hide flat red tactical warning torus in close-up cinema shot so the blast reads grounded.
-		for ch: Node in world.strike_fx.get_children():
-			var mi := ch as MeshInstance3D
-			if mi != null and mi.mesh is TorusMesh:
-				mi.visible = false
+		# WHY: drive slow-mo/aftermath from resolved sim impact, never premature manual kills.
+		if not impact_seen and sim.strikes.is_empty():
+			impact_seen = true
+			impact_frame = f
+		Engine.time_scale = 0.42 if impact_seen else 0.85
 		var u := float(f) / float(total - 1)
 		var su: float = host.call("smooth", u)
 		var eye := (
@@ -324,36 +321,9 @@ static func _s18_climax_impact(host: SceneTree, main: Node) -> void:
 		)
 		var focus := tgt_w + Vector3(-0.3, lerpf(4.6, 3.2, smoothstep(0.0, 0.50, u)), 0.8)
 		cam.spectator.set_pose(cam, eye, focus)
-		if f == 60:
-			host.call("grounded_impact", world, tgt_w + Vector3(0.0, 0.0, 0.0), true)
-			host.call("grounded_impact", world, tgt_w + Vector3(2.8, 0.4, -1.4), true)
-			host.call("grounded_impact", world, tgt_w + Vector3(-2.6, 0.4, 1.2), true)
-			world.effects.blast(tgt_w + Vector3(0.0, 2.0, 0.0), false, 0.0)
-			world.effects.blast(tgt_w + Vector3(0.8, 3.8, -0.5), false, 0.0)
-			world.effects.blast(tgt_w + Vector3(-1.0, 5.4, 0.4), false, 0.0)
-			world.effects.marks().spawn_debris_burst(tgt_w + Vector3(0.0, 0.6, 0.0), 40, 2.1)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(0.0, 1.6, 0.0), 2.1)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(-0.6, 4.2, -0.4), 2.3)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(0.5, 6.8, 0.3), 2.1)
-			for ent: Entity in [b1, b2, b3]:
-				if not ent.dead:
-					world.effects.wreckage().add_building_rubble(
-						ent.def, WorldSpace.to_world(ent.pos)
-					)
-					ent.dead = true
-			for ent: Entity in [ab, brad]:
-				if not ent.dead:
-					world.effects.wreck(ent.def, WorldSpace.to_world(ent.pos), 1.4)
-					ent.dead = true
-		elif f == 76:
-			host.call("grounded_impact", world, tgt_w + Vector3(-1.2, 0.3, -1.4), true)
-			world.effects.blast(tgt_w + Vector3(0.2, 4.8, -0.2), false, 0.0)
-			world.effects.blast(tgt_w + Vector3(-0.6, 6.6, 0.2), false, 0.0)
-			world.effects.marks().spawn_debris_burst(tgt_w + Vector3(0.0, 2.2, 0.0), 32, 2.3)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(0.0, 5.4, 0.0), 2.3)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(0.8, 8.2, -0.4), 2.1)
-		elif f == 94:
-			world.effects.blast(tgt_w + Vector3(1.4, 3.8, 0.6), false, 0.0)
-			world.effects.blast(tgt_w + Vector3(-0.5, 7.6, -0.3), false, 0.0)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(-0.4, 7.2, 0.4), 2.4)
+		if impact_seen and f == impact_frame:
+			world.effects.marks().spawn_debris_burst(tgt_w + Vector3(0.0, 0.6, 0.0), 28, 2.0)
+			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(0.0, 1.6, 0.0), 1.8)
+		elif impact_seen and f == impact_frame + 18:
+			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(-0.6, 4.2, -0.4), 1.9)
 		await host.call("tick_record_frame", "s18_climax_impact", f, total)

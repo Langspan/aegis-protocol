@@ -126,11 +126,12 @@ func set_owner_id(player: int) -> void:
 func _add_slab(span: Vector2) -> void:
 	if _slab != null:
 		return
+	# WHY: full-footprint concrete pad covers painted runway/apron markings cleanly under buildings.
 	var slab := BoxMesh.new()
-	slab.size = Vector3(span.x - 0.36, 0.09, span.y - 0.36)
+	slab.size = Vector3(span.x - 0.14, 0.10, span.y - 0.14)
 	_slab = MeshInstance3D.new()
 	_slab.mesh = slab
-	_slab.position.y = 0.045
+	_slab.position.y = 0.05
 	_slab.material_override = _concrete_slab_material()
 	add_child(_slab)
 
@@ -289,6 +290,16 @@ func turret_animator() -> TurretAnimator:
 
 func squad_animator() -> SquadAnimator:
 	return _squad
+
+
+## Starts a pure-view staggered exit-to-formation deployment for an unloaded infantry squad.
+func begin_unload_exit(
+	carrier_pos: Vector3, carrier_alt: float, carrier_yaw: float, is_heli: bool
+) -> void:
+	if _squad != null:
+		_squad.begin_unload_exit(
+			position, rotation.y, carrier_pos, carrier_alt, carrier_yaw, is_heli
+		)
 
 
 func building_animator() -> BuildingAnimator:

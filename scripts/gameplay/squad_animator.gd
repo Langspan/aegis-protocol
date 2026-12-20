@@ -5,9 +5,12 @@ extends RefCounted
 enum AnimState { NONE, IDLE, RUN, SHOOT, SUPPRESSED, DEAD }
 
 const SHOOT_HOLD_TIME := 0.45
+const AIM_HOLD_TIME := 0.55
 const FLASH_LIFE := 0.09
 const DEATH_VISIBLE_TIME := 2.4
 const DEATH_MOVE_HIDE_TIME := 0.35
+const BLEND_MOVE := 0.12
+const BLEND_SHOOT := 0.05
 
 ## Default weapon prop role per infantry unit (faction-specific overrides via weapon_role_for).
 const WEAPON_PROP_BY_DEF := InfantryWeapons.WEAPON_PROP_BY_DEF
@@ -32,14 +35,13 @@ const HEADING_JITTER_RAD := 0.16
 const STRIDE_YAW_SWAY := 0.055
 const STRIDE_LAT_SWAY := 0.032
 
-static var _configured_libs: Dictionary[int, bool] = {}
-
 var _soldiers: Array[Dictionary] = []
 var _alive_count := 0
-var _shoot_timer := 0.0
+var _aim_timer := 0.0
 var _shot_cursor := 0
 var _run_clock := 0.0
 var _last_muzzle_pos := Vector3.INF
+var _last_stride_ratio := 1.0
 
 
 ## Individual soldier formation offsets for an infantry def (6 rifles, 3 teams, 1 engineer).
@@ -56,38 +58,7 @@ static func offsets_for(def: EntityDef) -> Array[Vector3]:
 static func attach_weapon(
 	soldier: Node3D, prop: Node3D, prop_role: String, entry: Dictionary
 ) -> void:
-	var holder := InfantryWeapons.build_holder(prop, prop_role, entry)
-	var skels := soldier.find_children("*", "Skeleton3D", true, false)
-	if not skels.is_empty():
-		var skel := skels[0] as Skeleton3D
-		var bone := _find_hand_bone(skel)
-		if bone != "":
-			var att := BoneAttachment3D.new()
-			att.name = "WeaponAttachment"
-			att.bone_name = bone
-			var inv_scale := 1.0 / maxf(_ancestor_scale(skel, soldier), 0.001)
-			holder.scale = Vector3.ONE * inv_scale
-			att.add_child(holder)
-			skel.add_child(att)
-			return
-	holder.position = Vector3(0.15, 1.1, 0.25)
-	soldier.add_child(holder)
-
-
-static func _find_hand_bone(skel: Skeleton3D) -> String:
-	for c: String in ["Wrist.R", "Hand_R", "RightHand"]:
-		if skel.find_bone(c) >= 0:
-			return c
-	return ""
-
-
-static func _ancestor_scale(node: Node3D, stop_at: Node3D) -> float:
-	var total := 1.0
-	var cur: Node = node
-	while cur != null and cur != stop_at:
-		total *= (cur as Node3D).scale.x if cur is Node3D else 1.0
-		cur = cur.get_parent()
-	return total
+	SquadDeployFx.attach_weapon(soldier, prop, prop_role, entry)
 
 
 ## Faction- and role-specific weapon manifest role for one soldier in a squad.
@@ -102,7 +73,7 @@ static func shared_weapon_material() -> StandardMaterial3D:
 
 ## Releases cached library state (for test cleanup).
 static func clear_cache() -> void:
-	_configured_libs.clear()
+	SquadDeployFx.clear_cache()
 	InfantryWeapons.clear_cache()
 	InfantryMaterials.clear_cache()
 
@@ -116,9 +87,10 @@ static func desired_alive_count(hp: int, max_hp: int, total: int) -> int:
 
 func setup(entity: Entity, model: Node3D, vfx_assets: VfxAssets = null) -> void:
 	_soldiers.clear()
-	_shoot_timer = 0.0
+	_aim_timer = 0.0
 	_shot_cursor = 0
 	_run_clock = 0.0
+	_last_stride_ratio = 1.0
 	var fac := entity.def.faction
 	if fac == "":
 		fac = "russia" if entity.owner == 1 else "usa"
@@ -155,17 +127,20 @@ func setup(entity: Entity, model: Node3D, vfx_assets: VfxAssets = null) -> void:
 			"base_yaw": base_yaw,
 			"yaw_jitter": yaw_j,
 			"player": ap,
-			"anims": _resolve_anims(ap),
+			"anims": SquadDeployFx.resolve_anims(ap),
 			"muzzle": muzzle,
-			"flash": _attach_flash(soldier, muzzle, vfx_assets),
+			"flash": SquadDeployFx.attach_flash(soldier, muzzle, vfx_assets),
 			"flash_timer": 0.0,
 			"alive": true,
 			"death_age": 0.0,
 			"state": AnimState.NONE,
 			"phase_frac": phase_frac,
+			"anim_phase": phase_frac,
 			"speed_scale": spd,
 			"sway_freq": 5.4 + r_spd * 1.4,
 			"shot_delay": 0.02 + r_phase * 0.08,
+			"shoot_timer": 0.0,
+			"deploy_active": false,
 		}
 		_soldiers.append(s_entry)
 	_alive_count = _soldiers.size()
@@ -199,19 +174,57 @@ func muzzle_world_pos() -> Vector3:
 	return _last_muzzle_pos
 
 
+## Begins a pure-view staggered exit-to-formation deployment from a transport's exit point.
+func begin_unload_exit(
+	squad_origin: Vector3,
+	squad_yaw: float,
+	carrier_pos: Vector3,
+	carrier_alt: float,
+	carrier_yaw: float,
+	is_heli: bool
+) -> void:
+	SquadDeployFx.begin(
+		_soldiers, squad_origin, squad_yaw, carrier_pos, carrier_alt, carrier_yaw, is_heli
+	)
+	for entry: Dictionary in _soldiers:
+		if bool(entry["alive"]) and bool(entry.get("deploy_active", false)):
+			_set_state(entry, AnimState.RUN, true, 1.0)
+
+
+## True while any soldier is still completing the exit-to-formation deployment transition.
+func is_deploying() -> bool:
+	for entry: Dictionary in _soldiers:
+		if bool(entry["alive"]) and bool(entry.get("deploy_active", false)):
+			return true
+	return false
+
+
+## Last computed ground-stride speed ratio (1.0 at full run speed, scaled down when slowed).
+func stride_speed_ratio() -> float:
+	return _last_stride_ratio
+
+
 func update(entity: Entity, delta: float) -> void:
 	_sync_casualties(entity, false)
-	var walking := not entity.engaged and Fx.dist_sq(entity.prev_pos, entity.pos) > 4
+	var step_dist := Fx.dist(entity.prev_pos, entity.pos)
+	var walking := not entity.engaged and step_dist > 2
 	var suppressed := entity.is_suppressed()
-	_run_clock += delta if walking else 0.0
-	_shoot_timer = maxf(_shoot_timer - delta, 0.0)
-	var wanted := AnimState.IDLE
-	if walking:
-		wanted = AnimState.RUN
-	elif _shoot_timer > 0.0:
-		wanted = AnimState.SHOOT
-	elif suppressed:
-		wanted = AnimState.SUPPRESSED
+	var step_mps := (
+		float(step_dist) * float(Rules.TICKS_PER_SECOND) * WorldSpace.CELL_SIZE / float(Fx.ONE)
+	)
+	var norm_mps := maxf(
+		(
+			float(entity.def.speed)
+			* float(Rules.TICKS_PER_SECOND)
+			* WorldSpace.CELL_SIZE
+			/ float(Fx.ONE)
+		),
+		0.8
+	)
+	var stride_ratio := clampf(step_mps / norm_mps, 0.45, 1.0) if walking else 1.0
+	_last_stride_ratio = stride_ratio
+	_run_clock += delta * stride_ratio if walking else 0.0
+	_aim_timer = maxf(_aim_timer - delta, 0.0)
 	for entry: Dictionary in _soldiers:
 		var node := entry["node"] as Node3D
 		var flash := entry["flash"] as MeshInstance3D
@@ -226,6 +239,19 @@ func update(entity: Entity, delta: float) -> void:
 				if age >= DEATH_VISIBLE_TIME or (walking and age >= DEATH_MOVE_HIDE_TIME):
 					node.visible = false
 			continue
+		var st := maxf(float(entry.get("shoot_timer", 0.0)) - delta, 0.0)
+		entry["shoot_timer"] = st
+		if SquadDeployFx.step_soldier(entry, delta, st > 0.0):
+			_set_state(entry, AnimState.RUN, false, 1.05)
+			_advance_phase(entry, delta)
+			continue
+		var wanted := AnimState.IDLE
+		if walking:
+			wanted = AnimState.RUN
+		elif st > 0.0:
+			wanted = AnimState.SHOOT
+		elif _aim_timer > 0.0 or suppressed:
+			wanted = AnimState.SUPPRESSED
 		var bp := entry["base_pos"] as Vector3
 		var byaw := float(entry["base_yaw"])
 		var ty := bp.y - 0.14 if (suppressed and not walking) else bp.y
@@ -238,32 +264,33 @@ func update(entity: Entity, delta: float) -> void:
 		else:
 			node.position = Vector3(bp.x, ty, bp.z)
 			node.rotation.y = lerp_angle(node.rotation.y, byaw, clampf(delta * 8.0, 0.0, 1.0))
-		_set_state(entry, wanted, false)
+		_set_state(entry, wanted, false, stride_ratio if wanted == AnimState.RUN else 1.0)
+		if wanted == AnimState.RUN:
+			_advance_phase(entry, delta)
 
 
-## Plays firing animation on alive soldiers and sparks weapon muzzle flashes.
+## Plays independent per-soldier firing & aiming poses and sparks weapon muzzle flashes.
 func on_shot() -> void:
-	_shoot_timer = SHOOT_HOLD_TIME
+	_aim_timer = AIM_HOLD_TIME
 	if _alive_count <= 0:
 		return
-	for i: int in _alive_count:
-		var entry := _soldiers[i]
-		if bool(entry["alive"]):
-			_set_state(entry, AnimState.SHOOT, true)
-			var ap := entry["player"] as AnimationPlayer
-			if ap != null:
-				ap.advance(float(entry["shot_delay"]))
-	var flashes := mini(2, _alive_count)
-	for k: int in flashes:
+	var shooters := mini(3, _alive_count)
+	for k: int in shooters:
 		var idx := (_shot_cursor + k) % _alive_count
 		var entry := _soldiers[idx]
 		if not bool(entry["alive"]):
 			continue
-		var flash := entry["flash"] as MeshInstance3D
-		if flash != null:
-			flash.visible = true
-			flash.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
-			entry["flash_timer"] = FLASH_LIFE
+		entry["shoot_timer"] = SHOOT_HOLD_TIME * lerpf(0.86, 1.14, float(entry["phase_frac"]))
+		_set_state(entry, AnimState.SHOOT, true, 1.0)
+		var ap := entry["player"] as AnimationPlayer
+		if ap != null:
+			ap.advance(float(entry["shot_delay"]))
+		if k < 2:
+			var flash := entry["flash"] as MeshInstance3D
+			if flash != null:
+				flash.visible = true
+				flash.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+				entry["flash_timer"] = FLASH_LIFE
 		if k == 0:
 			var muzzle := entry["muzzle"] as Node3D
 			var node := entry["node"] as Node3D
@@ -307,11 +334,28 @@ func _sync_casualties(entity: Entity, immediate: bool) -> void:
 	_alive_count = target
 
 
-func _set_state(entry: Dictionary, state: AnimState, restart: bool) -> void:
-	if not restart and int(entry["state"]) == state:
+func _advance_phase(entry: Dictionary, delta: float) -> void:
+	var ap := entry["player"] as AnimationPlayer
+	if ap == null or ap.current_animation == "":
+		return
+	var anim := ap.get_animation(ap.current_animation)
+	if anim != null and anim.length > 0.05:
+		entry["anim_phase"] = fmod(
+			float(entry["anim_phase"]) + delta * ap.speed_scale / anim.length, 1.0
+		)
+
+
+func _set_state(
+	entry: Dictionary, state: AnimState, restart: bool, stride_ratio: float = 1.0
+) -> void:
+	var ap := entry["player"] as AnimationPlayer
+	var prev_state := int(entry["state"])
+	var rate := 1.0 if state == AnimState.DEAD else float(entry["speed_scale"]) * stride_ratio
+	if not restart and prev_state == state:
+		if ap != null and state == AnimState.RUN:
+			ap.speed_scale = rate
 		return
 	entry["state"] = state
-	var ap := entry["player"] as AnimationPlayer
 	if ap == null:
 		return
 	var anims: Dictionary = entry["anims"]
@@ -323,71 +367,20 @@ func _set_state(entry: Dictionary, state: AnimState, restart: bool) -> void:
 		return
 	if restart and state == AnimState.SHOOT:
 		ap.stop()
-	ap.speed_scale = 1.0 if state == AnimState.DEAD else float(entry["speed_scale"])
-	ap.play(anim_name)
-	# WHY: seek looping clips on every state entry (not only restart) so Run/Idle never lockstep.
+	ap.speed_scale = rate
+	var blend := (
+		0.0
+		if prev_state == AnimState.NONE
+		else (BLEND_SHOOT if state == AnimState.SHOOT else BLEND_MOVE)
+	)
+	ap.play(anim_name, blend)
+	# WHY: restore each soldier's continuous seeded phase so stop/turn/restart never lockstep.
 	if state != AnimState.DEAD and state != AnimState.SHOOT:
 		var anim := ap.get_animation(anim_name)
 		if anim != null and anim.length > 0.05:
-			ap.seek(fmod(float(entry["phase_frac"]) * anim.length, anim.length), true)
+			ap.seek(fmod(float(entry["anim_phase"]) * anim.length, anim.length), true)
 
 
 static func _hash01(n: int) -> float:
 	var x := absi((n * 1103515245 + 12345) & 0x7fffffff)
 	return float(x % 10000) / 10000.0
-
-
-static func _resolve_anims(ap: AnimationPlayer) -> Dictionary:
-	if ap == null:
-		return {}
-	_configure_shared_library(ap)
-	var names := ap.get_animation_list()
-	return {
-		"idle": _pick(names, ["idle_gun", "idle_neutral", "idle"]),
-		"aim": _pick(names, ["idle_gun_pointing", "idle_gun", "idle"]),
-		"run": _pick(names, ["run", "walk"]),
-		"shoot": _pick(names, ["idle_gun_shoot", "gun_shoot", "idle_gun_pointing", "idle"]),
-		"death": _pick(names, ["death"]),
-	}
-
-
-static func _configure_shared_library(ap: AnimationPlayer) -> void:
-	var lib := ap.get_animation_library("")
-	if lib == null or _configured_libs.has(lib.get_instance_id()):
-		return
-	_configured_libs[lib.get_instance_id()] = true
-	for anim_name: StringName in lib.get_animation_list():
-		var anim := lib.get_animation(anim_name)
-		if anim != null:
-			var is_death := String(anim_name).to_lower().contains("death")
-			anim.loop_mode = Animation.LOOP_NONE if is_death else Animation.LOOP_LINEAR
-
-
-static func _pick(names: PackedStringArray, candidates: Array[String]) -> String:
-	for want: String in candidates:
-		for n: String in names:
-			if n.get_slice("|", n.get_slice_count("|") - 1).to_lower() == want:
-				return n
-	for want: String in candidates:
-		for n: String in names:
-			if n.to_lower().contains(want):
-				return n
-	return ""
-
-
-static func _attach_flash(soldier: Node3D, muzzle: Node3D, vfx_assets: VfxAssets) -> MeshInstance3D:
-	if vfx_assets == null or vfx_assets.muzzle_mesh == null or vfx_assets.muzzle_mat == null:
-		return null
-	var flash := MeshInstance3D.new()
-	flash.name = "MuzzleFlash"
-	flash.mesh = vfx_assets.muzzle_mesh
-	flash.material_override = vfx_assets.muzzle_mat
-	flash.scale = Vector3.ONE * 0.45
-	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flash.visible = false
-	if muzzle != null:
-		muzzle.add_child(flash)
-	else:
-		flash.position = Vector3(0.0, 1.25, 0.6)
-		soldier.add_child(flash)
-	return flash

@@ -189,6 +189,7 @@ static func _spawn_strike(
 	sim.strikes.append(entry)
 	var ev := {
 		"type": "superweapon_launched" if is_super else "strike_launched",
+		"id": int(entry["id"]),
 		"power": power_id,
 		"player": player,
 		"pos": target_pos,
@@ -288,6 +289,7 @@ static func _detonate_missile(sim: Sim, s: Dictionary) -> void:
 		SimWeapons.apply_suppression(sim, other, w.suppression)
 	var ev := {
 		"type": "strike_impact",
+		"id": int(s["id"]),
 		"power": str(s["power"]),
 		"player": owner,
 		"pos": at,

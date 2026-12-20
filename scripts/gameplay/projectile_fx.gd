@@ -5,7 +5,11 @@ extends Node3D
 const MUZZLE_POOL := 24
 const TRACER_POOL := 48
 const MISSILE_POOL := 20
-const MISSILE_TRAIL_HOLD := 4.2
+const MISSILE_TRAIL_LIFE := 1.55
+const MISSILE_TRAIL_HOLD := 1.65
+const MISSILE_TRAIL_MAX_PTS := 34
+const MISSILE_TRAIL_STEP_DIST := 0.58
+const SUBSAMPLE_DT := 0.020
 
 var _assets: VfxAssets
 var _muzzles: Array[Dictionary] = []
@@ -50,20 +54,30 @@ func setup(assets: VfxAssets) -> void:
 		head.material_override = assets.missile_mat
 		head.scale = Vector3(1.6, 1.6, 1.1)
 		root.add_child(head)
-		var trail := _make_missile_trail(assets)
-		root.add_child(trail)
 		add_child(root)
+		var ribbon := ImmediateMesh.new()
+		var ribbon_mi := MeshInstance3D.new()
+		ribbon_mi.name = "MissileTrail_%d" % i
+		ribbon_mi.mesh = ribbon
+		ribbon_mi.material_override = TrailRibbon.material()
+		ribbon_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ribbon_mi)
 		var missile_entry: Dictionary = {
 			"root": root,
 			"head": head,
-			"trail": trail,
+			"ribbon": ribbon,
+			"ribbon_node": ribbon_mi,
+			"pts": [] as Array[Vector3],
+			"ages": [] as Array[float],
 			"active": false,
 			"flying": false,
 			"start": Vector3.ZERO,
 			"end": Vector3.ZERO,
 			"arc": 1.0,
 			"age": 0.0,
+			"sample_t": 0.0,
 			"flight": 0.35,
+			"segs": 0,
 			"on_hit": Callable(),
 		}
 		_missiles.append(missile_entry)
@@ -78,9 +92,39 @@ func clear_all() -> void:
 		entry["active"] = false
 	for entry in _missiles:
 		(entry["root"] as Node3D).visible = false
-		(entry["trail"] as GPUParticles3D).emitting = false
+		(entry["ribbon"] as ImmediateMesh).clear_surfaces()
+		(entry["pts"] as Array[Vector3]).clear()
+		(entry["ages"] as Array[float]).clear()
 		entry["active"] = false
 		entry["flying"] = false
+		entry["segs"] = 0
+
+
+## Total active ribbon segments across all live missile trails (used by FPS-invariance tests).
+func active_missile_trail_segments() -> int:
+	var total := 0
+	for entry: Dictionary in _missiles:
+		if bool(entry["active"]):
+			total += int(entry["segs"])
+	return total
+
+
+## Number of distinct active missile exhaust trails (each burst/missile keeps its own ribbon).
+func active_missile_trail_count() -> int:
+	var count := 0
+	for entry: Dictionary in _missiles:
+		if bool(entry["active"]) and int(entry["segs"]) > 0:
+			count += 1
+	return count
+
+
+## Total sampled points across active missile exhaust ribbons (capped by pool * MAX_PTS).
+func active_missile_trail_points() -> int:
+	var total := 0
+	for entry: Dictionary in _missiles:
+		if bool(entry["active"]):
+			total += (entry["pts"] as Array[Vector3]).size()
+	return total
 
 
 func spawn_shot(
@@ -175,25 +219,36 @@ func _spawn_missile(
 	_missile_cursor = (_missile_cursor + 1) % _missiles.size()
 	var root: Node3D = entry["root"]
 	var head: MeshInstance3D = entry["head"]
-	var trail: GPUParticles3D = entry["trail"]
+	var ribbon: ImmediateMesh = entry["ribbon"]
+	var pts: Array[Vector3] = entry["pts"]
+	var ages: Array[float] = entry["ages"]
 	root.position = start
 	root.visible = true
 	head.visible = true
-	trail.emitting = false
-	trail.restart()
-	trail.emitting = true
+	ribbon.clear_surfaces()
+	pts.clear()
+	ages.clear()
+	pts.append(start)
+	ages.append(0.0)
 	entry["active"] = true
 	entry["flying"] = true
 	entry["start"] = start
 	entry["end"] = end
 	entry["arc"] = arc
 	entry["age"] = 0.0
+	entry["sample_t"] = 0.0
+	entry["segs"] = 0
 	var default_flight := clampf(dist / 24.0, 0.22, 0.55)
 	entry["flight"] = flight_override if flight_override > 0.0 else default_flight
 	entry["on_hit"] = on_hit
 
 
 func _process(delta: float) -> void:
+	step_fx(delta)
+
+
+## Advances all pooled muzzle flashes, tracers, and continuous exhaust trails (callable in tests).
+func step_fx(delta: float) -> void:
 	_step_muzzles(delta)
 	_step_tracers(delta)
 	_step_missiles(delta)
@@ -244,6 +299,9 @@ func _position_tracer(entry: Dictionary) -> void:
 
 
 func _step_missiles(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	var cam_pos := cam.global_position if cam != null else Vector3(0.0, 35.0, 35.0)
+	var trail_alpha := lerpf(0.68, 0.36, Presentation.zoom_t())
 	for entry in _missiles:
 		if not bool(entry["active"]):
 			continue
@@ -252,12 +310,31 @@ func _step_missiles(delta: float) -> void:
 		var flight: float = float(entry["flight"])
 		var root: Node3D = entry["root"]
 		var head: MeshInstance3D = entry["head"]
-		var trail: GPUParticles3D = entry["trail"]
-		if bool(entry["flying"]):
+		var ribbon: ImmediateMesh = entry["ribbon"]
+		var pts: Array[Vector3] = entry["pts"]
+		var ages: Array[float] = entry["ages"]
+		TrailRibbon.age_and_prune(pts, ages, delta, MISSILE_TRAIL_LIFE)
+		var flying := bool(entry["flying"])
+		if flying:
 			var t := clampf(age / flight, 0.0, 1.0)
+			var sample_t := float(entry["sample_t"])
 			var start: Vector3 = entry["start"]
 			var end: Vector3 = entry["end"]
 			var arc: float = float(entry["arc"])
+			# WHY: fixed parametric cursor ensures low and high FPS sample identical exhaust arcs.
+			var step_t := clampf(SUBSAMPLE_DT / maxf(flight, 0.05), 0.02, 0.08)
+			while sample_t + step_t <= t:
+				sample_t += step_t
+				var sp := start.lerp(end, sample_t) + Vector3.UP * (sin(sample_t * PI) * arc)
+				TrailRibbon.append_sampled(
+					pts, ages, sp, MISSILE_TRAIL_STEP_DIST, MISSILE_TRAIL_MAX_PTS
+				)
+			if t >= 1.0 and sample_t < 1.0:
+				TrailRibbon.append_sampled(
+					pts, ages, end, MISSILE_TRAIL_STEP_DIST, MISSILE_TRAIL_MAX_PTS
+				)
+				sample_t = 1.0
+			entry["sample_t"] = sample_t
 			var pos := start.lerp(end, t) + Vector3.UP * (sin(t * PI) * arc)
 			var next_t := minf(t + 0.05, 1.0)
 			var next_pos := start.lerp(end, next_t) + Vector3.UP * (sin(next_t * PI) * arc)
@@ -269,49 +346,31 @@ func _step_missiles(delta: float) -> void:
 				root.position = pos
 			if t >= 1.0:
 				entry["flying"] = false
+				flying = false
 				head.visible = false
-				trail.emitting = false
 				var cb: Callable = entry["on_hit"]
 				if cb.is_valid():
 					cb.call()
 				else:
 					_spawn_muzzle(end, 1.6, 0.12)
-		elif age >= flight + MISSILE_TRAIL_HOLD:
+		ribbon.clear_surfaces()
+		var segs := 0
+		if pts.size() >= 2 or (flying and pts.size() == 1):
+			segs = TrailRibbon.emit(
+				ribbon,
+				pts,
+				ages,
+				cam_pos,
+				flying,
+				root.position,
+				MISSILE_TRAIL_LIFE,
+				0.11,
+				0.44,
+				trail_alpha
+			)
+		entry["segs"] = segs
+		if not flying and (age >= flight + MISSILE_TRAIL_HOLD or pts.is_empty()):
 			entry["active"] = false
 			root.visible = false
-
-
-func _make_missile_trail(assets: VfxAssets) -> GPUParticles3D:
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
-	pm.direction = Vector3(0.1, 0.4, 0.05)
-	pm.spread = 25.0
-	pm.initial_velocity_min = 0.25
-	pm.initial_velocity_max = 0.75
-	pm.gravity = Vector3(0.45, 0.35, 0.2)
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	pm.angular_velocity_min = -25.0
-	pm.angular_velocity_max = 25.0
-	pm.scale_min = 0.56
-	pm.scale_max = 0.96
-	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.45), Vector2(0.28, 1.25), Vector2(1.0, 2.45)]
-	)
-	var trail_cols: Array[Color] = [
-		Color(1.0, 0.95, 0.84, 0.0),
-		Color(0.94, 0.94, 0.96, 0.88),
-		Color(0.86, 0.87, 0.90, 0.58),
-		Color(0.80, 0.82, 0.85, 0.0),
-	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.08, 0.68, 1.0], trail_cols)
-	var p := GPUParticles3D.new()
-	p.process_material = pm
-	p.draw_pass_1 = assets.quad_mesh
-	p.material_override = assets.missile_trail_mat
-	p.amount = 64
-	p.lifetime = 3.8
-	p.local_coords = false
-	p.emitting = false
-	p.visibility_aabb = AABB(Vector3(-30.0, -8.0, -30.0), Vector3(60.0, 30.0, 60.0))
-	return p
+			ribbon.clear_surfaces()
+			entry["segs"] = 0

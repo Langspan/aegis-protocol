@@ -33,8 +33,10 @@ func build(map: MapData, biome: String = "desert") -> void:
 	_build_surfaces(map, is_temp)
 	if map.map_id == MapData.MAP_AIRBASE:
 		_build_airbase_markings(map)
+		_build_well_service_pads(map, is_temp)
 	elif map.map_id == MapData.MAP_OIL_TERMINAL:
 		_build_terminal_markings(map)
+		_build_well_service_pads(map, is_temp)
 	_build_landmarks(map)
 
 
@@ -178,11 +180,59 @@ func _build_airbase_markings(map: MapData) -> void:
 		var tx := (float(tx_cell) + 0.5) * cs
 		_add_quad(yellow_st, tx - 0.16, tx + 0.16, z0 - 8.0, z0 + 0.4, MARKING_Y)
 		_add_quad(yellow_st, tx - 0.16, tx + 0.16, z1 - 0.4, z1 + 8.0, MARKING_Y)
+		# WHY: runway hold-short bars separate taxiways from the active runway strip.
+		_add_quad(yellow_st, tx - 2.2, tx + 2.2, z0 - 0.85, z0 - 0.55, MARKING_Y)
+		_add_quad(yellow_st, tx - 2.2, tx + 2.2, z1 + 0.55, z1 + 0.85, MARKING_Y)
 	_add_quad(yellow_st, 28.0 * cs, 68.0 * cs, z0 - 8.2, z0 - 7.8, MARKING_Y)
 	_add_quad(yellow_st, 28.0 * cs, 68.0 * cs, z1 + 7.8, z1 + 8.2, MARKING_Y)
+	# WHY: hangar lead-in centerlines tie the apron taxiway directly into each aircraft shelter.
+	for sx: int in [36, 47, 58]:
+		var hx := (float(sx) + 0.5) * cs
+		_add_quad(yellow_st, hx - 0.14, hx + 0.14, 37.5 * cs, z0 - 7.8, MARKING_Y)
+	for sx: int in [37, 48, 59]:
+		var hx := (float(sx) + 0.5) * cs
+		_add_quad(yellow_st, hx - 0.14, hx + 0.14, z1 + 7.8, 57.5 * cs, MARKING_Y)
 
 	_commit_marking("RunwayMarkingsWhite", white_st, Color(0.84, 0.82, 0.76))
 	_commit_marking("TaxiwayMarkingsYellow", yellow_st, Color(0.82, 0.64, 0.18))
+
+
+func _build_well_service_pads(map: MapData, is_temp: bool) -> void:
+	var pad_st := SurfaceTool.new()
+	pad_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var trim_st := SurfaceTool.new()
+	trim_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 0
+	var cs := WorldSpace.CELL_SIZE
+	for i: int in map.oil_max.size():
+		if map.oil_max[i] <= 0:
+			continue
+		var c := Vector2i(i % map.width, Fx.div(i, map.width))
+		if not _near_paved_surface(map, c):
+			continue
+		var cx := (float(c.x) + 0.5) * cs
+		var cz := (float(c.y) + 0.5) * cs
+		_add_quad(pad_st, cx - 1.35, cx + 1.35, cz - 1.35, cz + 1.35, SURFACE_Y + 0.006)
+		_add_quad(trim_st, cx - 1.42, cx + 1.42, cz - 1.42, cz - 1.24, MARKING_Y)
+		_add_quad(trim_st, cx - 1.42, cx + 1.42, cz + 1.24, cz + 1.42, MARKING_Y)
+		count += 1
+	if count == 0:
+		return
+	var pad_mi := MeshInstance3D.new()
+	pad_mi.name = "WellServicePads"
+	pad_mi.mesh = pad_st.commit()
+	pad_mi.material_override = _surface_material(MapData.Surface.CONCRETE, is_temp)
+	pad_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(pad_mi)
+	_commit_marking("WellPadHazardTrim", trim_st, Color(0.76, 0.58, 0.16))
+
+
+func _near_paved_surface(map: MapData, cell: Vector2i) -> bool:
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if map.surface_at(cell + Vector2i(dx, dy)) != MapData.Surface.NATURAL:
+				return true
+	return false
 
 
 func _build_terminal_markings(map: MapData) -> void:

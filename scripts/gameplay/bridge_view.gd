@@ -8,13 +8,17 @@ extends Node3D
 const DECK_TOP_Y := 1.12
 const DECK_MODULE_LEN := 4.0
 const REF_WIDTH := 10.0
+const CURB_MARGIN := 1.75
 const RAMP_LEN := 4.2
+const APPROACH_LEN := 5.2
 const LOD0_END := 48.0
 const LOD1_BEGIN := 44.0
 const LOD1_END := 280.0
 const LOD_MARGIN := 4.0
 
 static var _scene_cache: Dictionary[String, PackedScene] = {}
+static var _approach_mat: StandardMaterial3D
+static var _wing_mat: StandardMaterial3D
 static var _span_cache_id: int = -1
 static var _span_cache: Array[Dictionary] = []
 
@@ -22,8 +26,12 @@ static var _span_cache: Array[Dictionary] = []
 ## Clears cached packed scenes and span metadata (called in tests).
 static func clear_cache() -> void:
 	_scene_cache.clear()
+	_approach_mat = null
+	_wing_mat = null
 	_span_cache_id = -1
 	_span_cache.clear()
+	TrailRibbon.clear_cache()
+	BuildingRuinFx.clear_cache()
 
 
 ## Returns true if bridge cell `cell` spans over water (used by TerrainView water mask).
@@ -39,6 +47,38 @@ static func is_over_water_cell(map: MapData, cell: Vector2i) -> bool:
 		if map.terrain_at(step) == MapData.Terrain.WATER:
 			return true
 	return false
+
+
+## Worn gravel/earth weight radiating from bridge bank abutments into surrounding terrain.
+static func approach_dirt_weight(map: MapData, cell: Vector2i) -> float:
+	if map == null or map.bridges.is_empty() or map.terrain_at(cell) == MapData.Terrain.WATER:
+		return 0.0
+	var min_d := 99.0
+	for dy: int in range(-4, 5):
+		for dx: int in range(-4, 5):
+			var n := cell + Vector2i(dx, dy)
+			if map.is_bridge(n) and not is_over_water_cell(map, n):
+				min_d = minf(min_d, sqrt(float(dx * dx + dy * dy)))
+	return 1.0 - smoothstep(1.2, 4.4, min_d) if min_d <= 4.4 else 0.0
+
+
+## Returns Vector2(water_depth_channel, bank_contact_shadow) for ground.gdshader shoreline cues.
+static func water_depth_and_bank(map: MapData, cell: Vector2i) -> Vector2:
+	var is_w := map.terrain_at(cell) == MapData.Terrain.WATER or is_over_water_cell(map, cell)
+	var land_adj := 0
+	var water_adj := 0
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var n := cell + d
+		if map.terrain_at(n) == MapData.Terrain.WATER or is_over_water_cell(map, n):
+			water_adj += 1
+		else:
+			land_adj += 1
+	if is_w:
+		# WHY: shallow edge cells (0.58) vs deep channel (1.0) give unmistakable depth cues.
+		return Vector2(0.58 if land_adj > 0 else 1.0, 0.55 if land_adj > 0 else 0.0)
+	if water_adj > 0 and not map.is_bridge(cell):
+		return Vector2(0.18, 0.72)
+	return Vector2(0.0, 0.0)
 
 
 ## Pure-view deck surface elevation at `world_pos` so ground units climb ramps smoothly.
@@ -162,7 +202,8 @@ func _add_span(node_name: String, sp: Dictionary) -> void:
 	var ns_span: bool = sp["ns_span"]
 	if not ns_span:
 		holder.rotation.y = PI * 0.5
-	var width_scale := float(sp["width"]) / REF_WIDTH
+	# WHY: widen visual deck by CURB_MARGIN so guardrails sit outside the 5-cell carriageway.
+	var width_scale := (float(sp["width"]) + CURB_MARGIN) / REF_WIDTH
 	var deck_len: float = float(sp["deck_len"])
 	var n_decks := maxi(roundi(deck_len / DECK_MODULE_LEN), 1)
 	var seg_len := deck_len / float(n_decks)
@@ -196,7 +237,112 @@ func _add_span(node_name: String, sp: Dictionary) -> void:
 	north_ab.scale = Vector3(width_scale, 1.0, 1.0)
 	holder.add_child(north_ab)
 
+	var road_w := float(sp["width"])
+	_add_approach(holder, "Approach_South", road_w, half_deck + RAMP_LEN, 1.0)
+	_add_approach(holder, "Approach_North", road_w, -(half_deck + RAMP_LEN), -1.0)
+
 	add_child(holder)
+
+
+func _add_approach(
+	holder: Node3D, node_name: String, road_w: float, start_z: float, dir_z: float
+) -> void:
+	var root := Node3D.new()
+	root.name = node_name
+	var apron := MeshInstance3D.new()
+	apron.name = "RoadApron"
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hw0 := road_w * 0.50
+	var hw_m := road_w * 0.55
+	var hw1 := road_w * 0.64
+	var z0 := start_z - dir_z * 0.55
+	var zm := start_z + dir_z * (APPROACH_LEN * 0.45)
+	var z1 := start_z + dir_z * APPROACH_LEN
+	var verts: Array[Vector3] = [
+		Vector3(-hw0, 0.032, z0),
+		Vector3(hw0, 0.032, z0),
+		Vector3(hw_m, 0.022, zm),
+		Vector3(-hw_m, 0.022, zm),
+		Vector3(hw1, 0.012, z1),
+		Vector3(-hw1, 0.012, z1),
+	]
+	var uvs: Array[Vector2] = [
+		Vector2(0.0, 0.0),
+		Vector2(road_w * 0.25, 0.0),
+		Vector2(road_w * 0.28, 0.65),
+		Vector2(0.0, 0.65),
+		Vector2(road_w * 0.32, 1.4),
+		Vector2(0.0, 1.4),
+	]
+	var cols: Array[Color] = [
+		Color(1.0, 1.0, 1.0, 0.96),
+		Color(1.0, 1.0, 1.0, 0.96),
+		Color(1.0, 1.0, 1.0, 0.72),
+		Color(1.0, 1.0, 1.0, 0.72),
+		Color(1.0, 1.0, 1.0, 0.0),
+		Color(1.0, 1.0, 1.0, 0.0),
+	]
+	var order: Array[int] = [0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5]
+	if dir_z <= 0.0:
+		order = [0, 2, 1, 0, 3, 2, 3, 4, 2, 3, 5, 4]
+	for idx: int in order:
+		st.set_normal(Vector3.UP)
+		st.set_color(cols[idx])
+		st.set_uv(uvs[idx])
+		st.add_vertex(verts[idx])
+	st.generate_tangents()
+	apron.mesh = st.commit()
+	apron.material_override = _get_approach_mat()
+	apron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(apron)
+
+	# WHY: angled concrete wing walls anchor each abutment into the riverbank without blocking pathing.
+	for side: float in [-1.0, 1.0]:
+		var wing := MeshInstance3D.new()
+		wing.name = "WingWall_%s" % ("R" if side > 0.0 else "L")
+		var wm := BoxMesh.new()
+		wm.size = Vector3(0.45, 0.72, 2.6)
+		wing.mesh = wm
+		wing.position = Vector3(side * (hw0 + 0.62), 0.24, start_z - dir_z * 0.2)
+		wing.rotation.y = side * dir_z * 0.34
+		wing.rotation.x = -dir_z * 0.16
+		wing.material_override = _get_wing_mat()
+		root.add_child(wing)
+	holder.add_child(root)
+
+
+static func _get_approach_mat() -> StandardMaterial3D:
+	if _approach_mat != null:
+		return _approach_mat
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.50, 0.48, 0.44)
+	mat.roughness = 0.94
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var alb := ModelLibrary.texture_path("gravel_desert", "albedo")
+	if alb != "" and ResourceLoader.exists(alb):
+		mat.albedo_texture = load(alb) as Texture2D
+	var norm := ModelLibrary.texture_path("gravel_desert", "normal")
+	if norm != "" and ResourceLoader.exists(norm):
+		mat.normal_enabled = true
+		mat.normal_texture = load(norm) as Texture2D
+		mat.normal_scale = 0.85
+	_approach_mat = mat
+	return _approach_mat
+
+
+static func _get_wing_mat() -> StandardMaterial3D:
+	if _wing_mat != null:
+		return _wing_mat
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.56, 0.54, 0.50)
+	mat.roughness = 0.92
+	var alb := ModelLibrary.texture_path("weathered_concrete", "albedo")
+	if alb != "" and ResourceLoader.exists(alb):
+		mat.albedo_texture = load(alb) as Texture2D
+	_wing_mat = mat
+	return _wing_mat
 
 
 func _spawn_module(role: String, node_name: String) -> Node3D:

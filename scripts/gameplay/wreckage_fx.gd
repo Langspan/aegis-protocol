@@ -5,6 +5,7 @@ extends Node3D
 
 const SCORCH_POOL := 64
 const MAX_WRECKS := 24
+const MAX_RUINS := 24
 const MAX_SMOKING_WRECKS := 4
 const WRECK_ACTIVE_SMOKE_TIME := 6.0
 const WRECK_SMOKE_TIME := 16.0
@@ -52,6 +53,20 @@ func wreck_count() -> int:
 	return _wrecks.size()
 
 
+## Number of active persistent scorched building foundations on the battlefield.
+func building_ruin_count() -> int:
+	var count := 0
+	for entry: Dictionary in _wrecks:
+		if bool(entry.get("persistent", false)):
+			count += 1
+	return count
+
+
+## Removes any cosmetic scorched building ruins overlapping a newly rebuilt footprint.
+func clear_ruins_in_footprint(cell: Vector2i, footprint: Vector2i) -> int:
+	return BuildingRuinFx.clear_in_footprint(_wrecks, cell, footprint)
+
+
 func smoking_wreck_count() -> int:
 	var count := 0
 	for entry: Dictionary in _wrecks:
@@ -91,53 +106,37 @@ func add_scorch(at: Vector3, diameter: float) -> void:
 			_scorches[idx].modulate.a = 0.72 * float(step_i + 1) / float(tail)
 
 
-func add_building_rubble(def: EntityDef, at: Vector3) -> void:
+func add_building_rubble(def: EntityDef, at: Vector3, collapse_height: float = 0.0) -> void:
 	if _assets == null:
 		return
-	while _wrecks.size() >= MAX_WRECKS:
-		var oldest: Dictionary = _wrecks.pop_front()
-		var old_node: Node3D = oldest["node"]
-		if is_instance_valid(old_node):
-			old_node.queue_free()
+	BuildingRuinFx.evict_oldest(_wrecks, true, MAX_RUINS)
 	_wreck_seq += 1
 	var rng := _pose_rng(at, _wreck_seq)
 	var holder := Node3D.new()
 	holder.name = "Rubble_%s_%d" % [def.id, _wreck_seq]
 	holder.position = Vector3(at.x, 0.0, at.z)
-	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
-	var slab_count := clampi(def.footprint.x * def.footprint.y + 3, 5, 11)
-	var rubble_box := BoxMesh.new()
-	rubble_box.size = Vector3.ONE
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = rubble_box
-	mm.instance_count = slab_count
-	for i: int in slab_count:
-		var sz := Vector3(
-			rng.randf_range(0.65, 1.55), rng.randf_range(0.28, 0.85), rng.randf_range(0.65, 1.45)
-		)
-		var pos := Vector3(
-			rng.randf_range(-span.x * 0.34, span.x * 0.34),
-			sz.y * 0.35,
-			rng.randf_range(-span.y * 0.34, span.y * 0.34)
-		)
-		var rot := Basis.from_euler(
-			Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35))
-		)
-		mm.set_instance_transform(i, Transform3D(rot.scaled(sz), pos))
-	var rubble_mm := MultiMeshInstance3D.new()
-	rubble_mm.name = "RubbleChunks"
-	rubble_mm.multimesh = mm
-	rubble_mm.material_override = _assets.wreck_mat
-	rubble_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(rubble_mm)
+	var info := BuildingRuinFx.populate(holder, def, _assets, rng, collapse_height)
+	var span: Vector2 = info["span"]
 	var smoke := _make_wreck_smoke()
 	holder.add_child(smoke)
 	var fire := _make_wreck_glow()
 	holder.add_child(fire)
 	add_child(holder)
 	add_scorch(at, maxf(span.x, span.y) * 1.18)
-	_wrecks.append({"node": holder, "def": def.id, "smoke": smoke, "fire": fire, "age": 0.0})
+	var world_rect := Rect2(at.x - span.x * 0.5, at.z - span.y * 0.5, span.x, span.y)
+	var entry := {
+		"node": holder,
+		"def": def.id,
+		"smoke": smoke,
+		"fire": fire,
+		"collapse": info["collapse"],
+		"collapse_h": info["collapse_h"],
+		"collapse_tilt": info["collapse_tilt"],
+		"persistent": true,
+		"world_rect": world_rect,
+		"age": 0.0,
+	}
+	_wrecks.append(entry)
 	_cap_smoking_wrecks()
 
 
@@ -145,11 +144,7 @@ func add_building_rubble(def: EntityDef, at: Vector3) -> void:
 func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 	if _assets == null:
 		return
-	while _wrecks.size() >= MAX_WRECKS:
-		var oldest: Dictionary = _wrecks.pop_front()
-		var old_node: Node3D = oldest["node"]
-		if is_instance_valid(old_node):
-			old_node.queue_free()
+	BuildingRuinFx.evict_oldest(_wrecks, false, MAX_WRECKS)
 	_wreck_seq += 1
 	var rng := _pose_rng(at, _wreck_seq)
 	var holder := Node3D.new()
@@ -231,13 +226,14 @@ func step_fx(delta: float) -> void:
 			continue
 		var age: float = float(entry["age"]) + delta
 		entry["age"] = age
+		BuildingRuinFx.step_collapse(entry, age)
 		var smoke: GPUParticles3D = entry["smoke"]
 		var fire: GPUParticles3D = entry["fire"]
 		if age > 5.0 and fire.emitting:
 			fire.emitting = false
 		if age >= WRECK_ACTIVE_SMOKE_TIME and smoke.emitting:
 			smoke.emitting = false
-		if age >= WRECK_SMOKE_TIME:
+		if not bool(entry.get("persistent", false)) and age >= WRECK_SMOKE_TIME:
 			var t := clampf((age - WRECK_SMOKE_TIME) / WRECK_FADE_TIME, 0.0, 1.0)
 			node.position.y = lerpf(0.0, -1.65, t * t)
 			node.scale = Vector3.ONE * lerpf(1.0, 0.72, t * t)

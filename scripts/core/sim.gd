@@ -191,8 +191,18 @@ func damage(target: Entity, amount: int, attacker: Entity = null) -> void:
 		SimTransport.on_damaged(self, target)
 	if target.hp <= 0 and not target.dead:
 		target.dead = true
-		events.append(
-			{"type": "destroyed", "id": target.id, "pos": target.pos, "def": target.def.id}
+		(
+			events
+			. append(
+				{
+					"type": "destroyed",
+					"id": target.id,
+					"owner": target.owner,
+					"attacker": attacker.id if attacker != null else -1,
+					"pos": target.pos,
+					"def": target.def.id,
+				}
+			)
 		)
 		SimVeterancy.award_kill(self, attacker, target)
 		SimSupport.kill_passengers(self, target)

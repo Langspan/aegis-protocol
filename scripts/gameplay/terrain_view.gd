@@ -115,21 +115,14 @@ func _texture(slot: String, map: String) -> Texture2D:
 
 
 func _mask_texture() -> ImageTexture:
-	var img := Image.create(_map.width, _map.height, false, Image.FORMAT_RGB8)
+	var img := Image.create(_map.width, _map.height, false, Image.FORMAT_RGBA8)
 	for y in _map.height:
 		for x in _map.width:
 			var c := Vector2i(x, y)
-			var dirt := _well_dirt_weight(c)
+			var dirt := maxf(_well_dirt_weight(c), BridgeView.approach_dirt_weight(_map, c))
 			var rock := 1.0 if _map.terrain_at(c) == MapData.Terrain.ROCK else 0.0
-			var water := (
-				1.0
-				if (
-					_map.terrain_at(c) == MapData.Terrain.WATER
-					or BridgeView.is_over_water_cell(_map, c)
-				)
-				else 0.0
-			)
-			img.set_pixel(x, y, Color(dirt, rock, water))
+			var water_info := BridgeView.water_depth_and_bank(_map, c)
+			img.set_pixel(x, y, Color(dirt, rock, water_info.x, water_info.y))
 	return ImageTexture.create_from_image(img)
 
 
@@ -183,24 +176,24 @@ func _add_scatter() -> void:
 			var mesh: Mesh = rock_meshes[variant]
 			rock_batches[variant].append(_rock_xform(mesh, spot, h, neighbors, 1.0, elev))
 			rock_colors[variant].append(_rock_color(h))
-			# WHY: a smaller talus boulder beside half the ridge cells breaks the grid look.
+			# WHY: place talus boulders only inside multi-rock clusters so edge hulls stay clear.
 			var h2 := _cell_hash(x, y, 91)
-			if h2 % 10 < 5:
+			if neighbors >= 3 and h2 % 10 < 5:
 				var sub_var := h2 % rock_meshes.size()
 				var angle := _hash_unit(h2, 3) * TAU
-				var dist := 0.55 + _hash_unit(h2, 7) * 0.45
+				var dist := 0.35 + _hash_unit(h2, 7) * 0.32
 				var sub_spot := spot + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
 				rock_batches[sub_var].append(
-					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.58, elev)
+					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.52, elev)
 				)
 				rock_colors[sub_var].append(_rock_color(h2))
-			if is_temp and neighbors >= 1 and h2 % 3 == 0:
+			if is_temp and neighbors >= 2 and h2 % 3 == 0:
 				var cf_angle := _hash_unit(h2, 13) * TAU
-				var cf_spot := spot + Vector3(cos(cf_angle) * 0.65, 0.0, sin(cf_angle) * 0.65)
+				var cf_spot := spot + Vector3(cos(cf_angle) * 0.42, 0.0, sin(cf_angle) * 0.42)
 				_add_conifer(shrub_batches, shrub_meshes, cf_spot, h2)
-			elif neighbors <= 2 and h2 % (3 if is_temp else 5) == 0:
+			elif neighbors <= 2 and h2 % (4 if is_temp else 5) == 0:
 				var sh_angle := _hash_unit(h2, 11) * TAU
-				var sh_spot := spot + Vector3(cos(sh_angle) * 1.25, 0.0, sin(sh_angle) * 1.25)
+				var sh_spot := spot + Vector3(cos(sh_angle) * 0.45, 0.0, sin(sh_angle) * 0.45)
 				if is_temp:
 					_add_conifer(shrub_batches, shrub_meshes, sh_spot, h2)
 				else:
@@ -240,17 +233,20 @@ func _rock_xform(
 ) -> Transform3D:
 	var aabb := mesh.get_aabb()
 	var horiz := maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
-	var base_scale := (WorldSpace.CELL_SIZE * 1.42) / horiz
+	# WHY: keep edge rocks tight to impassable ROCK cell bounds so adjacent tanks never clip.
+	var cell_fill := 1.32 if neighbors >= 4 else 1.08
+	var base_scale := (WorldSpace.CELL_SIZE * cell_fill) / horiz
 	var ridge_boost := 1.0 + float(neighbors) * 0.11 + maxf(float(elev - 1), 0.0) * 0.42
-	var sx := base_scale * size_mul * lerpf(0.84, 1.24, _hash_unit(h, 1))
-	var sy := base_scale * size_mul * ridge_boost * lerpf(0.75, 1.38, _hash_unit(h, 2))
-	var sz := base_scale * size_mul * lerpf(0.84, 1.24, _hash_unit(h, 3))
+	var sx := base_scale * size_mul * lerpf(0.84, 1.14, _hash_unit(h, 1))
+	var sy := base_scale * size_mul * ridge_boost * lerpf(0.75, 1.34, _hash_unit(h, 2))
+	var sz := base_scale * size_mul * lerpf(0.84, 1.14, _hash_unit(h, 3))
 	var yaw := _hash_unit(h, 4) * TAU
 	var pitch := lerpf(-0.18, 0.18, _hash_unit(h, 5))
 	var roll := lerpf(-0.18, 0.18, _hash_unit(h, 6))
 	var basis := Basis.from_euler(Vector3(pitch, yaw, roll)).scaled(Vector3(sx, sy, sz))
-	var jx := lerpf(-0.34, 0.34, _hash_unit(h, 7))
-	var jz := lerpf(-0.34, 0.34, _hash_unit(h, 8))
+	var jit := 0.28 if neighbors >= 4 else 0.14
+	var jx := lerpf(-jit, jit, _hash_unit(h, 7))
+	var jz := lerpf(-jit, jit, _hash_unit(h, 8))
 	var sink := 0.28 * size_mul + absf(pitch) * 0.5 + absf(roll) * 0.5
 	var y_off := -aabb.position.y * sy - sink
 	return Transform3D(basis, spot + Vector3(jx, y_off, jz))

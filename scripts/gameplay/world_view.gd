@@ -28,24 +28,21 @@ var _last_pres_zoom := -1.0
 
 
 func _ready() -> void:
-	terrain.name = "Terrain"
-	fog_view.name = "Fog"
-	effects.name = "Effects"
-	audio.name = "Audio"
-	strike_fx.name = "Strikes"
-	order_markers.name = "OrderMarkers"
-	tactical_overlay.name = "TacticalOverlay"
-	_units.name = "Entities"
-	_atmosphere.name = "Atmosphere"
-	add_child(terrain)
-	add_child(_units)
-	add_child(effects)
-	add_child(audio)
-	add_child(strike_fx)
-	add_child(order_markers)
-	add_child(tactical_overlay)
-	add_child(_atmosphere)
-	add_child(fog_view)
+	var child_pairs: Array = [
+		[terrain, "Terrain"],
+		[_units, "Entities"],
+		[effects, "Effects"],
+		[audio, "Audio"],
+		[strike_fx, "Strikes"],
+		[order_markers, "OrderMarkers"],
+		[tactical_overlay, "TacticalOverlay"],
+		[_atmosphere, "Atmosphere"],
+		[fog_view, "Fog"],
+	]
+	for pair: Array in child_pairs:
+		var child: Node = pair[0]
+		child.name = str(pair[1])
+		add_child(child)
 	effects.setup(_vfx)
 	effects.audio = audio
 	strike_fx.setup(_vfx)
@@ -65,6 +62,22 @@ func bind(game_node: Game) -> void:
 
 func view_of(id: int) -> EntityView:
 	return _views.get(id)
+
+
+## Returns existing EntityView for `e` or creates it immediately so unload/spawn cues start frame 0.
+func ensure_view(e: Entity) -> EntityView:
+	var view: EntityView = _views.get(e.id)
+	return view if view != null else _create_view(e)
+
+
+## Detaches and hides a destroyed entity's EntityView on its exact destruction frame.
+func release_view(id: int) -> EntityView:
+	var old_view: EntityView = _views.get(id)
+	if old_view != null:
+		old_view.visible = false
+		old_view.queue_free()
+		_views.erase(id)
+	return old_view
 
 
 func ghost_view_of(id: int) -> EntityView:
@@ -204,14 +217,13 @@ func _sync_ghosts(sim: Sim, viewer: int) -> void:
 		return
 	var known := sim.fog.known_for(viewer)
 	for id: int in _ghost_views.keys():
-		if not known.has(id):
-			_ghost_views[id].queue_free()
-			_ghost_views.erase(id)
-			continue
-		var entry: Dictionary = known[id]
-		var def := Rules.get_def(str(entry["def"]))
-		var fp := def.footprint if def != null else Vector2i.ONE
-		if sim.fog.is_building_pos_visible(viewer, entry["cell"], fp):
+		var remove := not known.has(id)
+		if not remove:
+			var entry: Dictionary = known[id]
+			var def := Rules.get_def(str(entry["def"]))
+			var fp := def.footprint if def != null else Vector2i.ONE
+			remove = sim.fog.is_building_pos_visible(viewer, entry["cell"], fp)
+		if remove:
 			_ghost_views[id].queue_free()
 			_ghost_views.erase(id)
 	for id_val: Variant in known.keys():
@@ -230,11 +242,11 @@ func _sync_ghosts(sim: Sim, viewer: int) -> void:
 		ghost_ent.pos = entry["pos"]
 		ghost_ent.prev_pos = ghost_ent.pos
 		ghost_ent.hp = def.max_hp
-		var faction := ""
+		var fac := ""
 		if ghost_ent.owner >= 0 and ghost_ent.owner < sim.players.size():
-			faction = sim.players[ghost_ent.owner].faction
+			fac = sim.players[ghost_ent.owner].faction
 		var gv := EntityView.new()
-		gv.setup(ghost_ent, null, faction)
+		gv.setup(ghost_ent, null, fac)
 		gv.position = WorldSpace.to_world(ghost_ent.pos)
 		_units.add_child(gv)
 		_ghost_views[bid] = gv
@@ -286,64 +298,55 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					var target := game.sim.get_entity(int(ev["to"]))
 					var from_h := ModelLibrary.height_of(shooter) if shooter != null else 0.0
 					var to_h := ModelLibrary.height_of(target) if target != null else 0.0
-					var muzzle := (
-						EntityView.entity_radius(shooter.def) * 0.85 if shooter != null else 0.5
-					)
-					var warhead: EntityDef.Warhead = (
-						int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
-					)
-					var s_owner := shooter.owner if shooter != null else 0
+					var shot_o := shooter.owner if shooter != null else 0
 					var heavy_b := (
 						shooter != null and shooter.def.category != EntityDef.Category.INFANTRY
 					)
-					effects.fire_shot(
-						from_w,
-						to_w,
-						to_h,
-						warhead,
-						muzzle,
-						from_h + 0.65,
-						muzzle_world,
-						s_owner,
-						heavy_b
+					var wh := int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
+					var mz := (
+						EntityView.entity_radius(shooter.def) * 0.85 if shooter != null else 0.5
 					)
-					if target != null and target.owner == local and target.is_building():
-						if not game.spectating:
-							audio.report_combat_event(to_w, 2.0, true)
+					effects.fire_shot(
+						from_w, to_w, to_h, wh, mz, from_h + 0.65, muzzle_world, shot_o, heavy_b
+					)
+					if (
+						target != null
+						and target.owner == local
+						and target.is_building()
+						and not game.spectating
+					):
+						audio.report_combat_event(to_w, 2.0, true)
 			"flares":
 				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					continue
-				var f_ent := game.sim.get_entity(int(ev.get("id", -1)))
+				var fid := int(ev.get("id", -1))
+				var f_ent := game.sim.get_entity(fid)
+				var f_view: EntityView = _views.get(fid)
 				var f_h := (
 					ModelLibrary.height_of(f_ent) if f_ent != null else ModelLibrary.HELI_HEIGHT
 				)
-				var f_view: EntityView = _views.get(int(ev.get("id", -1)))
 				if f_view != null and f_view.model != null:
 					f_h = f_view.model.position.y
-				var f_pos := WorldSpace.to_world(ev["pos"], f_h)
-				var f_dir := Vector3(
-					float((ev.get("facing", Vector2i(1, 0)) as Vector2i).x),
-					0.0,
-					float((ev.get("facing", Vector2i(1, 0)) as Vector2i).y)
+				var fd: Vector2i = ev.get("facing", Vector2i(1, 0))
+				effects.combat_vfx.spawn_flares(
+					WorldSpace.to_world(ev["pos"], f_h), Vector3(float(fd.x), 0.0, float(fd.y))
 				)
-				effects.combat_vfx.spawn_flares(f_pos, f_dir)
 			"smoke_screen":
-				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
-					continue
-				effects.combat_vfx.spawn_smoke_screen(WorldSpace.to_world(ev["pos"]), 1.0)
+				if viewer < 0 or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					effects.combat_vfx.spawn_smoke_screen(WorldSpace.to_world(ev["pos"]), 1.0)
 			"bomb":
-				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
-					continue
-				effects.bomb(WorldSpace.to_world(ev["pos"]))
+				if viewer < 0 or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					effects.bomb(WorldSpace.to_world(ev["pos"]))
 			"strike_impact":
-				var spos := WorldSpace.to_world(ev["pos"])
-				effects.strike_impact(spos, bool(ev.get("superweapon", false)))
+				strike_fx.remove_strike(int(ev.get("id", -1)))
+				effects.strike_impact(
+					WorldSpace.to_world(ev["pos"]), bool(ev.get("superweapon", false))
+				)
 			"geran_impact":
-				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
-					continue
-				var gpos := WorldSpace.to_world(ev["pos"])
-				effects.blast(gpos, true, 0.36)
-				effects.scorch(gpos, 3.6)
+				if viewer < 0 or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					var gpos := WorldSpace.to_world(ev["pos"])
+					effects.blast(gpos, true, 0.36)
+					effects.scorch(gpos, 3.6)
 			"geran_launch", "strike_launched":
 				if ev.has("pos"):
 					audio.play_sfx_3d("missile", WorldSpace.to_world(ev["pos"]))
@@ -357,43 +360,17 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 			"launch":
 				audio.play_sfx_2d("jet")
 			"destroyed":
-				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
-					continue
-				var def := Rules.get_def(str(ev["def"]))
-				var at := WorldSpace.to_world(ev["pos"], ModelLibrary.flight_height(def))
-				var old_view: EntityView = _views.get(int(ev.get("id", -1)))
-				var yaw := old_view.rotation.y if old_view != null else randf() * TAU
-				if def.is_building():
-					effects.blast(at, true, 0.78)
-					effects.marks().spawn_debris_burst(at, 10, 1.35)
-					effects.wreckage().add_building_rubble(def, at)
-					if not game.spectating and int(ev.get("owner", -1)) == local:
-						audio.report_combat_event(at, 3.0, true)
-				elif def.category == EntityDef.Category.VEHICLE:
-					effects.blast(at, true, 0.38)
-					effects.wreck(def, at, yaw)
-				elif def.is_heli():
-					var crash_y := (
-						old_view.model.position.y
-						if old_view != null and old_view.model != null
-						else ModelLibrary.flight_height(def)
-					)
-					var crash_pos := Vector3(at.x, maxf(crash_y, 1.2), at.z)
-					var vel := Vector3(-sin(yaw), 0.0, -cos(yaw)) * 5.2
-					effects.blast(crash_pos, false, 0.25)
-					effects.rotor_wash.spawn_crash(
-						def, crash_pos, yaw, vel, Callable(effects, "_on_heli_crash_impact")
-					)
-				elif def.is_air():
-					effects.blast(at, true, 0.3)
-				else:
-					effects.blast(at, false, 0.0)
+				BuildingRuinFx.on_destroyed(self, ev, viewer, local)
+			"unloaded":
+				SquadDeployFx.on_unloaded(self, ev, viewer)
 			"built":
+				var built_ent := game.sim.get_entity(int(ev.get("id", -1)))
+				if built_ent != null and built_ent.is_building():
+					effects.wreckage().clear_ruins_in_footprint(
+						built_ent.cell, built_ent.def.footprint
+					)
 				if int(ev["player"]) == local:
 					audio.play_sfx_2d("place")
-			"ready":
-				if int(ev["player"]) == local:
-					audio.play_radio_alert("construction_complete")
-			"promoted":
+			"ready", "promoted":
 				if int(ev["player"]) == local:
 					audio.play_radio_alert("construction_complete")
