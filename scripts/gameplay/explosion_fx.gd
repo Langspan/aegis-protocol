@@ -302,55 +302,64 @@ func _make_shockwave_dust(assets: VfxAssets, s: float, big: bool) -> GPUParticle
 	pm.gravity = Vector3(0.45, -1.2, 0.2)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
-	pm.scale_min = 0.85 * s
-	pm.scale_max = 1.65 * s
+	pm.anim_offset_min = 0.0
+	pm.anim_offset_max = 1.0
+	pm.scale_min = 1.45 * s
+	pm.scale_max = 2.65 * s
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.40), Vector2(0.30, 1.10), Vector2(1.0, 1.65)]
+		[Vector2(0.0, 0.48), Vector2(0.32, 1.12), Vector2(1.0, 1.72)]
 	)
 	var dust_cols: Array[Color] = [
-		Color(0.76, 0.62, 0.44, 0.0),
-		Color(0.70, 0.56, 0.39, 0.48),
-		Color(0.74, 0.61, 0.44, 0.28),
-		Color(0.78, 0.65, 0.48, 0.0),
+		Color(0.68, 0.58, 0.46, 0.0),
+		Color(0.60, 0.52, 0.41, 0.56),
+		Color(0.62, 0.55, 0.45, 0.34),
+		Color(0.64, 0.57, 0.48, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.12, 0.55, 1.0], dust_cols)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.58, 1.0], dust_cols)
 	var p := _particles(
-		pm, assets.quad_mesh, assets.smoke_mat, 56 if big else 28, 2.2 if big else 1.45, 0.94
+		pm, assets.quad_mesh, assets.soft_dust_mat, 32 if big else 18, 2.6 if big else 1.7, 0.92
 	)
-	p.position.y = 0.22
+	p.position.y = 0.28
 	return p
 
 
 func _make_smoke(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.45 * s
+	pm.emission_sphere_radius = 0.55 * s
 	pm.direction = Vector3(0.14, 1.0, 0.07)
-	pm.spread = 26.0
-	pm.initial_velocity_min = 1.8 * s
-	pm.initial_velocity_max = 3.8 * s
-	pm.damping_min = 0.55
-	pm.damping_max = 1.05
-	pm.gravity = Vector3(1.0, 1.25, 0.45)
+	pm.spread = 28.0
+	pm.initial_velocity_min = 1.15 * s
+	pm.initial_velocity_max = 2.4 * s
+	pm.damping_min = 0.65
+	pm.damping_max = 1.2
+	pm.gravity = Vector3(0.85, 0.85, 0.35)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
-	pm.angular_velocity_min = -20.0
-	pm.angular_velocity_max = 20.0
-	pm.scale_min = 0.78 * s
-	pm.scale_max = 1.32 * s
+	pm.angular_velocity_min = -14.0
+	pm.angular_velocity_max = 14.0
+	pm.anim_offset_min = 0.0
+	pm.anim_offset_max = 1.0
+	pm.scale_min = 1.45 * s
+	pm.scale_max = 2.45 * s
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.48), Vector2(0.22, 1.1), Vector2(0.65, 1.6), Vector2(1.0, 1.9)]
+		[Vector2(0.0, 0.52), Vector2(0.28, 1.12), Vector2(0.68, 1.62), Vector2(1.0, 2.0)]
 	)
 	var smoke_cols: Array[Color] = [
-		Color(0.36, 0.20, 0.10, 0.0),
-		Color(0.16, 0.15, 0.14, 0.74),
-		Color(0.22, 0.21, 0.20, 0.52),
-		Color(0.30, 0.28, 0.26, 0.22),
-		Color(0.38, 0.36, 0.34, 0.0),
+		Color(0.34, 0.24, 0.16, 0.0),
+		Color(0.22, 0.21, 0.19, 0.78),
+		Color(0.28, 0.27, 0.25, 0.56),
+		Color(0.36, 0.34, 0.31, 0.24),
+		Color(0.42, 0.40, 0.37, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.08, 0.32, 0.70, 1.0], smoke_cols)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.10, 0.36, 0.72, 1.0], smoke_cols)
 	return _particles(
-		pm, assets.quad_mesh, assets.dark_smoke_mat, 32 if big else 18, 4.0 if big else 2.8, 0.30
+		pm,
+		assets.quad_mesh,
+		assets.soft_dark_smoke_mat,
+		20 if big else 12,
+		4.8 if big else 3.2,
+		0.24
 	)
 
 

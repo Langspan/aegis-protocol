@@ -3,15 +3,18 @@
 class_name VfxAssets
 extends RefCounted
 
+const SMOKE_BILLOW_SHADER := "res://scripts/gameplay/smoke_billow.gdshader"
 const SMOKE_CINE_HEIGHT := 7.5
 const SMOKE_RTS_HEIGHT := 24.0
-const SMOKE_ALPHA_CINE := 0.92
-const SMOKE_ALPHA_RTS := 0.40
-const DARK_SMOKE_ALPHA_CINE := 1.0
-const DARK_SMOKE_ALPHA_RTS := 0.44
+const SMOKE_ALPHA_CINE := 0.86
+const SMOKE_ALPHA_RTS := 0.36
+const DARK_SMOKE_ALPHA_CINE := 0.94
+const DARK_SMOKE_ALPHA_RTS := 0.40
 
 var fire_tex: ImageTexture
 var smoke_tex: ImageTexture
+var billow_noise_tex: ImageTexture
+var flare_halo_tex: ImageTexture
 var spark_tex: ImageTexture
 var ring_tex: ImageTexture
 var scorch_tex: ImageTexture
@@ -23,6 +26,9 @@ var fire_mat: StandardMaterial3D
 var fire_add_mat: StandardMaterial3D
 var smoke_mat: StandardMaterial3D
 var dark_smoke_mat: StandardMaterial3D
+var soft_smoke_mat: ShaderMaterial
+var soft_dark_smoke_mat: ShaderMaterial
+var soft_dust_mat: ShaderMaterial
 var spark_mat: StandardMaterial3D
 var debris_mat: StandardMaterial3D
 var ring_mat: StandardMaterial3D
@@ -42,17 +48,22 @@ var debris_mesh: BoxMesh
 var ring_mesh: PlaneMesh
 var muzzle_mesh: ArrayMesh
 var tracer_mesh: ArrayMesh
+var flare_core_mesh: SphereMesh
+var _billow_shader: Shader
 
 
 func _init() -> void:
 	fire_tex = _make_fire_tex(128)
-	smoke_tex = _make_smoke_tex(128)
+	smoke_tex = SmokeBillowAssets.make_smoke_tex(128)
+	billow_noise_tex = SmokeBillowAssets.make_billow_noise_tex(128)
+	flare_halo_tex = SmokeBillowAssets.make_flare_halo_tex(64)
 	spark_tex = _make_spark_tex(64)
 	ring_tex = _make_ring_tex(128)
-	scorch_tex = _make_scorch_tex(128)
+	scorch_tex = SmokeBillowAssets.make_scorch_tex(128)
 	scorch_normal_tex = WreckageFx.make_crater_normal_tex(128)
 	muzzle_tex = _make_muzzle_tex(64)
-	dust_tex = _make_dust_tex(128)
+	dust_tex = SmokeBillowAssets.make_dust_tex(128)
+	_billow_shader = load(SmokeBillowAssets.SHADER_PATH) as Shader
 	_build_meshes()
 	_build_materials()
 
@@ -67,13 +78,27 @@ func _build_meshes() -> void:
 	ring_mesh.size = Vector2.ONE
 	muzzle_mesh = _star_mesh(0.85)
 	tracer_mesh = _crossed_quad_z(0.14, 1.0)
+	flare_core_mesh = SphereMesh.new()
+	flare_core_mesh.radius = 0.028
+	flare_core_mesh.height = 0.056
+	flare_core_mesh.radial_segments = 10
+	flare_core_mesh.rings = 6
 
 
 func _build_materials() -> void:
 	fire_mat = _emissive_billboard(fire_tex, Color(1.0, 1.0, 1.0, 1.0), 0.5)
 	fire_add_mat = _additive_billboard(fire_tex, Color(1.0, 0.9, 0.75, 1.0), 0.4)
-	smoke_mat = _smoke_billboard(smoke_tex, Color(0.82, 0.79, 0.76, SMOKE_ALPHA_RTS), 0.7)
-	dark_smoke_mat = _smoke_billboard(smoke_tex, Color(0.44, 0.42, 0.40, DARK_SMOKE_ALPHA_RTS), 0.7)
+	smoke_mat = _smoke_billboard(smoke_tex, Color(0.68, 0.65, 0.61, SMOKE_ALPHA_RTS), 1.15)
+	dark_smoke_mat = _smoke_billboard(
+		smoke_tex, Color(0.36, 0.34, 0.32, DARK_SMOKE_ALPHA_RTS), 1.15
+	)
+	soft_smoke_mat = make_billow_smoke_mat(
+		Color(0.60, 0.57, 0.52, SMOKE_ALPHA_RTS), 0.72, 0.54, 1.24
+	)
+	soft_dark_smoke_mat = make_billow_smoke_mat(
+		Color(0.32, 0.30, 0.28, DARK_SMOKE_ALPHA_RTS), 0.75, 0.56, 1.28
+	)
+	soft_dust_mat = make_billow_smoke_mat(Color(0.60, 0.54, 0.45, 0.68), 0.48, 0.58, 1.15)
 	spark_mat = _additive_aligned(spark_tex, Color(2.4, 1.85, 0.95, 1.0))
 	debris_mat = StandardMaterial3D.new()
 	debris_mat.albedo_color = Color(0.16, 0.14, 0.13)
@@ -96,7 +121,7 @@ func _build_materials() -> void:
 	tracer_ap_mat = _additive_aligned(spark_tex, Color(5.8, 4.4, 2.0, 1.0))
 	tracer_he_mat = _additive_aligned(spark_tex, Color(5.2, 2.1, 0.58, 1.0))
 	missile_mat = _additive_aligned(spark_tex, Color(5.6, 3.6, 1.45, 1.0))
-	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.94, 0.94, 0.96, 0.92), 0.35)
+	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.86, 0.85, 0.82, 0.62), 0.75)
 	wreck_mat = StandardMaterial3D.new()
 	wreck_mat.albedo_color = Color(0.14, 0.12, 0.11)
 	wreck_mat.roughness = 0.90
@@ -113,17 +138,50 @@ func _build_materials() -> void:
 		wreck_mat.roughness_texture = load(rust_rough) as Texture2D
 
 
+## Builds a soft volumetric billowing smoke/dust ShaderMaterial with depth proximity fade.
+func make_billow_smoke_mat(
+	tint: Color, prox_dist := 0.70, edge_soft := 0.56, n_scale := 1.28, billow_spd := 0.24
+) -> ShaderMaterial:
+	return SmokeBillowAssets.make_material(
+		_billow_shader, billow_noise_tex, tint, prox_dist, edge_soft, n_scale, billow_spd
+	)
+
+
+## Syncs both legacy and soft-billow smoke tints from Presentation blend t.
+func sync_presentation_smoke(alpha_mul: float, blend_t: float) -> void:
+	var light_a := clampf(SMOKE_ALPHA_CINE * alpha_mul, 0.12, 1.0)
+	var shade := lerpf(0.28, 0.46, blend_t)
+	var dark_a := clampf(DARK_SMOKE_ALPHA_CINE * alpha_mul, 0.14, 1.0)
+	smoke_mat.albedo_color.a = light_a
+	dark_smoke_mat.albedo_color = Color(shade, shade * 0.96, shade * 0.92, dark_a)
+	if soft_smoke_mat != null:
+		var sc: Color = soft_smoke_mat.get_shader_parameter("tint_color")
+		soft_smoke_mat.set_shader_parameter("tint_color", Color(sc.r, sc.g, sc.b, light_a))
+	if soft_dark_smoke_mat != null:
+		soft_dark_smoke_mat.set_shader_parameter(
+			"tint_color", Color(shade, shade * 0.95, shade * 0.90, dark_a)
+		)
+
+
 ## Thins smoke opacity from the high RTS view while keeping richer plumes at cinematic height.
 func update_smoke_for_camera_height(cam_y: float) -> void:
 	var rts_blend := clampf(
 		(cam_y - SMOKE_CINE_HEIGHT) / (SMOKE_RTS_HEIGHT - SMOKE_CINE_HEIGHT), 0.0, 1.0
 	)
+	var light_a := lerpf(SMOKE_ALPHA_CINE, SMOKE_ALPHA_RTS, rts_blend)
+	var shade := lerpf(0.28, 0.46, rts_blend)
+	var dark_a := lerpf(DARK_SMOKE_ALPHA_CINE, DARK_SMOKE_ALPHA_RTS, rts_blend)
 	if smoke_mat != null:
-		smoke_mat.albedo_color.a = lerpf(SMOKE_ALPHA_CINE, SMOKE_ALPHA_RTS, rts_blend)
+		smoke_mat.albedo_color.a = light_a
 	if dark_smoke_mat != null:
-		var shade := lerpf(0.28, 0.48, rts_blend)
-		var alpha := lerpf(DARK_SMOKE_ALPHA_CINE, DARK_SMOKE_ALPHA_RTS, rts_blend)
-		dark_smoke_mat.albedo_color = Color(shade, shade * 0.96, shade * 0.92, alpha)
+		dark_smoke_mat.albedo_color = Color(shade, shade * 0.96, shade * 0.92, dark_a)
+	if soft_smoke_mat != null:
+		var c: Color = soft_smoke_mat.get_shader_parameter("tint_color")
+		soft_smoke_mat.set_shader_parameter("tint_color", Color(c.r, c.g, c.b, light_a))
+	if soft_dark_smoke_mat != null:
+		soft_dark_smoke_mat.set_shader_parameter(
+			"tint_color", Color(shade, shade * 0.95, shade * 0.90, dark_a)
+		)
 
 
 func _emissive_billboard(tex: Texture2D, tint: Color, fade_dist: float) -> StandardMaterial3D:
@@ -197,27 +255,6 @@ func _make_fire_tex(size: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-func _make_smoke_tex(size: int) -> ImageTexture:
-	var noise := FastNoiseLite.new()
-	noise.seed = 109
-	noise.frequency = 0.042
-	noise.fractal_octaves = 4
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var half := float(size) * 0.5
-	for y in size:
-		for x in size:
-			var dx := (float(x) + 0.5 - half) / half
-			var dy := (float(y) + 0.5 - half) / half
-			var dist := sqrt(dx * dx + dy * dy)
-			var n := noise.get_noise_2d(float(x), float(y)) * 0.5 + 0.5
-			var puff := clampf(1.0 - dist * 1.05 + (n - 0.48) * 0.48, 0.0, 1.0)
-			var alpha := smoothstep(0.05, 0.72, puff)
-			# WHY: baking gentle top-left sun shading into the puff gives smoke clouds 3D volume.
-			var sun_shade := clampf(0.78 - dy * 0.22 - dx * 0.1 + (n - 0.5) * 0.22, 0.45, 1.0)
-			img.set_pixel(x, y, Color(sun_shade, sun_shade, sun_shade, alpha))
-	return ImageTexture.create_from_image(img)
-
-
 func _make_spark_tex(size: int) -> ImageTexture:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var half := float(size) * 0.5
@@ -250,34 +287,6 @@ func _make_ring_tex(size: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-func _make_scorch_tex(size: int) -> ImageTexture:
-	var noise := FastNoiseLite.new()
-	noise.seed = 211
-	noise.frequency = 0.065
-	noise.fractal_octaves = 4
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var half := float(size) * 0.5
-	for y in size:
-		for x in size:
-			var dx := (float(x) + 0.5 - half) / half
-			var dy := (float(y) + 0.5 - half) / half
-			var dist := sqrt(dx * dx + dy * dy)
-			var angle := atan2(dy, dx)
-			var ray_noise := noise.get_noise_2d(dx * 30.0, dy * 30.0) * 4.0
-			var rays := 0.5 + 0.5 * sin(angle * 11.0 + ray_noise)
-			var n := noise.get_noise_2d(float(x), float(y)) * 0.5 + 0.5
-			var edge := dist - (n - 0.5) * 0.28 - rays * 0.14
-			var a := clampf(1.0 - smoothstep(0.22, 0.94, edge), 0.0, 1.0) * 0.92
-			var rim := exp(-pow((dist - 0.56) / 0.16, 2.0)) * (0.65 + 0.35 * n)
-			var pit := 1.0 - smoothstep(0.08, 0.52, dist)
-			var base := lerpf(0.22, 0.04, pit)
-			var r := clampf(base + rim * 0.24, 0.0, 1.0)
-			var g := clampf(base * 0.88 + rim * 0.18, 0.0, 1.0)
-			var b := clampf(base * 0.76 + rim * 0.12, 0.0, 1.0)
-			img.set_pixel(x, y, Color(r, g, b, a))
-	return ImageTexture.create_from_image(img)
-
-
 func _make_muzzle_tex(size: int) -> ImageTexture:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var half := float(size) * 0.5
@@ -294,25 +303,6 @@ func _make_muzzle_tex(size: int) -> ImageTexture:
 			var star := clampf(1.0 - dist, 0.0, 1.0) * spike * 0.75
 			var a := clampf(core + star, 0.0, 1.0)
 			img.set_pixel(x, y, Color(1.0, 0.92, 0.7, a))
-	return ImageTexture.create_from_image(img)
-
-
-func _make_dust_tex(size: int) -> ImageTexture:
-	var noise := FastNoiseLite.new()
-	noise.seed = 307
-	noise.frequency = 0.032
-	noise.fractal_octaves = 3
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var half := float(size) * 0.5
-	for y in size:
-		for x in size:
-			var dx := (float(x) + 0.5 - half) / half
-			var dy := ((float(y) + 0.5 - half) / half) * 1.4
-			var dist := sqrt(dx * dx + dy * dy)
-			var n := noise.get_noise_2d(float(x), float(y)) * 0.5 + 0.5
-			var a := clampf(1.0 - dist, 0.0, 1.0) * lerpf(0.35, 1.0, n)
-			a = pow(a, 1.8)
-			img.set_pixel(x, y, Color(1.0, 0.94, 0.82, a))
 	return ImageTexture.create_from_image(img)
 
 

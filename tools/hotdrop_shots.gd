@@ -66,6 +66,8 @@ func _run() -> void:
 	var abrams_2 := sim.spawn_unit("abrams", 0, patch + Vector2i(3, 5))
 	var bradley := sim.spawn_unit("ifv", 0, patch + Vector2i(5, 12))
 	var us_aa := sim.spawn_unit("mshorad", 0, patch + Vector2i(1, 8))
+	var apache := sim.spawn_unit("attack_heli", 0, lz_a + Vector2i(-4, 6))
+	apache.facing = Vector2i(Fx.ONE, -Fx.div(Fx.ONE, 4))
 	for u: Entity in [abrams_1, abrams_2, bradley, us_aa]:
 		u.facing = Vector2i(Fx.ONE, 0)
 
@@ -115,6 +117,8 @@ func _run() -> void:
 				"pi": player_input,
 				"hawk_a": hawk_a,
 				"hawk_b": hawk_b,
+				"apache": apache,
+				"abrams_1": abrams_1,
 				"sq_a": sq_a,
 				"t90_1": t90_1,
 				"pantsir": pantsir,
@@ -150,11 +154,21 @@ func _capture_stills(ctx: Dictionary) -> void:
 	# WHY: advance until Black Hawk A is hovering low at LZ right after deploying its rifle squad.
 	for i: int in 32:
 		game.step_once()
+		if i == 22:
+			var hp_early := WorldSpace.to_world(hawk_a.pos)
+			var hb_early := WorldSpace.to_world(hawk_b.pos)
+			world.effects.rotor_wash.pulse(hawk_a.id, hp_early, 1.15)
+			world.effects.rotor_wash.pulse(hawk_b.id, hb_early, 1.0)
+			world.effects.combat_vfx.spawn_smoke_screen(mid_world + Vector3(0.4, 0.0, 0.8), 1.15)
 		await _frames(1)
 
 	if game.sim.get_entity(sq_a.id) != null:
 		sq_a.hp = sq_a.def.max_hp
-		pi.select([hawk_a.id, sq_a.id])
+	var abrams_ent := ctx.get("abrams_1") as Entity
+	if abrams_ent != null and not abrams_ent.dead:
+		pi.select([abrams_ent.id])
+	else:
+		pi.select([hawk_a.id])
 	var hp := WorldSpace.to_world(hawk_a.pos)
 	var hb := WorldSpace.to_world(hawk_b.pos)
 	var sp := (
@@ -169,7 +183,6 @@ func _capture_stills(ctx: Dictionary) -> void:
 	world.effects.rotor_wash.pulse(hawk_b.id, hb, 1.0)
 	world.effects.combat_vfx.spawn_flares(hp + Vector3(0.0, 2.2, 0.0), Vector3(1.0, 0.0, 0.0))
 	world.effects.combat_vfx.spawn_flares(hb + Vector3(0.0, 2.6, 0.0), Vector3(0.8, 0.0, -0.4))
-	world.effects.combat_vfx.spawn_smoke_screen(mid_world + Vector3(1.2, 0.0, 0.5), 1.15)
 	world.effects.fire_shot(
 		ap, hp + Vector3(0.0, 2.0, 0.0), 2.0, EntityDef.Warhead.MISSILE, 0.6, 1.4, Vector3.INF, 1
 	)
@@ -196,7 +209,10 @@ func _capture_stills(ctx: Dictionary) -> void:
 	)
 	world.effects.blast(mid_world + Vector3(3.2, 0.0, -1.6), true, 0.0)
 	world.effects.blast(lz_world + Vector3(4.2, 0.0, 2.4), false, 0.0)
-	await _frames(14)
+	for k: int in 20:
+		world.effects.rotor_wash.pulse(hawk_a.id, hp, 1.15)
+		world.effects.rotor_wash.pulse(hawk_b.id, hb, 1.0)
+		await process_frame
 	game.paused = true
 
 	cam.set_spectator(false)
@@ -216,6 +232,19 @@ func _capture_stills(ctx: Dictionary) -> void:
 	cam.set_spectator(true)
 	cam.spectator.set_pose(cam, spec_pos, focus_pt)
 	await _sync_and_save(world, pi, out_dir.path_join("%s_close_4m.png" % tag))
+
+	if tag == "after":
+		var ap_ent := ctx.get("apache") as Entity
+		if ap_ent != null and not ap_ent.dead:
+			var ap_pos := WorldSpace.to_world(ap_ent.pos)
+			var av := world.view_of(ap_ent.id)
+			var ay := av.model.position.y if av != null and av.model != null else 3.8
+			var af := ap_pos + Vector3(0.0, ay + 0.35, 0.0)
+			cam.spectator.set_pose(cam, af + Vector3(3.6, 1.4, 3.8), af)
+			await _sync_and_save(world, pi, out_dir.path_join("after_apache_close_5m.png"))
+		var hf := hp + Vector3(0.0, hy + 0.45, 0.0)
+		cam.spectator.set_pose(cam, hf + Vector3(3.9, 1.35, 3.5), hf)
+		await _sync_and_save(world, pi, out_dir.path_join("after_uh60_close_5m.png"))
 
 
 func _capture_base_oil(

@@ -126,11 +126,7 @@ func sync_presentation() -> void:
 	rotor_wash.sync_presentation()
 	combat_vfx.sync_presentation()
 	if _assets != null:
-		var alpha_mul := Presentation.vfx_smoke_opacity()
-		_assets.smoke_mat.albedo_color.a = clampf(VfxAssets.SMOKE_ALPHA_CINE * alpha_mul, 0.12, 1.0)
-		var shade := lerpf(0.28, 0.48, Presentation.blend_t())
-		var dark_a := clampf(VfxAssets.DARK_SMOKE_ALPHA_CINE * alpha_mul, 0.14, 1.0)
-		_assets.dark_smoke_mat.albedo_color = Color(shade, shade * 0.96, shade * 0.92, dark_a)
+		_assets.sync_presentation_smoke(Presentation.vfx_smoke_opacity(), Presentation.blend_t())
 
 
 func play_sound(key: String) -> void:
