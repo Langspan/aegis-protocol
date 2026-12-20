@@ -27,7 +27,9 @@ const ROLE_BY_DEF := {
 	"tos1": "thermobaric_launcher",
 	"wall": "wall_barrier",
 	"sam_site": "sam_launcher",
-	"point_defense": "aa_gun",
+	"guard_turret": "guard_turret",
+	"point_defense": "point_defense_us",
+	"oil_derrick": "oil_derrick",
 	"tech_center": "tech_center",
 	"sniper": "sniper",
 	"delta": "special_forces",
@@ -116,7 +118,9 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 	var root := Node3D.new()
 	root.name = "Model"
 	if def.id == "guard_turret":
-		root.add_child(_turret())
+		root.add_child(_guard_turret(def))
+	elif def.id == "point_defense":
+		root.add_child(_point_defense(def, faction))
 	elif def.id == "airfield":
 		root.add_child(_airfield(def))
 	elif def.id == "helipad":
@@ -162,7 +166,9 @@ static func _imported(def_id: String, axis: String, target: float) -> Node3D:
 	var model: Node3D = _scenes[path].instantiate()
 	var size: Array = entry.get("size_m", [1.0, 1.0, 1.0])
 	var extent := float(size[2])
-	if axis == "y":
+	if axis == "x":
+		extent = float(size[0])
+	elif axis == "y":
 		extent = float(size[1])
 	elif axis == "xz":
 		extent = maxf(float(size[0]), float(size[2]))
@@ -205,26 +211,21 @@ static func _cylinder(radius: float, height: float, color: Color) -> MeshInstanc
 	return node
 
 
-static func _turret() -> Node3D:
-	var root := Node3D.new()
-	root.add_child(_box(Vector3(1.6, 0.4, 1.6), Color(0.55, 0.55, 0.52)))
-	var turret := Node3D.new()
-	turret.name = "Turret"
-	turret.position.y = 0.65
-	root.add_child(turret)
-	turret.add_child(_cylinder(0.55, 0.5, Color(0.35, 0.4, 0.32)))
-	var gun := Node3D.new()
-	gun.name = "Gun"
-	gun.position = Vector3(0.0, 0.05, -0.7)
-	turret.add_child(gun)
-	var barrel := _cylinder(0.08, 1.2, Color(0.2, 0.2, 0.2))
-	barrel.rotation.x = PI / 2.0
-	gun.add_child(barrel)
-	var muzzle := Node3D.new()
-	muzzle.name = "Muzzle"
-	muzzle.position = Vector3(0.0, 0.0, -0.6)
-	gun.add_child(muzzle)
-	return root
+## Fortified 57mm automated gun turret with Turret/Gun/Muzzle nodes for TurretAnimator.
+static func _guard_turret(def: EntityDef) -> Node3D:
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
+	var turret := _imported("guard_turret", "x", span * 0.94)
+	turret.position.y = 0.08
+	return turret
+
+
+## Faction point defense: US Phalanx C-RAM or Russian Tor-M2 emplacement.
+static func _point_defense(def: EntityDef, faction: String) -> Node3D:
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
+	var role := "point_defense_ru" if faction == "russia" else "point_defense_us"
+	var pd := _imported(role, "x", span * 0.94)
+	pd.position.y = 0.08
+	return pd
 
 
 static func _aircraft(def: EntityDef) -> Node3D:
@@ -350,21 +351,13 @@ static func _helipad(def: EntityDef) -> Node3D:
 	return pad
 
 
-## Concrete repair bay with yellow service markings in front and the workshop hall at the back.
+## Open drive-on concrete repair bay with overhead portal gantry crane and rear workshop.
 static func _repair_depot(def: EntityDef) -> Node3D:
-	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
-	var root := Node3D.new()
-	var pad := _box(Vector3(span.x - 0.5, 0.11, span.y - 0.5), Color(0.4, 0.42, 0.4))
-	root.add_child(pad)
-	for x: float in [-span.x * 0.25, span.x * 0.25]:
-		var stripe := _box(Vector3(0.14, 0.12, span.y * 0.42), Color(0.9, 0.78, 0.2))
-		stripe.position = Vector3(x, 0.0, span.y * 0.2)
-		root.add_child(stripe)
-	var hall := _imported("repair_depot", "xz", span.x * 0.72)
-	hall.rotation.y = 0.0
-	hall.position.z = -span.y * 0.22
-	root.add_child(hall)
-	return root
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * 0.94
+	var depot := _imported("repair_depot", "xz", span)
+	depot.rotation.y = 0.0
+	depot.position.y = 0.08
+	return depot
 
 
 ## Composes a SAM launcher trailer beside its tracking radar on the same pad.

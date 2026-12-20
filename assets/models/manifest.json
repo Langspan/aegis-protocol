@@ -644,14 +644,15 @@
     "notes": "Steel lattice lookout tower with green cab, yellow railings, ladder and roof searchlight. Footprint about 2x2 cells. Bounds min [-1.8, 0.0, -1.8] max [1.8, 9.228, 1.8]; 3850 tris; 180 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Steel_Lookout_Tower']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
   },
   "repair_depot": {
-    "path": "res://assets/models/structures/repair_depot.glb",
+    "path": "res://assets/models/structures/repair_depot_hq.glb",
+    "lod1": "res://assets/models/structures/repair_depot_lod1.glb",
     "size_m": [
-      46.0,
-      12.357,
-      27.0
+      11.645,
+      5.929,
+      11.6
     ],
     "forward": "+z",
-    "notes": "Grey concrete workshop hall with three roller doors on one long side, on a slab, with Crates sub-node. Real size 46x27 m, WAY larger than a 4x4 cell footprint (8 m): scale by ~0.17 (non-uniform ok). Doors face +z (assumed from preview). Only 301 tris. No crane. Bounds min [-23.0, 0.0, -13.0] max [23.0, 12.357, 14.0]; 301 tris; 146 KB. glTF Y-up, origin at ground (min y=0), x/z roughly centred except where noted. Top node ['Dockyard_Workshop']. Metres, real-world scale. Forward is +z (visual judgement from preview image, not verified in engine)."
+    "notes": "Upgraded military field repair depot (Blender 5.3 + Military Landvehicle Kit 1.2 CC BY 4.0): open drive-on concrete service bay with drainage grate, yellow hazard stripes, overhead steel portal gantry crane with hoist & floodlights, rear corrugated maintenance workshop, spare roadwheels/tires, oil drums and crates. 4216 tris HQ / 1118 tris LOD1, baked COLOR_0 for VehicleMaterials."
   },
   "helipad": {
     "path": "res://assets/models/structures/helipad.glb",
@@ -976,5 +977,68 @@
     ],
     "forward": "+z",
     "notes": "Kitbashed Russian modern infantry soldier (Grab3D 24-bone cm-scaled rig CC0 + britdawgmasterfunk Military_Character_Kit_Textured CC BY 4.0 + Quaternius SWAT Death retarget CC0). Green EMR/Ratnik 6B47-style helmet, 6B45-style body armor with mag/utility pouches and radio, hydration pack, MOLLE belt, EMR shirt/trousers, black boots, gloves, kneepads. Two-handed rifle Idle_Gun/Idle_Gun_Pointing/Idle_Gun_Shoot/Run/Walk + Death. 15,079 tris LOD0 / 5,199 tris LOD1; 1 shared PBR atlas material."
+  },
+  "guard_turret": {
+    "path": "res://assets/models/structures/guard_turret_hq.glb",
+    "lod1": "res://assets/models/structures/guard_turret_lod1.glb",
+    "size_m": [
+      3.6,
+      3.445,
+      4.92
+    ],
+    "forward": "+z",
+    "notes": "Fortified 57mm automated gun turret (Blender 5.3 + Military Landvehicle Kit 1.2 CC BY 4.0): sandbagged octagonal armored plinth, rotating Turret with ERA side plates, CITV optics, hatch, smoke launchers, rear bustle, and recoiling 57mm Gun + coax MG + Muzzle node for TurretAnimator. 4964 tris HQ / 1617 tris LOD1."
+  },
+  "point_defense_us": {
+    "path": "res://assets/models/structures/point_defense_us_hq.glb",
+    "lod1": "res://assets/models/structures/point_defense_us_lod1.glb",
+    "size_m": [
+      3.86,
+      3.65,
+      4.7
+    ],
+    "forward": "+z",
+    "notes": "US Land-Based Phalanx C-RAM CIWS (Blender 5.3 + Military Landvehicle Kit 1.2 CC BY 4.0): armored outrigger skid with generator and beacon, rotating Turret with iconic cylindrical dome radome, FLIR ball, slung ammo drum, and 6-barrel M61 Vulcan Gun + Muzzle node for TurretAnimator. 2574 tris HQ / 637 tris LOD1."
+  },
+  "point_defense_ru": {
+    "path": "res://assets/models/structures/point_defense_ru_hq.glb",
+    "lod1": "res://assets/models/structures/point_defense_ru_lod1.glb",
+    "size_m": [
+      3.511,
+      3.37,
+      3.581
+    ],
+    "forward": "+z",
+    "notes": "Russian Tor-M2 static air-defense emplacement (Blender 5.3 + Military Landvehicle Kit 1.2 CC BY 4.0): octagonal armored pad, rotating angular Turret with 8 vertical SAM launch cells, top bar search radar, optics, and front phased-array engagement radar Gun + Muzzle node for TurretAnimator. 1766 tris HQ / 725 tris LOD1."
+  },
+  "civilian_car": {
+    "path": "res://assets/models/props/civilian_car.glb",
+    "size_m": [
+      2.0,
+      1.68,
+      4.87
+    ],
+    "forward": "+z",
+    "notes": "Original CC0 desert civilian vehicles (Blender 5.3): 2 MultiMesh-ready meshes (dusty white pickup truck and dusty beige 4-door sedan, 1252 tris combined) with baked COLOR_0 AO/wear."
+  },
+  "lamp_post": {
+    "path": "res://assets/models/props/lamp_post.glb",
+    "size_m": [
+      0.52,
+      6.75,
+      2.12
+    ],
+    "forward": "+z",
+    "notes": "Original CC0 desert street lamp post (Blender 5.3): concrete plinth, tapered galvanized steel pole, angled outreach arm and cobra-head luminaire (148 tris)."
+  },
+  "ruined_building": {
+    "path": "res://assets/models/props/ruined_building.glb",
+    "size_m": [
+      9.982,
+      4.36,
+      7.007
+    ],
+    "forward": "+z",
+    "notes": "Original CC0 ruined desert concrete structures (Blender 5.3): 2 MultiMesh-ready variants with jagged broken walls, window gaps, protruding rusted rebar and interior rubble piles (540 tris combined)."
   }
 }

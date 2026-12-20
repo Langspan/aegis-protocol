@@ -1231,6 +1231,37 @@ Required credit line:
                   hierarchy, assigned VehicleMaterials slots, baked COLOR_0 AO/wear/height, and
                   exported matching HQ and LOD1 GLBs. Raw source kit GLB not committed.
 
+  assets/models/structures/guard_turret_hq.glb
+  assets/models/structures/guard_turret_lod1.glb
+  assets/models/structures/repair_depot_hq.glb
+  assets/models/structures/repair_depot_lod1.glb
+  assets/models/structures/point_defense_us_hq.glb
+  assets/models/structures/point_defense_us_lod1.glb
+  assets/models/structures/point_defense_ru_hq.glb
+  assets/models/structures/point_defense_ru_lod1.glb
+    Derived from:
+      - Original structure geometry created in Blender 5.3.1 for Aegis Protocol
+      - "Military Landvehicle Kit 1.2" by britdawgmasterfunk (Sketchfab), CC BY 4.0
+        Source page: https://sketchfab.com/3d-models/military-landvehicle-kit-12-cc0-91f495435f624d8b97a768f692aa6ce9
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Created:      2026-12-19 (Blender 5.3.1 headless via tools/blender/kitbash_battlefield.py)
+    Changes:      extracted and decimated 120mm cannon barrel assembly, CITV optics, FLIR sensor
+                  ball, hatches, ERA bricks, vents, exhausts, warning beacons, roadwheels, tires,
+                  and pioneer tools from the kit; kitbashed onto original fortified plinths,
+                  gantry crane workshop, Phalanx C-RAM radome/Vulcan Gatling, and Tor-M2 VLS/radar
+                  turrets; exposed Hull/Turret/Gun/Muzzle hierarchies on guard_turret and
+                  point_defense_{us,ru}; assigned VehicleMaterials slots, baked COLOR_0 AO/wear/
+                  height, and exported matching HQ and LOD1 GLBs. Raw source kit GLB not committed.
+
+  assets/models/props/civilian_car.glb
+  assets/models/props/lamp_post.glb
+  assets/models/props/ruined_building.glb
+    Author:       Aegis Protocol (original Blender 5.3.1 geometry via tools/blender/kitbash_battlefield.py)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Created:      2026-12-19
+    Changes:      original low-poly MultiMesh desert props (parked pickup & sedan, street lamp
+                  post, blasted concrete ruins with rebar & rubble) with baked COLOR_0 AO/wear.
+
 
 
 
