@@ -90,6 +90,7 @@ static func populate(
 	rubble_mm.multimesh = mm
 	rubble_mm.material_override = _get_rubble_mat()
 	rubble_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	rubble_mm.set_meta("ruin_instances", instances)
 	holder.add_child(rubble_mm)
 	return {
 		"rubble_mm": rubble_mm,

@@ -280,11 +280,14 @@ One normalized distance parameter drives presentation: `Presentation.zoom_t() = 
 | `UNIT_SCALE_STRATEGIC` / `OVERVIEW` | `1.35` / `1.45` | Vehicle/aircraft strategic readability boost (`1.0` close ≤14 m); infantry uses `1.55` / `1.65` |
 
 Field of view 45° vertical (`RtsCamera.RTS_FOV`). `RtsCamera.MIN_ZOOM` = 4.0 m, `DEFAULT_ZOOM` = 40.0 m
-(about 33 m high), `MAX_ZOOM` = 80.0 m, wheel step `1.12×` smoothed with `ZOOM_DAMP = 12.0`. Pan speed
-scales with zoom (`pan_speed * (zoom / DEFAULT_ZOOM)` clamped to `0.25×..1.9×`, drag `zoom * 0.0025`),
-and `SpectatorCamera.clamp_safe_camera_pos` lifts the camera above ground (`MIN_CAM_HEIGHT = 1.15 m`),
-rocks, oil wells, buildings and units so it never clips. The existing cinematic follow camera (`C`,
-`FOV 36°`) stays alongside `V`.
+(about 33 m high), `MAX_ZOOM` = 80.0 m, wheel step `1.12×` smoothed logarithmically (`CameraMotion.step_log_zoom`) with `ZOOM_DAMP = 12.0`. Pan speed
+scales with zoom (`CameraMotion.pan_speed_scale`, `0.28×..1.85×`, drag `zoom * 0.0025`) with instant reversal zero-overshoot (`CameraMotion.step_pan_velocity`), dynamic near-plane scaling (`0.24 m` close → `0.65 m` strategic → `0.90 m` overview), smoothed obstacle clearance (`step_safe_lift`), bridge-deck-aware cursor picking (`CameraMotion.ground_point`), and pixel-dither camera proximity fade (`1.6–4.8 m`) on temperate conifer crowns (`MapPropAssets.apply_camera_fade`). The existing cinematic follow camera (`C`, `FOV 36°`) stays alongside `V`.
+
+### HUD and camera visibility policy (Phase B)
+
+- **One shared overlay policy (`OverlayPolicy`)**: live play and trailer/replay capture (`tools/record_trailer.gd` and shot scripts) share six independently toggleable layers (`screen_widgets`, `world_labels`, `order_lines`, `selection_rings`, `range_rings`, `threat_rings`, all toggleable in the `F1` debug menu). Capture modes (`COMMANDER_CAPTURE`, `CINEMATIC_CAPTURE`, plus timed `set_capture_fade`) override visibility temporarily without mutating sim state, selection, or player preferences; `clear_override()` restores the exact live toggles. Physical tracers, muzzle fire, explosions, and rotor wash remain visible in cinematic capture; enemy Krasukha EW domes respect fog of war.
+- **Decision-first nameplate hierarchy (`NameplateLayout`)**: collision-aware 2D layout eliminates label overlap in dense crossings while always keeping selected units, active targets, hovered units, and status-badge units (`DROP`/`PIN`/`JAM`/`REARM`/`IDLE`) as full plates with non-hue team/role cues (blue bar/square for ally, red triangle/diamond for enemy, neutral ring, active target chevron). Unselected background units demote to compact bars or cluster badges and fade gently at overview zoom (48–78 m).
+- **Grounded building ruins (`BuildingRuinFx`)**: destroyed structures leave a low scorched foundation slab with radial blast-soot gradients and a single per-ruin `MultiMeshInstance3D` of broken concrete wall stubs (`0.38–1.18 m`), interior rubble, and steel girders tinted to the building's own palette.
 
 ### Scale and spacing (1 cell = 2 m)
 
