@@ -14,6 +14,7 @@ const SAND := Color(0.86, 0.8, 0.72)
 const ROCK_TINT := Color(0.72, 0.58, 0.44)
 const DESERT_ROCK_PALETTE := Color(1.02, 0.92, 0.8)
 
+var props: MapProps
 var _map: MapData
 var _pumps: Dictionary[int, PumpjackView] = {}
 
@@ -27,6 +28,10 @@ func build(map: MapData) -> void:
 	_pumps.clear()
 	_add_ground()
 	_add_scatter()
+	props = MapProps.new()
+	props.name = "Props"
+	add_child(props)
+	props.build(map)
 	for i in _map.oil_max.size():
 		if _map.oil_max[i] > 0:
 			var pump := PumpjackView.new()
@@ -163,12 +168,14 @@ func _add_scatter() -> void:
 			continue
 		var mm := _add_multimesh("Rocks_%d" % i, rock_meshes[i], xforms, cols)
 		mm.material_override = _desert_rock_material(rock_meshes[i])
+		mm.visibility_range_end = 260.0
 	for i in shrub_meshes.size():
 		var xforms: Array[Transform3D] = []
 		xforms.assign(shrub_batches[i])
 		if xforms.is_empty():
 			continue
-		_add_multimesh("Shrubs_%d" % i, shrub_meshes[i], xforms, [])
+		var sm := _add_multimesh("Shrubs_%d" % i, shrub_meshes[i], xforms, [])
+		sm.visibility_range_end = 110.0
 
 
 func _rock_xform(mesh: Mesh, spot: Vector3, h: int, neighbors: int, size_mul: float) -> Transform3D:
