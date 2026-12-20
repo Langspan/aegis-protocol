@@ -230,20 +230,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var step := ZoomInput.step(event, ZOOM_STEP)
+	if step != 1.0:
+		if _mode == Mode.CINEMATIC:
+			_cine_dist_mul = clampf(_cine_dist_mul * step, CINE_MIN_DIST_MUL, CINE_MAX_DIST_MUL)
+		else:
+			zoom = clampf(zoom * step, MIN_ZOOM, MAX_ZOOM)
+			_apply_zoom()
 	var button := event as InputEventMouseButton
-	if button != null and button.pressed:
-		if button.button_index == MOUSE_BUTTON_WHEEL_UP:
-			if _mode == Mode.CINEMATIC:
-				_cine_dist_mul = maxf(_cine_dist_mul / ZOOM_STEP, CINE_MIN_DIST_MUL)
-			else:
-				zoom = maxf(zoom / ZOOM_STEP, MIN_ZOOM)
-				_apply_zoom()
-		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			if _mode == Mode.CINEMATIC:
-				_cine_dist_mul = minf(_cine_dist_mul * ZOOM_STEP, CINE_MAX_DIST_MUL)
-			else:
-				zoom = minf(zoom * ZOOM_STEP, MAX_ZOOM)
-				_apply_zoom()
 	if button != null and button.button_index == MOUSE_BUTTON_MIDDLE:
 		_dragging = button.pressed
 	var motion := event as InputEventMouseMotion

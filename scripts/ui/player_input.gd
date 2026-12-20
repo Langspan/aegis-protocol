@@ -164,7 +164,9 @@ func _left_pressed() -> void:
 
 func _left_released(additive: bool) -> void:
 	_dragging = false
-	var ids: Array[int] = selected.duplicate() if additive else []
+	var ids: Array[int] = []
+	if additive:
+		ids = selected.duplicate()
 	if _drag_from.distance_to(_mouse) > DRAG_MIN:
 		var box := Rect2(_drag_from, _mouse - _drag_from).abs()
 		for e: Entity in game.sim.entities.values():
