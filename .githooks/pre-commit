@@ -14,5 +14,17 @@ git checkout-index --all --prefix="$snapshot/"
 if [ -d "$root/.godot" ]; then
   # WHY: reuse the import cache so the snapshot check doesn't re-import every asset.
   cp -R "$root/.godot" "$snapshot/.godot"
+  # WHY: the UID and file-system caches also list other sessions' uncommitted files; the
+  # snapshot's import must rebuild them from only what this commit contains, or it fails on
+  # "Unrecognized UID". The imported assets themselves stay cached.
+  rm -f "$snapshot/.godot/uid_cache.bin" "$snapshot"/.godot/editor/filesystem_cache*
+  # WHY: an asset another session changed but this commit doesn't contain was imported from its
+  # working-tree version; drop that import so the snapshot re-imports the committed version.
+  git diff --name-only -z | while IFS= read -r -d '' path; do
+    rm -f "$snapshot/.godot/imported/$(basename "$path")"-*
+  done
+  git ls-files --others --exclude-standard -z | while IFS= read -r -d '' path; do
+    rm -f "$snapshot/.godot/imported/$(basename "$path")"-*
+  done
 fi
 cd "$snapshot" && exec tools/check.sh
