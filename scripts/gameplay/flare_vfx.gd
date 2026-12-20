@@ -1,16 +1,22 @@
-## Pooled countermeasure flare salvos: tiny HDR white-yellow pinpoint cores that bloom
-## under ACES, arcing downward with thin continuous curling white smoke ribbons and wisps.
+## Pooled countermeasure flare salvos: tiny HDR white-yellow pinpoint cores that pop
+## sideways/down from the airframe in a gentle downward arc (<= 1 m rise above launch),
+## leaving thin drifting smoke trails that dissolve within ~2 s (capped at 3 active salvos).
 class_name FlareVfx
 extends Node3D
 
-const CLUSTER_POOL := 6
+const CLUSTER_POOL := 3
 const FLARES_PER_CLUSTER := 4
-const BURN_SEC := 2.4
-const HOLD_SEC := 6.2
-const TRAIL_SAMPLE_SEC := 0.04
-const TRAIL_MAX_PTS := 48
-const TRAIL_LIFE_SEC := 2.4
-const TRAIL_WISPS := 14
+const BURN_SEC := 1.15
+const TRAIL_LIFE_SEC := 1.45
+const HOLD_SEC := 2.65
+const TRAIL_SAMPLE_SEC := 0.032
+const TRAIL_MAX_PTS := 44
+const TRAIL_WISPS := 8
+const GRAVITY := 4.8
+const SALVO_COOLDOWN_SEC := 6.5
+const SPATIAL_COOLDOWN_RADIUS := 3.5
+const MIN_UP_VEL := -0.85
+const MAX_UP_VEL := 0.45
 
 var _assets: VfxAssets
 var _core_mat: StandardMaterial3D
@@ -19,7 +25,9 @@ var _ribbon_mat: StandardMaterial3D
 var _ribbon_tex: ImageTexture
 var _wisp_mat: ShaderMaterial
 var _clusters: Array[Dictionary] = []
-var _cursor := 0
+var _clock := 0.0
+var _entity_cooldowns: Dictionary[int, float] = {}
+var _recent_spawns: Array[Dictionary] = []
 
 
 func setup(assets: VfxAssets) -> void:
@@ -29,34 +37,47 @@ func setup(assets: VfxAssets) -> void:
 	_core_mat = mats["core"] as StandardMaterial3D
 	_halo_mat = mats["halo"] as StandardMaterial3D
 	_ribbon_mat = mats["ribbon"] as StandardMaterial3D
-	_wisp_mat = assets.make_billow_smoke_mat(Color(0.84, 0.83, 0.80, 0.42), 0.75, 0.62, 1.55, 0.18)
-	var pm := _make_wisp_pm()
+	_wisp_mat = assets.make_billow_smoke_mat(Color(0.86, 0.85, 0.82, 0.30), 0.75, 0.68, 1.55, 0.28)
+	_wisp_mat.set_shader_parameter("puff_aspect", Vector2(1.45, 0.92))
+	_wisp_mat.set_shader_parameter("rotation_scale", 0.55)
+	var pm := SmokeBillowAssets.make_flare_wisp_pm()
 	for i: int in CLUSTER_POOL:
 		_clusters.append(_build_cluster(i, assets, pm))
 	sync_presentation()
 
 
 func clear_all() -> void:
+	_clock = 0.0
+	_entity_cooldowns.clear()
+	_recent_spawns.clear()
 	for fc: Dictionary in _clusters:
 		fc["active"] = false
+		fc["max_apex_y"] = 0.0
 		(fc["root"] as Node3D).visible = false
 		(fc["ribbon"] as ImmediateMesh).clear_surfaces()
 		for sub: Dictionary in fc["flares"] as Array:
 			(sub["trail"] as GPUParticles3D).emitting = false
+			(sub["orb"] as MeshInstance3D).visible = false
+			(sub["halo"] as MeshInstance3D).visible = false
 			(sub["pts"] as Array).clear()
 			(sub["ages"] as Array).clear()
 
 
-func spawn(origin: Vector3, forward_dir := Vector3.FORWARD) -> void:
+func spawn(origin: Vector3, forward_dir := Vector3.FORWARD, entity_id := -1) -> bool:
 	if _clusters.is_empty():
-		return
-	var fc := _clusters[_cursor]
-	_cursor = (_cursor + 1) % _clusters.size()
+		return false
+	if _is_on_cooldown(origin, entity_id):
+		return false
+	var fc := _alloc_inactive_cluster()
+	if fc.is_empty():
+		return false
+	_record_cooldown(origin, entity_id)
 	var root := fc["root"] as Node3D
 	root.position = origin
 	root.visible = true
 	fc["active"] = true
 	fc["age"] = 0.0
+	fc["max_apex_y"] = 0.0
 	(fc["ribbon"] as ImmediateMesh).clear_surfaces()
 	var fwd := Vector3(forward_dir.x, 0.0, forward_dir.z)
 	fwd = fwd.normalized() if fwd.length_squared() >= 0.01 else Vector3(1.0, 0.0, 0.0)
@@ -65,30 +86,48 @@ func spawn(origin: Vector3, forward_dir := Vector3.FORWARD) -> void:
 	for i: int in flares.size():
 		var sub: Dictionary = flares[i]
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var spread := (float(i) / float(maxi(flares.size() - 1, 1)) - 0.5) * 2.0
+		# WHY: eject sideways and slightly downward from fuselage dispensers with minimal rise.
 		sub["vel"] = (
-			right * (side * randf_range(2.2, 3.4))
-			- fwd * randf_range(0.8, 1.8)
-			+ Vector3(0.0, randf_range(0.5, 1.9) + spread * 0.45, 0.0)
+			right * (side * randf_range(3.0, 4.4))
+			- fwd * randf_range(0.65, 1.55)
+			+ Vector3(0.0, randf_range(MIN_UP_VEL, MAX_UP_VEL), 0.0)
 		)
-		var start_local := Vector3(side * 0.42, -0.12, randf_range(-0.28, 0.28))
+		var start_local := Vector3(side * 0.46, -0.22, randf_range(-0.20, 0.20))
 		(sub["holder"] as Node3D).position = start_local
+		sub["start_local"] = start_local
+		sub["delay"] = float(i) * 0.055
+		sub["started"] = false
 		var orb := sub["orb"] as MeshInstance3D
-		orb.visible = true
+		orb.visible = false
 		orb.scale = Vector3.ONE * randf_range(0.75, 1.0)
 		var halo := sub["halo"] as MeshInstance3D
-		halo.visible = true
-		halo.scale = Vector3.ONE * randf_range(0.11, 0.16)
+		halo.visible = false
+		halo.scale = Vector3.ONE * randf_range(0.11, 0.15)
 		(sub["pts"] as Array).clear()
 		(sub["ages"] as Array).clear()
-		(sub["pts"] as Array).append(start_local)
-		(sub["ages"] as Array).append(0.0)
 		sub["sample_t"] = 0.0
 		var trail := sub["trail"] as GPUParticles3D
 		trail.emitting = false
-		trail.restart()
-		trail.emitting = true
 	sync_presentation()
+	return true
+
+
+func active_salvo_count() -> int:
+	var n := 0
+	for fc: Dictionary in _clusters:
+		if bool(fc["active"]):
+			n += 1
+	return n
+
+
+## Returns the highest local Y reached above launch origin across all flare clusters.
+func max_apex_above_origin() -> float:
+	var best := -99.0
+	for fc: Dictionary in _clusters:
+		var apex := float(fc.get("max_apex_y", -99.0))
+		if apex > best:
+			best = apex
+	return best
 
 
 func active_particle_count() -> int:
@@ -114,75 +153,139 @@ func core_info() -> Dictionary:
 
 func sync_presentation() -> void:
 	var zt := Presentation.zoom_t()
-	var flare_r := lerpf(1.0, 0.50, zt)
+	var flare_r := lerpf(1.0, 0.45, zt)
 	for fc: Dictionary in _clusters:
 		for sub: Dictionary in fc["flares"] as Array:
 			(sub["trail"] as GPUParticles3D).amount_ratio = flare_r
 	if _ribbon_mat != null:
-		_ribbon_mat.albedo_color.a = lerpf(0.42, 0.22, zt)
+		_ribbon_mat.albedo_color.a = lerpf(0.38, 0.18, zt)
 
 
 func step(delta: float, cam_pos: Vector3) -> void:
+	_clock += delta
 	for fc: Dictionary in _clusters:
 		if not bool(fc["active"]):
 			continue
 		var age := float(fc["age"]) + delta
 		fc["age"] = age
 		var root := fc["root"] as Node3D
-		var burning := age < BURN_SEC
 		var cam_local := root.to_local(cam_pos)
 		var ribbon := fc["ribbon"] as ImmediateMesh
 		ribbon.clear_surfaces()
 		var has_verts := false
+		var any_alive := false
 		for sub: Dictionary in fc["flares"] as Array:
-			if _step_flare(sub, root, delta, age, burning):
+			var local_age := age - float(sub["delay"])
+			if local_age < 0.0:
+				any_alive = true
+				continue
+			var burning := local_age < BURN_SEC
+			if burning:
+				any_alive = true
+			if _step_flare(fc, sub, root, delta, local_age, burning):
+				any_alive = true
 				if not has_verts:
 					ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 					has_verts = true
-				_emit_ribbon(
+				SmokeBillowAssets.emit_flare_ribbon(
 					ribbon,
 					sub["pts"] as Array,
 					sub["ages"] as Array,
 					cam_local,
 					burning,
-					(sub["holder"] as Node3D).position
+					(sub["holder"] as Node3D).position,
+					TRAIL_LIFE_SEC
 				)
 		if has_verts:
 			ribbon.surface_end()
-		if age >= HOLD_SEC:
+		if age >= HOLD_SEC or (not any_alive and age > BURN_SEC):
 			fc["active"] = false
 			root.visible = false
 			ribbon.clear_surfaces()
 
 
-func _step_flare(sub: Dictionary, root: Node3D, delta: float, age: float, burning: bool) -> bool:
+func _is_on_cooldown(origin: Vector3, entity_id: int) -> bool:
+	if entity_id >= 0:
+		if _entity_cooldowns.has(entity_id):
+			return (_clock - float(_entity_cooldowns[entity_id])) < SALVO_COOLDOWN_SEC
+		return false
+	var r2 := SPATIAL_COOLDOWN_RADIUS * SPATIAL_COOLDOWN_RADIUS
+	var kept: Array[Dictionary] = []
+	var blocked := false
+	for rec: Dictionary in _recent_spawns:
+		if (_clock - float(rec["t"])) < SALVO_COOLDOWN_SEC:
+			kept.append(rec)
+			var p: Vector3 = rec["pos"]
+			var d := Vector2(origin.x - p.x, origin.z - p.z)
+			if d.length_squared() <= r2:
+				blocked = true
+	_recent_spawns = kept
+	return blocked
+
+
+func _record_cooldown(origin: Vector3, entity_id: int) -> void:
+	if entity_id >= 0:
+		_entity_cooldowns[entity_id] = _clock
+	_recent_spawns.append({"pos": origin, "t": _clock})
+
+
+func _alloc_inactive_cluster() -> Dictionary:
+	for fc: Dictionary in _clusters:
+		if not bool(fc["active"]):
+			return fc
+	return {}
+
+
+func _step_flare(
+	fc: Dictionary, sub: Dictionary, root: Node3D, delta: float, local_age: float, burning: bool
+) -> bool:
 	var holder := sub["holder"] as Node3D
 	var orb := sub["orb"] as MeshInstance3D
 	var halo := sub["halo"] as MeshInstance3D
 	var trail := sub["trail"] as GPUParticles3D
 	var pts: Array = sub["pts"]
 	var ages: Array = sub["ages"]
+	if not bool(sub["started"]):
+		sub["started"] = true
+		var start_local: Vector3 = sub["start_local"]
+		holder.position = start_local
+		orb.visible = true
+		halo.visible = true
+		pts.append(start_local)
+		ages.append(0.0)
+		trail.emitting = false
+		trail.restart()
+		trail.emitting = true
+		fc["max_apex_y"] = maxf(float(fc["max_apex_y"]), start_local.y)
 	for k: int in ages.size():
 		var a_k := float(ages[k]) + delta
 		ages[k] = a_k
-		var curl_x := sin(a_k * 3.1 + float(k) * 0.45 + float(sub["phase"])) * 0.14
-		var curl_z := cos(a_k * 2.7 + float(k) * 0.37) * 0.12
-		pts[k] = (pts[k] as Vector3) + Vector3(0.28 + curl_x, 0.16, 0.12 + curl_z) * delta
+		var life_frac := clampf(a_k / TRAIL_LIFE_SEC, 0.0, 1.0)
+		var curl_amp := lerpf(0.06, 0.34, life_frac)
+		var curl_x := sin(a_k * 3.5 + float(k) * 0.55 + float(sub["phase"])) * curl_amp
+		var curl_z := cos(a_k * 2.9 + float(k) * 0.43 + float(sub["phase"]) * 0.7) * curl_amp
+		var curl_y := sin(a_k * 2.1 + float(k) * 0.38) * 0.04
+		var p_next := (
+			(pts[k] as Vector3) + Vector3(0.42 + curl_x, -0.03 + curl_y, 0.20 + curl_z) * delta
+		)
+		pts[k] = p_next
+		fc["max_apex_y"] = maxf(float(fc["max_apex_y"]), p_next.y)
 	while not ages.is_empty() and float(ages[0]) >= TRAIL_LIFE_SEC:
 		ages.pop_front()
 		pts.pop_front()
 	if burning:
 		var vel: Vector3 = sub["vel"]
-		var drag := maxf(1.0 - delta * 1.05, 0.0)
+		var drag := maxf(1.0 - delta * 0.80, 0.0)
 		vel.x *= drag
 		vel.z *= drag
-		vel.y -= 4.6 * delta
+		vel.y -= GRAVITY * delta
 		holder.position += vel * delta
-		if root.position.y + holder.position.y < 0.14:
-			holder.position.y = 0.14 - root.position.y
+		if root.position.y + holder.position.y < 0.12:
+			holder.position.y = 0.12 - root.position.y
 			vel.y = 0.0
-			vel.x *= 0.45
-			vel.z *= 0.45
+			vel.x *= 0.40
+			vel.z *= 0.40
+		fc["max_apex_y"] = maxf(float(fc["max_apex_y"]), holder.position.y)
 		sub["vel"] = vel
 		var sample_t := float(sub["sample_t"]) + delta
 		if sample_t >= TRAIL_SAMPLE_SEC:
@@ -193,92 +296,15 @@ func _step_flare(sub: Dictionary, root: Node3D, delta: float, age: float, burnin
 				pts.pop_front()
 				ages.pop_front()
 		sub["sample_t"] = sample_t
-		var flicker := 0.88 + 0.24 * sin(age * 52.0 + float(sub["phase"]))
-		var fade := 1.0 - smoothstep(BURN_SEC * 0.74, BURN_SEC, age)
-		orb.scale = Vector3.ONE * (0.85 * flicker * maxf(fade, 0.08))
-		halo.scale = Vector3.ONE * (0.13 * flicker * maxf(fade, 0.06))
+		var flicker := 0.88 + 0.24 * sin(local_age * 52.0 + float(sub["phase"]))
+		var fade := 1.0 - smoothstep(BURN_SEC * 0.70, BURN_SEC, local_age)
+		orb.scale = Vector3.ONE * (0.82 * flicker * maxf(fade, 0.08))
+		halo.scale = Vector3.ONE * (0.12 * flicker * maxf(fade, 0.06))
 	else:
 		orb.visible = false
 		halo.visible = false
 		trail.emitting = false
 	return pts.size() >= 2
-
-
-func _emit_ribbon(
-	mesh: ImmediateMesh,
-	pts: Array,
-	ages: Array,
-	cam_local: Vector3,
-	burning: bool,
-	tip_pos: Vector3
-) -> void:
-	var count := pts.size() + (1 if burning else 0)
-	if count < 2:
-		return
-	var prev_l := Vector3.ZERO
-	var prev_r := Vector3.ZERO
-	var prev_u := 0.0
-	var prev_a := 0.0
-	for i: int in count:
-		var p: Vector3 = tip_pos if (burning and i == count - 1) else (pts[i] as Vector3)
-		var pt_age: float = 0.0 if (burning and i == count - 1) else float(ages[i])
-		var p_prev: Vector3 = pts[maxi(i - 1, 0)] as Vector3 if i > 0 else p
-		var p_next: Vector3 = (
-			tip_pos
-			if (burning and i + 1 == count - 1)
-			else (pts[mini(i + 1, pts.size() - 1)] as Vector3)
-		)
-		var tang := p_next - p_prev
-		tang = tang.normalized() if tang.length_squared() >= 0.0001 else Vector3.UP
-		var side := tang.cross((cam_local - p).normalized())
-		side = side.normalized() if side.length_squared() >= 0.0001 else Vector3.RIGHT
-		var life_t := clampf(pt_age / TRAIL_LIFE_SEC, 0.0, 1.0)
-		var half_w := lerpf(0.014, 0.06, pow(life_t, 0.82))
-		var tail_fade := 1.0 - smoothstep(0.38, 1.0, life_t)
-		var head_fade := smoothstep(0.0, 0.05, float(i) / float(maxi(count - 1, 1)))
-		var alpha := clampf(tail_fade * (0.30 + 0.70 * head_fade), 0.0, 1.0)
-		var cur_l := p - side * half_w
-		var cur_r := p + side * half_w
-		var cur_u := float(i) * 0.25
-		if i > 0:
-			var c0 := Color(0.92, 0.91, 0.88, prev_a)
-			var c1 := Color(0.92, 0.91, 0.88, alpha)
-			_add_ribbon_quad(mesh, prev_l, prev_r, cur_r, cur_l, prev_u, cur_u, c0, c1)
-		prev_l = cur_l
-		prev_r = cur_r
-		prev_u = cur_u
-		prev_a = alpha
-
-
-static func _add_ribbon_quad(
-	mesh: ImmediateMesh,
-	a: Vector3,
-	b: Vector3,
-	c: Vector3,
-	d: Vector3,
-	u0: float,
-	u1: float,
-	c0: Color,
-	c1: Color
-) -> void:
-	mesh.surface_set_color(c0)
-	mesh.surface_set_uv(Vector2(u0, 0.0))
-	mesh.surface_add_vertex(a)
-	mesh.surface_set_color(c0)
-	mesh.surface_set_uv(Vector2(u0, 1.0))
-	mesh.surface_add_vertex(b)
-	mesh.surface_set_color(c1)
-	mesh.surface_set_uv(Vector2(u1, 1.0))
-	mesh.surface_add_vertex(c)
-	mesh.surface_set_color(c0)
-	mesh.surface_set_uv(Vector2(u0, 0.0))
-	mesh.surface_add_vertex(a)
-	mesh.surface_set_color(c1)
-	mesh.surface_set_uv(Vector2(u1, 1.0))
-	mesh.surface_add_vertex(c)
-	mesh.surface_set_color(c1)
-	mesh.surface_set_uv(Vector2(u1, 0.0))
-	mesh.surface_add_vertex(d)
 
 
 func _build_cluster(idx: int, assets: VfxAssets, pm: ParticleProcessMaterial) -> Dictionary:
@@ -312,7 +338,7 @@ func _build_cluster(idx: int, assets: VfxAssets, pm: ParticleProcessMaterial) ->
 		trail.draw_pass_1 = assets.quad_mesh
 		trail.material_override = _wisp_mat
 		trail.amount = TRAIL_WISPS
-		trail.lifetime = 3.6
+		trail.lifetime = 1.65
 		trail.local_coords = false
 		trail.emitting = false
 		trail.visibility_aabb = AABB(Vector3(-24.0, -6.0, -24.0), Vector3(48.0, 24.0, 48.0))
@@ -327,6 +353,9 @@ func _build_cluster(idx: int, assets: VfxAssets, pm: ParticleProcessMaterial) ->
 					"halo": halo,
 					"trail": trail,
 					"vel": Vector3.ZERO,
+					"start_local": Vector3.ZERO,
+					"delay": 0.0,
+					"started": false,
 					"phase": float(i) * 1.9,
 					"pts": [],
 					"ages": [],
@@ -335,39 +364,11 @@ func _build_cluster(idx: int, assets: VfxAssets, pm: ParticleProcessMaterial) ->
 			)
 		)
 	add_child(root)
-	return {"root": root, "ribbon": ribbon, "flares": flares, "active": false, "age": 0.0}
-
-
-static func _make_wisp_pm() -> ParticleProcessMaterial:
-	var pm := ParticleProcessMaterial.new()
-	pm.direction = Vector3(0.1, 0.30, 0.05)
-	pm.spread = 14.0
-	pm.initial_velocity_min = 0.06
-	pm.initial_velocity_max = 0.20
-	pm.damping_min = 0.15
-	pm.damping_max = 0.35
-	pm.gravity = Vector3(0.18, 0.18, 0.09)
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	pm.angular_velocity_min = -20.0
-	pm.angular_velocity_max = 20.0
-	pm.anim_offset_min = 0.0
-	pm.anim_offset_max = 1.0
-	pm.scale_min = 0.18
-	pm.scale_max = 0.34
-	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.54), Vector2(0.35, 1.10), Vector2(1.0, 1.72)]
-	)
-	pm.color_ramp = (
-		VfxAssets
-		. hdr_ramp(
-			[0.0, 0.18, 0.70, 1.0],
-			[
-				Color(0.88, 0.87, 0.84, 0.0),
-				Color(0.88, 0.87, 0.84, 0.42),
-				Color(0.82, 0.81, 0.78, 0.30),
-				Color(0.76, 0.75, 0.72, 0.0),
-			]
-		)
-	)
-	return pm
+	return {
+		"root": root,
+		"ribbon": ribbon,
+		"flares": flares,
+		"active": false,
+		"age": 0.0,
+		"max_apex_y": 0.0,
+	}

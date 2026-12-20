@@ -8,7 +8,9 @@ enum Phase { NONE, APPROACH, HOVER_DROP, LIFTOFF_RETURN }
 const APPROACH_RADIUS := 750
 const HOVER_DROP_TICKS := 24
 const DEPLOY_TICK := 12
-const FLARE_COOLDOWN_TICKS := 75
+const FLARE_COOLDOWN_TICKS := 105
+const MAX_ACTIVE_FLARE_SALVOS := 3
+const FLARE_SALVO_WINDOW_TICKS := 48
 const THREAT_SCAN_RANGE := 14 * Fx.ONE
 const ENGAGE_SCAN_RANGE := 18 * Fx.ONE
 const AI_MIN_TICK := 2400
@@ -102,8 +104,6 @@ static func step(sim: Sim) -> void:
 					m["ticks"] = 0
 					SimOrders.stop(heli)
 					sim.events.append({"type": "hotdrop_hover", "id": heli.id, "pos": heli.pos})
-					if _enemy_near(sim, heli.owner, heli.pos, THREAT_SCAN_RANGE) != null:
-						_trigger_flares(sim, heli)
 				elif heli.order == Entity.Order.IDLE:
 					SimOrders.move(sim, heli, lz, Entity.Order.MOVE)
 			Phase.HOVER_DROP:
@@ -126,12 +126,15 @@ static func step(sim: Sim) -> void:
 					SimOrders.move(sim, heli, home, Entity.Order.MOVE)
 
 
-## Triggers defensive aircraft flares or armored vehicle smoke screens when taking combat damage.
+## Triggers defensive aircraft flares on missile threats or vehicle smoke screens on combat damage.
 static func on_damaged(sim: Sim, target: Entity) -> void:
 	if target == null or target.dead:
 		return
 	if target.def.is_heli() or target.def.is_jet():
-		_trigger_flares(sim, target)
+		var shot_warhead := _last_shot_warhead_for(sim, target.id)
+		# WHY: pop flares only for missile threats (or direct untyped test damage with no shot event).
+		if shot_warhead == -1 or shot_warhead == EntityDef.Warhead.MISSILE:
+			_trigger_flares(sim, target)
 	elif (
 		target.def.category == EntityDef.Category.VEHICLE
 		and target.def.max_hp >= 240
@@ -199,6 +202,8 @@ static func _trigger_flares(sim: Sim, aircraft: Entity) -> void:
 	var last_tick := int(sim.countermeasure_ticks.get(aircraft.id, -FLARE_COOLDOWN_TICKS))
 	if sim.tick - last_tick < FLARE_COOLDOWN_TICKS:
 		return
+	if _active_flare_salvos(sim) >= MAX_ACTIVE_FLARE_SALVOS:
+		return
 	sim.countermeasure_ticks[aircraft.id] = sim.tick
 	(
 		sim
@@ -212,6 +217,26 @@ static func _trigger_flares(sim: Sim, aircraft: Entity) -> void:
 			}
 		)
 	)
+
+
+static func _active_flare_salvos(sim: Sim) -> int:
+	var active := 0
+	for key_val: Variant in sim.countermeasure_ticks.keys():
+		var key := int(key_val)
+		if key <= 0:
+			continue
+		var fired_tick := int(sim.countermeasure_ticks[key])
+		if sim.tick - fired_tick < FLARE_SALVO_WINDOW_TICKS:
+			active += 1
+	return active
+
+
+static func _last_shot_warhead_for(sim: Sim, target_id: int) -> int:
+	for i: int in range(sim.events.size() - 1, -1, -1):
+		var ev: Dictionary = sim.events[i]
+		if str(ev.get("type", "")) == "shot" and int(ev.get("to", -1)) == target_id:
+			return int(ev.get("warhead", -1))
+	return -1
 
 
 static func _home_cell(sim: Sim, heli: Entity) -> Vector2i:

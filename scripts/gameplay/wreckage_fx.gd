@@ -26,8 +26,8 @@ func setup(assets: VfxAssets) -> void:
 		var d := Decal.new()
 		d.texture_albedo = assets.scorch_tex
 		d.texture_normal = assets.scorch_normal_tex
-		d.albedo_mix = 1.0
-		d.normal_fade = 0.35
+		d.albedo_mix = 0.78
+		d.normal_fade = 0.45
 		d.upper_fade = 0.2
 		d.lower_fade = 0.2
 		d.visible = false
@@ -77,17 +77,18 @@ func add_scorch(at: Vector3, diameter: float) -> void:
 	_scorch_cursor = (_scorch_cursor + 1) % _scorches.size()
 	_scorch_total += 1
 	var rng := _pose_rng(at, _scorch_cursor)
-	# WHY: thin vertical projection hits desert sand and building slabs without marking tank turrets.
+	# WHY: thin vertical projection hits ground without marking hulls; oval aspect breaks circularity.
+	var aspect := rng.randf_range(0.86, 1.18)
 	d.position = Vector3(at.x, 0.0, at.z)
-	d.size = Vector3(diameter, 0.24, diameter)
+	d.size = Vector3(diameter * aspect, 0.24, diameter / aspect)
 	d.rotation.y = rng.randf() * TAU
-	d.modulate = Color(1.0, 1.0, 1.0, rng.randf_range(0.86, 0.98))
+	d.modulate = Color(1.0, 1.0, 1.0, rng.randf_range(0.62, 0.78))
 	d.visible = true
 	if _scorch_total >= SCORCH_POOL:
 		var tail := 12
 		for step_i: int in tail:
 			var idx := (_scorch_cursor + step_i) % SCORCH_POOL
-			_scorches[idx].modulate.a = 0.92 * float(step_i + 1) / float(tail)
+			_scorches[idx].modulate.a = 0.72 * float(step_i + 1) / float(tail)
 
 
 func add_building_rubble(def: EntityDef, at: Vector3) -> void:
@@ -271,24 +272,24 @@ func _make_wreck_smoke() -> GPUParticles3D:
 		pm.angle_max = 180.0
 		pm.angular_velocity_min = -16.0
 		pm.angular_velocity_max = 16.0
-		pm.scale_min = 0.60
-		pm.scale_max = 1.05
+		pm.scale_min = 0.95
+		pm.scale_max = 1.65
 		pm.scale_curve = VfxAssets.curve_tex(
-			[Vector2(0.0, 0.45), Vector2(0.32, 1.05), Vector2(0.75, 1.5), Vector2(1.0, 1.75)]
+			[Vector2(0.0, 0.48), Vector2(0.32, 1.08), Vector2(0.75, 1.54), Vector2(1.0, 1.85)]
 		)
 		var smoke_cols: Array[Color] = [
-			Color(0.18, 0.17, 0.16, 0.0),
-			Color(0.18, 0.17, 0.16, 0.62),
-			Color(0.26, 0.25, 0.23, 0.38),
-			Color(0.34, 0.32, 0.30, 0.0),
+			Color(0.56, 0.54, 0.52, 0.0),
+			Color(0.54, 0.53, 0.51, 0.46),
+			Color(0.66, 0.65, 0.63, 0.28),
+			Color(0.74, 0.73, 0.71, 0.0),
 		]
 		pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.58, 1.0], smoke_cols)
 		_smoke_pm = pm
 	var p := GPUParticles3D.new()
 	p.process_material = _smoke_pm
 	p.draw_pass_1 = _assets.quad_mesh
-	p.material_override = _assets.dark_smoke_mat
-	p.amount = 11
+	p.material_override = _assets.soft_dark_smoke_mat
+	p.amount = 8
 	p.lifetime = 3.2
 	p.local_coords = false
 	p.position.y = 0.55
@@ -330,12 +331,16 @@ func _make_wreck_glow() -> GPUParticles3D:
 	return p
 
 
-## Generates an OpenGL tangent-space normal map for a concave blast crater with raised dirt rim.
+## Generates a subtle OpenGL tangent-space normal map for shallow churned blast dirt.
 static func make_crater_normal_tex(size: int) -> ImageTexture:
 	var noise := FastNoiseLite.new()
 	noise.seed = 419
-	noise.frequency = 0.085
-	noise.fractal_octaves = 3
+	noise.frequency = 0.075
+	noise.fractal_octaves = 4
+	var clod := FastNoiseLite.new()
+	clod.seed = 673
+	clod.frequency = 0.19
+	clod.fractal_octaves = 3
 	var heights := PackedFloat32Array()
 	heights.resize(size * size)
 	var half := float(size) * 0.5
@@ -343,14 +348,19 @@ static func make_crater_normal_tex(size: int) -> ImageTexture:
 		for x in size:
 			var dx := (float(x) + 0.5 - half) / half
 			var dy := (float(y) + 0.5 - half) / half
-			var dist := sqrt(dx * dx + dy * dy)
-			var n := noise.get_noise_2d(float(x), float(y)) * 0.12
-			var pit := -1.15 * exp(-pow(dist / 0.36, 2.2))
-			var rim := 0.58 * exp(-pow((dist - 0.56) / 0.14, 2.0))
-			var fade := 1.0 - smoothstep(0.72, 0.96, dist)
-			heights[y * size + x] = (pit + rim + n * 0.65) * fade
+			var wx := noise.get_noise_2d(float(x) + 19.0, float(y) - 11.0) * 0.26
+			var wy := noise.get_noise_2d(float(x) - 23.0, float(y) + 17.0) * 0.26
+			var dist := sqrt((dx + wx) * (dx + wx) + (dy + wy) * (dy + wy))
+			var raw_d := sqrt(dx * dx + dy * dy)
+			var n := noise.get_noise_2d(float(x), float(y)) * 0.14
+			var c := clod.get_noise_2d(float(x), float(y)) * 0.10
+			# WHY: shallow noisy depression reads as blasted dirt, not a steep circular sinkhole.
+			var pit := -0.30 * exp(-pow(dist / 0.42, 2.0))
+			var rim := 0.14 * exp(-pow((dist - 0.58) / 0.18, 2.0)) * (0.6 + 0.8 * (n + 0.14))
+			var fade := 1.0 - smoothstep(0.68, 0.95, raw_d)
+			heights[y * size + x] = (pit + rim + n + c) * fade
 	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
-	var strength := 2.4
+	var strength := 1.15
 	for y in size:
 		var ym := maxi(y - 1, 0)
 		var yp := mini(y + 1, size - 1)

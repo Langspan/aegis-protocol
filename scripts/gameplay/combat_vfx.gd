@@ -5,14 +5,14 @@ class_name CombatVfx
 extends Node3D
 
 const SMOKE_SCREEN_POOL := 4
-const SMOKE_SCREEN_PARTICLES := 18
+const SMOKE_SCREEN_PARTICLES := 12
 const SMOKE_SCREEN_EMIT_SEC := 10.0
 const SMOKE_SCREEN_HOLD_SEC := 16.5
 const MUZZLE_PUFF_POOL := 16
-const MUZZLE_PUFF_PARTICLES := 6
+const MUZZLE_PUFF_PARTICLES := 5
 const VEHICLE_DUST_POOL := 10
-const VEHICLE_DUST_PARTICLES := 6
-const VEHICLE_DUST_COOLDOWN := 0.16
+const VEHICLE_DUST_PARTICLES := 4
+const VEHICLE_DUST_COOLDOWN := 0.18
 
 var _assets: VfxAssets
 var _biome: String = "desert"
@@ -35,15 +35,20 @@ func setup(assets: VfxAssets) -> void:
 	add_child(_flares)
 	_flares.setup(assets)
 	_smoke_screen_mat = assets.make_billow_smoke_mat(
-		Color(0.58, 0.56, 0.51, 0.86), 0.65, 0.56, 1.18, 0.18
+		Color(0.80, 0.79, 0.75, 0.58), 0.65, 0.72, 1.12, 0.28
 	)
+	_smoke_screen_mat.set_shader_parameter("puff_aspect", Vector2(1.78, 0.80))
+	_smoke_screen_mat.set_shader_parameter("rotation_scale", 0.28)
 	_muzzle_smoke_mat = assets.make_billow_smoke_mat(
-		Color(0.66, 0.64, 0.60, 0.52), 0.45, 0.56, 1.40, 0.24
+		Color(0.84, 0.83, 0.80, 0.42), 0.45, 0.66, 1.35, 0.28
 	)
+	_muzzle_smoke_mat.set_shader_parameter("puff_aspect", Vector2(1.42, 0.88))
 	var dc := _dust_color()
 	_veh_dust_mat = assets.make_billow_smoke_mat(
-		Color(dc.r, dc.g, dc.b, 0.46), 0.48, 0.60, 1.22, 0.22
+		Color(dc.r, dc.g, dc.b, 0.42), 0.42, 0.72, 1.15, 0.30
 	)
+	_veh_dust_mat.set_shader_parameter("puff_aspect", Vector2(1.95, 0.64))
+	_veh_dust_mat.set_shader_parameter("rotation_scale", 0.20)
 	var scr := _make_pm("screen")
 	var muz := _make_pm("muzzle")
 	var dst := _make_pm("dust")
@@ -88,8 +93,16 @@ func clear_all() -> void:
 			p.visible = false
 
 
-func spawn_flares(origin: Vector3, forward_dir := Vector3.FORWARD) -> void:
-	_flares.spawn(origin, forward_dir)
+func spawn_flares(origin: Vector3, forward_dir := Vector3.FORWARD, entity_id := -1) -> bool:
+	return _flares.spawn(origin, forward_dir, entity_id)
+
+
+func active_flare_salvo_count() -> int:
+	return _flares.active_salvo_count()
+
+
+func flare_max_apex_above_origin() -> float:
+	return _flares.max_apex_above_origin()
 
 
 func spawn_smoke_screen(world_pos: Vector3, radius_mul := 1.0) -> void:
@@ -175,14 +188,14 @@ func sync_presentation() -> void:
 		(sc["node"] as GPUParticles3D).amount_ratio = screen_r
 	if _smoke_screen_mat != null:
 		_smoke_screen_mat.set_shader_parameter(
-			"tint_color", Color(0.58, 0.56, 0.51, lerpf(0.86, 0.62, zt))
+			"tint_color", Color(0.80, 0.79, 0.75, lerpf(0.58, 0.36, zt))
 		)
 	var dust_r := lerpf(1.0, 0.32, zt)
 	for vd: Dictionary in _veh_dusts:
 		(vd["node"] as GPUParticles3D).amount_ratio = dust_r
 	if _veh_dust_mat != null:
 		var c := _dust_color()
-		var dust_tint := Color(c.r, c.g, c.b, lerpf(0.46, 0.22, zt))
+		var dust_tint := Color(c.r, c.g, c.b, lerpf(0.42, 0.18, zt))
 		_veh_dust_mat.set_shader_parameter("tint_color", dust_tint)
 
 
@@ -219,21 +232,21 @@ func _make_pm(kind: String) -> ParticleProcessMaterial:
 	var is_dst := kind == "dust"
 	if is_scr or is_dst:
 		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-		pm.emission_box_extents = Vector3(1.65, 0.30, 1.25) if is_scr else Vector3(0.55, 0.12, 0.35)
+		pm.emission_box_extents = Vector3(2.8, 0.22, 2.2) if is_scr else Vector3(0.85, 0.08, 0.55)
 	pm.direction = (
-		Vector3(0.18, 0.52, 0.08)
+		Vector3(0.24, 0.20, 0.10)
 		if is_scr
-		else (Vector3(0.0, 0.12, -1.0) if is_muz else Vector3(0.1, 0.30, 0.05))
+		else (Vector3(0.0, 0.12, -1.0) if is_muz else Vector3(0.18, 0.08, 0.08))
 	)
-	pm.spread = 38.0 if is_scr else (28.0 if is_muz else 40.0)
-	pm.initial_velocity_min = 0.25 if is_scr else (1.4 if is_muz else 0.35)
-	pm.initial_velocity_max = 0.72 if is_scr else (3.4 if is_muz else 0.95)
-	pm.damping_min = 0.55 if is_scr else (2.6 if is_muz else 1.1)
-	pm.damping_max = 0.95 if is_scr else (4.2 if is_muz else 1.8)
+	pm.spread = 32.0 if is_scr else (28.0 if is_muz else 32.0)
+	pm.initial_velocity_min = 0.22 if is_scr else (1.4 if is_muz else 0.25)
+	pm.initial_velocity_max = 0.68 if is_scr else (3.2 if is_muz else 0.72)
+	pm.damping_min = 0.55 if is_scr else (2.6 if is_muz else 1.2)
+	pm.damping_max = 0.95 if is_scr else (4.2 if is_muz else 1.9)
 	pm.gravity = (
-		Vector3(0.24, 0.16, 0.10)
+		Vector3(0.32, 0.05, 0.14)
 		if is_scr
-		else (Vector3(0.16, 0.42, 0.06) if is_muz else Vector3(0.18, 0.18, 0.09))
+		else (Vector3(0.16, 0.32, 0.06) if is_muz else Vector3(0.24, -0.04, 0.12))
 	)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
@@ -242,29 +255,29 @@ func _make_pm(kind: String) -> ParticleProcessMaterial:
 
 
 func _apply_puff_profile(pm: ParticleProcessMaterial, is_scr: bool, is_muz: bool) -> void:
-	var spin := 10.0 if is_scr else 20.0
+	var spin := 8.0 if is_scr else 16.0
 	pm.angular_velocity_min = -spin
 	pm.angular_velocity_max = spin
 	pm.anim_offset_min = 0.0
 	pm.anim_offset_max = 1.0
-	# WHY: far fewer, larger overlapping puffs billow naturally instead of round cotton balls.
-	pm.scale_min = 4.2 if is_scr else (0.68 if is_muz else 1.05)
-	pm.scale_max = 6.8 if is_scr else (1.35 if is_muz else 1.95)
-	var scale_pts: Array[Vector2] = [Vector2(0.0, 0.54), Vector2(0.35, 1.10), Vector2(1.0, 1.72)]
+	# WHY: fewer, larger stretched puffs billow and drift naturally instead of round cotton balls.
+	pm.scale_min = 4.8 if is_scr else (0.72 if is_muz else 1.65)
+	pm.scale_max = 7.4 if is_scr else (1.40 if is_muz else 2.65)
+	var scale_pts: Array[Vector2] = [Vector2(0.0, 0.56), Vector2(0.35, 1.12), Vector2(1.0, 1.78)]
 	pm.scale_curve = VfxAssets.curve_tex(scale_pts)
-	var base := Color(0.66, 0.60, 0.50)
+	var base := Color(0.96, 0.94, 0.91)
 	if is_scr:
-		base = Color(0.66, 0.64, 0.59)
+		base = Color(0.95, 0.95, 0.93)
 	elif is_muz:
-		base = Color(0.72, 0.69, 0.64)
-	var peak_a := 0.88 if is_scr else (0.58 if is_muz else 0.48)
+		base = Color(0.96, 0.95, 0.92)
+	var peak_a := 0.58 if is_scr else (0.46 if is_muz else 0.38)
 	var ramp_colors: Array[Color] = [
 		Color(base, 0.0),
 		Color(base, peak_a),
-		Color(base.r * 0.92, base.g * 0.91, base.b * 0.89, peak_a * 0.72),
-		Color(base.r * 0.86, base.g * 0.85, base.b * 0.83, 0.0),
+		Color(base.r * 0.94, base.g * 0.93, base.b * 0.91, peak_a * 0.65),
+		Color(base.r * 0.88, base.g * 0.87, base.b * 0.85, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.18, 0.70, 1.0], ramp_colors)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.16, 0.66, 1.0], ramp_colors)
 
 
 func _make_gpu_p(
@@ -294,4 +307,4 @@ func _make_gpu_p(
 
 
 func _dust_color() -> Color:
-	return Color(0.55, 0.50, 0.41) if _biome == "temperate" else Color(0.76, 0.66, 0.51)
+	return Color(0.78, 0.74, 0.67) if _biome == "temperate" else Color(0.88, 0.82, 0.70)

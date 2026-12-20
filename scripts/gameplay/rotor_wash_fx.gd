@@ -10,8 +10,8 @@ const FADE_OUT_SEC := 10.0
 const ACTIVE_GRACE_SEC := 0.25
 const MAX_ACTIVE_WASH := 3
 const MAX_ACTIVE_CRASHES := 4
-const RADIAL_PARTICLES := 46
-const BILLOW_PARTICLES := 26
+const RADIAL_PARTICLES := 22
+const BILLOW_PARTICLES := 14
 const STRATEGIC_RATIO := 0.28
 
 var _assets: VfxAssets
@@ -91,7 +91,7 @@ func pulse(entity_id: int, ground_pos: Vector3, intensity := 1.0) -> void:
 	slot["phase"] = "active"
 	slot["intensity"] = clampf(intensity, 0.25, 1.4)
 	slot["opacity"] = 1.0
-	root.position = Vector3(ground_pos.x, 0.24, ground_pos.z)
+	root.position = Vector3(ground_pos.x, 0.16, ground_pos.z)
 	root.visible = true
 	if was_idle:
 		radial.restart()
@@ -270,7 +270,7 @@ func _sync_slot_presentation(w: Dictionary) -> void:
 	(w["billow"] as GPUParticles3D).amount_ratio = clampf(scale_r * op, 0.08, 1.0)
 	var base := _biome_dust_color()
 	(w["mat"] as ShaderMaterial).set_shader_parameter(
-		"tint_color", Color(base.r, base.g, base.b, clampf(lerpf(0.88, 0.44, zt) * op, 0.0, 0.90))
+		"tint_color", Color(base.r, base.g, base.b, clampf(lerpf(0.62, 0.28, zt) * op, 0.0, 0.68))
 	)
 
 
@@ -286,13 +286,16 @@ func _slot_particles(w: Dictionary) -> int:
 
 
 func _biome_dust_color() -> Color:
-	return Color(0.58, 0.53, 0.44) if _biome == "temperate" else Color(0.76, 0.66, 0.51)
+	return Color(0.77, 0.74, 0.68) if _biome == "temperate" else Color(0.88, 0.82, 0.71)
 
 
 func _make_wash_material(assets: VfxAssets) -> ShaderMaterial:
 	var c := _biome_dust_color()
-	# WHY: short proximity fade (0.48 m) softens ground contact without erasing low-hover rotor dust.
-	return assets.make_billow_smoke_mat(Color(c.r, c.g, c.b, 0.80), 0.48, 0.56, 1.12, 0.24)
+	# WHY: wide aspect & low tilt spread rotor dust flat across the LZ without stacking balls.
+	var mat := assets.make_billow_smoke_mat(Color(c.r, c.g, c.b, 0.54), 0.42, 0.74, 1.10, 0.34)
+	mat.set_shader_parameter("puff_aspect", Vector2(2.15, 0.62))
+	mat.set_shader_parameter("rotation_scale", 0.18)
+	return mat
 
 
 func _make_dust_emitter(
@@ -320,34 +323,34 @@ func _make_ring_emitter(assets: VfxAssets, mat: Material, is_radial: bool) -> GP
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	pm.emission_ring_axis = Vector3.UP
-	pm.emission_ring_radius = 1.65 if is_radial else 2.7
-	pm.emission_ring_inner_radius = 0.45 if is_radial else 0.70
-	pm.emission_ring_height = 0.24 if is_radial else 0.55
-	pm.direction = Vector3(0.0, 0.34, 0.0) if is_radial else Vector3(0.14, 0.36, 0.08)
-	pm.spread = 82.0 if is_radial else 54.0
-	pm.initial_velocity_min = 0.75 if is_radial else 0.26
-	pm.initial_velocity_max = 1.65 if is_radial else 0.72
-	pm.radial_velocity_min = 2.6 if is_radial else 0.42
-	pm.radial_velocity_max = 5.1 if is_radial else 1.05
-	pm.damping_min = 1.45 if is_radial else 0.42
-	pm.damping_max = 2.45 if is_radial else 0.80
-	pm.gravity = Vector3(0.28, 0.42, 0.14) if is_radial else Vector3(0.14, 0.18, 0.08)
+	pm.emission_ring_radius = 2.4 if is_radial else 3.6
+	pm.emission_ring_inner_radius = 0.65 if is_radial else 1.10
+	pm.emission_ring_height = 0.08 if is_radial else 0.16
+	pm.direction = Vector3(0.0, 0.06, 0.0) if is_radial else Vector3(0.18, 0.08, 0.08)
+	pm.spread = 32.0 if is_radial else 28.0
+	pm.initial_velocity_min = 0.15 if is_radial else 0.12
+	pm.initial_velocity_max = 0.48 if is_radial else 0.36
+	pm.radial_velocity_min = 3.4 if is_radial else 0.85
+	pm.radial_velocity_max = 6.8 if is_radial else 1.95
+	pm.damping_min = 1.65 if is_radial else 0.55
+	pm.damping_max = 2.65 if is_radial else 0.95
+	pm.gravity = Vector3(0.36, -0.14, 0.16) if is_radial else Vector3(0.22, 0.03, 0.10)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
-	pm.angular_velocity_min = -26.0 if is_radial else -12.0
-	pm.angular_velocity_max = 26.0 if is_radial else 12.0
+	pm.angular_velocity_min = -18.0 if is_radial else -8.0
+	pm.angular_velocity_max = 18.0 if is_radial else 8.0
 	pm.anim_offset_min = 0.0
 	pm.anim_offset_max = 1.0
-	pm.scale_min = 2.35 if is_radial else 3.1
-	pm.scale_max = 3.95 if is_radial else 5.1
+	pm.scale_min = 2.8 if is_radial else 3.6
+	pm.scale_max = 4.6 if is_radial else 5.8
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.55), Vector2(0.32, 1.14), Vector2(0.75, 1.54), Vector2(1.0, 1.88)]
+		[Vector2(0.0, 0.58), Vector2(0.32, 1.16), Vector2(0.75, 1.56), Vector2(1.0, 1.92)]
 	)
 	var cols: Array[Color] = [
-		Color(0.72, 0.67, 0.57, 0.0),
-		Color(0.68, 0.63, 0.53, 0.84 if is_radial else 0.72),
-		Color(0.62, 0.58, 0.50, 0.58 if is_radial else 0.50),
-		Color(0.56, 0.52, 0.45, 0.0),
+		Color(0.96, 0.95, 0.92, 0.0),
+		Color(0.95, 0.93, 0.90, 0.50 if is_radial else 0.42),
+		Color(0.91, 0.90, 0.87, 0.34 if is_radial else 0.28),
+		Color(0.87, 0.86, 0.83, 0.0),
 	]
 	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.64, 1.0], cols)
 	var amt := RADIAL_PARTICLES if is_radial else BILLOW_PARTICLES
