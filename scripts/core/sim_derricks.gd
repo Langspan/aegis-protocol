@@ -3,7 +3,7 @@ class_name SimDerricks
 extends RefCounted
 
 const NEUTRAL := -1
-const INCOME_AMOUNT := 20
+const INCOME_AMOUNT := 30
 const INCOME_TICKS := 30
 
 

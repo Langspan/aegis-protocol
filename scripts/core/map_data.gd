@@ -12,8 +12,14 @@ const START_CLEARANCE := 9
 ## Oil fields relative to each start: two safe base fields, then two expansions toward the middle.
 const BASE_FIELDS: Array[Vector2i] = [Vector2i(9, -2), Vector2i(1, -10)]
 const EXPANSION_FIELDS: Array[Vector2i] = [Vector2i(22, -5), Vector2i(3, -25)]
-const OIL_PER_WELL_MIN := 70
-const OIL_PER_WELL_MAX := 110
+const BASE_OIL_MIN := 85
+const BASE_OIL_MAX := 105
+const EXPANSION_OIL_MIN := 145
+const EXPANSION_OIL_MAX := 190
+const CENTER_OIL_MIN := 210
+const CENTER_OIL_MAX := 260
+const OIL_PER_WELL_MIN := BASE_OIL_MIN
+const OIL_PER_WELL_MAX := BASE_OIL_MAX
 const WELL_LAYOUT: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(3, 0), Vector2i(-2, 2), Vector2i(1, 3), Vector2i(-1, -3)
 ]
@@ -91,6 +97,63 @@ func mirror(cell: Vector2i) -> Vector2i:
 	return Vector2i(width - 1 - cell.x, height - 1 - cell.y)
 
 
+## Centers of the two safe base oil fields belonging to `player_index` (0 or 1).
+func base_field_centers(player_index: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for offset: Vector2i in BASE_FIELDS:
+		var c := starts[0] + offset
+		out.append(c if player_index == 0 else mirror(c))
+	return out
+
+
+## Centers of the two mid-map expansion oil fields on `player_index`'s side.
+func expansion_field_centers(player_index: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for offset: Vector2i in EXPANSION_FIELDS:
+		var c := starts[0] + offset
+		out.append(c if player_index == 0 else mirror(c))
+	return out
+
+
+## Center cell of the rich contested central oil field.
+func center_field_cell() -> Vector2i:
+	return Vector2i(Fx.div(width, 2) - 1, Fx.div(height, 2) - 1)
+
+
+## Total remaining oil loads within `radius` cells of `center`.
+func oil_near(center: Vector2i, radius: int) -> int:
+	var total := 0
+	var r2 := radius * radius
+	var min_y := maxi(center.y - radius, 0)
+	var max_y := mini(center.y + radius, height - 1)
+	var min_x := maxi(center.x - radius, 0)
+	var max_x := mini(center.x + radius, width - 1)
+	for y: int in range(min_y, max_y + 1):
+		for x: int in range(min_x, max_x + 1):
+			var dx := x - center.x
+			var dy := y - center.y
+			if dx * dx + dy * dy <= r2:
+				total += oil[y * width + x]
+	return total
+
+
+## Total initial oil capacity within `radius` cells of `center`.
+func oil_max_near(center: Vector2i, radius: int) -> int:
+	var total := 0
+	var r2 := radius * radius
+	var min_y := maxi(center.y - radius, 0)
+	var max_y := mini(center.y + radius, height - 1)
+	var min_x := maxi(center.x - radius, 0)
+	var max_x := mini(center.x + radius, width - 1)
+	for y: int in range(min_y, max_y + 1):
+		for x: int in range(min_x, max_x + 1):
+			var dx := x - center.x
+			var dy := y - center.y
+			if dx * dx + dy * dy <= r2:
+				total += oil_max[y * width + x]
+	return total
+
+
 func _build(map_seed: int) -> void:
 	seed_used = map_seed
 	var rng := RandomNumberGenerator.new()
@@ -110,9 +173,11 @@ func _build(map_seed: int) -> void:
 		_blob(rng, rock, Terrain.ROCK, rng.randi_range(4, 14))
 	_clear_around(starts[0], START_CLEARANCE)
 	_clear_around(mirror(starts[0]), START_CLEARANCE)
-	for offset: Vector2i in BASE_FIELDS + EXPANSION_FIELDS:
-		_oil_field(rng, starts[0] + offset, 2)
-	_oil_field(rng, Vector2i(Fx.div(width, 2) - 1, Fx.div(height, 2) - 1), 2)
+	for offset: Vector2i in BASE_FIELDS:
+		_oil_field(rng, starts[0] + offset, 2, BASE_OIL_MIN, BASE_OIL_MAX)
+	for offset: Vector2i in EXPANSION_FIELDS:
+		_oil_field(rng, starts[0] + offset, 2, EXPANSION_OIL_MIN, EXPANSION_OIL_MAX)
+	_oil_field(rng, center_field_cell(), 2, CENTER_OIL_MIN, CENTER_OIL_MAX)
 	_place_derricks(rng)
 
 
@@ -148,11 +213,17 @@ func _clear_around(center: Vector2i, radius: int) -> void:
 				terrain[index(c)] = Terrain.GROUND
 
 
-func _oil_field(rng: RandomNumberGenerator, center: Vector2i, radius: int) -> void:
+func _oil_field(
+	rng: RandomNumberGenerator,
+	center: Vector2i,
+	radius: int,
+	min_oil: int = BASE_OIL_MIN,
+	max_oil: int = BASE_OIL_MAX
+) -> void:
 	_clear_around(center, radius + 2)
 	_clear_around(mirror(center), radius + 2)
 	for offset in WELL_LAYOUT:
-		var amount := rng.randi_range(OIL_PER_WELL_MIN, OIL_PER_WELL_MAX)
+		var amount := rng.randi_range(min_oil, max_oil)
 		for c: Vector2i in [center + offset, mirror(center + offset)]:
 			if in_bounds(c):
 				oil[index(c)] = amount

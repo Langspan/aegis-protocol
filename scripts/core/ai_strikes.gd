@@ -14,13 +14,19 @@ const SUPER_TARGETS: Array[String] = [
 ]
 
 
-static func next_structure(sim: Sim, player_id: int, p: PlayerState) -> String:
+## Picks Tier-4 strategic structures or anti-drone point defense for the AI.
+static func next_structure(sim: Sim, player_id: int, p: PlayerState, style: String = "") -> String:
 	var super_id := "strategic_us" if p.faction == "usa" else "strategic_ru"
+	var resolved := style if style != "" else p.ai_personality
+	var tech_focus := AiPersonality.normalize(resolved) == AiPersonality.TECH
+	var econ_ok := (
+		int(p.owned.get("refinery", 0)) >= 2 or p.credits >= (1600 if tech_focus else 2800)
+	)
 	if (
 		int(p.owned.get("tech_center", 0)) > 0
 		and int(p.owned.get("airfield", 0)) > 0
 		and int(p.owned.get(super_id, 0)) == 0
-		and (int(p.owned.get("refinery", 0)) >= 2 or p.credits >= 2800)
+		and econ_ok
 		and p.meets_requirements(Rules.get_def(super_id))
 	):
 		return super_id

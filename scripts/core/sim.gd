@@ -40,13 +40,30 @@ func setup(map_seed: int, factions: Array[String], ai_flags: Array[bool]) -> voi
 		p.start_cell = map.starts[i]
 		players.append(p)
 		if p.is_ai:
-			ais[i] = AiController.new(i)
+			var style := _pick_ai_personality(map_seed, i, ai_flags)
+			p.ai_personality = style
+			ais[i] = AiController.new(i, style)
 		spawn_unit("mcv", i, p.start_cell)
 		for n in tuning.starting_units:
 			spawn_unit("rifleman", i, p.start_cell + Vector2i(2 + n, 2))
 	fog.setup(map, players.size())
 	fog.refresh(self)
 	SimEconomy.refresh_owned(self)
+
+
+func _pick_ai_personality(map_seed: int, player_id: int, ai_flags: Array[bool]) -> String:
+	if player_id < tuning.ai_personalities.size():
+		var explicit := tuning.ai_personalities[player_id]
+		if AiPersonality.ALL.has(explicit):
+			return explicit
+	var all_ai := true
+	for flag: bool in ai_flags:
+		if not flag:
+			all_ai = false
+			break
+	if AiPersonality.ALL.has(tuning.ai_personality) and (not all_ai or player_id == 1):
+		return tuning.ai_personality
+	return AiPersonality.from_seed(map_seed, player_id)
 
 
 func issue(cmd: Command) -> void:

@@ -206,14 +206,14 @@ static func _vehicles(defs: Dictionary[String, EntityDef]) -> void:
 	var abrams: EntityDef = defs.get("abrams")
 	if abrams != null:
 		var main := _w(
-			"120 mm M256", 55, 130, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20, 1, 0, 4, 90
+			"120 mm M256", 62, 130, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20, 1, 0, 4, 90
 		)
 		var hmg := _w("M2 .50 cal", 6, 28, EntityDef.Warhead.BULLET, 4500, 15, 3, 2, 3, 100)
 		_set_weapons(abrams, [main, hmg])
 	var t90: EntityDef = defs.get("t90m")
 	if t90 != null:
 		var main := _w(
-			"125 mm 2A46M-5", 85, 135, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30, 1, 0, 5, 110
+			"125 mm 2A46M-5", 84, 135, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30, 1, 0, 5, 110
 		)
 		var hmg := _w("Kord 12.7 mm", 6, 28, EntityDef.Warhead.BULLET, 4500, 15, 3, 2, 3, 100)
 		_set_weapons(t90, [main, hmg])

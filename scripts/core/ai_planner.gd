@@ -85,9 +85,24 @@ static func rescue_economy(sim: Sim, player_id: int, p: PlayerState, cmds: Array
 
 ## Picks a valid building spot scored by building center so mirrored bases
 ## place refineries equally close to oil wells and defenses facing the center.
-static func find_spot(sim: Sim, player_id: int, def: EntityDef, base: Vector2i) -> Vector2i:
+static func find_spot(
+	sim: Sim, player_id: int, def: EntityDef, base: Vector2i, style: String = ""
+) -> Vector2i:
+	var p := sim.players[player_id]
+	var resolved := style if style != "" else p.ai_personality
+	if def.id == "refinery" and int(p.owned.get("refinery", 0)) >= 1:
+		var exp_well := AiExpansion.best_explored_expansion_well(sim, player_id, base)
+		if exp_well != Pathing.NO_CELL:
+			var fwd := AiExpansion.find_forward_refinery_spot(sim, player_id, exp_well, base)
+			if fwd != Pathing.NO_CELL:
+				return fwd
+	var anchor := base
+	if Rules.is_defense(def):
+		var undef := AiExpansion.undefended_expansion(sim, player_id, base, resolved)
+		if undef != Pathing.NO_CELL:
+			anchor = undef
 	var center := Vector2i(Fx.div(sim.map.width, 2), Fx.div(sim.map.height, 2))
-	var goal := _placement_goal(sim, player_id, def, base, center)
+	var goal := _placement_goal(sim, player_id, def, anchor, center)
 	var goal_mid := goal * 2 + Vector2i.ONE
 	var map_mid := center * 2
 	var half := Vector2i(Fx.div(def.footprint.x, 2), Fx.div(def.footprint.y, 2))
@@ -98,9 +113,12 @@ static func find_spot(sim: Sim, player_id: int, def: EntityDef, base: Vector2i) 
 	var mirror_tie := base.y < center.y
 	var full_mid := Vector2i(sim.map.width * 2, sim.map.height * 2)
 	for r: int in range(0, MAX_RING):
-		for cell: Vector2i in Pathing.ring(base, r):
+		for cell: Vector2i in Pathing.ring(anchor, r):
 			var spot := cell - half
-			if not (sim.pathing.can_place(def, spot, own) and _has_lane(sim, def, spot)):
+			if not (
+				sim.pathing.can_place(def, spot, own, sim.fog, player_id)
+				and has_lane(sim, def, spot)
+			):
 				continue
 			var mid := spot * 2 + def.footprint
 			var score := Fx.dist_sq(mid, goal_mid) * 16 + Fx.dist_sq(mid, map_mid)
@@ -135,11 +153,27 @@ static func count_vehicle(sim: Sim, player_id: int, p: PlayerState, def_id: Stri
 	return total
 
 
-## Sends dedicated scouts (and an early rifleman) to explore unseen sectors.
-static func command_scouts(sim: Sim, player_id: int, base: Vector2i, cmds: Array[Command]) -> void:
+## Sends dedicated scouts (and an early rifleman) to explore unseen sectors and expansions.
+static func command_scouts(
+	sim: Sim, player_id: int, base: Vector2i, cmds: Array[Command], style: String = ""
+) -> void:
 	if sim.tuning.ai_aggression <= 0:
 		return
 	var known_empty := sim.fog.known_for(player_id).is_empty()
+	var p := sim.players[player_id]
+	var resolved := style if style != "" else p.ai_personality
+	var need_exp_scout := (
+		(
+			resolved == AiPersonality.BOOM
+			or AiExpansion.wants_expansion(sim, player_id, p, base, resolved)
+		)
+		and AiExpansion.best_explored_expansion_well(sim, player_id, base) == Pathing.NO_CELL
+	)
+	var exp_spot := (
+		AiExpansion.next_expansion_scout_cell(sim, player_id, base)
+		if need_exp_scout
+		else Pathing.NO_CELL
+	)
 	var scouts: Array[Entity] = []
 	var fallback_rifle: Entity = null
 	var active_rifle_scout := false
@@ -148,7 +182,7 @@ static func command_scouts(sim: Sim, player_id: int, base: Vector2i, cmds: Array
 		if u.def.id == "scout_car" or u.def.id == "reaper":
 			if u.order == Entity.Order.IDLE and not SimEw.is_jammed(u):
 				scouts.append(u)
-		elif known_empty and u.def.id == "rifleman":
+		elif (known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "rifleman":
 			rifle_count += 1
 			if u.order == Entity.Order.ATTACK_MOVE or u.order == Entity.Order.MOVE:
 				active_rifle_scout = true
@@ -156,18 +190,24 @@ static func command_scouts(sim: Sim, player_id: int, base: Vector2i, cmds: Array
 				fallback_rifle = u
 	if (
 		scouts.is_empty()
-		and known_empty
+		and (known_empty or exp_spot != Pathing.NO_CELL)
 		and not active_rifle_scout
-		and rifle_count >= 3
+		and rifle_count >= (2 if exp_spot != Pathing.NO_CELL else 3)
 		and fallback_rifle != null
 	):
 		scouts.append(fallback_rifle)
 	for i: int in scouts.size():
 		var u: Entity = scouts[i]
-		var spot := sim.fog.next_scout_cell(sim, player_id, base, not known_empty, i)
+		var spot := Pathing.NO_CELL
+		if i == 0 and exp_spot != Pathing.NO_CELL:
+			spot = exp_spot
+		else:
+			spot = sim.fog.next_scout_cell(sim, player_id, base, not known_empty, i)
 		if spot != Pathing.NO_CELL:
-			var fast_scout := known_empty and u.def.id == "scout_car"
-			var cmd_type := Command.Type.MOVE if fast_scout else Command.Type.ATTACK_MOVE
+			var rush_scout := (
+				(known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "scout_car"
+			)
+			var cmd_type := Command.Type.MOVE if rush_scout else Command.Type.ATTACK_MOVE
 			cmds.append(Command.make(cmd_type, player_id, [u.id], spot))
 
 
@@ -201,7 +241,7 @@ static func _refinery_well(sim: Sim, player_id: int, base: Vector2i) -> Vector2i
 	return SimHarvest.nearest_well(sim, base, busy)
 
 
-static func _has_lane(sim: Sim, def: EntityDef, cell: Vector2i) -> bool:
+static func has_lane(sim: Sim, def: EntityDef, cell: Vector2i) -> bool:
 	var area := Rect2i(cell, def.footprint).grow(1)
 	for y: int in range(area.position.y, area.end.y):
 		for x: int in range(area.position.x, area.end.x):

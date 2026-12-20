@@ -4,22 +4,6 @@
 class_name AiController
 extends RefCounted
 
-const BUILD_ORDER: Array[String] = [
-	"power_plant",
-	"refinery",
-	"barracks",
-	"power_plant",
-	"war_factory",
-	"radar",
-	"airfield",
-	"guard_turret",
-	"power_plant",
-	"refinery",
-	"tech_center",
-	"guard_turret",
-	"power_plant",
-	"war_factory",
-]
 const STRIKE_PRIORITY: Array[String] = [
 	"power_plant", "refinery", "radar", "war_factory", "construction_yard"
 ]
@@ -29,25 +13,29 @@ const MIN_RING := 3
 const MAX_RING := 14
 
 var player_id: int = 0
+var personality: String = AiPersonality.BOOM
 var attacking: bool = false
 
 
-func _init(id: int) -> void:
+func _init(id: int, style: String = "") -> void:
 	player_id = id
+	personality = AiPersonality.normalize(style) if style != "" else AiPersonality.BOOM
 
 
 func think(sim: Sim) -> Array[Command]:
 	var cmds: Array[Command] = []
 	var p := sim.players[player_id]
+	var home := _base_cell(sim, p)
 	_deploy_mcv(sim, p, cmds)
+	AiExpansion.command_mcv(sim, player_id, p, home, cmds)
 	_build_structures(sim, p, cmds)
 	_train_units(sim, p, cmds)
-	AiHelis.command(sim, player_id, _base_cell(sim, p), cmds)
+	AiHelis.command(sim, player_id, home, cmds)
 	_command_army(sim, p, cmds)
-	AiPlanner.command_scouts(sim, player_id, _base_cell(sim, p), cmds)
+	AiPlanner.command_scouts(sim, player_id, home, cmds, personality)
 	_command_jets(sim, cmds)
 	AiSpecials.command(sim, player_id, _strike_target(sim), cmds)
-	AiStrikes.command(sim, player_id, _strike_target(sim), _base_cell(sim, p), cmds)
+	AiStrikes.command(sim, player_id, _strike_target(sim), home, cmds)
 	return cmds
 
 
@@ -82,11 +70,13 @@ func _next_structure(sim: Sim, p: PlayerState) -> String:
 	var defense := _reactive_defense(sim, p)
 	if defense != "":
 		return defense
-	var heli_bld := AiHelis.next_structure(p)
-	if heli_bld != "":
-		return heli_bld
+	var exp_or_air := AiExpansion.next_priority_structure(
+		sim, player_id, p, _base_cell(sim, p), personality
+	)
+	if exp_or_air != "":
+		return exp_or_air
 	var seen := {}
-	for id in BUILD_ORDER:
+	for id: String in AiPersonality.build_order(personality):
 		seen[id] = seen.get(id, 0) + 1
 		if p.owned.get(id, 0) < seen[id] and p.meets_requirements(Rules.get_def(id)):
 			return id
@@ -128,8 +118,10 @@ func _enemy_has_armor(sim: Sim) -> bool:
 func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	if AiPlanner.rescue_economy(sim, player_id, p, cmds):
 		return
-	var reserve := 600 if p.owned.get("war_factory", 0) == 0 else 0
-	if p.queue(EntityDef.Category.INFANTRY).size() < 2 and p.credits > reserve + 100:
+	var has_factory: bool = int(p.owned.get("war_factory", 0)) > 0
+	var reserve := AiPersonality.infantry_reserve(personality, has_factory)
+	var inf_cap := AiPersonality.infantry_queue_cap(personality)
+	if p.queue(EntityDef.Category.INFANTRY).size() < inf_cap and p.credits > reserve + 100:
 		var infantry := AiSpecials.pick_infantry(sim, p, player_id, _enemy_has_air(sim))
 		if p.meets_requirements(Rules.get_def(infantry)):
 			cmds.append(_queue(infantry))
@@ -140,11 +132,17 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		harvesters += 1 if u.def.is_harvester else 0
 	if harvesters == 0 and _rescue_economy(p, cmds):
 		return
-	if p.queue(EntityDef.Category.VEHICLE).size() >= 2 or p.owned.get("war_factory", 0) == 0:
+	if p.queue(EntityDef.Category.VEHICLE).size() >= 2 or not has_factory:
 		return
 	var refineries: int = p.owned.get("refinery", 0)
-	if harvesters < mini(refineries + 1, MAX_HARVESTERS):
+	if harvesters < AiPersonality.target_harvesters(personality, refineries):
 		cmds.append(_queue("tanker"))
+		return
+	if AiExpansion.wants_expansion_mcv(sim, player_id, p, _base_cell(sim, p), personality):
+		cmds.append(_queue("mcv"))
+		return
+	var veh_reserve := AiPersonality.vehicle_reserve(personality, p)
+	if veh_reserve > 0 and p.credits < veh_reserve:
 		return
 	cmds.append(_queue(_pick_vehicle(sim, p)))
 
@@ -173,11 +171,12 @@ func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 	var artillery: Array[String] = []
 	var has_radar: bool = int(p.owned.get("radar", 0)) > 0
 	var arty_count := _count_artillery(sim, p)
+	var arty_cap := AiPersonality.max_artillery(personality)
 	for def in Rules.buildable_for(p.faction, "war_factory"):
 		if not def.has_weapon() or def.is_kamikaze or not p.meets_requirements(def):
 			continue
 		if def.min_range > 0:
-			if has_radar and arty_count < 2:
+			if has_radar and arty_count < arty_cap:
 				artillery.append(def.id)
 		else:
 			options.append(def.id)
@@ -193,19 +192,9 @@ func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 		and sim.rng.randi_range(0, 1) == 0
 	):
 		return "scout_car"
-	var aa := "mshorad" if p.faction == "usa" else "pantsir"
-	if _enemy_has_air(sim) and options.has(aa) and sim.rng.randi_range(0, 3) == 0:
-		return aa
-	if not artillery.is_empty() and sim.rng.randi_range(0, 4) == 0:
-		return artillery[sim.rng.randi_range(0, artillery.size() - 1)]
-	var main_tank := "abrams" if p.faction == "usa" else "t90m"
-	var roll := sim.rng.randi_range(0, 4)
-	var choice := options[sim.rng.randi_range(0, options.size() - 1)]
-	if roll < 3 and options.has(main_tank):
-		choice = main_tank
-	elif roll == 3 and options.has("ifv"):
-		choice = "ifv"
-	return choice
+	return AiPersonality.pick_vehicle(
+		sim, personality, p.faction, options, artillery, _enemy_has_air(sim)
+	)
 
 
 func _count_artillery(sim: Sim, p: PlayerState) -> int:
@@ -239,7 +228,10 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, threat))
 		return
 	var aggression := sim.tuning.ai_aggression
-	var wave := 14 - aggression
+	var wave := AiPersonality.wave_size(personality, aggression)
+	# WHY: keep late-game Turtle and Tech AIs pushing decisively so long matches never stalemate.
+	if sim.tick >= 7200:
+		wave = mini(wave, 8)
 	var stalled := army.size() > 0 and AiPlanner.is_stalled(sim, player_id, p)
 	if aggression > 0 and (army.size() >= wave or stalled):
 		attacking = true
@@ -247,10 +239,21 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		attacking = false
 	if attacking and not idle.is_empty():
 		var target := _enemy_target(sim)
-		if target == Pathing.NO_CELL:
-			target = sim.fog.next_scout_cell(sim, player_id, _base_cell(sim, p), true)
 		if target != Pathing.NO_CELL:
 			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, target))
+		else:
+			# WHY: fan out across unseen sectors when hunting hidden expansion yards in fog.
+			var squads: Array = [[], [], []]
+			for i: int in idle.size():
+				(squads[i % 3] as Array).append(idle[i])
+			for s_idx: int in squads.size():
+				var group: Array[int] = []
+				group.assign(squads[s_idx])
+				if group.is_empty():
+					continue
+				var spot := sim.fog.next_scout_cell(sim, player_id, base, true, s_idx)
+				if spot != Pathing.NO_CELL:
+					cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, group, spot))
 
 
 ## With no tankers left, nothing pays for the queued tanks: cancel them
@@ -316,7 +319,8 @@ func _strike_target(sim: Sim) -> Entity:
 
 
 func _threat_near_base(sim: Sim, p: PlayerState) -> Vector2i:
-	var base := _base_cell(sim, p)
+	var anchors := AiExpansion.defense_anchors(sim, player_id, _base_cell(sim, p))
+	var r2 := DEFEND_RADIUS * DEFEND_RADIUS
 	for e: Entity in sim.entities.values():
 		if (
 			e.dead
@@ -326,8 +330,10 @@ func _threat_near_base(sim: Sim, p: PlayerState) -> Vector2i:
 			or not sim.fog.is_entity_visible(player_id, e, sim)
 		):
 			continue
-		if Fx.dist_sq(e.center_cell(), base) <= DEFEND_RADIUS * DEFEND_RADIUS:
-			return e.center_cell()
+		var ec := e.center_cell()
+		for anchor: Vector2i in anchors:
+			if Fx.dist_sq(ec, anchor) <= r2:
+				return ec
 	return Pathing.NO_CELL
 
 
@@ -366,16 +372,6 @@ func _base_cell(sim: Sim, p: PlayerState) -> Vector2i:
 ## A free spot near the base, leaving a one-cell lane around every building.
 func find_spot(sim: Sim, def: EntityDef) -> Vector2i:
 	return AiPlanner.find_spot(sim, player_id, def, _base_cell(sim, sim.players[player_id]))
-
-
-func _has_lane(sim: Sim, def: EntityDef, cell: Vector2i) -> bool:
-	var area := Rect2i(cell, def.footprint).grow(1)
-	for y in range(area.position.y, area.end.y):
-		for x in range(area.position.x, area.end.x):
-			var c := Vector2i(x, y)
-			if sim.pathing.building_at.has(c) or sim.map.oil_at(c) > 0:
-				return false
-	return true
 
 
 func _queue(def_id: String) -> Command:

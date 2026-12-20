@@ -3,10 +3,12 @@ class_name AiHelis
 extends RefCounted
 
 
-static func next_structure(p: PlayerState) -> String:
+static func next_structure(p: PlayerState, style: String = "") -> String:
+	var resolved := style if style != "" else p.ai_personality
+	var want_now: bool = int(p.owned.get("airfield", 0)) > 0 or AiPersonality.fast_air(resolved)
 	if (
-		p.owned.get("airfield", 0) > 0
-		and p.owned.get("helipad", 0) == 0
+		want_now
+		and int(p.owned.get("helipad", 0)) == 0
 		and p.meets_requirements(Rules.get_def("helipad"))
 	):
 		return "helipad"
@@ -53,7 +55,8 @@ static func command(sim: Sim, player_id: int, base_cell: Vector2i, cmds: Array[C
 		cmd.target_id = target.id
 		cmds.append(cmd)
 		return
-	var scout := sim.fog.next_scout_cell(sim, player_id, base_cell, true)
+	# WHY: patrol flank corridors first to hunt armor/expansions before diving over main-base AA.
+	var scout := sim.fog.next_scout_cell(sim, player_id, base_cell, true, 2)
 	if scout != Pathing.NO_CELL:
 		cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, ready, scout))
 

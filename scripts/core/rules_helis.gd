@@ -39,7 +39,7 @@ static func _attack_heli(defs: Dictionary[String, EntityDef]) -> void:
 	)
 	heli.category = EntityDef.Category.AIRCRAFT
 	heli.armor = EntityDef.Armor.AIR
-	heli.cost = 1200
+	heli.cost = 1100
 	heli.build_ticks = 12 * Rules.TICKS_PER_SECOND
 	heli.produced_by = "helipad"
 	heli.requires = ["helipad"]

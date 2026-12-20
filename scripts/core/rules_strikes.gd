@@ -185,7 +185,7 @@ static func _geran(defs: Dictionary[String, EntityDef]) -> void:
 	)
 	g.category = EntityDef.Category.AIRCRAFT
 	g.armor = EntityDef.Armor.AIR
-	g.cost = 450
+	g.cost = 550
 	g.build_ticks = 10 * Rules.TICKS_PER_SECOND
 	g.produced_by = "war_factory"
 	g.requires = ["war_factory", "radar"]

@@ -112,7 +112,7 @@ static func _structures() -> void:
 	plant.footprint = Vector2i(2, 2)
 	plant.requires = ["construction_yard"]
 	var refinery := _building("refinery", "Refinery", 2000, 18)
-	refinery.description = "Fuel tankers unload crude oil here for credits. Comes with a tanker."
+	refinery.description = "Turns crude oil into credits. Can place beside explored oil to expand."
 	refinery.max_hp = 900
 	refinery.power = -40
 	refinery.footprint = Vector2i(3, 3)
@@ -138,7 +138,7 @@ static func _structures() -> void:
 	radar.requires = ["refinery"]
 	radar.gives_radar = true
 	radar.sight = 10
-	var turret := _building("guard_turret", "Guard Turret", 600, 8)
+	var turret := _building("guard_turret", "Guard Turret", 550, 8)
 	turret.description = "Automatic cannon that defends the base."
 	turret.max_hp = 500
 	turret.power = -20
@@ -164,7 +164,7 @@ static func _defenses() -> void:
 	wall.sight = 2
 	wall.requires = ["construction_yard"]
 	_names(wall, "HESCO Barrier", "Concrete Barrier")
-	var bunker := _building("bunker", "Anti-Tank Bunker", 800, 10)
+	var bunker := _building("bunker", "Anti-Tank Bunker", 750, 10)
 	bunker.description = "Fortified anti-tank missile bunker. Punishes enemy armor."
 	bunker.max_hp = 850
 	bunker.power = -20
@@ -247,13 +247,13 @@ static func _vehicles() -> void:
 	harvester.is_harvester = true
 	harvester.max_hp = 600
 	harvester.speed = 80
-	var mcv := _unit("mcv", "Mobile Construction Vehicle", 3000, 25)
-	mcv.description = "Deploys into a Construction Yard (D key)."
+	var mcv := _unit("mcv", "Mobile Construction Vehicle", 2000, 18)
+	mcv.description = "Deploys into a Construction Yard (D key) to establish a forward base."
 	mcv.deploys_to = "construction_yard"
 	mcv.max_hp = 700
-	mcv.speed = 60
-	mcv.requires = ["war_factory", "radar"]
-	var scout := _unit("scout_car", "Scout Car", 500, 6)
+	mcv.speed = 65
+	mcv.requires = ["war_factory"]
+	var scout := _unit("scout_car", "Scout Car", 400, 5)
 	scout.description = "Fast armored car with a machine gun. Sees far; good for scouting and raids."
 	scout.armor = EntityDef.Armor.LIGHT
 	scout.max_hp = 220
@@ -261,7 +261,7 @@ static func _vehicles() -> void:
 	scout.sight = 9
 	_weapon(scout, 14, EntityDef.Warhead.BULLET, 4500, 8)
 	_names(scout, "JLTV", "Tigr-M")
-	var ifv := _unit("ifv", "IFV", 600, 8)
+	var ifv := _unit("ifv", "IFV", 550, 7)
 	ifv.description = "Fast autocannon vehicle. Good vs infantry and light armor; loses to tanks."
 	ifv.armor = EntityDef.Armor.LIGHT
 	ifv.max_hp = 300
@@ -272,15 +272,17 @@ static func _vehicles() -> void:
 	var abrams := _unit("abrams", "M1A2 Abrams", 800, 10)
 	abrams.faction = "usa"
 	abrams.description = "US main battle tank: fast, with an accurate 120 mm gun."
-	abrams.max_hp = 420
+	abrams.max_hp = 500
 	abrams.speed = 115
-	_weapon(abrams, 55, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20)
-	var t90 := _unit("t90m", "T-90M Proryv", 950, 12)
+	abrams.requires = ["war_factory", "radar"]
+	_weapon(abrams, 62, EntityDef.Warhead.ARMOR_PIERCING, 5000, 20)
+	var t90 := _unit("t90m", "T-90M Proryv", 1000, 12)
 	t90.faction = "russia"
 	t90.description = "Russian main battle tank: slower, heavily armored, hard-hitting 125 mm gun."
-	t90.max_hp = 650
+	t90.max_hp = 620
 	t90.speed = 80
-	_weapon(t90, 85, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30)
+	t90.requires = ["war_factory", "radar"]
+	_weapon(t90, 84, EntityDef.Warhead.ARMOR_PIERCING, 5000, 30)
 	var drone := _unit("reaper", "MQ-9 Reaper", 600, 8)
 	drone.faction = "usa"
 	drone.category = EntityDef.Category.AIRCRAFT
@@ -323,6 +325,7 @@ static func _vehicles() -> void:
 	tos1.description = "Thermobaric rockets. Shorter range, huge blast vs infantry and bases."
 	_arty(tos1, "russia", 440, 70, 3000, 3000)
 	tos1.armor = EntityDef.Armor.HEAVY
+	tos1.requires = ["war_factory", "tech_center"]
 	_weapon(tos1, 175, EntityDef.Warhead.HIGH_EXPLOSIVE, 8000, 90)
 	var ids := ["tanker", "mcv", "scout_car", "ifv", "abrams", "t90m", "reaper"]
 	ids.append_array(["mshorad", "pantsir", "rocket_artillery", "howitzer", "tos1"])
@@ -339,7 +342,7 @@ static func _vehicles() -> void:
 
 
 static func _aircraft() -> void:
-	var f35 := _unit("f35", "F-35A Lightning II", 1800, 14)
+	var f35 := _unit("f35", "F-35A Lightning II", 1650, 14)
 	f35.faction = "usa"
 	f35.description = (
 		"Stealth strike jet. Right-click a ground target: it bombs it twice and flies"
@@ -350,7 +353,7 @@ static func _aircraft() -> void:
 	f35.stealth = true
 	f35.max_ammo = 2
 	_weapon(f35, 220, EntityDef.Warhead.BOMB, 1000, 1)
-	var su34 := _unit("su34", "Su-34 Fullback", 1600, 14)
+	var su34 := _unit("su34", "Su-34 Fullback", 1550, 14)
 	su34.faction = "russia"
 	su34.description = (
 		"Armored strike jet with three bombs per sortie. Right-click a ground target;"

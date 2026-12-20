@@ -8,6 +8,7 @@ var id: int = 0
 var faction: String = "usa"
 var team: int = 0
 var is_ai: bool = false
+var ai_personality: String = ""
 var credits: int = 0
 var power_made: int = 0
 var power_used: int = 0

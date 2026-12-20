@@ -98,7 +98,7 @@ static func place(sim: Sim, player: int, def_id: String, cell: Vector2i) -> void
 	var def := Rules.get_def(def_id)
 	if p.ready_structure != def_id or def == null:
 		return
-	if not sim.pathing.can_place(def, cell, sim.buildings_of(player)):
+	if not sim.pathing.can_place(def, cell, sim.buildings_of(player), sim.fog, player):
 		sim.events.append({"type": "cant_place", "player": player})
 		return
 	p.ready_structure = ""
@@ -120,6 +120,12 @@ static func _advance(sim: Sim, p: PlayerState, category: int) -> void:
 		return
 	var total := maxi(def.build_ticks, 1) * 100
 	var rate := sim.tuning.build_speed_percent
+	var producers := maxi(int(p.owned.get(def.produced_by, 1)), 1)
+	if producers > 1:
+		# WHY: extra factories speed up production (classic RTS macro reward for expanding).
+		var step_bonus := 25 if category == EntityDef.Category.STRUCTURE else 50
+		var cap_pct := 150 if category == EntityDef.Category.STRUCTURE else 250
+		rate = Fx.div(rate * mini(100 + (producers - 1) * step_bonus, cap_pct), 100)
 	if p.low_power():
 		rate = Fx.div(rate, 2)
 	var next := mini(p.progress.get(category, 0) + rate, total)

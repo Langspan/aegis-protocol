@@ -11,3 +11,7 @@ extends Resource
 @export_range(0, 10) var ai_aggression: int = 5
 @export_range(0, 3) var starting_units: int = 2
 @export_range(0, 1) var oil_seeps: int = 0
+## Enemy AI personality ("auto", "rush", "boom", "tech", "turtle").
+var ai_personality: String = "auto"
+## Optional per-player personality overrides (index -> personality id).
+var ai_personalities: Array[String] = []
