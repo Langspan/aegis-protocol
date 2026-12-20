@@ -7,12 +7,11 @@ const SMALL_BLAST_POOL := 16
 const BIG_BLAST_POOL := 10
 const MAX_EXPLOSION_SMOKE := 3
 const LIGHT_POOL := 8
-const MAX_SHOT_SOUNDS_PER_SEC := 8
-const VOICES := 12
 const MUZZLE_LIGHT_T_CUTOFF := 0.5
 
 var rotor_wash := RotorWashFx.new()
 var combat_vfx := CombatVfx.new()
+var audio: AudioManager
 var _assets: VfxAssets
 var _atmosphere: BattleAtmosphere
 var _small_blasts: Array[ExplosionFx] = []
@@ -24,16 +23,10 @@ var _wreckage := WreckageFx.new()
 var _marks := BattlefieldMarks.new()
 var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary[String, AudioStream] = {}
-var _shot_budget := 0.0
 var _initialized := false
 
 
 func _ready() -> void:
-	for i in VOICES:
-		var p := AudioStreamPlayer.new()
-		p.volume_db = -8.0
-		add_child(p)
-		_players.append(p)
 	if not _initialized:
 		setup(VfxAssets.new())
 
@@ -95,14 +88,7 @@ func clear_all() -> void:
 	DamageFire.clear_smoke_budget()
 
 
-func _exit_tree() -> void:
-	for p in _players:
-		p.stop()
-		p.stream = null
-
-
 func _process(delta: float) -> void:
-	_shot_budget = minf(_shot_budget + delta * MAX_SHOT_SOUNDS_PER_SEC, 2.0)
 	_sync_smoke_to_camera()
 	for entry in _lights:
 		var light: OmniLight3D = entry["light"]
@@ -130,6 +116,9 @@ func sync_presentation() -> void:
 
 
 func play_sound(key: String) -> void:
+	if audio != null:
+		audio.play_sfx_2d(key)
+		return
 	# WHY: the headless dummy audio driver never mixes, so started streams leak at exit.
 	if DisplayServer.get_name() == "headless":
 		return
@@ -157,7 +146,9 @@ func bomb(at: Vector3) -> void:
 		var angle := TAU * float(i) / 2.0 + randf() * 1.4
 		var off := Vector3(cos(angle), 0.0, sin(angle)) * randf_range(1.6, 2.8)
 		_trigger_pool(_small_blasts, at + off, 1.05, false)
-	play_sound("bomb")
+	_play_sound_3d("bomb", at)
+	if audio != null:
+		audio.report_combat_event(at, 2.2)
 
 
 func strike_impact(at: Vector3, is_super: bool) -> void:
@@ -176,9 +167,11 @@ func strike_impact(at: Vector3, is_super: bool) -> void:
 		var off := Vector3(cos(angle), 0.0, sin(angle)) * radius
 		var pool := _big_blasts if is_super and i % 2 == 0 else _small_blasts
 		_trigger_pool(pool, at + off, 1.2, false)
-	play_sound("bomb")
+	_play_sound_3d("bomb", at)
 	if is_super:
-		play_sound("explosion")
+		_play_sound_3d("explosion", at)
+	if audio != null:
+		audio.report_combat_event(at, 4.0 if is_super else 2.6)
 
 
 func blast(at: Vector3, big: bool, shake_strength := -1.0) -> void:
@@ -199,7 +192,9 @@ func blast(at: Vector3, big: bool, shake_strength := -1.0) -> void:
 		if at.y < 1.0:
 			_marks.spawn_debris_burst(at, _debris_count(5, 0), 0.78)
 		_add_haze(at, 0.06)
-	play_sound("explosion")
+	_play_sound_3d("explosion", at)
+	if audio != null:
+		audio.report_combat_event(at, 1.5 if big else 0.7)
 
 
 func scorch(at: Vector3, diameter: float) -> void:
@@ -236,7 +231,8 @@ func fire_shot(
 	barrel_offset: float = 0.5,
 	shooter_h: float = 0.65,
 	muzzle_world: Vector3 = Vector3.INF,
-	owner_id: int = 0
+	owner_id: int = 0,
+	heavy_bullet: bool = false
 ) -> void:
 	var has_muzzle := muzzle_world != Vector3.INF
 	var origin := muzzle_world if has_muzzle else from + Vector3.UP * maxf(shooter_h, 0.55)
@@ -261,7 +257,10 @@ func fire_shot(
 			_trigger_pool(_small_blasts, ground_hit, 0.42, false)
 			_marks.spawn_debris_burst(ground_hit, 3, 0.68)
 			_wreckage.add_scorch(ground_hit, 1.1)
-	_play_throttled_shot("missile" if warhead == EntityDef.Warhead.MISSILE else "shot")
+	var sfx_key := AudioCatalog.weapon_key_for(warhead, heavy_bullet)
+	_play_sound_3d(sfx_key, origin)
+	if audio != null:
+		audio.report_combat_event(origin, 0.50 if heavy else 0.28)
 
 
 func artillery_shot(from: Vector3, to: Vector3, big: bool, exact_origin := false) -> void:
@@ -274,7 +273,9 @@ func artillery_shot(from: Vector3, to: Vector3, big: bool, exact_origin := false
 		)
 	_projectiles.spawn_artillery(origin, impact, _on_artillery_hit.bind(to, big))
 	combat_vfx.spawn_muzzle_smoke(origin, impact - origin, true)
-	_play_throttled_shot("missile")
+	_play_sound_3d("missile", origin)
+	if audio != null:
+		audio.report_combat_event(origin, 0.90)
 
 
 func active_explosion_smoke_count() -> int:
@@ -326,10 +327,9 @@ func _add_haze(at: Vector3, amount: float) -> void:
 		_atmosphere.add_battle_haze(at, amount)
 
 
-func _play_throttled_shot(sfx_key: String) -> void:
-	if _shot_budget >= 1.0:
-		_shot_budget -= 1.0
-		play_sound(sfx_key)
+func _play_sound_3d(key: String, at: Vector3, is_combat: bool = true) -> void:
+	if audio != null:
+		audio.play_sfx_3d(key, at, 0.06, is_combat)
 
 
 func _on_artillery_hit(to: Vector3, big: bool) -> void:

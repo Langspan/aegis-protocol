@@ -167,7 +167,21 @@ hard-coded elsewhere, so that rename touches one file.
   Readability beats realism: team-colored discs under units, colored base plates
   under buildings, health bars when damaged or selected.
 - Destruction should be spectacular and believable: fireballs, smoke columns, wreckage, craters.
-- Short, punchy sounds, throttled so big fights don't become noise.
+- Short, punchy sounds, throttled so big fights don't become noise: bus graph
+  `Master` (hard limiter `-1 dBTP`) > `Music` (`MusicDuck` ducks `-6 dB` under explosions and
+  radio without altering the Music slider), `SFX` (`Weapons`, `Explosions`, `Ambience`, `UI`),
+  and `Radio` (bandpass + compressor), with dB mixer sliders in F1 Debug.
+- **Adaptive music & battlefield atmosphere (`AudioManager`):** 3 CC-BY tracks (`menu`, `calm`
+  build-up, `combat`) cross-fade over `2.4 s` with hysteresis driven by nearby combat intensity
+  and base-under-attack spikes; biome ambient beds (dry desert wind vs temperate wind + birds)
+  layer with distant artillery rumble and small-arms crackle that scale with fights on screen;
+  close fights use pooled `AudioStreamPlayer3D` voices tuned for the 4–80 m camera
+  (`unit_size = 18 m`, `max_distance = 135 m`, close-up richness boost, per-sound cooldowns,
+  rate budget and 18-voice cap < 1 ms in 200-unit battles).
+- **Faction radio personality (no voices):** throttled radio-filtered squelch/tone patterns on
+  select, move and attack — US uses clean NATO two-tone chirps, Russia uses harsher saturated
+  single-tone VHF + static — plus distinct Radio-bus warning tones for base under attack,
+  construction complete and superweapon alerts.
 
 ## Readability, scale and camera (decided 2026-12-19, standing goals)
 
@@ -411,10 +425,10 @@ goals; every system is judged against them.
 | Scale and pacing | Map 96 × 96, bases ~100 cells apart; early (infantry + Scout/IFV) → mid (Radar + MBT + arty/drones) → late (air + Tech Center + Tier 4) composition shifts; unit & building scale tuned (67 fps at 200 units / 1080p) | Fine-tune early/mid/late timings from human play |
 | Economy and base building | Tankers, pumpjacks, power, derricks, forward refineries, multi-factory production speed bonus, unpowered/production/idle-tanker/well-fill status overlays | Economy pacing not yet tuned from human play |
 | Distinct units and counters | 40+ units with weapon/armor stats and distinct top-down vehicle silhouettes (MBT, IFV, AA, artillery, EW, trucks) | Bespoke 3D models still planned for stand-in slots (TOS-1A, M-SHORAD, Pantsir 8×8) |
-| Faction personality | Real names, unique units per side | No voice lines, music or faction UI identity |
+| Faction personality | Real names, unique units per side, distinct US (clean two-tone NATO chirp) vs Russia (harsher single-tone VHF + static) radio acknowledgements | No voice lines or faction UI chrome variants yet |
 | Skirmish AI | Blind fog-honest AI with 4 distinct personalities (`rush`, `boom`, `tech`, `turtle`) and 3 deterministic difficulty levels (`Easy`, `Normal` default, `Hard`) in `StartMenu` & `AiDifficulty`; Easy/Normal gate early attacks (~6:00+) and support strikes (~8:00+) so new players can build a base; Hard keeps full pressure; scouts & expands with forward refineries/MCVs, defends expansions, fans out in fog to finish games | Smarter tactical micro (focus fire, kiting, counter-picking enemy army comps) still future work |
 | Longevity | Seeded map generator | No hand-made maps; rules live in code, not data files |
-| Atmosphere | Kenney and OpenGameArt sounds, desert sky and haze | No music, voices or ambient battle sound |
+| Atmosphere | Bus graph with F1 dB mixer and ~6 dB explosion/radio ducking; 3-track adaptive cross-fading music (menu/calm/combat); biome wind/birds + fight-scaled distant artillery & small-arms bed; 4–80 m positional 3D combat SFX with cooldowns & voice caps; faction radio tones & priority warning alerts (`test_audio.gd`); desert & temperate skies/haze | Spoken unit voice lines (if ever recorded with CC0/CC-BY actors) and map-specific foley |
 | Dual-scale presentation | Camera bands 4–80 m with pitch curve (−60° to −15°) and anti-clipping, free spectator camera (`V`: pause, orbit, fly, slow-mo 0.25×, zero shake), `t`-driven post/DOF/volumetric haze/shadows, 5.74× close VFX density with heat shimmer & muzzle lights, 256-cap persistent tracks/craters/bouncing debris, and `VISIBILITY_RANGE_FADE_SELF` LOD cross-fades | Hero vehicle/building/infantry LOD0 art polish continuing in dedicated asset passes |
 
 ### Next steps, most important first

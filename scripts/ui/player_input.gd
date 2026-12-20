@@ -155,6 +155,8 @@ func _group_key(key: InputEventKey) -> void:
 		var ids: Array[int] = []
 		ids.assign(_groups[digit])
 		select(ids)
+		if not _own_units().is_empty():
+			world.audio.play_order_ack(game, "select")
 
 
 func _left_pressed() -> void:
@@ -179,7 +181,7 @@ func _left_pressed() -> void:
 		if not units.is_empty():
 			game.issue(Command.make(Command.Type.ATTACK_MOVE, 0, units, cell))
 			world.order_markers.show_attack_move(WorldSpace.cell_center(cell))
-			world.effects.play_sound("ack")
+			world.audio.play_order_ack(game, "attack")
 		return
 	_dragging = true
 	_drag_from = _mouse
@@ -206,6 +208,8 @@ func _left_released(additive: bool) -> void:
 				ids.clear()
 			ids.append(id)
 	select(ids)
+	if not _own_units().is_empty():
+		world.audio.play_order_ack(game, "select")
 
 
 func _right_pressed() -> void:
@@ -226,22 +230,24 @@ func _right_pressed() -> void:
 		return
 	if target != null and _try_board(units, target, cell):
 		world.order_markers.show_move(WorldSpace.to_world(target.pos))
-		world.effects.play_sound("ack")
+		world.audio.play_order_ack(game, "move")
 		return
 	if target != null and _wants_attack(units, target):
 		var cmd := Command.make(Command.Type.ATTACK, 0, units)
 		cmd.target_id = target.id
 		game.issue(cmd)
-		world.order_markers.show_attack_target(
-			WorldSpace.to_world(target.pos), EntityView.entity_radius(target.def), target.id
-		)
+		var tpos := WorldSpace.to_world(target.pos)
+		var trad := EntityView.entity_radius(target.def)
+		world.order_markers.show_attack_target(tpos, trad, target.id)
+		world.audio.play_order_ack(game, "attack")
 	elif game.sim.map.oil_at(cell) > 0 and _all_harvesters(units):
 		game.issue(Command.make(Command.Type.HARVEST, 0, units, cell))
 		world.order_markers.show_harvest(WorldSpace.cell_center(cell))
+		world.audio.play_order_ack(game, "move")
 	else:
 		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))
 		world.order_markers.show_move(rts_camera.ground_point(_mouse))
-	world.effects.play_sound("ack")
+		world.audio.play_order_ack(game, "move")
 
 
 func _try_board(units: Array[int], target: Entity, cell: Vector2i) -> bool:
@@ -271,13 +277,11 @@ func _wants_attack(units: Array[int], target: Entity) -> bool:
 	var enemy := game.sim.are_enemies(game.local_player, target.owner)
 	for id in units:
 		var u := game.sim.get_entity(id)
-		if u.def.is_engineer and target.is_building():
+		var bldg := target.is_building()
+		if (u.def.is_engineer or (enemy and u.def.is_demolition)) and bldg:
 			return true
-		if enemy and u.def.is_demolition and target.is_building():
-			return true
-		if enemy and u.def.is_infiltrator and SimCombat.can_infiltrate(target):
-			return true
-		if enemy and u.def.can_hit(target.def):
+		var infil := u.def.is_infiltrator and SimCombat.can_infiltrate(target)
+		if enemy and (infil or u.def.can_hit(target.def)):
 			return true
 	return false
 
@@ -309,6 +313,7 @@ func _issue_units(type: Command.Type, cell: Vector2i) -> void:
 	var units := _own_units()
 	if not units.is_empty():
 		game.issue(Command.make(type, 0, units, cell))
+		world.audio.play_order_ack(game, "move")
 
 
 func _mouse_cell() -> Vector2i:
@@ -376,24 +381,20 @@ func _draw() -> void:
 		draw_string(get_theme_default_font(), _mouse + Vector2(14, 0), "ATTACK-MOVE")
 	elif targeting_power != "":
 		var spec := RulesStrikes.power_def(targeting_power)
-		var label := "TARGET: %s" % str(spec.get("name", targeting_power)).to_upper()
+		var lbl := "TARGET: %s" % str(spec.get("name", targeting_power)).to_upper()
 		draw_circle(_mouse, 14.0, Color(1.0, 0.25, 0.2, 0.25))
 		draw_arc(_mouse, 14.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2), 2.0)
-		draw_string(get_theme_default_font(), _mouse + Vector2(18, 4), label)
+		draw_string(get_theme_default_font(), _mouse + Vector2(18, 4), lbl)
 
 
 func _draw_chevrons(base: Vector2, rank: int) -> void:
 	var count := clampi(rank, 1, SimVeterancy.MAX_RANK)
-	var col := Color(0.95, 0.72, 0.25)
-	if count == 2:
-		col = Color(1.0, 0.86, 0.3)
-	elif count >= 3:
-		col = Color(1.0, 0.96, 0.35)
-	var outline := Color(0.05, 0.05, 0.05, 0.92)
+	var c := Color(0.95, 0.72, 0.25) if count == 1 else Color(1.0, 0.86, 0.3)
+	if count >= 3:
+		c = Color(1.0, 0.96, 0.35)
 	for i: int in count:
 		var cy := base.y - float(i) * 5.5
-		var pts := PackedVector2Array(
-			[Vector2(base.x - 6.5, cy), Vector2(base.x, cy - 4.5), Vector2(base.x + 6.5, cy)]
-		)
-		draw_polyline(pts, outline, 4.4, true)
-		draw_polyline(pts, col, 2.2, true)
+		var p1 := Vector2(base.x - 6.5, cy)
+		var pts := PackedVector2Array([p1, Vector2(base.x, cy - 4.5), Vector2(base.x + 6.5, cy)])
+		draw_polyline(pts, Color(0.05, 0.05, 0.05, 0.92), 4.4, true)
+		draw_polyline(pts, c, 2.2, true)

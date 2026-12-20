@@ -10,6 +10,7 @@ var game: Game
 var terrain := TerrainView.new()
 var fog_view := FogView.new()
 var effects := Effects.new()
+var audio := AudioManager.new()
 var strike_fx := StrikeFx.new()
 var order_markers := OrderMarkers.new()
 var tactical_overlay := TacticalOverlay3D.new()
@@ -30,6 +31,7 @@ func _ready() -> void:
 	terrain.name = "Terrain"
 	fog_view.name = "Fog"
 	effects.name = "Effects"
+	audio.name = "Audio"
 	strike_fx.name = "Strikes"
 	order_markers.name = "OrderMarkers"
 	tactical_overlay.name = "TacticalOverlay"
@@ -38,12 +40,14 @@ func _ready() -> void:
 	add_child(terrain)
 	add_child(_units)
 	add_child(effects)
+	add_child(audio)
 	add_child(strike_fx)
 	add_child(order_markers)
 	add_child(tactical_overlay)
 	add_child(_atmosphere)
 	add_child(fog_view)
 	effects.setup(_vfx)
+	effects.audio = audio
 	strike_fx.setup(_vfx)
 	_atmosphere.setup(_vfx)
 	effects.set_atmosphere(_atmosphere)
@@ -130,6 +134,7 @@ func _on_match_started() -> void:
 	_clear_ghosts()
 	_selected.clear()
 	effects.clear_all()
+	audio.reset_match(game.biome)
 	effects.rotor_wash.set_biome(game.biome)
 	effects.combat_vfx.set_biome(game.biome)
 	_atmosphere.clear_haze()
@@ -286,7 +291,10 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					var warhead: EntityDef.Warhead = (
 						int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
 					)
-					var shooter_owner := shooter.owner if shooter != null else 0
+					var s_owner := shooter.owner if shooter != null else 0
+					var heavy_b := (
+						shooter != null and shooter.def.category != EntityDef.Category.INFANTRY
+					)
 					effects.fire_shot(
 						from_w,
 						to_w,
@@ -295,8 +303,12 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 						muzzle,
 						from_h + 0.65,
 						muzzle_world,
-						shooter_owner
+						s_owner,
+						heavy_b
 					)
+					if target != null and target.owner == local and target.is_building():
+						if not game.spectating:
+							audio.report_combat_event(to_w, 2.0, true)
 			"flares":
 				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					continue
@@ -332,14 +344,17 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 				effects.blast(gpos, true, 0.36)
 				effects.scorch(gpos, 3.6)
 			"geran_launch", "strike_launched":
-				effects.play_sound("missile")
+				if ev.has("pos"):
+					audio.play_sfx_3d("missile", WorldSpace.to_world(ev["pos"]))
+				else:
+					audio.play_sfx_2d("missile")
 			"superweapon_detected", "superweapon_ready", "superweapon_launched":
-				effects.play_sound("alarm")
+				audio.play_radio_alert("superweapon")
 				if str(ev["type"]) == "superweapon_launched":
-					var sfx := "jet" if str(ev.get("power", "")) == "b2_strike" else "missile"
-					effects.play_sound(sfx)
+					var pwr := str(ev.get("power", ""))
+					audio.play_sfx_2d("jet" if pwr == "b2_strike" else "missile")
 			"launch":
-				effects.play_sound("jet")
+				audio.play_sfx_2d("jet")
 			"destroyed":
 				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					continue
@@ -351,6 +366,8 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					effects.blast(at, true, 0.78)
 					effects.marks().spawn_debris_burst(at, 10, 1.35)
 					effects.wreckage().add_building_rubble(def, at)
+					if not game.spectating and int(ev.get("owner", -1)) == local:
+						audio.report_combat_event(at, 3.0, true)
 				elif def.category == EntityDef.Category.VEHICLE:
 					effects.blast(at, true, 0.38)
 					effects.wreck(def, at, yaw)
@@ -372,10 +389,10 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					effects.blast(at, false, 0.0)
 			"built":
 				if int(ev["player"]) == local:
-					effects.play_sound("place")
+					audio.play_sfx_2d("place")
 			"ready":
 				if int(ev["player"]) == local:
-					effects.play_sound("complete")
+					audio.play_radio_alert("construction_complete")
 			"promoted":
 				if int(ev["player"]) == local:
-					effects.play_sound("complete")
+					audio.play_radio_alert("construction_complete")

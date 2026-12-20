@@ -73,5 +73,6 @@ func _local_mcv_world(fallback: Vector3) -> Vector3:
 
 
 func _show_menu() -> void:
+	world.audio.set_menu_mode(true)
 	start_menu.visible = true
 	hud.visible = false
