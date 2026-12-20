@@ -20,6 +20,7 @@ const HERO_ROLES := {
 	"tank_heavy": true,
 	"tank_urban": true,
 	"ifv": true,
+	"ifv_ru": true,
 }
 
 const ACCENT_RECIPES := VehicleLod1Materials.ACCENT_RECIPES

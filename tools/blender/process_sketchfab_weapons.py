@@ -268,11 +268,17 @@ def build_weapon(
     copyright_text,
     drop_pred=None,
     extra_rot_x_deg=0.0,
+    src_dir_name=None,
+    pre_rot_x_deg=0.0,
 ):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(SKETCHFAB_DIR / name / "model.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(SKETCHFAB_DIR / (src_dir_name or name) / "model.glb"))
     dg = bpy.context.evaluated_depsgraph_get()
-    rot_m = Matrix.Rotation(math.radians(rot_z_deg), 4, "Z") if rot_z_deg != 0.0 else Matrix.Identity(4)
+    rot_m = Matrix.Identity(4)
+    if pre_rot_x_deg != 0.0:
+        rot_m = Matrix.Rotation(math.radians(pre_rot_x_deg), 4, "X") @ rot_m
+    if rot_z_deg != 0.0:
+        rot_m = Matrix.Rotation(math.radians(rot_z_deg), 4, "Z") @ rot_m
     if extra_rot_x_deg != 0.0:
         rot_m = Matrix.Rotation(math.radians(extra_rot_x_deg), 4, "X") @ rot_m
     raw_meshes = [o for o in bpy.data.objects if o.type == "MESH"]
@@ -344,8 +350,11 @@ def mat_name_of(poly, obj):
     return ""
 
 
-def process_all_weapons():
+def process_all_weapons(only=None):
     results = {}
+
+    def want(wname):
+        return only is None or wname in only
 
     # 1. M4A1 (US rifleman)
     def sw_m4a1(p, o):
@@ -356,7 +365,8 @@ def process_all_weapons():
             return 1  # dark steel STANAG mag
         return 0  # gunmetal receiver/barrel
 
-    results["weapon_m4a1"] = build_weapon(
+    if want("m4a1"):
+        results["weapon_m4a1"] = build_weapon(
         "m4a1",
         rot_z_deg=90.0,
         target_len_x=0.84,
@@ -377,7 +387,8 @@ def process_all_weapons():
             return 2  # polymer mag & grip
         return 0  # dark parkerized steel receiver & barrel
 
-    results["weapon_ak74m"] = build_weapon(
+    if want("ak74m"):
+        results["weapon_ak74m"] = build_weapon(
         "ak74m",
         rot_z_deg=-90.0,
         target_len_x=0.94,
@@ -398,7 +409,8 @@ def process_all_weapons():
             return 2  # matte black modern AK-12 polymer furniture & mag
         return 0  # dark gunmetal receiver & barrel
 
-    results["weapon_ak12"] = build_weapon(
+    if want("ak12"):
+        results["weapon_ak12"] = build_weapon(
         "ak12",
         rot_z_deg=0.0,
         target_len_x=0.94,
@@ -408,26 +420,41 @@ def process_all_weapons():
         copyright_text="Derived from 'AK-12' by rwroclav (https://sketchfab.com/3d-models/ak-12-f78ad7ae10ad4335b3ad81be3ec15bb0, CC BY 4.0); decimated <=4k, normalized to +X grip origin, mapped to shared 1K weapon atlas for Aegis Protocol.",
     )
 
-    # 4. FGM-148 Javelin (US AT team)
+    # 4. FGM-148 Javelin (GoldbergR -> javelinb; US AT team)
     def sw_javelin(p, o):
         mn = mat_name_of(p, o)
-        x0, x1, _, _, z0, z1 = world_aabb([o])
+        x0, x1, _, _, _, _ = world_aabb([o])
         u = (p.center.x - x0) / max(x1 - x0, 0.01)
-        if "mat69" in mn or u < 0.14 or u > 0.86:
-            return 12  # foam/rubber endcaps
-        if "01_a" in mn:
-            return 2  # dark charcoal CLU optical housing
-        return 6  # US olive drab missile tube
+        if "material_8" in mn or ("material_6" in mn and 0.67 < u < 0.72):
+            return 11  # iconic Javelin yellow warhead band
+        if "material_7" in mn:
+            return 12  # black foam shock-absorber endcaps
+        if "material_6" in mn:
+            return 6  # US olive drab missile launch tube
+        if "scope" in mn or "material_5" in mn:
+            return 10  # CLU thermal optic lens
+        if "material_4" in mn:
+            return 1  # dark steel CLU latch & mount
+        return 2  # matte black polymer CLU housing & grips
 
-    results["weapon_javelin"] = build_weapon(
-        "javelin",
-        rot_z_deg=90.0,
-        target_len_x=1.20,
-        grip_frac_xyz=(0.56, 0.0, 0.25),
-        target_tris=3400,
-        swatch_fn=sw_javelin,
-        copyright_text="Derived from 'FGM-148 Javelin' by STALKER / STALKER72 (https://sketchfab.com/3d-models/fgm-148-javelin-d8fe79b60b2d42308e11fbd22f4dec4f, CC BY 4.0); decimated <=4k, normalized to shoulder grip origin, mapped to shared 1K weapon atlas for Aegis Protocol.",
-    )
+    def drop_javelin_internal_missile(o):
+        if o.material_slots and o.material_slots[0].material:
+            return "missile" in o.material_slots[0].material.name.lower()
+        return False
+
+    if want("javelin"):
+        results["weapon_javelin"] = build_weapon(
+            "javelin",
+            src_dir_name="javelinb",
+            pre_rot_x_deg=20.35,
+            rot_z_deg=-90.0,
+            target_len_x=1.20,
+            grip_frac_xyz=(0.44, 0.05, 0.16),
+            target_tris=3300,
+            swatch_fn=sw_javelin,
+            drop_pred=drop_javelin_internal_missile,
+            copyright_text="Derived from 'FGM-148 Javelin (Low-Poly)' by GoldbergR (https://sketchfab.com/3d-models/140a6ed5943b4b668401a46750fb0686, CC BY 4.0); dropped enclosed internal missile mesh, leveled tube +20.35 deg to horizontal +X forward, scaled to 1.20 m shoulder grip origin, decimated 6.8k -> <=4k tris, mapped to shared 1K weapon atlas for Aegis Protocol.",
+        )
 
     # 5. 9M133 Kornet (Russian AT team - shoulder tube + thermal sight, tripod & loose missile removed)
     def sw_kornet(p, o):
@@ -447,7 +474,8 @@ def process_all_weapons():
         _, _, _, _, z0, z1 = world_aabb([o])
         return z1 < -2.8
 
-    results["weapon_kornet"] = build_weapon(
+    if want("kornet"):
+        results["weapon_kornet"] = build_weapon(
         "kornet",
         rot_z_deg=180.0,
         target_len_x=1.21,
@@ -465,7 +493,8 @@ def process_all_weapons():
             return 1  # grip, IFF antenna, sight
         return 6  # US olive drab Stinger tube
 
-    results["weapon_stinger"] = build_weapon(
+    if want("stinger"):
+        results["weapon_stinger"] = build_weapon(
         "stinger",
         rot_z_deg=-90.0,
         target_len_x=1.52,
@@ -483,7 +512,8 @@ def process_all_weapons():
             return 1  # grip & front BCU sphere
         return 7  # Russian green Igla-S launch tube
 
-    results["weapon_igla"] = build_weapon(
+    if want("igla"):
+        results["weapon_igla"] = build_weapon(
         "igla",
         rot_z_deg=-90.0,
         target_len_x=1.65,
@@ -502,7 +532,8 @@ def process_all_weapons():
             return 5  # iconic Dragunov wood laminate stock & handguard!
         return 0  # dark gunmetal receiver, barrel & suppressor
 
-    results["weapon_svd"] = build_weapon(
+    if want("svd"):
+        results["weapon_svd"] = build_weapon(
         "svd",
         rot_z_deg=90.0,
         target_len_x=1.24,
@@ -530,7 +561,8 @@ def process_all_weapons():
         pname = o.parent.name.lower() if o.parent else ""
         return pname.startswith("76251_0") or "case_3" in pname or "20rnd mag_2" in pname
 
-    results["weapon_m110"] = build_weapon(
+    if want("m110"):
+        results["weapon_m110"] = build_weapon(
         "m110",
         rot_z_deg=0.0,
         target_len_x=1.03,
@@ -553,7 +585,8 @@ def process_all_weapons():
             return 9  # brass belt!
         return 0  # dark gunmetal receiver, fluted barrel & bipod
 
-    results["weapon_pkm"] = build_weapon(
+    if want("pkm"):
+        results["weapon_pkm"] = build_weapon(
         "pkm",
         rot_z_deg=0.0,
         target_len_x=1.19,
@@ -576,7 +609,8 @@ def process_all_weapons():
             return 9  # brass 5.56 belt
         return 0  # dark gunmetal receiver & barrel
 
-    results["weapon_m249"] = build_weapon(
+    if want("m249"):
+        results["weapon_m249"] = build_weapon(
         "m249",
         rot_z_deg=0.0,
         target_len_x=1.04,
@@ -588,13 +622,23 @@ def process_all_weapons():
     )
 
     out_json = Path("/Users/jonlange/claude-tmp/claude-501/s/675190927382/scratchpad/agy/weapons_meta.json")
-    out_json.write_text(json.dumps(results, indent=2))
+    prev = json.loads(out_json.read_text()) if out_json.exists() else {}
+    prev.update(results)
+    out_json.write_text(json.dumps(prev, indent=2))
     print("WROTE", out_json)
 
 
 def main():
-    generate_shared_1k_atlas()
-    process_all_weapons()
+    only = None
+    if "--" in sys.argv:
+        extra = sys.argv[sys.argv.index("--") + 1 :]
+        if "--only" in extra:
+            idx = extra.index("--only")
+            if idx + 1 < len(extra):
+                only = set(extra[idx + 1].split(","))
+    if only is None:
+        generate_shared_1k_atlas()
+    process_all_weapons(only=only)
 
 
 if __name__ == "__main__":

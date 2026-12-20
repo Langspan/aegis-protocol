@@ -1457,7 +1457,33 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
 Excluded:    BMP-3 (scout.), TOS-1A (L_elo), B-2 Spirit (Immersive3A) and FGM-148 Javelin
              (STALKER72) were processed then removed on 2026-12-20: their internal material and
              node names (ussr_bmp_3_*, vehicle_generic_smallspecmap, SK_West_Bomber_B2_LOD0,
-             t_wep_launcher_*) point to assets extracted from commercial games.
+             t_wep_launcher_*) point to assets extracted from commercial games. Clean original
+             CC BY 4.0 replacements for BMP-3 (Lampi), TOS-1A (Prisma3dModel), FGM-148 Javelin
+             (GoldbergR) and MQ-9 Reaper (Tyler V Howell) are credited below.
+
+  assets/models/vehicles/ifv_ru_turret_hq.glb
+  assets/models/vehicles/ifv_ru_turret_lod1.glb
+  assets/models/vehicles/prefabs/ifv_ru.tscn
+    "BMP-3" by Lampi (lampilamp) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/a45b0e7355634b8c8b7e30af416ace73
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Removed overhead anti-drone mesh canopy for clean RTS silhouette, scaled to
+                  7.14 m (+Z forward, ground origin), split Hull/Turret/Gun/Muzzle, assigned
+                  VehicleMaterials slots, decimated 334k -> 34.4k LOD0 and 16.0k (46.6%) 1-surface
+                  palette-atlas LOD1 + voxel shadow proxies, baked COLOR_0 AO/wear/height.
+
+  assets/models/vehicles/tos1a_turret_hq.glb
+  assets/models/vehicles/tos1a_turret_lod1.glb
+  assets/models/vehicles/prefabs/tos1a.tscn
+    "TOS-1A Solntsepek (Low-Poly)" by Prisma3dModel (Prisma3dModel4) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/3d801e8cdc6a4f89bd1b5345d662fcc3
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_vehicles.py)
+    Changes:      Rotated -90 deg to +Z forward, scaled to 7.24 m T-72 tracked chassis, kept 2.2k
+                  geometry, split Hull/Turret/Gun/Muzzle (rotating rocket launcher box), assigned
+                  VehicleMaterials PBR slots (Paint_Olive/Track/Rubber/Steel_Dark/Bore), baked
+                  COLOR_0, built 1.0k (44.3%) 1-surface palette-atlas LOD1 + voxel shadow proxies.
 
   assets/models/vehicles/ifv_turret_hq.glb
   assets/models/vehicles/ifv_turret_lod1.glb
@@ -1557,6 +1583,17 @@ Excluded:    BMP-3 (scout.), TOS-1A (L_elo), B-2 Spirit (Immersive3A) and FGM-14
                   node, decimated 120k -> 14.2k LOD0 and 5.7k single-surface LOD1 + ShadowProxy,
                   baked COLOR_0.
 
+  assets/models/aircraft/mq9_reaper_hq.glb
+  assets/models/aircraft/mq9_reaper_lod1.glb
+    "MQ-9 Reaper" by Tyler V Howell (TVHowell) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/eff549610fee4f20904f7b388a3a0830
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_aircraft.py)
+    Changes:      Rotated -90 deg to +Z forward, scaled to 20.1 m wingspan, separated spinning
+                  rear Prop node, decimated underwing ordnance 41.4k -> 18.8k LOD0, assigned USAF
+                  matte grey PBR, built 7.6k (40.7%) 1-surface LOD1 + voxel ShadowProxy, baked
+                  COLOR_0.
+
   assets/models/props/tomahawk.glb
     "BGM-109 Tomahawk missile" by RickSlash (rickslash) on Sketchfab
     Source page:  https://sketchfab.com/3d-models/da71eb1c023b444aba15ff37710e9613
@@ -1594,6 +1631,15 @@ Excluded:    BMP-3 (scout.), TOS-1A (L_elo), B-2 Spirit (Immersive3A) and FGM-14
     Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
     Changes:      Normalized to 0.94 m (+X barrel, grip origin), decimated 11.8k -> 3.3k tris, mapped
                   to shared 1K weapon atlas, baked COLOR_0 AO.
+
+  assets/models/weapons/javelin.glb
+    "FGM-148 Javelin (Low-Poly)" by GoldbergR on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/140a6ed5943b4b668401a46750fb0686
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_sketchfab_weapons.py)
+    Changes:      Dropped enclosed internal missile mesh, leveled tube +20.35 deg to horizontal
+                  +X forward, scaled to 1.20 m shoulder grip origin, decimated 6.8k -> 3.3k tris,
+                  mapped to shared 1K weapon atlas, baked COLOR_0 AO.
 
   assets/models/weapons/kornet.glb
     "9M133 Kornet / AT-14 Spriggan" by XEPCOH_552 on Sketchfab

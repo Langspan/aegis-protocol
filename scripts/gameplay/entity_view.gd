@@ -84,8 +84,10 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -
 		_ew_beacon = model.find_child("EwBeacon", true, false) as Node3D
 	for radar_n: Node in model.find_children("AaRadarBar", "Node3D", true, false):
 		_aa_radars.append(radar_n as Node3D)
-	if def.is_kamikaze:
+	if def.is_drone():
 		_pusher_prop = model.find_child("PusherProp", true, false) as Node3D
+		if _pusher_prop == null:
+			_pusher_prop = model.find_child("Prop", true, false) as Node3D
 	set_owner_id(entity.owner)
 	if def.category == EntityDef.Category.VEHICLE or def.is_heli():
 		VehicleMaterials.apply_variation(model, entity.id)

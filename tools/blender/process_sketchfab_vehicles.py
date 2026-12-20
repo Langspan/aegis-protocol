@@ -4,9 +4,9 @@ into Aegis Protocol game-ready LOD0, LOD1 (1-surface palette-atlas + shadow prox
 and Godot prefabs.
 
 Processed roles:
-  - ifv_ru            <- bmp3     (Russian BMP-3 tracked IFV, hero 2K PBR)
+  - ifv_ru            <- bmp3b    (Russian BMP-3 tracked IFV, hero 2K PBR)
   - ifv               <- bradley  (US M2/M3 Bradley tracked IFV, hero 2K PBR)
-  - tos1a             <- tos1a    (Russian TOS-1A tracked thermobaric launcher)
+  - tos1a             <- tos1ab   (Russian TOS-1A tracked thermobaric launcher)
   - rocket_artillery  <- himars   (US M142 HIMARS 6x6 rocket artillery)
   - ballistic_launcher<- iskander (Russian 9P78-1 Iskander-M 8x8 TEL)
   - sam_launcher      <- patriot  (US Patriot MAN 8x8 PAC-2 launcher)
@@ -672,6 +672,7 @@ def encode_lod1_atlas_and_shadow_proxies(mesh_objs):
 
     hull_obj = next((o for o in mesh_objs if o.name == "Hull"), None)
     turret_obj = next((o for o in mesh_objs if o.name == "Turret"), None)
+    gun_obj = next((o for o in mesh_objs if o.name == "Gun"), None)
     proxies = []
     if hull_obj is not None:
         proxies.append(make_proxy(hull_obj, "ShadowProxy", 150, 0.24, hull_obj))
@@ -679,7 +680,10 @@ def encode_lod1_atlas_and_shadow_proxies(mesh_objs):
         primary = max(mesh_objs, key=count_tris)
         proxies.append(make_proxy(primary, "ShadowProxy", 180, 0.24, primary))
     if turret_obj is not None:
-        proxies.append(make_proxy(turret_obj, "TurretShadowProxy", 70, 0.20, turret_obj))
+        proxy_src = turret_obj
+        if gun_obj is not None and count_tris(turret_obj) < 120 and count_tris(gun_obj) > count_tris(turret_obj) * 2:
+            proxy_src = gun_obj
+        proxies.append(make_proxy(proxy_src, "TurretShadowProxy", 70, 0.20, turret_obj))
     return [p for p in proxies if p is not None]
 
 
@@ -829,82 +833,169 @@ def finalize_and_export(role, hq_name, lod1_name, lod1_ratio, copyright_text, no
 
 
 # ---------------------------------------------------------------------------
-# 1. BMP-3 -> ifv_ru
+# 1. BMP-3 (Lampi / lampilamp) -> ifv_ru
 # ---------------------------------------------------------------------------
 def build_ifv_ru():
-    meshes = import_clean(SKETCHFAB_DIR / "bmp3" / "model.glb", rot_z_deg=0.0)
-    normalize_scale_and_ground(meshes, target_len_y=7.14)
+    # Drop the 17.7k-tri overhead anti-drone mesh canopy (Cube.142_Metall_0) so the classic
+    # low-profile BMP-3 turret silhouette reads cleanly from 40 m and stays crisp under budget.
+    def drop_canopy(o):
+        return o.name.startswith("Cube.142")
 
+    # Nose/gun already faces -Y in Blender (glTF +Z)
+    meshes = import_clean(SKETCHFAB_DIR / "bmp3b" / "model.glb", rot_z_deg=0.0, drop_pred=drop_canopy)
+
+    # Classify parts in raw coordinates BEFORE scaling (hull deck ~ Z=0.37, turret Z=[0.37..0.92])
+    gun_prefixes = ("Cylinder.002", "Cylinder.007", "Cylinder.014", "Cylinder.003")
     hull_parts, turret_parts, gun_parts = [], [], []
+
     for o in meshes:
-        mname = o.material_slots[0].material.name.lower() if o.material_slots and o.material_slots[0].material else ""
-        if "gun" in mname or "rifled_barrel" in mname or "mg_pkt" in mname:
-            assign_single_mat(o, "Gun_Metal")
-            gun_parts.append(o)
-        elif "turret" in mname:
-            assign_single_mat(o, "Paint_Green")
-            turret_parts.append(o)
-        elif "sodema" in mname:
-            # Object_30 is turret thermal sight; Object_29 spans hull+turret
-            _, _, _, _, z0, z1 = world_aabb([o])
-            if z0 > 1.85:
+        if not o.data.vertices:
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        mname = (
+            o.material_slots[0].material.name.lower()
+            if o.material_slots and o.material_slots[0].material
+            else ""
+        )
+        ox0, ox1, oy0, oy1, oz0, oz1 = world_aabb([o])
+        cx, cy, cz = (ox0 + ox1) * 0.5, (oy0 + oy1) * 0.5, (oz0 + oz1) * 0.5
+        dx, dy, dz = ox1 - ox0, oy1 - oy0, oz1 - oz0
+        tris = count_tris(o)
+
+        # 1. Gun group: 100mm 2A70 barrel, 30mm 2A72 barrel, laser rangefinder box, coax MG
+        if o.name.startswith(gun_prefixes):
+            if "black" in mname:
                 assign_single_mat(o, "Steel_Dark")
-                turret_parts.append(o)
+            elif o.name.startswith("Cylinder.014"):
+                assign_single_mat(o, "Paint_Green")
             else:
-                t_o, h_o = split_mesh_by_predicate(o, lambda c, p: c.z > 1.88, o.name + "_t", o.name + "_h")
-                if t_o:
-                    assign_single_mat(t_o, "Steel_Dark")
-                    turret_parts.append(t_o)
-                if h_o:
-                    assign_single_mat(h_o, "Paint_Green")
-                    hull_parts.append(h_o)
-        elif "track" in mname:
-            assign_single_mat(o, "Track")
-            hull_parts.append(o)
-        elif "headlight" in mname:
-            assign_single_mat(o, "Lamp")
-            hull_parts.append(o)
-        elif "net_" in mname:
-            assign_single_mat(o, "Canvas")
-            hull_parts.append(o)
-        else:
-            # Hull body parts; tint lower roadwheel area as Track/Rubber for visual contrast
-            _, _, _, _, z0, z1 = world_aabb([o])
-            if z1 < 0.85:
-                assign_single_mat(o, "Track")
-            elif z1 < 1.15 and z0 < 0.15:
+                assign_single_mat(o, "Gun_Metal")
+            if tris > 450:
+                decimate_obj(o, 420, merge_thresh=0.004)
+            gun_parts.append(o)
+            continue
+
+        # 2. Turret group: everything on the circular BMP-3 turret above the hull deck seam
+        is_turret = (
+            oz0 >= 0.370
+            and oy0 > -1.16
+            and oy1 < 0.62
+            and abs(cx) < 0.78
+            and not o.name.startswith(("Cube.137", "Cube.138", "Cube.139"))
+        )
+        if is_turret:
+            if "glossy" in mname:
+                assign_single_mat(o, "Lens")
+            elif "material" in mname:
+                assign_single_mat(o, "Canvas")
+            elif "black" in mname or o.name.startswith(("Cylinder.015", "Cylinder.016")):
                 assign_single_mat(o, "Steel_Dark")
             else:
                 assign_single_mat(o, "Paint_Green")
+            # Decimate dense NURBS straps/pipes/handles & smoke launchers individually so turret dome stays sharp
+            if o.name.startswith("NurbsPath") and tris > 180:
+                decimate_obj(o, 110, merge_thresh=0.008)
+            elif o.name.startswith("Mball") and tris > 600:
+                decimate_obj(o, 520, merge_thresh=0.010)
+            elif tris > 600 and max(dx, dy, dz) < 0.55:
+                decimate_obj(o, 220, merge_thresh=0.008)
+            turret_parts.append(o)
+            continue
+
+        # 3. Hull group: tracks, roadwheels, hull body, hatches, unditching log, tow cables
+        if "tree" in mname:
+            # Iconic Russian wooden unditching log along hull side
+            assign_single_mat(o, "Canvas_Tan")
             hull_parts.append(o)
+            continue
+        if "emission" in mname:
+            assign_single_mat(o, "Lamp")
+            hull_parts.append(o)
+            continue
+        if "glossy" in mname:
+            assign_single_mat(o, "Lens")
+            hull_parts.append(o)
+            continue
+        if "reshetka" in mname:
+            assign_single_mat(o, "Steel_Dark")
+            hull_parts.append(o)
+            continue
+
+        # Individual track links (150 links @ 1540 tris each = 178k raw tris!) -> 42 tris each (~6.3k total)
+        if oz1 < 0.05 and "black" in mname and tris >= 800 and max(dx, dy, dz) < 0.45:
+            assign_single_mat(o, "Track")
+            decimate_obj(o, 42, merge_thresh=0.012)
+            hull_parts.append(o)
+            continue
+
+        # Roadwheels & sprockets at z < 0.05
+        if oz1 < 0.05:
+            if "black" in mname:
+                assign_single_mat(o, "Rubber")
+            else:
+                assign_single_mat(o, "Paint_Green")
+            if tris > 320:
+                decimate_obj(o, 240, merge_thresh=0.008)
+            hull_parts.append(o)
+            continue
+
+        # Spare track links on hull deck (Cube.137..139)
+        if o.name.startswith(("Cube.137", "Cube.138", "Cube.139")):
+            assign_single_mat(o, "Track")
+            decimate_obj(o, 70, merge_thresh=0.012)
+            hull_parts.append(o)
+            continue
+
+        # Dense small deck greebles / NURBS tow cables / hatch hinges -> aggressive per-piece budget
+        if "black" in mname:
+            assign_single_mat(o, "Steel_Dark")
+        elif "material" in mname:
+            assign_single_mat(o, "Canvas")
+        else:
+            assign_single_mat(o, "Paint_Green")
+
+        if o.name.startswith("NurbsPath") and tris > 220:
+            decimate_obj(o, 140, merge_thresh=0.010)
+        elif o.name != "Plane_Metall_0" and tris > 500:
+            cap = 260 if max(dx, dy, dz) < 0.9 else 480
+            decimate_obj(o, cap, merge_thresh=0.012)
+        hull_parts.append(o)
+
+    all_parts = hull_parts + turret_parts + gun_parts
+    normalize_scale_and_ground(all_parts, target_len_y=7.14)
 
     hull = join_objects(hull_parts, "Hull")
     turret = join_objects(turret_parts, "Turret")
     gun = join_objects(gun_parts, "Gun")
 
-    # Target ~32k tris LOD0 total
-    decimate_obj(hull, 20000, merge_thresh=0.001)
-    decimate_obj(turret, 8800, merge_thresh=0.001)
-    decimate_obj(gun, 2600, merge_thresh=0.0008)
+    # Gentle safety caps only if still over target (aim ~30k total, <= 40k hard cap)
+    if count_tris(hull) > 25000:
+        decimate_obj(hull, 24500, merge_thresh=0.005)
+    if count_tris(turret) > 8500:
+        decimate_obj(turret, 8000, merge_thresh=0.004)
+    if count_tris(gun) > 2000:
+        decimate_obj(gun, 1800, merge_thresh=0.002)
 
     tx0, tx1, ty0, ty1, tz0, tz1 = world_aabb([turret])
     gx0, gx1, gy0, gy1, gz0, gz1 = world_aabb([gun])
-    turret_piv = Vector(((tx0 + tx1) * 0.5, (ty0 + ty1) * 0.5, tz0 + 0.05))
-    gun_piv = Vector(((gx0 + gx1) * 0.5, gy1 - 0.15, (gz0 + gz1) * 0.5))
-    muzzle_pt = Vector(((gx0 + gx1) * 0.5, gy0 - 0.04, (gz0 + gz1) * 0.5))
+    turret_piv = Vector(((tx0 + tx1) * 0.5, (ty0 + ty1) * 0.5, tz0 + 0.04))
+    gun_piv = Vector(((gx0 + gx1) * 0.5, gy1 - 0.12, (gz0 + gz1) * 0.5))
+    muzzle_pt = Vector(((gx0 + gx1) * 0.5, gy0 - 0.05, (gz0 + gz1) * 0.5))
 
     repivot_object(turret, turret_piv)
     repivot_object(gun, gun_piv)
     parent_keep_world(gun, turret)
     add_empty("Muzzle", muzzle_pt, gun)
+    # Marker so VehicleSilhouettes._attach_ifv_kit never overlays Bradley stand-in boxes on BMP-3
     add_empty("IfvAtgmPod", turret_piv + Vector((0.0, 0.0, 0.35)), turret)
 
     return finalize_and_export(
         "ifv_ru",
         "ifv_ru_turret_hq.glb",
         "ifv_ru_turret_lod1.glb",
-        0.37,
-        "Derived from 'BMP-3 | High-Quality model' by Scout (https://sketchfab.com/3d-models/bmp-3-high-quality-model-f96e06ffd52d4689bbc0f80331f835a5, CC BY 4.0); split Hull/Turret/Gun/Muzzle, decimated LOD0/LOD1, baked COLOR_0 for Aegis Protocol.",
+        0.43,
+        "Derived from 'BMP-3' by Lampi / lampilamp (https://sketchfab.com/3d-models/a45b0e7355634b8c8b7e30af416ace73, CC BY 4.0); removed overhead anti-drone mesh canopy for clean RTS silhouette, scaled to 7.14 m (+Z forward, ground origin), split Hull/Turret/Gun/Muzzle, assigned VehicleMaterials slots, decimated 334k -> <=40k LOD0 and 1-surface palette-atlas LOD1 + shadow proxies, baked COLOR_0 for Aegis Protocol.",
+        no_weld_lod1=True,
     )
 
 
@@ -1025,72 +1116,78 @@ def build_ifv_bradley():
 
 
 # ---------------------------------------------------------------------------
-# 3. TOS-1A -> tos1a
+# 3. TOS-1A (Prisma3dModel / Prisma3dModel4) -> tos1a
 # ---------------------------------------------------------------------------
 def build_tos1a():
-    meshes = import_clean(SKETCHFAB_DIR / "tos1a" / "model.glb", rot_z_deg=0.0)
-    normalize_scale_and_ground(meshes, target_len_y=7.24)
+    # Front glacis faces +X in raw -> rotate -90 deg Z so front faces -Y in Blender (glTF +Z)
+    meshes = import_clean(SKETCHFAB_DIR / "tos1ab" / "model.glb", rot_z_deg=-90.0)
+    raw_obj = join_objects(meshes, "Tos1aRaw")
+    # Weld coplanar/duplicate vertices and unify outward normals on the 2.2k low-poly mesh
+    fix_outward_normals(raw_obj, weld_dist=0.0005)
+    x0, x1, y0, y1, z0, z1 = normalize_scale_and_ground([raw_obj], target_len_y=7.24)
+    # Slightly refine lateral/height proportions to authentic T-72/TOS-1A silhouette (~3.85 m wide, ~3.45 m tall)
+    for v in raw_obj.data.vertices:
+        v.co.x *= 0.84
+        v.co.z *= 0.88
+    raw_obj.data.update()
+    x0, x1, y0, y1, z0, z1 = world_aabb([raw_obj])
 
-    hull_parts, turret_parts, gun_parts = [], [], []
-    _, _, _, _, gz0, gz1 = world_aabb(meshes)
+    # Split at the turntable seam (z ~ 1.70 m) and launcher box base (z ~ 2.02 m):
+    # - Hull: tracked T-72 chassis (z <= 1.70 m)
+    # - Turret: circular turntable ring (1.70 < z <= 2.02 m) -> yaws the rocket launcher box!
+    # - Gun (child of Turret): 10-tube armored rocket launcher box (z > 2.02 m) -> elevates & recoils!
+    upper, hull = split_mesh_by_predicate(raw_obj, lambda c, p: c.z > 1.70, "TosUpper", "Hull")
+    gun, turret = split_mesh_by_predicate(upper, lambda c, p: c.z > 2.02, "Gun", "Turret")
 
-    for o in meshes:
-        mname = o.material_slots[0].material.name.lower() if o.material_slots and o.material_slots[0].material else ""
-        ox0, ox1, oy0, oy1, oz0, oz1 = world_aabb([o])
-        tris = count_tris(o)
-
-        if "missile" in mname:
-            assign_single_mat(o, "Rocket_Dark")
-            gun_parts.append(o)
-        elif "track" in mname:
-            assign_single_mat(o, "Track")
-            hull_parts.append(o)
-        elif "glass_lights" in mname:
-            assign_single_mat(o, "Lamp")
-            hull_parts.append(o)
-        elif "lattice" in mname:
-            assign_single_mat(o, "Steel_Dark")
-            hull_parts.append(o)
-        elif oz0 > 2.02:
-            # 24-tube rocket pod top/tubes (Object_29)
-            assign_single_mat(o, "Paint_Olive")
-            gun_parts.append(o)
-        elif oz1 > 2.20 and oz0 > 1.45:
-            # Launcher cradle & armor box (Object_28): split launcher pod (z > 1.92) vs pedestal
-            g_o, t_o = split_mesh_by_predicate(o, lambda c, p: c.z > 1.92, o.name + "_g", o.name + "_t")
-            if g_o:
-                assign_single_mat(g_o, "Paint_Olive")
-                gun_parts.append(g_o)
-            if t_o:
-                assign_single_mat(t_o, "Steel_Dark")
-                turret_parts.append(t_o)
-        elif oz0 > 1.28 and oz1 <= 2.25:
-            # Turret ring / turntable mount (Object_27)
-            assign_single_mat(o, "Paint_Olive")
-            turret_parts.append(o)
-        elif "tos1a_sign" in mname:
-            assign_single_mat(o, "Track")
-            hull_parts.append(o)
-        elif "universal_props" in mname or "plastic" in mname:
-            assign_single_mat(o, "Steel_Dark")
-            hull_parts.append(o)
+    # Assign rich multi-material VehicleMaterials slots to Hull for tracked-chassis PBR look:
+    # 0=Paint_Olive (hull/skirts), 1=Track (outer treads/lower tracks), 2=Rubber (roadwheels), 3=Steel_Dark (rear deck)
+    hull.data.materials.clear()
+    for mname in ("Paint_Olive", "Track", "Rubber", "Steel_Dark"):
+        hull.data.materials.append(get_mat(mname))
+    hx_half = max(abs(x0), abs(x1))
+    for p in hull.data.polygons:
+        c = p.center
+        n = p.normal
+        if c.z < 0.74 and abs(c.x) > hx_half * 0.56:
+            # Lower side track runs & roadwheels (strictly below the armored side skirts)
+            if abs(n.x) > 0.72 and 0.14 < c.z < 0.72 and -2.65 < c.y < 2.65:
+                p.material_index = 2  # dark roadwheel faces
+            else:
+                p.material_index = 1  # iron track runs
+        elif c.z < 0.35:
+            p.material_index = 1  # lower belly/track undersides
+        elif c.z > 1.44 and c.y > 1.85 and abs(n.z) > 0.85 and abs(c.x) < hx_half * 0.54:
+            p.material_index = 3  # rear engine deck louvers
         else:
-            assign_single_mat(o, "Paint_Olive")
-            hull_parts.append(o)
+            p.material_index = 0  # Russian olive armor hull & skirts
 
-    hull = join_objects(hull_parts, "Hull")
-    turret = join_objects(turret_parts, "Turret")
-    gun = join_objects(gun_parts, "Gun")
+    # Turret turntable pedestal: dark armored steel
+    if turret is not None:
+        assign_single_mat(turret, "Steel_Dark")
 
-    decimate_obj(hull, 19500, merge_thresh=0.0015)
-    decimate_obj(turret, 4800, merge_thresh=0.0012)
-    decimate_obj(gun, 8500, merge_thresh=0.0012)
+    # Rocket launcher box (Gun): Paint_Olive armored box + Steel_Dark collars + Bore dark tube interiors
+    gx0, gx1, gy0, gy1, gz0, gz1 = world_aabb([gun])
+    gun.data.materials.clear()
+    for mname in ("Paint_Olive", "Steel_Dark", "Bore", "Rocket_Dark"):
+        gun.data.materials.append(get_mat(mname))
+    for p in gun.data.polygons:
+        c = p.center
+        n = p.normal
+        # Protruding rocket tube fronts (-Y) & rears (+Y)
+        if c.y < gy0 + 0.24:
+            if n.y < -0.55 and c.y > gy0 + 0.04:
+                p.material_index = 2  # dark recessed launch tube bores
+            else:
+                p.material_index = 1  # steel front launch tube rings
+        elif c.y > gy1 - 0.22:
+            p.material_index = 3  # rear blast/exhaust tube caps
+        else:
+            p.material_index = 0  # Russian olive armored launcher box
 
     tx0, tx1, ty0, ty1, tz0, tz1 = world_aabb([turret])
-    gx0, gx1, gy0, gy1, gz0, gz1 = world_aabb([gun])
     turret_piv = Vector(((tx0 + tx1) * 0.5, (ty0 + ty1) * 0.5, tz0 + 0.04))
-    gun_piv = Vector(((gx0 + gx1) * 0.5, (gy0 + gy1) * 0.5 + 0.35, gz0 + 0.15))
-    muzzle_pt = Vector(((gx0 + gx1) * 0.5, gy0 - 0.05, (gz0 + gz1) * 0.5))
+    gun_piv = Vector(((gx0 + gx1) * 0.5, (gy0 + gy1) * 0.5 + 0.10, gz0 + 0.28))
+    muzzle_pt = Vector(((gx0 + gx1) * 0.5, gy0 - 0.06, (gz0 + gz1) * 0.5))
 
     repivot_object(turret, turret_piv)
     repivot_object(gun, gun_piv)
@@ -1101,8 +1198,8 @@ def build_tos1a():
         "tos1a",
         "tos1a_turret_hq.glb",
         "tos1a_turret_lod1.glb",
-        0.37,
-        "Derived from 'TOS-1A Buratino' by Hita / L_elo (https://sketchfab.com/3d-models/tos-1a-buratino-dd62d981117a4d20a8355deb5b0a19f0, CC BY 4.0); split Hull/Turret/Gun/Muzzle, decimated LOD0/LOD1, baked COLOR_0 for Aegis Protocol.",
+        0.44,
+        "Derived from 'TOS-1A Solntsepek (Low-Poly)' by Prisma3dModel / Prisma3dModel4 (https://sketchfab.com/3d-models/3d801e8cdc6a4f89bd1b5345d662fcc3, CC BY 4.0); rotated -90 deg to +Z forward, scaled to 7.24 m T-72 tracked chassis, kept 2.2k geometry, split Hull/Turret/Gun/Muzzle, assigned VehicleMaterials PBR slots (Paint_Olive/Track/Rubber/Steel_Dark/Bore), baked COLOR_0, built 1-surface LOD1 + shadow proxies for Aegis Protocol.",
     )
 
 

@@ -650,16 +650,17 @@ license and changes. License texts are in `assets/licenses/`.
     textures for the three hero roles (`tank_urban`, `tank_heavy`, `ifv`), and per-vehicle
     `instance uniform vec4 vehicle_var` weathering variation in `vehicle_pbr.gdshader`.
 - Sketchfab vetted faction roster & infantry weapons (2026-12-20, all CC BY 4.0, full URLs and
-  exact `"Changes:"` in `assets/CREDITS.txt`): `ifv` M2/M3 Bradley (mansoorsajidp, both factions
-  until a clean BMP-3 is found), `rocket_artillery` M142 HIMARS (Denys.Cherkasov, also the TOS-1A
-  stand-in), `ballistic_launcher` 8x8 Iskander-M TEL (dofash_76), `sam_launcher` MAN 8x8 Patriot
-  (xFORTUNAx), `aa_vehicle` 8x8 Pantsir-S1 (SanderWolf_), `recon_ru` GAZ-2975 Tigr-M (maxwikdahl),
-  `transport_helicopter` UH-60 Black Hawk (helijah), `transport_heli_ru` Mi-8 (jeandiz),
-  `loitering_munition` Geran-2/Shahed-136 (Chenzoss), `tomahawk` BGM-109 Tomahawk (rickslash), and
-  10 infantry weapons sharing 1 CC0-derived 1K PBR atlas (`m4a1` haoliu95, `ak74m` FJH, `ak12`
-  rwroclav, `kornet` XEPCOH_552, `stinger`/`igla` xFORTUNAx, `svd` WillyG99, `m110` DU1701,
-  `pkm`/`m249` TastyTony; verified in `tests/test_sketchfab_models.gd`). The B-2 uses the
-  procedural `StrikeModels.b2_bomber`; US anti-tank teams carry the M4A1 until a clean Javelin exists.
+  exact `"Changes:"` in `assets/CREDITS.txt`): `ifv` M2/M3 Bradley (mansoorsajidp), `ifv_ru`
+  BMP-3 (Lampi / lampilamp), `tos1a` tracked TOS-1A Solntsepyok (Prisma3dModel / Prisma3dModel4),
+  `rocket_artillery` M142 HIMARS (Denys.Cherkasov), `ballistic_launcher` 8x8 Iskander-M TEL
+  (dofash_76), `sam_launcher` MAN 8x8 Patriot (xFORTUNAx), `aa_vehicle` 8x8 Pantsir-S1
+  (SanderWolf_), `recon_ru` GAZ-2975 Tigr-M (maxwikdahl), `transport_helicopter` UH-60 Black
+  Hawk (helijah), `transport_heli_ru` Mi-8 (jeandiz), `attack_drone` MQ-9 Reaper (Tyler V Howell /
+  TVHowell), `loitering_munition` Geran-2/Shahed-136 (Chenzoss), `tomahawk` BGM-109 Tomahawk
+  (rickslash), and 11 infantry weapons sharing 1 CC0-derived 1K PBR atlas (`m4a1` haoliu95,
+  `ak74m` FJH, `ak12` rwroclav, `javelin` GoldbergR, `kornet` XEPCOH_552, `stinger`/`igla`
+  xFORTUNAx, `svd` WillyG99, `m110` DU1701, `pkm`/`m249` TastyTony; verified in
+  `tests/test_sketchfab_models.gd`). The B-2 uses the procedural `StrikeModels.b2_bomber`.
 - **Provenance rule (decided 2026-12-20):** a CC BY label on Sketchfab is not enough. Before using a
   model, read its description, its uploader's other uploads, and the internal material, node and
   texture names. Game-engine names (`ussr_*`, `vehicle_generic_smallspecmap`, `SK_*_LOD0`,
@@ -671,7 +672,7 @@ license and changes. License texts are in `assets/licenses/`.
   and separate turrets/guns/radars/wheels. Next highest-impact asset grabs: bespoke Geran-2 /
   B-2 / Ka-52 / tracked TOS-1A / 8x8 Iskander TEL.
 - Procedural (made in code, since no free model exists): oil pumpjack, guard turret,
-  Reaper drone fallback, effects.
+  B-2 flying-wing bomber, effects.
 
 ### Vehicle model audit & quality status (2026-12-19)
 

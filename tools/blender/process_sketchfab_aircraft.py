@@ -7,6 +7,7 @@ Processed roles:
   - transport_heli_ru    <- mi8      (Russian Mi-8 Transport Heli, Main_Rotor + Tail_Rotor)
   - stealth_bomber       <- b2       (US B-2 Spirit flying-wing stealth bomber)
   - loitering_munition   <- shahed   (Russian Geran-2 / Shahed-136 drone with PusherProp)
+  - attack_drone         <- mq9      (US MQ-9 Reaper armed UAV with spinning rear Prop)
   - tomahawk             <- tomahawk (US BGM-109 Tomahawk cruise missile)
 
 Usage:
@@ -483,7 +484,105 @@ def build_shahed():
 
 
 # ---------------------------------------------------------------------------
-# 5. BGM-109 Tomahawk -> tomahawk
+# 5. MQ-9 Reaper (Tyler V Howell / TVHowell) -> attack_drone
+# ---------------------------------------------------------------------------
+def build_mq9():
+    # Nose faces +X in raw, wings span Y -> rotate -90 deg Z so nose faces -Y in Blender (glTF +Z)
+    meshes = import_clean(SKETCHFAB_DIR / "mq9" / "model.glb", rot_z_deg=-90.0)
+    normalize_scale_and_ground(meshes, target_width_x=20.10)
+
+    body_parts, prop_parts = [], []
+    for o in meshes:
+        mname = (
+            o.material_slots[0].material.name.lower()
+            if o.material_slots and o.material_slots[0].material
+            else ""
+        )
+        ox0, ox1, oy0, oy1, oz0, oz1 = world_aabb([o])
+        tris = count_tris(o)
+
+        # Rear 4-blade pusher propeller (defaultMaterial.024) + tail spinner cone (defaultMaterial.023)
+        if mname == "body_mat" and oy0 > 3.6:
+            assign_air_mat(o, "Blade" if (oz1 - oz0) > 0.6 else "Dark_Metal")
+            if tris > 420:
+                decimate_obj(o, 400, merge_thresh=0.004)
+            prop_parts.append(o)
+            continue
+
+        if "rocket_mat" == mname:
+            # 4 underwing AGM-114 Hellfire missiles (4912 tris each raw -> 850 each)
+            assign_air_mat(o, "Paint_DarkGrey")
+            decimate_obj(o, 850, merge_thresh=0.006)
+        elif "big_rocket_mat" == mname:
+            # 2 underwing GBU-12 Paveway bombs
+            assign_air_mat(o, "Paint_Olive")
+            if tris > 600:
+                decimate_obj(o, 560, merge_thresh=0.005)
+        elif "rocket_system_mat" == mname:
+            # Underwing weapon pylons & racks
+            assign_air_mat(o, "Dark_Metal")
+            if tris > 750:
+                decimate_obj(o, 720, merge_thresh=0.005)
+        elif "camerasystem_mat" == mname:
+            # Nose EO/IR MTS-B sensor turret ball
+            assign_air_mat(o, "Dark_Metal" if tris > 1200 else "Glass")
+            if tris > 950:
+                decimate_obj(o, 900, merge_thresh=0.005)
+        elif "extras_mat" == mname:
+            # Dorsal/ventral antennas & pitot/satcom details
+            assign_air_mat(o, "Dark_Metal")
+            if tris > 700:
+                decimate_obj(o, 650, merge_thresh=0.005)
+        else:
+            # USAF low-vis ghost grey fuselage, high-aspect wings & V-tail
+            assign_air_mat(o, "Paint_Grey")
+        body_parts.append(o)
+
+    body = join_objects(body_parts, "MQ9Reaper")
+    prop = join_objects(prop_parts, "Prop")
+
+    # Safety cap strictly <= 25,000 tris total LOD0
+    if count_tris(body) > 22500:
+        decimate_obj(body, 22000, merge_thresh=0.003)
+
+    if prop is not None:
+        # Pivot spinning rear Prop cleanly on the fuselage centerline at the spinner hub
+        px0, px1, py0, py1, pz0, pz1 = world_aabb([prop])
+        # Compute hub Z from the fuselage/spinner center (use body rear centerline around Y=py0)
+        rear_zs = [v.co.z for v in body.data.vertices if v.co.y > py0 - 0.5]
+        hub_z = (min(rear_zs) + max(rear_zs)) * 0.5 if rear_zs else (pz0 + pz1) * 0.5
+        repivot_object(prop, Vector((0.0, (py0 + py1) * 0.5, hub_z)))
+
+    all_objs = [o for o in (body, prop) if o is not None]
+    for o in all_objs:
+        split_sharp_edges(o, 42.0)
+    bake_cross_part_color0(all_objs)
+
+    x0, x1, y0, y1, z0, z1 = world_aabb(all_objs)
+    size_gltf = [round(x1 - x0, 3), round(z1 - z0, 3), round(y1 - y0, 3)]
+    hq_tris = total_tris(all_objs)
+    if hq_tris > 25000:
+        raise RuntimeError(f"attack_drone MQ-9 exceeded 25k LOD0 budget ({hq_tris})")
+    cr = "Derived from 'MQ-9 Reaper' by Tyler V Howell / TVHowell (https://sketchfab.com/3d-models/eff549610fee4f20904f7b388a3a0830, CC BY 4.0); rotated -90 deg to +Z forward, scaled to 20.1 m wingspan, separated spinning rear Prop node, decimated underwing ordnance 41.4k -> <=25k LOD0, assigned USAF matte grey PBR, baked COLOR_0, built 1-surface LOD1 + ShadowProxy for Aegis Protocol."
+
+    hq_path = AIRCRAFT_DIR / "mq9_reaper_hq.glb"
+    lod1_path = AIRCRAFT_DIR / "mq9_reaper_lod1.glb"
+    export_scene_glb(hq_path, cr)
+
+    lod1_tris, sh_tris = build_aircraft_lod1_and_proxy(body, lod1_path, 0.42, cr)
+    print(f"OK attack_drone         | HQ={hq_tris:5d} | LOD1={lod1_tris:5d} (+{sh_tris}sh) | size_m={size_gltf}")
+    return {
+        "role": "attack_drone",
+        "path": "res://assets/models/aircraft/mq9_reaper_hq.glb",
+        "lod1": "res://assets/models/aircraft/mq9_reaper_lod1.glb",
+        "size_m": size_gltf,
+        "tris_hq": hq_tris,
+        "tris_lod1": lod1_tris,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 6. BGM-109 Tomahawk -> tomahawk
 # ---------------------------------------------------------------------------
 def build_tomahawk():
     # Nose faces -Y (glTF +Z)
@@ -532,6 +631,7 @@ BUILDERS = {
     "transport_heli_ru": build_mi8,
     "stealth_bomber": build_b2,
     "loitering_munition": build_shahed,
+    "attack_drone": build_mq9,
     "tomahawk": build_tomahawk,
 }
 
