@@ -1159,7 +1159,7 @@ def build_makehuman_head_assembly(arm, faction: str, mh_src: Path, tex_dir: Path
         _make_simple_pbr_mat(f"Soldier_{faction.upper()}_Skin", tex_dir / f"soldier_face_albedo_{faction}.jpg", None, 0.50)
     )
 
-    # High-poly eyeballs (Surface 0 = Sclera+Iris, Surface 1 = Wet Cornea Dome).
+    # High-poly eyeballs (inner sclera+concave-iris shell; wet clearcoat highlight is in infantry_eye.gdshader).
     _, eye_uvs, eye_faces = parse_obj_raw(mh_src / "assets/eyes/high-poly/high-poly.obj")
     eye_scales, eye_entries = parse_mhclo(mh_src / "assets/eyes/high-poly/high-poly.mhclo")
     eye_base_w = mh_to_grab3d(project_mhclo(base_mh, eye_scales, eye_entries), head_scale, head_offset)
@@ -1167,38 +1167,33 @@ def build_makehuman_head_assembly(arm, faction: str, mh_src: Path, tex_dir: Path
         sk_name: mh_to_grab3d(project_mhclo(vmh, eye_scales, eye_entries), head_scale, head_offset)
         for sk_name, vmh in variant_mh.items()
     }
-    eye_faces_idx = [fv for _, fv, _ in eye_faces]
-    eye_uvs_face = [[(float(eye_uvs[ti, 0]), float(eye_uvs[ti, 1])) for ti in fvt] for _, _, fvt in eye_faces]
-    eye_mat_idx = [
-        1 if all(eye_uvs[ti, 0] > 0.85 and eye_uvs[ti, 1] < 0.16 for ti in fvt) else 0
-        for _, _, fvt in eye_faces
+    # Drop outer transparent cornea dome (u > 0.85, v < 0.16) to save 980 tris + 1 alpha draw call.
+    kept_eye = [
+        (fv, fvt)
+        for _, fv, fvt in eye_faces
+        if not all(eye_uvs[ti, 0] > 0.85 and eye_uvs[ti, 1] < 0.16 for ti in fvt)
     ]
+    used_ev = sorted({vi for fv, _ in kept_eye for vi in fv})
+    ev_map = {old: new for new, old in enumerate(used_ev)}
+    eye_faces_idx = [[ev_map[vi] for vi in fv] for fv, _ in kept_eye]
+    eye_uvs_face = [[(float(eye_uvs[ti, 0]), float(eye_uvs[ti, 1])) for ti in fvt] for _, fvt in kept_eye]
+    eye_base_sub = eye_base_w[used_ev]
+    eye_shapes_sub = {k: v[used_ev] for k, v in eye_shapes_w.items()}
     eyes_obj = _build_bmesh_with_shape_keys(
         f"Soldier_{faction.upper()}_Eyes",
         f"Soldier_{faction.upper()}_Eyes_Mesh",
         eye_faces_idx,
         eye_uvs_face,
-        to_arm_local(eye_base_w),
-        {k: to_arm_local(v) for k, v in eye_shapes_w.items()},
-        mat_indices=eye_mat_idx,
+        to_arm_local(eye_base_sub),
+        {k: to_arm_local(v) for k, v in eye_shapes_sub.items()},
     )
-    eyes_obj.vertex_groups.new(name="Head").add(list(range(len(eye_base_w))), 1.0, "REPLACE")
+    eyes_obj.vertex_groups.new(name="Head").add(list(range(len(eye_base_sub))), 1.0, "REPLACE")
     eyes_obj.parent = arm
     eyes_obj.matrix_parent_inverse = Matrix.Identity(4)
     eyes_obj.modifiers.new(name="Armature", type="ARMATURE").object = arm
 
-    eye_mat = _make_simple_pbr_mat(f"Soldier_{faction.upper()}_EyeSclera", tex_dir / "soldier_eye_albedo.png", None, 0.05)
-    cornea_mat = bpy.data.materials.new(name=f"Soldier_{faction.upper()}_EyeCornea")
-    cbsdf = next(n for n in cornea_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    cbsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-    cbsdf.inputs["Roughness"].default_value = 0.02
-    cbsdf.inputs["Alpha"].default_value = 0.06
-    if hasattr(cornea_mat, "surface_render_method"):
-        cornea_mat.surface_render_method = "BLENDED"
-    if hasattr(cornea_mat, "blend_method"):
-        cornea_mat.blend_method = "BLEND"
+    eye_mat = _make_simple_pbr_mat(f"Soldier_{faction.upper()}_EyeSclera", tex_dir / "soldier_eye_albedo.png", None, 0.04)
     eyes_obj.data.materials.append(eye_mat)
-    eyes_obj.data.materials.append(cornea_mat)
 
     # Eyebrow hair cards (`eyebrow012` thick rugged masculine brows, exact `.mhclo` tracking).
     _, brow_uvs, brow_faces = parse_obj_raw(mh_src / "assets/eyebrows/eyebrow012/eyebrow012.obj")
@@ -1256,7 +1251,7 @@ def _retint_grab3d_body_for_faction(alb: np.ndarray, faction: str, keep_skin_mas
     return out
 
 
-def build_baked_grab3d_body_and_lod1(grab3d_hd_glb: Path, body_target_tris=14200, lod1_target_tris=4950):
+def build_baked_grab3d_body_and_lod1(grab3d_hd_glb: Path, body_target_tris=13500, lod1_target_tris=2800):
     """Decimates Grab3D's 800k-tri CC0 soldier into a clean ~14k-tri LOD0 body (face removed so
     MakeHuman hero head fits cleanly inside helmet/chinstrap/collar) and a ~4.9k-tri full LOD1,
     Cycles-baking 2K (LOD0) and 1K (LOD1) albedo, 800k-tri tangent normals, roughness, and AO!"""

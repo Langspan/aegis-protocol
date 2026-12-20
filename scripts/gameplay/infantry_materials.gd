@@ -8,10 +8,11 @@ const SKIN_SHADER_PATH := "res://scripts/gameplay/infantry_skin.gdshader"
 const EYE_SHADER_PATH := "res://scripts/gameplay/infantry_eye.gdshader"
 const GEAR_SHADER_PATH := "res://scripts/gameplay/infantry_gear.gdshader"
 
-const LOD0_END := 30.0
-const LOD1_BEGIN := 27.0
+const LOD0_END := 22.0
+const LOD1_BEGIN := 19.0
 const LOD1_END := 220.0
 const LOD_FADE_MARGIN := 3.0
+const FACE_DETAIL_END := 15.0
 
 ## Deterministic 6-profile facial variation presets per faction so no two soldiers in a squad
 ## look identical: [BroadJaw, LongGaunt, HeavyBrow, WeatheredAge, BroadFeatures].
@@ -65,7 +66,6 @@ static var _textures: Dictionary[String, Texture2D] = {}
 static var _skin_mats: Dictionary[String, ShaderMaterial] = {}
 static var _gear_mats: Dictionary[String, ShaderMaterial] = {}
 static var _eye_mat: ShaderMaterial
-static var _cornea_mat: StandardMaterial3D
 static var _brow_mat: StandardMaterial3D
 
 
@@ -78,7 +78,6 @@ static func clear_cache() -> void:
 	_skin_mats.clear()
 	_gear_mats.clear()
 	_eye_mat = null
-	_cornea_mat = null
 	_brow_mat = null
 
 
@@ -113,14 +112,12 @@ static func apply_to_soldier(soldier: Node3D, faction: String, seed_id: int) -> 
 		elif nm.ends_with("_Eyes"):
 			mi.set_surface_override_material(0, eye_material())
 			mi.set_instance_shader_parameter("eye_variation", eye_var)
-			if mi.mesh.get_surface_count() > 1:
-				mi.set_surface_override_material(1, cornea_material())
 			_apply_blend_shapes(mi, weights)
-			_configure_lod0(mi, false)
+			_configure_lod0(mi, false, FACE_DETAIL_END)
 		elif nm.ends_with("_Eyebrows"):
 			mi.set_surface_override_material(0, eyebrow_material())
 			_apply_blend_shapes(mi, weights)
-			_configure_lod0(mi, false)
+			_configure_lod0(mi, false, FACE_DETAIL_END)
 		elif nm.ends_with("_Body"):
 			var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
 			var gmat := gear_material(fac, src)
@@ -165,22 +162,6 @@ static func eye_material() -> ShaderMaterial:
 	return _eye_mat
 
 
-## Shared glossy transparent wet cornea shell material (crystal-clear catchlight, zero haze).
-static func cornea_material() -> StandardMaterial3D:
-	if _cornea_mat == null:
-		_cornea_mat = StandardMaterial3D.new()
-		_cornea_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_cornea_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		_cornea_mat.albedo_color = Color(0.0, 0.0, 0.0, 0.02)
-		_cornea_mat.roughness = 0.015
-		_cornea_mat.metallic = 0.0
-		_cornea_mat.metallic_specular = 1.0
-		_cornea_mat.clearcoat_enabled = true
-		_cornea_mat.clearcoat = 1.0
-		_cornea_mat.clearcoat_roughness = 0.015
-	return _cornea_mat
-
-
 ## Shared soft-alpha eyebrow hair-card material.
 static func eyebrow_material() -> StandardMaterial3D:
 	if _brow_mat == null:
@@ -220,9 +201,11 @@ static func gear_material(faction: String, src: StandardMaterial3D) -> ShaderMat
 	return mat
 
 
-static func _configure_lod0(mi: MeshInstance3D, cast_shadows: bool) -> void:
+static func _configure_lod0(
+	mi: MeshInstance3D, cast_shadows: bool, range_end: float = LOD0_END
+) -> void:
 	mi.visibility_range_begin = 0.0
-	mi.visibility_range_end = LOD0_END
+	mi.visibility_range_end = range_end
 	mi.visibility_range_begin_margin = 0.0
 	mi.visibility_range_end_margin = LOD_FADE_MARGIN
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF

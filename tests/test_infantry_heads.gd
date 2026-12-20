@@ -6,7 +6,7 @@ extends TestCase
 const MIN_HEAD_TRIS := 6000
 const MAX_HEAD_TRIS := 10000
 const MAX_LOD0_TRIS := 25000
-const MAX_LOD1_TRIS := 6000
+const MAX_LOD1_TRIS := 4000
 const MIN_FACE_VARIANTS := 4
 
 
@@ -79,10 +79,6 @@ func test_infantry_heads_meet_lod_budgets_and_have_facial_variants() -> void:
 			)
 		if eyes_mi != null:
 			check(
-				eyes_mi.mesh.get_surface_count() >= 2,
-				"%s eyes should separate sclera/iris (0) and wet cornea dome (1)" % role
-			)
-			check(
 				eyes_mi.get_blend_shape_count() >= MIN_FACE_VARIANTS,
 				"%s eyes should match facial morph variants" % role
 			)
@@ -150,9 +146,9 @@ func test_infantry_skin_shader_has_sss_normals_and_faded_lod() -> void:
 						"%s skin pore micro-normal must be bound" % fac
 					)
 				check(
-					head.visibility_range_end > 0.0 and head.visibility_range_end <= 32.0,
+					head.visibility_range_end > 0.0 and head.visibility_range_end <= 24.0,
 					(
-						"%s hero head should hide beyond ~30 m (got %.1f)"
+						"%s hero head should stay within close/tactical band (got %.1f)"
 						% [fac, head.visibility_range_end]
 					)
 				)
@@ -166,11 +162,18 @@ func test_infantry_skin_shader_has_sss_normals_and_faded_lod() -> void:
 
 			if eyes != null:
 				var eye_mat := eyes.get_surface_override_material(0) as ShaderMaterial
-				var cornea := eyes.get_surface_override_material(1) as StandardMaterial3D
 				check(eye_mat != null, "%s eyes should use custom eye ShaderMaterial" % fac)
+				if eye_mat != null:
+					check(
+						float(eye_mat.get_shader_parameter("clearcoat_amount")) >= 0.9,
+						"%s eye shader should enable wet clearcoat highlight" % fac
+					)
 				check(
-					cornea != null and cornea.clearcoat_enabled,
-					"%s eye cornea should enable wet clearcoat highlight" % fac
+					eyes.visibility_range_end <= 16.0,
+					(
+						"%s eyes should hide beyond close band (got %.1f)"
+						% [fac, eyes.visibility_range_end]
+					)
 				)
 
 			if body != null:
@@ -190,9 +193,9 @@ func test_infantry_skin_shader_has_sss_normals_and_faded_lod() -> void:
 
 			if lod1 != null:
 				check(
-					lod1.visibility_range_begin >= 24.0 and lod1.visibility_range_begin <= 30.0,
+					lod1.visibility_range_begin >= 18.0 and lod1.visibility_range_begin <= 22.0,
 					(
-						"%s LOD1 should engage around 27 m (got %.1f)"
+						"%s LOD1 should engage around 19 m (got %.1f)"
 						% [fac, lod1.visibility_range_begin]
 					)
 				)
