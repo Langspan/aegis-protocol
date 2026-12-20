@@ -68,6 +68,9 @@ static func _best_derrick(sim: Sim, pid: int, from_cell: Vector2i) -> Entity:
 	for e: Entity in sim.entities.values():
 		if e.dead or e.def.id != "oil_derrick" or e.owner == pid:
 			continue
+		# WHY: taking a player's derrick is an attack; Easy/Normal hold it back like other attacks.
+		if e.owner != NEUTRAL and not AiDifficulty.can_attack(sim):
+			continue
 		var dist_sq := Fx.dist_sq(from_cell, e.center_cell())
 		# WHY: strongly prefer uncontested neutral derricks over enemy-held ones.
 		var score := dist_sq + (0 if e.owner == NEUTRAL else 4000)

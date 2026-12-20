@@ -245,3 +245,21 @@ func _cloth_stats(img: Image, skip_skin: bool) -> Dictionary:
 			count += 1
 	var inv := 1.0 / float(maxi(count, 1))
 	return {"r": sum_r * inv, "g": sum_g * inv, "b": sum_b * inv, "mean_sat": sum_sat * inv}
+
+
+func test_normal_ai_engineers_leave_player_derricks_alone_before_attacks_open() -> void:
+	var sim := SimHelpers.new_match(7, [false, true])
+	sim.tuning.ai_difficulty = AiDifficulty.NORMAL
+	for e: Entity in sim.entities.values():
+		if e.def.id == "oil_derrick":
+			e.owner = 0
+	var eng := sim.spawn_unit("engineer", 1, Vector2i(48, 48))
+	var cmds: Array[Command] = []
+	SimDerricks.ai_command_engineers(sim, 1, cmds)
+	check(cmds.is_empty(), "Normal AI engineer must not target a player derrick before 6:00")
+	sim.tick = AiDifficulty.attack_start_ticks(AiDifficulty.NORMAL)
+	SimDerricks.ai_command_engineers(sim, 1, cmds)
+	check_eq(cmds.size(), 1, "after 6:00 the engineer may go for the player's derrick")
+	check_eq(
+		cmds[0].unit_ids[0] if not cmds.is_empty() else -1, eng.id, "the order is for the engineer"
+	)
