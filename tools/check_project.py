@@ -136,6 +136,16 @@ def check_orphan_uids() -> None:
             errors.append(f"{rel(p)}: leftover .uid for a deleted file. Delete it.")
 
 
+def check_missing_uids() -> None:
+    # WHY: Godot writes a .uid next to every script and shader on import; if it isn't committed,
+    # the first import on a clean checkout creates it and LangSpan landing refuses the changed tree.
+    for p in game_files() + list(ROOT.rglob("*.gdshader")):
+        if p.suffix in {".gd", ".gdshader"} and not Path(f"{p}.uid").exists():
+            if not {".godot", ".claude", "addons"} & set(p.relative_to(ROOT).parts):
+                errors.append(f"{rel(p)}: missing {p.name}.uid. Run godot --headless --path . --import"
+                              " and commit the .uid file with the script.")
+
+
 def check_private_words() -> None:
     """The repo is public. .private-words (gitignored, one per line) lists names that must never appear."""
     if not PRIVATE_WORDS.exists():
@@ -176,6 +186,7 @@ def main() -> int:
     check_private_words()
     check_design_index()
     check_orphan_uids()
+    check_missing_uids()
     classes = class_names()
     for p in game_files():
         check_file(p, classes)
