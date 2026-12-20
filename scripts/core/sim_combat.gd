@@ -20,6 +20,7 @@ static func step(sim: Sim) -> void:
 			e.demolition_ticks -= 1
 			if e.demolition_ticks == 0:
 				sim.damage(e, e.hp)
+	SimWeapons.begin_tick(sim)
 	for e: Entity in sim.entities.values():
 		if e.dead:
 			continue
@@ -36,6 +37,7 @@ static func step(sim: Sim) -> void:
 			and not e.def.is_super_bomber
 		):
 			SimWeapons.fight(sim, e)
+	SimWeapons.end_tick()
 
 
 static func _fight(sim: Sim, e: Entity) -> void:

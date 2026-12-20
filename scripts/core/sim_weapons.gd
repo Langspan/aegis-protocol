@@ -6,6 +6,38 @@ const REPATH_TICKS := 15
 const SCAN_EVERY := 5
 const BUILDING_PENALTY := 2500
 const ROLE_PENALTY := 4500
+const MAX_HALF_SIZE := 2500
+
+static var _tick_enemies: Dictionary[int, Array] = {}
+static var _tick_active := false
+
+
+## Builds per-owner enemy lists once per sim tick so target scans avoid O(N) dictionary copies.
+static func begin_tick(sim: Sim) -> void:
+	_tick_enemies.clear()
+	var alive: Array[Entity] = []
+	for e: Entity in sim.entities.values():
+		if not e.dead:
+			alive.append(e)
+	for p: PlayerState in sim.players:
+		var list: Array[Entity] = []
+		for e: Entity in alive:
+			if sim.are_enemies(p.id, e.owner):
+				list.append(e)
+		_tick_enemies[p.id] = list
+	_tick_active = true
+
+
+## Releases the per-tick enemy cache after SimCombat finishes stepping.
+static func end_tick() -> void:
+	_tick_enemies.clear()
+	_tick_active = false
+
+
+static func _candidates_for(sim: Sim, owner_id: int) -> Array:
+	if _tick_active and _tick_enemies.has(owner_id):
+		return _tick_enemies[owner_id]
+	return sim.entities.values()
 
 
 static func fight(sim: Sim, e: Entity) -> void:
@@ -86,16 +118,18 @@ static func _find_chase_target(sim: Sim, e: Entity) -> Entity:
 		return null
 	var best: Entity = null
 	var best_score := 0
-	for other: Entity in sim.entities.values():
-		if (
-			other.dead
-			or not sim.are_enemies(e.owner, other.owner)
-			or not sim.fog.is_entity_known(e.owner, other, sim)
-			or not any_weapon_hurts(e, other)
-		):
+	var max_box := scan + MAX_HALF_SIZE
+	var ex := e.pos.x
+	var ey := e.pos.y
+	for other: Entity in _candidates_for(sim, e.owner):
+		if other.dead or absi(ex - other.pos.x) > max_box or absi(ey - other.pos.y) > max_box:
+			continue
+		if not _tick_active and not sim.are_enemies(e.owner, other.owner):
 			continue
 		var d := Fx.dist(e.pos, other.pos) - SimCombat.half_size(other)
 		if d > scan or (other.def.stealth and d > max_stealth_reach(e, other)):
+			continue
+		if not sim.fog.is_entity_known(e.owner, other, sim) or not any_weapon_hurts(e, other):
 			continue
 		var score := d + (BUILDING_PENALTY if other.is_building() else 0)
 		if best == null or score < best_score:
@@ -180,14 +214,17 @@ static func weapon_target(
 		return cur if valid_cur else null
 	var best: Entity = null
 	var best_score := 0
-	for other: Entity in sim.entities.values():
-		if (
-			other.dead
-			or not sim.are_enemies(e.owner, other.owner)
-			or not sim.fog.is_entity_known(e.owner, other, sim)
-		):
+	var max_box := w.weapon_range + MAX_HALF_SIZE
+	var ex := e.pos.x
+	var ey := e.pos.y
+	for other: Entity in _candidates_for(sim, e.owner):
+		if other.dead or absi(ex - other.pos.x) > max_box or absi(ey - other.pos.y) > max_box:
 			continue
-		if not can_engage_w(e, w, other) or _weapon_damage(w, other, 100) <= 0:
+		if not _tick_active and not sim.are_enemies(e.owner, other.owner):
+			continue
+		if not can_engage_w(e, w, other):
+			continue
+		if not sim.fog.is_entity_known(e.owner, other, sim) or _weapon_damage(w, other, 100) <= 0:
 			continue
 		var score := target_score(e, w, other)
 		if best == null or score < best_score:
