@@ -17,3 +17,7 @@ var ai_personality: String = "auto"
 var ai_personalities: Array[String] = []
 ## AI difficulty ("easy", "normal", "hard", or "" to infer from ai_aggression).
 var ai_difficulty: String = ""
+## Optional per-player starting credits overrides (empty = use starting_credits for all).
+var player_starting_credits: Array[int] = []
+## Optional per-player allowed Rules def id lists (empty entry = unrestricted skirmish roster).
+var player_allowed_defs: Array[Array] = []

@@ -28,6 +28,8 @@ var owned: Dictionary[String, int] = {}
 var blackout_ticks: int = 0
 ## Power id -> remaining recharge ticks (0 = ready to launch).
 var power_cooldowns: Dictionary[String, int] = {}
+## Optional def-id allowlist for campaign battles (empty = unrestricted skirmish roster).
+var allowed_defs: Dictionary[String, bool] = {}
 
 
 func low_power() -> bool:
@@ -51,6 +53,8 @@ func front(category: int) -> String:
 
 func meets_requirements(def: EntityDef) -> bool:
 	if def.faction != "" and def.faction != faction:
+		return false
+	if not allowed_defs.is_empty() and not allowed_defs.has(def.id):
 		return false
 	for req in def.requires:
 		if owned.get(req, 0) <= 0:

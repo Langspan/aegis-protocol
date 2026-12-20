@@ -44,7 +44,14 @@ func setup(
 		p.team = i
 		p.faction = factions[i]
 		p.is_ai = ai_flags[i]
-		p.credits = tuning.starting_credits
+		p.credits = (
+			tuning.player_starting_credits[i]
+			if i < tuning.player_starting_credits.size() and tuning.player_starting_credits[i] > 0
+			else tuning.starting_credits
+		)
+		if i < tuning.player_allowed_defs.size():
+			for did_v: Variant in tuning.player_allowed_defs[i]:
+				p.allowed_defs[str(did_v)] = true
 		p.start_cell = map.starts[i]
 		players.append(p)
 		if p.is_ai:
@@ -197,9 +204,15 @@ func state_hash() -> int:
 		tick, map.map_id, map.total_oil(), fog.state_hash(), SimTransport.state_hash(self)
 	]
 	for p in players:
-		parts.append_array(
-			[p.credits, p.defeated, p.front(0), p.progress.get(0, 0), p.blackout_ticks]
-		)
+		var p_row := [
+			p.credits,
+			p.defeated,
+			p.front(0),
+			p.progress.get(0, 0),
+			p.blackout_ticks,
+			p.allowed_defs.size(),
+		]
+		parts.append_array(p_row)
 		for pid: String in RulesStrikes.powers_for(p.faction):
 			parts.append(int(p.power_cooldowns.get(pid, -1)))
 	for s: Dictionary in strikes:
