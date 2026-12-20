@@ -26,3 +26,4 @@ mono_crash.*.json
 
 # Private names that must never be committed (checked by tools/check_project.py)
 .private-words
+__pycache__/
