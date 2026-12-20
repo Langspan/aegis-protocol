@@ -68,6 +68,7 @@ func test_artillery_hits_long_range_and_respects_min_range() -> void:
 	_clear_units(sim)
 	var himars := sim.spawn_unit("rocket_artillery", 0, Vector2i(24, 30))
 	var building := sim.spawn_building("power_plant", 1, Vector2i(38, 30))
+	sim.fog.reveal_area(0, Vector2i(38, 30), 4, sim)
 	var saw_arc := false
 	for i in 120:
 		sim.step()
@@ -90,6 +91,7 @@ func test_artillery_hits_long_range_and_respects_min_range() -> void:
 		adjacent.hp, adjacent.def.max_hp, "ordered artillery still won't fire inside min_range"
 	)
 	var far_bldg := sim.spawn_building("power_plant", 1, Vector2i(36, 30))
+	sim.fog.reveal_area(0, Vector2i(36, 30), 4, sim)
 	SimHelpers.issue(sim, Command.make(Command.Type.STOP, 0, [himars.id]))
 	SimHelpers.run(sim, 120)
 	check(far_bldg.hp < far_bldg.def.max_hp, "artillery ignores adjacent foe to hit distant target")
@@ -105,6 +107,7 @@ func test_howitzer_bombards_at_long_range_with_splash() -> void:
 	var msta := sim.spawn_unit("howitzer", 1, Vector2i(22, 30))
 	var building := sim.spawn_building("power_plant", 0, Vector2i(36, 30))
 	var squad := sim.spawn_unit("rifleman", 0, Vector2i(38, 30))
+	sim.fog.reveal_area(1, Vector2i(37, 30), 4, sim)
 	SimHelpers.run(sim, 120)
 	check(building.hp < building.def.max_hp, "Msta-S hit building at 14 cells")
 	check(squad.hp < squad.def.max_hp, "Msta-S splash hit nearby infantry")

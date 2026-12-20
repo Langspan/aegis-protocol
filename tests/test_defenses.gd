@@ -142,11 +142,13 @@ func test_defense_models_and_ai_reactive_defenses() -> void:
 		sim.spawn_building(id, 0, ai.find_spot(sim, Rules.get_def(id)))
 		SimEconomy.refresh_owned(sim)
 	var drone := sim.spawn_unit("reaper", 1, Vector2i(32, 32))
+	sim.fog.reveal_area(0, Vector2i(32, 32), 4, sim)
 	var air_cmds := ai.think(sim)
 	check(_queued(air_cmds, "sam_site"), "AI queues a SAM site against enemy air")
 	drone.dead = true
 	sim.step()
 	sim.spawn_unit("t90m", 1, Vector2i(32, 32))
+	sim.fog.reveal_area(0, Vector2i(32, 32), 4, sim)
 	var tank_cmds := ai.think(sim)
 	check(_queued(tank_cmds, "bunker"), "AI queues a bunker against enemy tanks")
 

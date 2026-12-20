@@ -58,6 +58,8 @@ static func _infiltrate_target(sim: Sim, pid: int) -> Entity:
 	for e: Entity in sim.entities.values():
 		if e.dead or not sim.are_enemies(pid, e.owner):
 			continue
+		if not sim.fog.is_entity_known(pid, e, sim):
+			continue
 		if e.def.id == "refinery":
 			return e
 		if e.def.id == "power_plant" and power == null:

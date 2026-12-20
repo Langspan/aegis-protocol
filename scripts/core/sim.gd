@@ -10,6 +10,7 @@ var tick: int = 0
 var map: MapData
 var tuning := SimTuning.new()
 var pathing := Pathing.new()
+var fog := SimFog.new()
 var rng := RandomNumberGenerator.new()
 var players: Array[PlayerState] = []
 var entities: Dictionary[int, Entity] = {}
@@ -43,6 +44,8 @@ func setup(map_seed: int, factions: Array[String], ai_flags: Array[bool]) -> voi
 		spawn_unit("mcv", i, p.start_cell)
 		for n in tuning.starting_units:
 			spawn_unit("rifleman", i, p.start_cell + Vector2i(2 + n, 2))
+	fog.setup(map, players.size())
+	fog.refresh(self)
 	SimEconomy.refresh_owned(self)
 
 
@@ -56,6 +59,7 @@ func step() -> void:
 	for e: Entity in entities.values():
 		e.prev_pos = e.pos
 	_apply_commands()
+	fog.step(self)
 	if tick % AI_THINK_INTERVAL == 0:
 		for pid in ais:
 			if not players[pid].defeated:
@@ -70,6 +74,7 @@ func step() -> void:
 	SimCombat.step(self)
 	SimStrikes.step(self)
 	SimMovement.step(self)
+	SimVeterancy.step(self)
 	_remove_dead()
 	SimEconomy.refresh_owned(self)
 	_check_victory()
@@ -114,6 +119,7 @@ func spawn_unit(def_id: String, owner: int, cell: Vector2i) -> Entity:
 	if e.def.is_heli():
 		e.ammo = e.def.max_ammo
 		e.air_state = Entity.AirState.OUTBOUND
+	fog.reveal_entity(self, e)
 	return e
 
 
@@ -125,6 +131,7 @@ func spawn_building(def_id: String, owner: int, cell: Vector2i) -> Entity:
 	pathing.add_building(e)
 	SimMovement.push_out_of(self, e)
 	events.append({"type": "built", "id": e.id, "player": owner})
+	fog.reveal_entity(self, e)
 	if def_id == "strategic_us" or def_id == "strategic_ru":
 		var det := {
 			"type": "superweapon_detected",
@@ -143,20 +150,21 @@ func next_strike_id() -> int:
 	return id
 
 
-func damage(target: Entity, amount: int) -> void:
+func damage(target: Entity, amount: int, attacker: Entity = null) -> void:
 	target.hp -= amount
 	if target.hp <= 0 and not target.dead:
 		target.dead = true
 		events.append(
 			{"type": "destroyed", "id": target.id, "pos": target.pos, "def": target.def.id}
 		)
+		SimVeterancy.award_kill(self, attacker, target)
 		SimSupport.kill_passengers(self, target)
 
 
 ## A number that changes if anything in the match differs. Lockstep peers
 ## compare these to detect desyncs.
 func state_hash() -> int:
-	var parts: Array = [tick, map.total_oil()]
+	var parts: Array = [tick, map.total_oil(), fog.state_hash()]
 	for p in players:
 		parts.append_array(
 			[p.credits, p.defeated, p.front(0), p.progress.get(0, 0), p.blackout_ticks]
@@ -178,6 +186,8 @@ func state_hash() -> int:
 			e.deployed,
 			e.jammed_ticks,
 			e.strike_line.size(),
+			e.xp,
+			e.vet_rank,
 		]
 		parts.append_array(extra)
 		for ws: WeaponState in e.weapon_states:

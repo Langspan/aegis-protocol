@@ -67,8 +67,10 @@ static func penetration_percent(penetration: int, armor_value: int) -> int:
 
 
 ## Final integer damage a weapon deals to `target` (0 if penetration is too low).
-static func damage_for_weapon(weapon: WeaponDef, target: EntityDef, tuning_pct: int = 100) -> int:
-	var pen_pct := penetration_percent(weapon.penetration, target.armor_value)
+static func damage_for_weapon(
+	weapon: WeaponDef, target: EntityDef, tuning_pct: int = 100, armor_bonus: int = 0
+) -> int:
+	var pen_pct := penetration_percent(weapon.penetration, target.armor_value + armor_bonus)
 	if pen_pct <= 0:
 		return 0
 	var row: Array = WARHEAD_PROFILE.get(weapon.warhead, [100, 100, 100, 100, 100])

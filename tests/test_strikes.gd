@@ -350,6 +350,8 @@ func test_strikes_models_and_ai_use() -> void:
 	)
 	_base(sim, 1, ["power_plant", "refinery", "war_factory", "radar"])
 	sim.step()
+	sim.fog.reveal_all(0, sim)
+	sim.fog.reveal_all(1, sim)
 	sim.players[0].power_cooldowns["tomahawk"] = 0
 	var ai0 := AiController.new(0)
 	var cmds := ai0.think(sim)

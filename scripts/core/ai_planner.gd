@@ -22,11 +22,25 @@ static func next_economy_structure(sim: Sim, player_id: int, p: PlayerState) -> 
 
 ## True when the AI has no way to grow its army and should commit what it has.
 static func is_stalled(sim: Sim, player_id: int, p: PlayerState) -> bool:
-	if sim.map.total_oil() == 0:
+	if _known_oil_gone(sim, player_id):
 		return true
 	var harvesters := count_harvesters(sim, player_id)
 	var refineries := int(p.owned.get("refinery", 0))
 	return (harvesters == 0 or refineries == 0) and p.credits < 200
+
+
+static func _known_oil_gone(sim: Sim, player_id: int) -> bool:
+	var seen_wells := 0
+	for i: int in sim.map.oil_max.size():
+		if sim.map.oil_max[i] <= 0:
+			continue
+		var cell := Vector2i(i % sim.map.width, Fx.div(i, sim.map.width))
+		if not sim.fog.is_explored(player_id, cell):
+			continue
+		seen_wells += 1
+		if sim.map.oil[i] > 0:
+			return false
+	return seen_wells > 0
 
 
 ## Cancels stalled queues and, when out of tankers or refineries, refunds
@@ -80,6 +94,9 @@ static func find_spot(sim: Sim, player_id: int, def: EntityDef, base: Vector2i) 
 	var own := sim.buildings_of(player_id)
 	var best := Pathing.NO_CELL
 	var best_score := 0
+	var best_tie := Vector2i.ZERO
+	var mirror_tie := base.y < center.y
+	var full_mid := Vector2i(sim.map.width * 2, sim.map.height * 2)
 	for r: int in range(0, MAX_RING):
 		for cell: Vector2i in Pathing.ring(base, r):
 			var spot := cell - half
@@ -87,9 +104,15 @@ static func find_spot(sim: Sim, player_id: int, def: EntityDef, base: Vector2i) 
 				continue
 			var mid := spot * 2 + def.footprint
 			var score := Fx.dist_sq(mid, goal_mid) * 16 + Fx.dist_sq(mid, map_mid)
-			if best == Pathing.NO_CELL or score < best_score:
+			var tie := full_mid - mid if mirror_tie else mid
+			var better_tie := (
+				score == best_score
+				and (tie.y < best_tie.y or (tie.y == best_tie.y and tie.x < best_tie.x))
+			)
+			if best == Pathing.NO_CELL or score < best_score or better_tie:
 				best = spot
 				best_score = score
+				best_tie = tie
 	return best
 
 
@@ -99,6 +122,53 @@ static func count_harvesters(sim: Sim, player_id: int) -> int:
 		if u.def.is_harvester:
 			total += 1
 	return total
+
+
+static func count_vehicle(sim: Sim, player_id: int, p: PlayerState, def_id: String) -> int:
+	var total := 0
+	for u: Entity in sim.units_of(player_id):
+		if u.def.id == def_id:
+			total += 1
+	for qid: String in p.queue(EntityDef.Category.VEHICLE):
+		if qid == def_id:
+			total += 1
+	return total
+
+
+## Sends dedicated scouts (and an early rifleman) to explore unseen sectors.
+static func command_scouts(sim: Sim, player_id: int, base: Vector2i, cmds: Array[Command]) -> void:
+	if sim.tuning.ai_aggression <= 0:
+		return
+	var known_empty := sim.fog.known_for(player_id).is_empty()
+	var scouts: Array[Entity] = []
+	var fallback_rifle: Entity = null
+	var active_rifle_scout := false
+	var rifle_count := 0
+	for u: Entity in sim.units_of(player_id):
+		if u.def.id == "scout_car" or u.def.id == "reaper":
+			if u.order == Entity.Order.IDLE and not SimEw.is_jammed(u):
+				scouts.append(u)
+		elif known_empty and u.def.id == "rifleman":
+			rifle_count += 1
+			if u.order == Entity.Order.ATTACK_MOVE or u.order == Entity.Order.MOVE:
+				active_rifle_scout = true
+			elif fallback_rifle == null and u.order == Entity.Order.IDLE:
+				fallback_rifle = u
+	if (
+		scouts.is_empty()
+		and known_empty
+		and not active_rifle_scout
+		and rifle_count >= 3
+		and fallback_rifle != null
+	):
+		scouts.append(fallback_rifle)
+	for i: int in scouts.size():
+		var u: Entity = scouts[i]
+		var spot := sim.fog.next_scout_cell(sim, player_id, base, not known_empty, i)
+		if spot != Pathing.NO_CELL:
+			var fast_scout := known_empty and u.def.id == "scout_car"
+			var cmd_type := Command.Type.MOVE if fast_scout else Command.Type.ATTACK_MOVE
+			cmds.append(Command.make(cmd_type, player_id, [u.id], spot))
 
 
 static func _cancel_stalled(player_id: int, p: PlayerState, cmds: Array[Command]) -> void:
@@ -138,6 +208,12 @@ static func _has_lane(sim: Sim, def: EntityDef, cell: Vector2i) -> bool:
 			var c := Vector2i(x, y)
 			if sim.pathing.building_at.has(c) or sim.map.oil_at(c) > 0:
 				return false
+	if def.id == "refinery":
+		var dock := Rect2i(cell, def.footprint).grow(2)
+		for y: int in range(dock.position.y, dock.end.y):
+			for x: int in range(dock.position.x, dock.end.x):
+				if sim.map.oil_at(Vector2i(x, y)) > 0:
+					return false
 	return true
 
 

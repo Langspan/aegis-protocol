@@ -56,6 +56,10 @@ var deployed: bool = false
 var jammed_ticks: int = 0
 ## Scheduled bomb drop coordinates (and final exit point) for a B-2 superweapon run.
 var strike_line: Array[Vector2i] = []
+## Combat experience earned from kills and current veterancy rank (0..3).
+var xp: int = 0
+var vet_rank: int = 0
+var vet_heal_ticks: int = 0
 
 
 func init_weapons() -> void:

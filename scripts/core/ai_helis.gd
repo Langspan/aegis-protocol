@@ -52,6 +52,10 @@ static func command(sim: Sim, player_id: int, base_cell: Vector2i, cmds: Array[C
 		var cmd := Command.make(Command.Type.ATTACK, player_id, ready)
 		cmd.target_id = target.id
 		cmds.append(cmd)
+		return
+	var scout := sim.fog.next_scout_cell(sim, player_id, base_cell, true)
+	if scout != Pathing.NO_CELL:
+		cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, ready, scout))
 
 
 static func _target(sim: Sim, player_id: int, base_cell: Vector2i) -> Entity:
@@ -59,7 +63,12 @@ static func _target(sim: Sim, player_id: int, base_cell: Vector2i) -> Entity:
 	var best: Entity = null
 	var best_score := 0
 	for e: Entity in sim.entities.values():
-		if e.dead or e.def.is_air() or not sim.are_enemies(player_id, e.owner):
+		if (
+			e.dead
+			or e.def.is_air()
+			or not sim.are_enemies(player_id, e.owner)
+			or not sim.fog.is_entity_known(player_id, e, sim)
+		):
 			continue
 		var dist := Fx.dist(base, e.pos)
 		var tier := 2

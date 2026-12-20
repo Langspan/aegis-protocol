@@ -52,6 +52,7 @@ static func _target(sim: Sim, e: Entity) -> Entity:
 		current != null
 		and not current.def.is_air()
 		and sim.are_enemies(e.owner, current.owner)
+		and sim.fog.is_entity_known(e.owner, current, sim)
 		and Fx.dist(e.pos, current.pos) <= scan + SimCombat.half_size(current)
 	):
 		return current
@@ -59,7 +60,12 @@ static func _target(sim: Sim, e: Entity) -> Entity:
 	var best: Entity = null
 	var best_dist := 0
 	for other: Entity in sim.entities.values():
-		if other.dead or other.def.is_air() or not sim.are_enemies(e.owner, other.owner):
+		if (
+			other.dead
+			or other.def.is_air()
+			or not sim.are_enemies(e.owner, other.owner)
+			or not sim.fog.is_entity_known(e.owner, other, sim)
+		):
 			continue
 		var d := Fx.dist(e.pos, other.pos) - SimCombat.half_size(other)
 		if d > scan:

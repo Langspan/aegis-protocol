@@ -44,6 +44,7 @@ func think(sim: Sim) -> Array[Command]:
 	_train_units(sim, p, cmds)
 	AiHelis.command(sim, player_id, _base_cell(sim, p), cmds)
 	_command_army(sim, p, cmds)
+	AiPlanner.command_scouts(sim, player_id, _base_cell(sim, p), cmds)
 	_command_jets(sim, cmds)
 	AiSpecials.command(sim, player_id, _strike_target(sim), cmds)
 	AiStrikes.command(sim, player_id, _strike_target(sim), _base_cell(sim, p), cmds)
@@ -118,6 +119,7 @@ func _enemy_has_armor(sim: Sim) -> bool:
 			and e.def.armor == EntityDef.Armor.HEAVY
 			and e.def.has_weapon()
 			and sim.are_enemies(player_id, e.owner)
+			and sim.fog.is_entity_visible(player_id, e, sim)
 		):
 			return true
 	return false
@@ -149,7 +151,16 @@ func _train_units(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 
 func _enemy_has_air(sim: Sim) -> bool:
 	for e: Entity in sim.entities.values():
-		if not e.dead and e.def.is_air() and sim.are_enemies(player_id, e.owner):
+		if (
+			not e.dead
+			and e.def.is_air()
+			and sim.are_enemies(player_id, e.owner)
+			and sim.fog.is_entity_visible(player_id, e, sim)
+		):
+			return true
+	for entry: Dictionary in sim.fog.known_for(player_id).values():
+		var did := str(entry.get("def", ""))
+		if did == "airfield" or did == "helipad":
 			return true
 	return false
 
@@ -174,6 +185,14 @@ func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 		return "tanker"
 	options.sort()
 	artillery.sort()
+	if (
+		sim.tick > 0
+		and sim.fog.known_for(player_id).is_empty()
+		and options.has("scout_car")
+		and AiPlanner.count_vehicle(sim, player_id, p, "scout_car") == 0
+		and sim.rng.randi_range(0, 1) == 0
+	):
+		return "scout_car"
 	var aa := "mshorad" if p.faction == "usa" else "pantsir"
 	if _enemy_has_air(sim) and options.has(aa) and sim.rng.randi_range(0, 3) == 0:
 		return aa
@@ -213,7 +232,9 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 			if u.order == Entity.Order.IDLE:
 				idle.append(u.id)
 	var threat := _threat_near_base(sim, p)
-	if threat != Pathing.NO_CELL and not attacking:
+	var base := _base_cell(sim, p)
+	var base_under_attack := threat != Pathing.NO_CELL and Fx.dist_sq(threat, base) <= 100
+	if threat != Pathing.NO_CELL and (not attacking or base_under_attack):
 		if not idle.is_empty():
 			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, threat))
 		return
@@ -226,6 +247,8 @@ func _command_army(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 		attacking = false
 	if attacking and not idle.is_empty():
 		var target := _enemy_target(sim)
+		if target == Pathing.NO_CELL:
+			target = sim.fog.next_scout_cell(sim, player_id, _base_cell(sim, p), true)
 		if target != Pathing.NO_CELL:
 			cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, idle, target))
 
@@ -277,7 +300,12 @@ func _strike_target(sim: Sim) -> Entity:
 	var best: Entity = null
 	var best_rank := 99
 	for e: Entity in sim.entities.values():
-		if e.dead or not e.is_building() or not sim.are_enemies(player_id, e.owner):
+		if (
+			e.dead
+			or not e.is_building()
+			or not sim.are_enemies(player_id, e.owner)
+			or not sim.fog.is_entity_known(player_id, e, sim)
+		):
 			continue
 		var rank := STRIKE_PRIORITY.find(e.def.id)
 		rank = STRIKE_PRIORITY.size() if rank < 0 else rank
@@ -290,7 +318,13 @@ func _strike_target(sim: Sim) -> Entity:
 func _threat_near_base(sim: Sim, p: PlayerState) -> Vector2i:
 	var base := _base_cell(sim, p)
 	for e: Entity in sim.entities.values():
-		if e.dead or e.is_building() or e.def.is_jet() or not sim.are_enemies(player_id, e.owner):
+		if (
+			e.dead
+			or e.is_building()
+			or e.def.is_jet()
+			or not sim.are_enemies(player_id, e.owner)
+			or not sim.fog.is_entity_visible(player_id, e, sim)
+		):
 			continue
 		if Fx.dist_sq(e.center_cell(), base) <= DEFEND_RADIUS * DEFEND_RADIUS:
 			return e.center_cell()
@@ -298,13 +332,26 @@ func _threat_near_base(sim: Sim, p: PlayerState) -> Vector2i:
 
 
 func _enemy_target(sim: Sim) -> Vector2i:
+	var known := sim.fog.known_for(player_id)
 	var best := Pathing.NO_CELL
+	for entry: Dictionary in known.values():
+		var cell: Vector2i = entry["cell"]
+		if str(entry.get("def", "")) == "construction_yard":
+			return cell
+		if best == Pathing.NO_CELL:
+			best = cell
+	if best != Pathing.NO_CELL:
+		return best
 	for e: Entity in sim.entities.values():
-		if e.dead or not sim.are_enemies(player_id, e.owner):
+		if (
+			e.dead
+			or not sim.are_enemies(player_id, e.owner)
+			or not sim.fog.is_entity_visible(player_id, e, sim)
+		):
 			continue
-		if e.def.id == "construction_yard" or e.def.deploys_to != "":
+		if e.def.deploys_to != "":
 			return e.center_cell()
-		if best == Pathing.NO_CELL and e.is_building():
+		if best == Pathing.NO_CELL:
 			best = e.center_cell()
 	return best
 

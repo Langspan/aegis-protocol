@@ -60,7 +60,7 @@ static func command(
 	if sim.tuning.ai_aggression <= 0:
 		return
 	_fire_powers(sim, player_id, cmds)
-	_command_gerans(sim, player_id, strike_target, cmds)
+	_command_gerans(sim, player_id, strike_target, base_cell, cmds)
 	_command_ew(sim, player_id, base_cell, cmds)
 
 
@@ -78,9 +78,10 @@ static func _fire_powers(sim: Sim, player_id: int, cmds: Array[Command]) -> void
 
 
 static func _command_gerans(
-	sim: Sim, player_id: int, strike_target: Entity, cmds: Array[Command]
+	sim: Sim, player_id: int, strike_target: Entity, base_cell: Vector2i, cmds: Array[Command]
 ) -> void:
 	if strike_target == null:
+		_scout_gerans(sim, player_id, base_cell, cmds)
 		return
 	var idle: Array[int] = []
 	for u: Entity in sim.units_of(player_id):
@@ -91,6 +92,20 @@ static func _command_gerans(
 	var cmd := Command.make(Command.Type.ATTACK, player_id, idle)
 	cmd.target_id = strike_target.id
 	cmds.append(cmd)
+
+
+static func _scout_gerans(
+	sim: Sim, player_id: int, base_cell: Vector2i, cmds: Array[Command]
+) -> void:
+	var scouts: Array[int] = []
+	for u: Entity in sim.units_of(player_id):
+		if u.def.is_kamikaze and u.order == Entity.Order.IDLE and not SimEw.is_jammed(u):
+			scouts.append(u.id)
+	if scouts.is_empty():
+		return
+	var recon := sim.fog.next_scout_cell(sim, player_id, base_cell, true)
+	if recon != Pathing.NO_CELL:
+		cmds.append(Command.make(Command.Type.ATTACK_MOVE, player_id, scouts, recon))
 
 
 static func _command_ew(
@@ -112,20 +127,31 @@ static func _command_ew(
 
 
 static func _strike_cell(sim: Sim, player_id: int) -> Vector2i:
-	var best: Entity = null
+	var best_cell := Pathing.NO_CELL
 	var best_rank := 99
-	for e: Entity in sim.entities.values():
-		if e.dead or not e.is_building() or not sim.are_enemies(player_id, e.owner):
-			continue
-		var rank := SUPER_TARGETS.find(e.def.id)
+	for entry: Dictionary in sim.fog.known_for(player_id).values():
+		var did := str(entry.get("def", ""))
+		var rank := SUPER_TARGETS.find(did)
 		rank = SUPER_TARGETS.size() if rank < 0 else rank
 		if rank < best_rank:
-			best = e
+			var c: Vector2i = entry["cell"]
+			var def := Rules.get_def(did)
+			var half := (
+				Vector2i(Fx.div(def.footprint.x, 2), Fx.div(def.footprint.y, 2))
+				if def != null
+				else Vector2i.ZERO
+			)
+			best_cell = c + half
 			best_rank = rank
-	if best != null:
-		return best.center_cell()
+	if best_cell != Pathing.NO_CELL:
+		return best_cell
 	for e: Entity in sim.entities.values():
-		if not e.dead and not e.def.is_air() and sim.are_enemies(player_id, e.owner):
+		if (
+			not e.dead
+			and not e.def.is_air()
+			and sim.are_enemies(player_id, e.owner)
+			and sim.fog.is_entity_visible(player_id, e, sim)
+		):
 			return e.center_cell()
 	return Pathing.NO_CELL
 
@@ -143,7 +169,11 @@ static func _count_def(sim: Sim, player_id: int, p: PlayerState, def_id: String)
 
 static func _wants_ew(sim: Sim, player_id: int) -> bool:
 	for e: Entity in sim.entities.values():
-		if e.dead or not sim.are_enemies(player_id, e.owner):
+		if (
+			e.dead
+			or not sim.are_enemies(player_id, e.owner)
+			or not sim.fog.is_entity_known(player_id, e, sim)
+		):
 			continue
 		if e.def.is_drone() or e.def.gives_radar:
 			return true
@@ -152,7 +182,11 @@ static func _wants_ew(sim: Sim, player_id: int) -> bool:
 
 static func _enemy_has_drones_or_super(sim: Sim, player_id: int) -> bool:
 	for e: Entity in sim.entities.values():
-		if e.dead or not sim.are_enemies(player_id, e.owner):
+		if (
+			e.dead
+			or not sim.are_enemies(player_id, e.owner)
+			or not sim.fog.is_entity_known(player_id, e, sim)
+		):
 			continue
 		if e.def.is_drone() or e.def.id == "strategic_us":
 			return true

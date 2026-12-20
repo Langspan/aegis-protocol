@@ -135,13 +135,18 @@ static func _drop_bomb(sim: Sim, e: Entity, at: Vector2i) -> void:
 		if Fx.dist_sq(other.pos, at) > reach * reach:
 			continue
 		if bomb != null:
-			var dmg := RulesWeapons.damage_for_weapon(bomb, other.def, pct)
+			var rank_i := clampi(other.vet_rank, 0, SimVeterancy.MAX_RANK)
+			var raw := RulesWeapons.damage_for_weapon(
+				bomb, other.def, pct, SimVeterancy.ARMOR_BONUS[rank_i]
+			)
+			var dmg := SimVeterancy.scale_damage(raw, e, other)
 			if dmg > 0:
-				sim.damage(other, dmg)
+				sim.damage(other, dmg, e)
 			SimWeapons.apply_suppression(sim, other, bomb.suppression)
 		else:
 			var armor_pct := Rules.damage_percent(e.def.warhead, other.def.armor)
-			sim.damage(other, maxi(Fx.div(e.def.damage * armor_pct * pct, 10000), 1))
+			var raw := maxi(Fx.div(e.def.damage * armor_pct * pct, 10000), 1)
+			sim.damage(other, SimVeterancy.scale_damage(raw, e, other), e)
 
 
 static func _fly(sim: Sim, e: Entity, dest: Vector2i) -> void:

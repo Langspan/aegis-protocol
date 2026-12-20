@@ -76,6 +76,7 @@ static func _find_chase_target(sim: Sim, e: Entity) -> Entity:
 	if (
 		current != null
 		and sim.are_enemies(e.owner, current.owner)
+		and sim.fog.is_entity_known(e.owner, current, sim)
 		and Fx.dist(e.pos, current.pos) <= scan + SimCombat.half_size(current)
 		and any_weapon_hurts(e, current)
 	):
@@ -89,6 +90,7 @@ static func _find_chase_target(sim: Sim, e: Entity) -> Entity:
 		if (
 			other.dead
 			or not sim.are_enemies(e.owner, other.owner)
+			or not sim.fog.is_entity_known(e.owner, other, sim)
 			or not any_weapon_hurts(e, other)
 		):
 			continue
@@ -167,8 +169,9 @@ static func weapon_target(
 	var valid_cur := (
 		cur != null
 		and sim.are_enemies(e.owner, cur.owner)
+		and sim.fog.is_entity_known(e.owner, cur, sim)
 		and can_engage_w(e, w, cur)
-		and RulesWeapons.damage_for_weapon(w, cur.def) > 0
+		and _weapon_damage(w, cur, 100) > 0
 	)
 	var rescan := (sim.tick + e.id) % SCAN_EVERY == 0
 	if valid_cur and (not rescan or not is_role_mismatch(w, cur.def)):
@@ -178,9 +181,13 @@ static func weapon_target(
 	var best: Entity = null
 	var best_score := 0
 	for other: Entity in sim.entities.values():
-		if other.dead or not sim.are_enemies(e.owner, other.owner):
+		if (
+			other.dead
+			or not sim.are_enemies(e.owner, other.owner)
+			or not sim.fog.is_entity_known(e.owner, other, sim)
+		):
 			continue
-		if not can_engage_w(e, w, other) or RulesWeapons.damage_for_weapon(w, other.def) <= 0:
+		if not can_engage_w(e, w, other) or _weapon_damage(w, other, 100) <= 0:
 			continue
 		var score := target_score(e, w, other)
 		if best == null or score < best_score:
@@ -279,7 +286,8 @@ static func too_close_w(e: Entity, w: WeaponDef, target: Entity) -> bool:
 
 
 static func _fire_weapon(sim: Sim, e: Entity, idx: int, w: WeaponDef, target: Entity) -> void:
-	var amount := RulesWeapons.damage_for_weapon(w, target.def, sim.tuning.damage_percent)
+	var raw := _weapon_damage(w, target, sim.tuning.damage_percent)
+	var amount := SimVeterancy.scale_damage(raw, e, target)
 	var faction := sim.players[e.owner].faction
 	(
 		sim
@@ -303,7 +311,7 @@ static func _fire_weapon(sim: Sim, e: Entity, idx: int, w: WeaponDef, target: En
 		_apply_splash(sim, e, w, target.pos)
 	else:
 		if amount > 0:
-			sim.damage(target, amount)
+			sim.damage(target, amount, e)
 		apply_suppression(sim, target, w.suppression)
 	if e.def.is_heli() and w.uses_ammo:
 		SimHeli.on_fired(e)
@@ -315,14 +323,21 @@ static func _apply_splash(sim: Sim, e: Entity, w: WeaponDef, at: Vector2i) -> vo
 			continue
 		var reach := w.splash + SimCombat.half_size(other)
 		if Fx.dist_sq(other.pos, at) <= reach * reach:
-			var dmg := RulesWeapons.damage_for_weapon(w, other.def, sim.tuning.damage_percent)
+			var raw := _weapon_damage(w, other, sim.tuning.damage_percent)
+			var dmg := SimVeterancy.scale_damage(raw, e, other)
 			if dmg > 0:
-				sim.damage(other, dmg)
+				sim.damage(other, dmg, e)
 			apply_suppression(sim, other, w.suppression)
 
 
+static func _weapon_damage(w: WeaponDef, target: Entity, tuning_pct: int) -> int:
+	var bonus := SimVeterancy.ARMOR_BONUS[clampi(target.vet_rank, 0, SimVeterancy.MAX_RANK)]
+	return RulesWeapons.damage_for_weapon(w, target.def, tuning_pct, bonus)
+
+
 static func _effective_reload(e: Entity, w: WeaponDef) -> int:
-	return w.reload_ticks * 2 if e.is_suppressed() else w.reload_ticks
+	var base := w.reload_ticks * 2 if e.is_suppressed() else w.reload_ticks
+	return SimVeterancy.effective_reload(e, base)
 
 
 static func _effective_aim(e: Entity, w: WeaponDef) -> int:

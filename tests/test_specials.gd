@@ -230,6 +230,7 @@ func test_special_models_and_ai_trains_specialist_with_tech_center() -> void:
 			break
 	check(queued_delta, "AI occasionally queues Delta once it has a Tech Center")
 	SimHelpers.deploy_mcv(sim, 1)
+	sim.fog.reveal_all(0, sim)
 	var delta := sim.spawn_unit("delta", 0, Vector2i(20, 20))
 	var cmds := ai.think(sim)
 	var ordered := false
