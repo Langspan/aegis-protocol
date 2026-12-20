@@ -1,40 +1,100 @@
-## Renders military concrete road bridges over MapData bridge spans.
-## Pure view layer: reads MapData.is_bridge() and builds grouped deck/curb/abutment meshes.
+## Renders modular concrete-and-asphalt road bridges over MapData bridge spans.
+## Pure view layer: reads MapData.is_bridge(), loads Blender LOD0/LOD1 bridge modules
+## shaded with BuildingMaterials CC0 PBR (Poly Haven asphalt + ambientCG concrete),
+## and provides smooth deck elevation lookup for ground units crossing spans.
 class_name BridgeView
 extends Node3D
 
-const DECK_HEIGHT := 0.24
-const CURB_WIDTH := 0.34
-const CURB_HEIGHT := 0.42
-const RAIL_HEIGHT := 0.72
-const PIER_DEPTH := 1.0
+const DECK_TOP_Y := 1.12
+const DECK_MODULE_LEN := 4.0
+const REF_WIDTH := 10.0
+const RAMP_LEN := 4.2
+const LOD0_END := 48.0
+const LOD1_BEGIN := 44.0
+const LOD1_END := 280.0
+const LOD_MARGIN := 4.0
+
+static var _scene_cache: Dictionary[String, PackedScene] = {}
+static var _span_cache_id: int = -1
+static var _span_cache: Array[Dictionary] = []
 
 
-## Scans `map` for contiguous bridge cell clusters and creates a bridge structure per span.
-func build(map: MapData, biome: String = "desert") -> void:
+## Clears cached packed scenes and span metadata (called in tests).
+static func clear_cache() -> void:
+	_scene_cache.clear()
+	_span_cache_id = -1
+	_span_cache.clear()
+
+
+## Returns true if bridge cell `cell` spans over water (used by TerrainView water mask).
+static func is_over_water_cell(map: MapData, cell: Vector2i) -> bool:
+	if map == null or not map.is_bridge(cell):
+		return false
+	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var step := cell + dir
+		var hops := 0
+		while hops < 8 and map.is_bridge(step):
+			step += dir
+			hops += 1
+		if map.terrain_at(step) == MapData.Terrain.WATER:
+			return true
+	return false
+
+
+## Pure-view deck surface elevation at `world_pos` so ground units climb ramps smoothly.
+static func deck_y_at(map: MapData, world_pos: Vector3) -> float:
+	if map == null or map.bridges.is_empty():
+		return 0.0
+	var spans := _cached_spans_for(map)
+	if spans.is_empty():
+		return 0.0
+	var best := 0.0
+	for sp: Dictionary in spans:
+		var center: Vector3 = sp["center"]
+		var ns_span: bool = sp["ns_span"]
+		var half_w: float = float(sp["width"]) * 0.5 + 0.55
+		var deck_half: float = float(sp["deck_len"]) * 0.5
+		var dx := world_pos.x - center.x
+		var dz := world_pos.z - center.z
+		var across := absf(dx) if ns_span else absf(dz)
+		if across > half_w:
+			continue
+		var along := absf(dz) if ns_span else absf(dx)
+		if along <= deck_half:
+			best = maxf(best, DECK_TOP_Y)
+		elif along < deck_half + RAMP_LEN:
+			var t := 1.0 - (along - deck_half) / RAMP_LEN
+			best = maxf(best, DECK_TOP_Y * t)
+	return best
+
+
+## Scans `map` for contiguous bridge spans and instantiates modular LOD0/LOD1 bridges.
+func build(map: MapData, _biome: String = "desert") -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
 	if map == null or map.bridges.is_empty():
 		return
-	var spans := _find_spans(map)
+	var spans := _cached_spans_for(map)
 	if spans.is_empty():
 		return
-	var is_temp := biome == "temperate"
-	var deck_mat := _road_material(is_temp)
-	var curb_mat := _curb_material(is_temp)
-	var stripe_mat := ModelLibrary.flat(Color(0.86, 0.76, 0.38))
-	stripe_mat.roughness = 0.85
-	var rail_mat := ModelLibrary.flat(Color(0.28, 0.30, 0.32))
-	rail_mat.roughness = 0.55
-	rail_mat.metallic = 0.45
 	for i: int in spans.size():
-		_add_span("Bridge_%d" % i, map, spans[i], deck_mat, curb_mat, stripe_mat, rail_mat)
+		_add_span("Bridge_%d" % i, spans[i])
 
 
-func _find_spans(map: MapData) -> Array[Rect2i]:
+static func _cached_spans_for(map: MapData) -> Array[Dictionary]:
+	var mid := map.get_instance_id()
+	if mid == _span_cache_id:
+		return _span_cache
+	_span_cache_id = mid
+	_span_cache = _compute_span_descriptors(map)
+	return _span_cache
+
+
+static func _compute_span_descriptors(map: MapData) -> Array[Dictionary]:
 	var visited := {}
-	var spans: Array[Rect2i] = []
+	var out: Array[Dictionary] = []
+	var cs := WorldSpace.CELL_SIZE
 	for y: int in map.height:
 		for x: int in map.width:
 			var start := Vector2i(x, y)
@@ -53,42 +113,33 @@ func _find_spans(map: MapData) -> Array[Rect2i]:
 					if map.is_bridge(n) and not visited.has(n):
 						visited[n] = true
 						stack.append(n)
-			spans.append(Rect2i(min_c, max_c - min_c + Vector2i.ONE))
-	return spans
+			var rect := Rect2i(min_c, max_c - min_c + Vector2i.ONE)
+			var ns_span := _is_north_south(map, rect)
+			var span_w := float(rect.size.x if ns_span else rect.size.y) * cs
+			var span_l := float(rect.size.y if ns_span else rect.size.x) * cs
+			var deck_len := maxf(span_l - 4.0, DECK_MODULE_LEN)
+			var center := Vector3(
+				(float(rect.position.x) + float(rect.size.x) * 0.5) * cs,
+				0.0,
+				(float(rect.position.y) + float(rect.size.y) * 0.5) * cs
+			)
+			(
+				out
+				. append(
+					{
+						"rect": rect,
+						"ns_span": ns_span,
+						"width": span_w,
+						"length": span_l,
+						"deck_len": deck_len,
+						"center": center,
+					}
+				)
+			)
+	return out
 
 
-func _add_span(
-	node_name: String,
-	map: MapData,
-	rect: Rect2i,
-	deck_mat: Material,
-	curb_mat: Material,
-	stripe_mat: Material,
-	rail_mat: Material
-) -> void:
-	var holder := Node3D.new()
-	holder.name = node_name
-	var cs := WorldSpace.CELL_SIZE
-	var span_w := float(rect.size.x) * cs
-	var span_l := float(rect.size.y) * cs
-	var center := Vector3(
-		(float(rect.position.x) + float(rect.size.x) * 0.5) * cs,
-		0.0,
-		(float(rect.position.y) + float(rect.size.y) * 0.5) * cs
-	)
-	holder.position = center
-	var ns_span := _is_north_south(map, rect)
-	var deck_size := Vector3(
-		span_w + (0.3 if ns_span else 0.6), DECK_HEIGHT, span_l + (0.6 if ns_span else 0.3)
-	)
-	_add_box(holder, "Deck", deck_size, Vector3(0.0, DECK_HEIGHT * 0.5 - 0.04, 0.0), deck_mat)
-	_add_curbs_and_rails(holder, span_w, span_l, ns_span, curb_mat, rail_mat)
-	_add_lane_dashes(holder, span_w, span_l, ns_span, stripe_mat)
-	_add_abutments(holder, span_w, span_l, ns_span, curb_mat)
-	add_child(holder)
-
-
-func _is_north_south(map: MapData, rect: Rect2i) -> bool:
+static func _is_north_south(map: MapData, rect: Rect2i) -> bool:
 	var water_ew := 0
 	var water_ns := 0
 	for y: int in range(rect.position.y, rect.end.y):
@@ -104,116 +155,90 @@ func _is_north_south(map: MapData, rect: Rect2i) -> bool:
 	return water_ew >= water_ns
 
 
-func _add_curbs_and_rails(
-	holder: Node3D,
-	span_w: float,
-	span_l: float,
-	ns_span: bool,
-	curb_mat: Material,
-	rail_mat: Material
+func _add_span(node_name: String, sp: Dictionary) -> void:
+	var holder := Node3D.new()
+	holder.name = node_name
+	holder.position = sp["center"] as Vector3
+	var ns_span: bool = sp["ns_span"]
+	if not ns_span:
+		holder.rotation.y = PI * 0.5
+	var width_scale := float(sp["width"]) / REF_WIDTH
+	var deck_len: float = float(sp["deck_len"])
+	var n_decks := maxi(roundi(deck_len / DECK_MODULE_LEN), 1)
+	var seg_len := deck_len / float(n_decks)
+	var seg_z_scale := seg_len / DECK_MODULE_LEN
+
+	for i: int in n_decks:
+		var z_pos := -deck_len * 0.5 + (float(i) + 0.5) * seg_len
+		var deck := _spawn_module("bridge_deck", "Deck_%d" % i)
+		deck.position = Vector3(0.0, 0.0, z_pos)
+		deck.scale = Vector3(width_scale, 1.0, seg_z_scale)
+		holder.add_child(deck)
+
+	var n_piers := maxi(n_decks, 2)
+	for p: int in n_piers:
+		var frac := (float(p) + 0.5) / float(n_piers)
+		var pz := lerpf(-deck_len * 0.5, deck_len * 0.5, frac)
+		var pier := _spawn_module("bridge_pier", "Pier_%d" % p)
+		pier.position = Vector3(0.0, 0.0, pz)
+		pier.scale = Vector3(width_scale, 1.0, 1.0)
+		holder.add_child(pier)
+
+	var half_deck := deck_len * 0.5
+	var south_ab := _spawn_module("bridge_abutment", "Abutment_South")
+	south_ab.position = Vector3(0.0, 0.0, half_deck)
+	south_ab.scale = Vector3(width_scale, 1.0, 1.0)
+	holder.add_child(south_ab)
+
+	var north_ab := _spawn_module("bridge_abutment", "Abutment_North")
+	north_ab.position = Vector3(0.0, 0.0, -half_deck)
+	north_ab.rotation.y = PI
+	north_ab.scale = Vector3(width_scale, 1.0, 1.0)
+	holder.add_child(north_ab)
+
+	add_child(holder)
+
+
+func _spawn_module(role: String, node_name: String) -> Node3D:
+	var wrapper := Node3D.new()
+	wrapper.name = node_name
+	var entry: Dictionary = ModelLibrary.manifest().get(role, {})
+	var hq_path := str(entry.get("path", ""))
+	var lod1_path := str(entry.get("lod1", ""))
+	var hq := _instantiate_glb(hq_path)
+	if hq == null:
+		return wrapper
+	hq.name = "LOD0"
+	BuildingMaterials.apply_to(hq, role, -1)
+	_apply_vis_range(hq, 0.0, LOD0_END, 0.0, LOD_MARGIN)
+	wrapper.add_child(hq)
+	var lod1 := _instantiate_glb(lod1_path)
+	if lod1 != null:
+		lod1.name = "LOD1"
+		BuildingMaterials.apply_to(lod1, role, -1)
+		_apply_vis_range(lod1, LOD1_BEGIN, LOD1_END, LOD_MARGIN, 20.0)
+		wrapper.add_child(lod1)
+	return wrapper
+
+
+static func _instantiate_glb(path: String) -> Node3D:
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	if not _scene_cache.has(path):
+		_scene_cache[path] = load(path) as PackedScene
+	var packed: PackedScene = _scene_cache[path]
+	return packed.instantiate() as Node3D if packed != null else null
+
+
+static func _apply_vis_range(
+	root: Node3D, begin_d: float, end_d: float, begin_m: float, end_m: float
 ) -> void:
-	for side: float in [-1.0, 1.0]:
-		if ns_span:
-			var x_off := side * (span_w * 0.5 + 0.04)
-			_add_box(
-				holder,
-				"Curb",
-				Vector3(CURB_WIDTH, CURB_HEIGHT, span_l + 0.5),
-				Vector3(x_off, CURB_HEIGHT * 0.5, 0.0),
-				curb_mat
-			)
-			_add_box(
-				holder,
-				"Rail",
-				Vector3(0.10, 0.12, span_l + 0.2),
-				Vector3(x_off, RAIL_HEIGHT, 0.0),
-				rail_mat
-			)
-		else:
-			var z_off := side * (span_l * 0.5 + 0.04)
-			_add_box(
-				holder,
-				"Curb",
-				Vector3(span_w + 0.5, CURB_HEIGHT, CURB_WIDTH),
-				Vector3(0.0, CURB_HEIGHT * 0.5, z_off),
-				curb_mat
-			)
-			_add_box(
-				holder,
-				"Rail",
-				Vector3(span_w + 0.2, 0.12, 0.10),
-				Vector3(0.0, RAIL_HEIGHT, z_off),
-				rail_mat
-			)
-
-
-func _add_lane_dashes(
-	holder: Node3D, span_w: float, span_l: float, ns_span: bool, stripe_mat: Material
-) -> void:
-	var length := span_l if ns_span else span_w
-	var count := maxi(int(length / 2.6), 2)
-	var step := length / float(count)
-	for i: int in count:
-		var t := -length * 0.5 + (float(i) + 0.5) * step
-		var sz := Vector3(0.22, 0.03, 1.2) if ns_span else Vector3(1.2, 0.03, 0.22)
-		var pos := (
-			Vector3(0.0, DECK_HEIGHT - 0.02, t) if ns_span else Vector3(t, DECK_HEIGHT - 0.02, 0.0)
-		)
-		var mi := _add_box(holder, "Dash_%d" % i, sz, pos, stripe_mat)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-func _add_abutments(
-	holder: Node3D, span_w: float, span_l: float, ns_span: bool, curb_mat: Material
-) -> void:
-	for end_s: float in [-1.0, 1.0]:
-		if ns_span:
-			var z_pos := end_s * (span_l * 0.5 + 0.22)
-			_add_box(
-				holder,
-				"Abutment",
-				Vector3(span_w + 0.9, 0.26, 0.72),
-				Vector3(0.0, 0.10, z_pos),
-				curb_mat
-			)
-		else:
-			var x_pos := end_s * (span_w * 0.5 + 0.22)
-			_add_box(
-				holder,
-				"Abutment",
-				Vector3(0.72, 0.26, span_l + 0.9),
-				Vector3(x_pos, 0.10, 0.0),
-				curb_mat
-			)
-
-
-func _add_box(
-	parent: Node3D, node_name: String, size: Vector3, pos: Vector3, mat: Material
-) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	var box := BoxMesh.new()
-	box.size = size
-	mi.mesh = box
-	mi.position = pos
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
-
-
-func _road_material(is_temp: bool) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.46, 0.45, 0.43) if is_temp else Color(0.64, 0.58, 0.49)
-	mat.roughness = 0.92
-	var tex_path := ModelLibrary.texture_path("concrete", "albedo")
-	if tex_path != "" and ResourceLoader.exists(tex_path):
-		mat.albedo_texture = load(tex_path)
-		mat.uv1_scale = Vector3(2.5, 2.5, 2.5)
-	return mat
-
-
-func _curb_material(is_temp: bool) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.56, 0.55, 0.52) if is_temp else Color(0.74, 0.67, 0.57)
-	mat.roughness = 0.94
-	return mat
+	for child: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := child as GeometryInstance3D
+		if gi == null:
+			continue
+		gi.visibility_range_begin = begin_d
+		gi.visibility_range_end = end_d
+		gi.visibility_range_begin_margin = begin_m
+		gi.visibility_range_end_margin = end_m
+		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF

@@ -197,6 +197,8 @@ func update_from(entity: Entity, alpha: float, delta: float, sim: Sim = null) ->
 		_apply_unit_scale(desired_scale)
 	var prev_pos_w := position
 	position = WorldSpace.lerp_world(entity.prev_pos, entity.pos, alpha)
+	if sim != null and not def.is_air():
+		position.y = BridgeView.deck_y_at(sim.map, position)
 	var target := WorldSpace.yaw_for(entity.facing)
 	if def.is_jet():
 		_fly(entity, target, delta)

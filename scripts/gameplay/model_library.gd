@@ -97,6 +97,8 @@ static func clear_cache() -> void:
 	TeamVisuals.clear_cache()
 	SquadAnimator.clear_cache()
 	HeliAnimator.clear_cache()
+	BridgeView.clear_cache()
+	MapLandmarksView.clear_cache()
 
 
 static func sound_path(key: String) -> String:

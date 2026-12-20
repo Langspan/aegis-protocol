@@ -69,15 +69,12 @@ func _build_exclusion_mask() -> void:
 			var c := Vector2i(x, y)
 			if _map.is_well(c):
 				MapPropAssets.mark_disc(_map, _blocked, c, WELL_EXCLUSION_RADIUS)
-			elif _map.is_bridge(c):
+			elif _map.is_bridge(c) or MapLoader.is_landmark_cell(_map, c):
 				MapPropAssets.mark_disc(_map, _blocked, c, 2)
-	var derricks: Variant = _map.get("derricks")
-	if derricks is Array:
-		for d_val: Variant in derricks as Array:
-			if d_val is Vector2i:
-				MapPropAssets.mark_disc(
-					_map, _blocked, d_val as Vector2i, WELL_EXCLUSION_RADIUS + 2
-				)
+			elif _map.surface_at(c) != MapData.Surface.NATURAL:
+				MapPropAssets.mark_disc(_map, _blocked, c, 1)
+	for d_val: Vector2i in _map.derricks:
+		MapPropAssets.mark_disc(_map, _blocked, d_val, WELL_EXCLUSION_RADIUS + 2)
 	var center := Vector2i(Fx.div(_map.width, 2), Fx.div(_map.height, 2))
 	var pairs := [
 		[_map.starts[0], _map.starts[1]],
@@ -249,6 +246,8 @@ func _place_ground_cover() -> void:
 		for x in range(2, _map.width - 2):
 			var c := Vector2i(x, y)
 			if _map.terrain_at(c) != MapData.Terrain.GROUND or _map.is_well(c):
+				continue
+			if _map.surface_at(c) != MapData.Surface.NATURAL or MapLoader.is_landmark_cell(_map, c):
 				continue
 			if _near_start_pad(c, 12) or _near_any_well(c, 4):
 				continue

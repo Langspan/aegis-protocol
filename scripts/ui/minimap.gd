@@ -41,16 +41,19 @@ func _bake() -> void:
 			var color := Color(0.72, 0.6, 0.42)
 			if map.is_bridge(c):
 				color = Color(0.58, 0.56, 0.52)
-			else:
-				match map.terrain_at(c):
-					MapData.Terrain.ROCK:
-						color = (
-							Color(0.38, 0.30, 0.22)
-							if map.height_at(c) >= 2
-							else Color(0.5, 0.4, 0.3)
-						)
-					MapData.Terrain.WATER:
-						color = Color(0.12, 0.32, 0.38)
+			elif map.terrain_at(c) == MapData.Terrain.ROCK:
+				if MapLoader.is_landmark_cell(map, c):
+					color = Color(0.36, 0.37, 0.38)
+				else:
+					color = (
+						Color(0.38, 0.30, 0.22) if map.height_at(c) >= 2 else Color(0.5, 0.4, 0.3)
+					)
+			elif map.terrain_at(c) == MapData.Terrain.WATER:
+				color = Color(0.12, 0.32, 0.38)
+			elif map.surface_at(c) == MapData.Surface.ASPHALT:
+				color = Color(0.34, 0.35, 0.36)
+			elif map.surface_at(c) == MapData.Surface.CONCRETE:
+				color = Color(0.56, 0.55, 0.51)
 			img.set_pixel(x, y, color)
 	_terrain = ImageTexture.create_from_image(img)
 	_fog_img = Image.create(map.width, map.height, false, Image.FORMAT_RGBA8)

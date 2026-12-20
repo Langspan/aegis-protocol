@@ -42,6 +42,8 @@ static func from_dict(data: Dictionary, map_seed: int = 0) -> MapData:
 	map.heights.fill(0)
 	map.bridges.resize(cell_count)
 	map.bridges.fill(0)
+	map.surfaces.resize(cell_count)
+	map.surfaces.fill(MapData.Surface.NATURAL)
 	map.oil.resize(cell_count)
 	map.oil.fill(0)
 	map.oil_max.resize(cell_count)
@@ -49,13 +51,16 @@ static func from_dict(data: Dictionary, map_seed: int = 0) -> MapData:
 	_apply_terrain_rows(map, data.get("terrain_rows", []))
 	_apply_height_rows(map, data.get("height_rows", []))
 	_apply_cell_lists(map, data)
+	_apply_surface_rects(map, data.get("surface_rects", []))
+	_apply_landmarks(map, data.get("landmarks", []))
 	_apply_starts(map, data.get("starts", []))
 	_apply_derricks(map, data.get("derricks", []))
 	_apply_oil_fields(map, data.get("oil_fields", []))
 	return map
 
 
-## Returns true if every cell's terrain, height, bridge, oil, starts and derricks mirror cleanly.
+## Returns true if every cell's terrain, height, bridge, surface, oil, starts, derricks and
+## landmarks mirror cleanly.
 static func is_mirrored(map: MapData) -> bool:
 	if map.starts.size() != 2 or map.starts[1] != map.mirror(map.starts[0]):
 		return false
@@ -73,11 +78,12 @@ static func is_mirrored(map: MapData) -> bool:
 				map.terrain_at(c) != map.terrain_at(m)
 				or map.height_at(c) != map.height_at(m)
 				or map.is_bridge(c) != map.is_bridge(m)
+				or map.surface_at(c) != map.surface_at(m)
 				or map.oil[ic] != map.oil[im]
 				or map.oil_max[ic] != map.oil_max[im]
 			):
 				return false
-	return true
+	return _landmarks_mirrored(map)
 
 
 ## Returns true if both starts, every oil well and every derrick are reachable on foot/tracks.
@@ -268,3 +274,78 @@ static func _parse_vec2i(val: Variant) -> Vector2i:
 	if arr.size() >= 2:
 		return Vector2i(int(arr[0]), int(arr[1]))
 	return Vector2i.ZERO
+
+
+static func _apply_surface_rects(map: MapData, rects_v: Variant) -> void:
+	for item: Variant in _as_array(rects_v):
+		if not (item is Dictionary):
+			continue
+		var d := item as Dictionary
+		var kind := str(d.get("surface", "asphalt"))
+		var surf := MapData.Surface.CONCRETE if kind == "concrete" else MapData.Surface.ASPHALT
+		var x0 := int(d.get("x", 0))
+		var y0 := int(d.get("y", 0))
+		var w := int(d.get("w", 0))
+		var h := int(d.get("h", 0))
+		for dy: int in h:
+			for dx: int in w:
+				var c := Vector2i(x0 + dx, y0 + dy)
+				if map.in_bounds(c):
+					map.surfaces[map.index(c)] = surf
+
+
+## True when `cell` lies under a map landmark footprint (so TerrainView skips raw boulders there).
+static func is_landmark_cell(map: MapData, cell: Vector2i) -> bool:
+	if map == null or not map.in_bounds(cell) or map.landmark_mask.is_empty():
+		return false
+	return map.landmark_mask[map.index(cell)] > 0
+
+
+static func _apply_landmarks(map: MapData, list_v: Variant) -> void:
+	map.landmarks.clear()
+	for item: Variant in _as_array(list_v):
+		if not (item is Dictionary):
+			continue
+		var d := item as Dictionary
+		var kind := str(d.get("kind", ""))
+		if kind == "":
+			continue
+		var cell := _parse_vec2i(d.get("cell", [0, 0]))
+		var fp := _parse_vec2i(d.get("footprint", [1, 1]))
+		var rot_deg := posmod(int(d.get("rot_deg", 0)), 360)
+		var scale_milli := maxi(int(d.get("scale_milli", Fx.ONE)), 100)
+		(
+			map
+			. landmarks
+			. append(
+				{
+					"kind": kind,
+					"cell": cell,
+					"footprint": Vector2i(maxi(fp.x, 1), maxi(fp.y, 1)),
+					"rot_deg": rot_deg,
+					"scale_milli": scale_milli,
+				}
+			)
+		)
+	map._rebuild_landmark_mask()
+
+
+static func _landmarks_mirrored(map: MapData) -> bool:
+	for lm: Dictionary in map.landmarks:
+		var kind := str(lm["kind"])
+		var m_cell := map.mirror(lm["cell"] as Vector2i)
+		var fp: Vector2i = lm["footprint"]
+		var scale_milli: int = int(lm["scale_milli"])
+		var found := false
+		for other: Dictionary in map.landmarks:
+			if (
+				str(other["kind"]) == kind
+				and (other["cell"] as Vector2i) == m_cell
+				and (other["footprint"] as Vector2i) == fp
+				and int(other["scale_milli"]) == scale_milli
+			):
+				found = true
+				break
+		if not found:
+			return false
+	return true

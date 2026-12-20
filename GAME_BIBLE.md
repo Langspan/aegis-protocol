@@ -136,10 +136,22 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 - **Hand-made skirmish maps (`maps/*.json`, selectable in `StartMenu` alongside `Random`):**
   - **Crossroads** (`maps/crossroads.json`): wide open central arena with a contested 6-well field,
     two flanking rivers sealing off NW and SE expansion pockets (oil + derrick each), and two
-    5-cell-wide concrete road bridges (`BridgeView`) as chokepoints.
+    5-cell-wide modular concrete-and-asphalt road bridges (`BridgeView`: girder deck with curbs,
+    guardrails, cutwater river piers, and sloped bank abutment ramps; 5,520 tris LOD0 / 1,728 tris
+    LOD1) as chokepoints.
   - **Ridge Line** (`maps/ridge_line.json`): a tall diagonal central rock ridge (`height = 2`)
     splitting the battlefield with three mountain passes (NW, Center, SE), rich oil basins tucked
     directly behind the ridge on each side, and pass-flank Oil Derricks.
+  - **Oil Terminal** (`maps/oil_terminal.json`): coastal tank farm and refinery district in the
+    center flanked by twin shipping harbors with loading piers (`terminal_pier`), bulk crude storage
+    tanks (`oil_tank_large`, `oil_storage`), gas flare stacks (`flare_stack`), elevated pipelines
+    (`oil_pipeline`), concrete aprons/asphalt avenues, large rich central oil fields (8 wells × 245),
+    and two wide land approaches per side.
+  - **Airbase** (`maps/airbase.json`): abandoned military airfield centered on a 120 m long open
+    asphalt runway kill zone (`runway_asphalt` with threshold keys, aiming bars, and yellow
+    taxiways), six reinforced-concrete hardened aircraft shelters (`airbase_shelter`) as cover props,
+    mirrored abandoned ATC control towers (`airbase_tower`), breached perimeter fence (`fence`,
+    `watchtower`), and the richest oil on the map (8 wells × 260) right along the runway verges.
 
 ## Audience and tone
 
@@ -619,6 +631,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | 2026-12-19 | 😀 (AI vs AI) | Core loop & strategy pass: tuned map oil tiers (base 85–105 drying ~6–8 min, expansions 145–190, center 210–260, derricks $30/2s), added fog-honest forward refineries and practical $2000 MCV expansion, multi-factory production speed bonus, early/mid/late unit gates (MBTs behind Radar, TOS-1A behind Tech Center, balanced Abrams vs T-90M), and 4 AI personalities (`rush`, `boom`, `tech`, `turtle`) in `StartMenu` & `tools/balance_report.gd -- pairs` | 24-match personality-pair sweep (aggression 5, seeds 1–2, both sides) ran 6:26–13:27 with 0 stalemates, 48/48 AI expansions, balanced factions (USA 14–10 Russia), and all 4 styles winning (`rush` 8/12, `boom` 8/12, `tech` 5/12, `turtle` 3/12); `tests/test_coreloop.gd` guards every mechanic |
 | 2026-12-20 | 😀 (New-player pass) | E2E bot on default settings was wiped before 4:00 by an AI tank wave + Kinzhal strike, identical "Construction complete" toasts stacked 3 lines, and Russian infantry looked neon toy-soldier green up close | Added deterministic `AiDifficulty` (Easy / Normal default / Hard) in `StartMenu` & sim (Normal gates attacks until 6:00 with a capped probe until 8:00, and gates support strikes/air raids until 8:00; Hard keeps full immediate pressure), merged consecutive HUD toasts with `(xN)` counts and named ready structures (`<Building> ready - click it in the sidebar, then click the map to place it.`), and re-graded Russian EMR/Ratnik HQ + LOD1 uniforms to desaturated olive-green with darker brown-grey breakup (mean sat 0.53 → 0.25); passive human survives past 8:00 on Normal, AI-vs-AI balance sweep finishes in 9:06–12:45 with 0 stalemates, and windowed bot passes with player base standing; `tests/test_newplayer.gd` guards all three |
 | 2026-12-20 | 😀 (Hand-made maps) | Added deterministic JSON map format (`MapLoader`, integer heights & bridges, tiered oil fields, derricks, starts), two distinct point-symmetric 1v1 maps (`Crossroads` with open center + two bridged flank rivers; `Ridge Line` with a tall central ridge, three passes, and rich behind-ridge oil), 3D concrete `BridgeView`, minimap bridge/ridge shading, and `StartMenu` map picker (`Random / Crossroads / Ridge Line`) | 3-seed AI-vs-AI sweeps (aggression 5) finished with 0 stalemates and both sides winning on each map: Crossroads 9:13–9:36 (RU 2–1 US), Ridge Line 8:44–9:22 (RU 2–1 US); lockstep hashes match across runs, 80 m overviews verified via `tools/map_shots.gd`, windowed bot passes 10/10 at 76.3 fps; `tests/test_maps.gd` guards loading, symmetry, reachability, picker, AI completion and determinism |
+| 2026-12-20 | 😀 (Real-place maps & bridge) | Upgraded Crossroads road bridges from flat slabs to modular Blender 5.3 LOD0/LOD1 concrete-and-asphalt girder bridges (`BridgeView`: curbs, steel guardrails, cutwater river piers plunging into visible river water, sloped abutment ramps, smooth unit deck elevation; 5,520 tris LOD0 / 1,728 tris LOD1) and added two point-symmetric real-place skirmish maps (`Oil Terminal` coastal tank farm/refinery/piers with two land approaches; `Airbase` abandoned military airfield with 120 m runway kill zone, 6 hardened aircraft shelters, ATC towers, perimeter fence, and rich airfield oil) rendered via `MapLandmarksView` | 3-seed AI-vs-AI sweeps (aggression 5) finished with 0 stalemates and both sides winning on each map: Oil Terminal 9:13–9:45 (US 2–1 RU), Airbase 11:25–13:07 (RU 2–1 US); lockstep hashes match across runs, before/after bridge shots (40 m & 6 m) and 80 m / 40 m map shots verified, windowed bot passes 10/10 with 0 errors at 83.8 fps; `tests/test_real_maps.gd` guards loading, symmetry, reachability, landmark/pathing contract, bridge LOD budgets, AI completion and determinism |
 
 ## Asset sources and credits
 

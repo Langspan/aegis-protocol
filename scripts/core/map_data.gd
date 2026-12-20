@@ -4,6 +4,7 @@ class_name MapData
 extends RefCounted
 
 enum Terrain { GROUND, ROCK, WATER }
+enum Surface { NATURAL, ASPHALT, CONCRETE }
 
 ## WHY: 96 cells (192 m) gives classic-RTS breathing room: bases about 3 screens apart with
 ## expansions and open ground between them (Game Bible, "Readability, scale and camera").
@@ -23,10 +24,14 @@ const OIL_PER_WELL_MAX := BASE_OIL_MAX
 const MAP_RANDOM := "random"
 const MAP_CROSSROADS := "crossroads"
 const MAP_RIDGE_LINE := "ridge_line"
+const MAP_OIL_TERMINAL := "oil_terminal"
+const MAP_AIRBASE := "airbase"
 const MENU_MAPS: Array[Array] = [
 	[MAP_RANDOM, "Random"],
 	[MAP_CROSSROADS, "Crossroads"],
 	[MAP_RIDGE_LINE, "Ridge Line"],
+	[MAP_OIL_TERMINAL, "Oil Terminal"],
+	[MAP_AIRBASE, "Airbase"],
 ]
 const WELL_LAYOUT: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(3, 0), Vector2i(-2, 2), Vector2i(1, 3), Vector2i(-1, -3)
@@ -40,11 +45,16 @@ var seed_used: int = 0
 var terrain := PackedByteArray()
 var heights := PackedInt32Array()
 var bridges := PackedByteArray()
+var surfaces := PackedByteArray()
 var oil := PackedInt32Array()
 var oil_max := PackedInt32Array()
 var starts: Array[Vector2i] = [Vector2i(12, SIZE - 13), Vector2i(SIZE - 13, 12)]
 ## Top-left 2x2 cells of mirrored neutral oil derricks on the map.
 var derricks: Array[Vector2i] = []
+## Integer-only themed map landmarks (kind, cell, rot_deg, footprint, scale_milli).
+## Pure view hints: never alter sim pathing (only ROCK/WATER terrain blocks movement).
+var landmarks: Array[Dictionary] = []
+var landmark_mask := PackedByteArray()
 var _base_fields: Dictionary[int, Array] = {}
 var _expansion_fields: Dictionary[int, Array] = {}
 var _center_field := Vector2i(-1, -1)
@@ -94,6 +104,28 @@ func is_bridge(cell: Vector2i) -> bool:
 	if not in_bounds(cell) or bridges.is_empty():
 		return false
 	return bridges[index(cell)] > 0
+
+
+## Visual surface type at `cell` (NATURAL, ASPHALT runway/road, or CONCRETE apron).
+func surface_at(cell: Vector2i) -> Surface:
+	if not in_bounds(cell) or surfaces.is_empty():
+		return Surface.NATURAL
+	return surfaces[index(cell)] as Surface
+
+
+func _rebuild_landmark_mask() -> void:
+	landmark_mask.resize(width * height)
+	landmark_mask.fill(0)
+	for lm: Dictionary in landmarks:
+		var center: Vector2i = lm.get("cell", Vector2i(-1, -1))
+		var fp: Vector2i = lm.get("footprint", Vector2i.ONE)
+		var rx := Fx.div(maxi(fp.x, 1), 2)
+		var ry := Fx.div(maxi(fp.y, 1), 2)
+		for dy: int in range(-ry, ry + 1):
+			for dx: int in range(-rx, rx + 1):
+				var c := center + Vector2i(dx, dy)
+				if in_bounds(c):
+					landmark_mask[index(c)] = 1
 
 
 ## Wells hold a pumpjack, so nothing drives through them.
@@ -212,6 +244,11 @@ func _build(map_seed: int) -> void:
 	heights.fill(0)
 	bridges.resize(width * height)
 	bridges.fill(0)
+	surfaces.resize(width * height)
+	surfaces.fill(Surface.NATURAL)
+	landmarks.clear()
+	landmark_mask.resize(width * height)
+	landmark_mask.fill(0)
 	oil.resize(width * height)
 	oil.fill(0)
 	oil_max.resize(width * height)

@@ -44,6 +44,10 @@ func build(map: MapData, biome: String = "desert") -> void:
 	bridge_view.name = "Bridges"
 	add_child(bridge_view)
 	bridge_view.build(map, _biome)
+	var landmarks_view := MapLandmarksView.new()
+	landmarks_view.name = "Landmarks"
+	add_child(landmarks_view)
+	landmarks_view.build(map, _biome)
 	_add_scatter()
 	props = MapProps.new()
 	props.name = "Props"
@@ -117,7 +121,14 @@ func _mask_texture() -> ImageTexture:
 			var c := Vector2i(x, y)
 			var dirt := _well_dirt_weight(c)
 			var rock := 1.0 if _map.terrain_at(c) == MapData.Terrain.ROCK else 0.0
-			var water := 1.0 if _map.terrain_at(c) == MapData.Terrain.WATER else 0.0
+			var water := (
+				1.0
+				if (
+					_map.terrain_at(c) == MapData.Terrain.WATER
+					or BridgeView.is_over_water_cell(_map, c)
+				)
+				else 0.0
+			)
 			img.set_pixel(x, y, Color(dirt, rock, water))
 	return ImageTexture.create_from_image(img)
 
@@ -164,7 +175,7 @@ func _add_scatter() -> void:
 				if h % (3 if is_temp else 4) == 0:
 					_add_shore_shrub(shrub_batches, shrub_meshes, c, spot, h)
 				continue
-			if t != MapData.Terrain.ROCK:
+			if t != MapData.Terrain.ROCK or MapLoader.is_landmark_cell(_map, c):
 				continue
 			var neighbors := _rock_neighbors(c)
 			var elev := maxi(_map.height_at(c), 1)
