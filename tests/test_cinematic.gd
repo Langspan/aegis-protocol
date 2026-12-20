@@ -30,8 +30,12 @@ func test_fly_in_off_in_headless_and_runs_cleanly_when_started() -> void:
 	check(not rts_cam.is_flying_in(), "any key skips fly-in cleanly")
 	check(is_equal_approx(rts_cam.camera.fov, RtsCamera.RTS_FOV), "RTS FOV restored on skip")
 	rts_cam.start_fly_in(start_pos, focus_pos, 0.1)
-	for i in 12:
+	# WHY: headless frames can be far shorter than 1/60 s; wait on time, not a frame count.
+	var waited_ms := 0
+	var started := Time.get_ticks_msec()
+	while rts_cam.is_flying_in() and waited_ms < 2000:
 		await tree.process_frame
+		waited_ms = Time.get_ticks_msec() - started
 	check(not rts_cam.is_flying_in(), "fly-in finishes cleanly on its own")
 	main.queue_free()
 	await tree.process_frame

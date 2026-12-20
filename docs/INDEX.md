@@ -120,7 +120,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
 | `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank` |
 | `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle; carries one squad | ✅ | `ifv` | ✅ | `test_ifv_beats_infantry_and_loses_to_tank`, `test_squad_boards_ifv_rides_and_unloads_elsewhere` |
-| `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_light` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
+| `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_urban` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
 | `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ✅ | `aa_vehicle_us` | 🟡 8x8 gun vehicle | `test_mshorad_shoots_su34` |
 | `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range` |

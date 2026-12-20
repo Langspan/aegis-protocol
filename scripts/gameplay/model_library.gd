@@ -5,7 +5,7 @@ extends RefCounted
 
 const MANIFEST := "res://assets/models/manifest.json"
 const ROLE_BY_DEF := {
-	"abrams": "tank_light",
+	"abrams": "tank_urban",
 	"t90m": "tank_heavy",
 	"pantsir": "aa_vehicle",
 	"tanker": "fuel_tanker",
@@ -36,7 +36,7 @@ const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
 const VEHICLE_LENGTH := {
 	"mcv": 2.6,
 	"tanker": 2.3,
-	"abrams": 2.0,
+	"abrams": 2.6,
 	"t90m": 2.6,
 	"pantsir": 2.0,
 	"f35": 3.4,
