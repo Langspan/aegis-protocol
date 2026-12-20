@@ -1,59 +1,84 @@
 # Aegis Protocol
 
 A modern-military real-time strategy game built in the open with
-[Godot 4](https://godotengine.org) and AI coding agents. Deploy your MCV,
-build a base, send fuel tankers to the oil fields, and take down the enemy
-base with tanks, infantry, drones, air defense and F-35 strikes.
+[Godot 4.8](https://godotengine.org) (typed GDScript) and AI coding agents: deploy your
+MCV, build a base across Desert or Temperate battlefields, pump oil fields and capture
+neutral derricks, and defeat the enemy base with combined arms — M1A2 Abrams and T-90M
+Proryv tanks, Bradley and BMP-3 IFVs, infantry squads, HIMARS and Msta-S artillery,
+layered air defense, UH-60 Black Hawk and Mi-8 helicopter hot drops, F-35A and Su-34
+sorties, drones, electronic warfare, and Tier 4 superweapons — zooming seamlessly from a
+readable 40 m strategic view with tactical nameplates down to a 4–6 m close-up combat
+band. Local skirmish against the AI today (United States vs Russia, with Iran planned
+third) on a deterministic integer simulation built so lockstep multiplayer can be added
+later without a rewrite.
 
-[![Aegis Protocol gameplay: an AI-vs-AI match with air strikes, tank battles and the cinematic camera](docs/media/gameplay.gif)](docs/media/gameplay.mp4)
+[![Aegis Protocol gameplay: strategic base and oil field, combined-arms fight with nameplates, and dual-scale zoom into a UH-60 helicopter hot drop](docs/media/gameplay.gif)](docs/media/gameplay.mp4)
 
-*A real AI-vs-AI match, nothing staged ([60 s video](docs/media/gameplay.mp4)). Recorded with
-`tools/record_match.gd`.*
+*Scripted 1080p showcase ([full 28 s MP4](docs/media/gameplay.mp4)): strategic 40 m base
+and oil economy, combined-arms clash with smoke-piercing tactical nameplates, smooth zoom
+into a 4–6 m UH-60 Black Hawk / Mi-8 hot drop, and zoom back out. Captured with
+`tools/record_readme_media.gd`.*
 
-The **United States** vs **Russia** on a desert battlefield, with Iran planned
-as a third faction. Local skirmish against an AI for now. The
-simulation is deterministic, so multiplayer can be added later.
+## Screenshots
+
+| Combined-arms battle (40 m strategic view) | Helicopter hot drop (4–6 m close band) |
+|---|---|
+| [![Combined-arms fight with tactical nameplates](docs/media/strategic.png)](docs/media/strategic.png) | [![UH-60 Black Hawk hot drop at 5 m close zoom](docs/media/close_hotdrop.png)](docs/media/close_hotdrop.png) |
+| **Base & oil field economy** | **Command sidebar & unit detail card** |
+| [![US base and active oil field with fuel tankers](docs/media/base_oil.png)](docs/media/base_oil.png) | [![Military command sidebar with active queue and detail card](docs/media/sidebar_detail.png)](docs/media/sidebar_detail.png) |
 
 ## Play
 
 1. Install [Godot 4.8+](https://godotengine.org/download) (standard, not .NET).
-2. `godot --path .` (or open `project.godot` and press ⌘B / F5).
-3. Pick a side and difficulty, then **Start skirmish**.
+2. Run `godot --path .` (or open `project.godot` in the Godot editor and press ⌘B / F5).
+3. Choose your side (**United States** or **Russia**), **Difficulty**, **AI style**,
+   **Biome** (Desert or Temperate), and map, then click **Start skirmish** (or tick
+   **Watch AI vs AI** to spectate).
+
+First moves: press **D** to deploy your MCV into a Construction Yard, then build a
+**Power Plant**, a **Refinery** (comes with a free Fuel Tanker), a **Barracks**, a
+**War Factory**, and a **Radar Station** to unlock main battle tanks and your live
+minimap.
+
+### Difficulty
+
+The skirmish menu includes three deterministic AI difficulty levels (plus four AI
+personalities — **Rush**, **Boom**, **Tech**, **Turtle**, or **Auto**):
+
+- **Easy**: slower AI think cadence, light early infantry probes held until **7:00**, and
+  full armor, air raids, and support strikes held until **10:00** — comfortable pacing for
+  learning the base build and tech tree.
+- **Normal** *(default)*: balanced skirmish pacing that gives you room to build and expand,
+  holding ground probes until **6:00** and full combined-arms attacks, air sorties, and
+  support strikes until **8:00**.
+- **Hard**: immediate full-tempo pressure from minute one with uncapped attack waves, air
+  raids, and support strikes.
+
+### Controls
 
 | Action | Input |
 |---|---|
-| Select / box select | Left click / drag (Shift adds) |
-| Move, attack, harvest, capture | Right click |
-| Attack-move / stop / deploy MCV | A then click / S / D |
-| Control groups | Ctrl+1–9, then 1–9 |
-| Build | Sidebar buttons (right click cancels); click the map when READY |
-| Camera | Arrows, screen edges, middle-drag, mouse wheel, Space = home |
-| Debug and tuning menu | F1 |
+| Select / box select | Left click / drag (`Shift` adds) |
+| Move, attack, harvest, board, capture, rally | Right click (`Shift+RMB` queues) |
+| Attack-move / stop / deploy or unload | `A` then click / `S` / `D` |
+| Repair / sell selected building | `R` / `X` |
+| Control groups | `Ctrl+1–9` (or `⌘+1–9`) to save, `1–9` to recall |
+| Production tabs & build slots | `F2–F7` tabs; `Q W E T Y U I O F G` slots (right click cancels; click map when READY) |
+| Camera pan & zoom (40 m ↔ 4–6 m) | Arrows, screen edges, middle-drag, `Alt`+middle-drag yaw, mouse wheel, `H` / `Space` = home |
+| Cinematic follow / free spectator | `C` (follow) / `V` (free fly `WASD`/`QE`, `P`/`Space` pause, `T` slow-mo) |
+| Debug, audio mixer & tuning menu | `F1` |
 
-First moves: press **D** to deploy the MCV, then build a Power Plant, a
-Refinery, Barracks and a War Factory.
+## Built in the open with AI agents
 
-## Built by a team of AI agents
+Most of the code and tests are written by parallel AI coding agents coordinated in one
+shared checkout, with a human steering design and play-feel:
 
-Almost all of this game is written by AI coding agents working together, with a human
-deciding what to build and what is fun:
-
-- **A lead agent** (Claude Code) keeps the plan in [`docs/INDEX.md`](docs/INDEX.md) — every
-  mechanic, unit and building, with its status, model and the test that proves it — and
-  hands out rows of it.
-- **Worker agents** (Antigravity running Gemini, plus Claude sub-agents for model sourcing)
-  each take one scope, such as base defenses, artillery, helicopters, weapon systems, the
-  cinematic look or campaign prototypes, and build it end to end with tests.
-- They all work **in one shared checkout at the same time**. [LangSpan](https://github.com/Langspan)
-  tracks which lines each agent wrote, warns agents before they edit the same code, and
-  `langspan commit --mine` commits only an agent's own lines.
-- **One gate for everyone:** `tools/check.sh` (format, lint, strict types, project rules,
-  headless tests, a lockstep determinism check and a balance sweep). The pre-commit hook runs
-  it on exactly what is being committed, so one agent's unfinished work can't block or slip
-  into another's commit. The lead agent reviews each worker's report and screenshots before
-  pushing.
-- **Prove it, don't claim it:** sim features come with headless tests; looks come with
-  rendered screenshots that the agent must look at; balance comes with AI-vs-AI sweeps.
+- [`docs/INDEX.md`](docs/INDEX.md) tracks every mechanic, unit, building, model, and the
+  automated test that proves it.
+- [`GAME_BIBLE.md`](GAME_BIBLE.md) holds the living design, faction balance, camera bands,
+  and presentation rules.
+- Every change passes `tools/check.sh` (formatting, lint, strict types, project rules,
+  headless tests, and lockstep determinism checks).
 
 ## Develop
 
@@ -62,16 +87,13 @@ tools/setup.sh     # once: gdtoolkit + git hooks
 tools/check.sh     # format, lint, project rules, strict types, headless tests
 ```
 
-- `CLAUDE.md`: rules for AI agents working on the project.
-- `GAME_BIBLE.md`: design (factions, economy, tech tree, priorities, fun log).
-- `docs/ARCHITECTURE.md`, `docs/MULTIPLAYER.md`, `docs/VERIFICATION.md`.
-- `tools/screenshot.gd` renders screenshots; `tools/balance_report.gd` plays AI-vs-AI matches headless.
+- `CLAUDE.md` — engineering rules and architecture layers.
+- `docs/ARCHITECTURE.md`, `docs/MULTIPLAYER.md`, `docs/VERIFICATION.md`, `docs/ASSETS.md`.
+- `tools/record_readme_media.gd` — captures the README screenshots and 1080p showcase video.
+- `tools/balance_report.gd` — runs headless AI-vs-AI balance sweeps.
 
 ## Credits
 
-- 3D models by [vinish.dev](https://vinish.dev/free-3d-models/),
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Sounds by [Kenney](https://kenney.nl) (CC0). Terrain textures by [ambientCG](https://ambientcg.com) (CC0).
-- Full per-file list: [`assets/CREDITS.txt`](assets/CREDITS.txt).
-- Godot game-dev agent skills from
-  [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills).
+All third-party 3D models, PBR textures, HDRI skies, music, and sound effects are CC0 or
+CC-BY licensed. See [`assets/CREDITS.txt`](assets/CREDITS.txt) for the complete per-file
+attribution list and `assets/licenses/` for full license texts.
