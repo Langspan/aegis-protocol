@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "faction": "ukraine",
+  "faction_info": {
+    "id": "ukraine",
+    "name": "Ukraine",
+    "base_faction": "usa",
+    "skirmish": false,
+    "replaces": {
+      "rocket_soldier": "stugna_team",
+      "scout_car": "kozak",
+      "ifv": "btr4",
+      "abrams": "t84_oplot",
+      "rocket_artillery": "bohdana",
+      "reaper": "baba_yaga"
+    }
+  },
+  "shared_names": {
+    "rifleman": "ZSU Rifle Squad",
+    "aa_soldier": "MANPADS Team",
+    "sniper": "Horizon's Lord Sniper",
+    "engineer": "ZSU Sapper",
+    "bunker": "Stugna Bunker",
+    "sam_site": "Patriot / IRIS-T",
+    "point_defense": "Gepard SPAAG",
+    "attack_heli": "Mi-24V Hind",
+    "transport_heli": "Mi-8MSB"
+  },
+  "units": [
+    {
+      "id": "stugna_team",
+      "extends": "rocket_soldier",
+      "display_name": "Stugna-P ATGM Team",
+      "description": "Remote-operated Ukrainian anti-tank missile team with extended range and high armor penetration.",
+      "cost": 290,
+      "weapons": [
+        {
+          "name": "RK-2S Stugna-P ATGM",
+          "damage": 65,
+          "penetration": 150,
+          "warhead": "missile",
+          "range": 6200,
+          "reload_ticks": 30,
+          "aim_ticks": 6,
+          "hits_air": true,
+          "suppression": 55
+        },
+        {
+          "name": "AK-74 Carbine",
+          "damage": 3,
+          "penetration": 10,
+          "warhead": "bullet",
+          "range": 3500,
+          "reload_ticks": 16,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 20
+        }
+      ]
+    },
+    {
+      "id": "kozak",
+      "extends": "scout_car",
+      "display_name": "Kozak-2M MRAP",
+      "description": "Mine-resistant Ukrainian armored recon vehicle with heavy 12.7 mm machine gun.",
+      "cost": 410,
+      "max_hp": 250,
+      "armor_value": 32,
+      "speed": 155,
+      "weapons": [
+        {
+          "name": "NSVT 12.7 mm",
+          "damage": 7,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 105
+        }
+      ]
+    },
+    {
+      "id": "btr4",
+      "extends": "ifv",
+      "display_name": "BTR-4 Bucephalus",
+      "description": "Fast wheeled 8x8 Ukrainian IFV with 30 mm autocannon and Barrier ATGM. Carries one squad.",
+      "cost": 530,
+      "max_hp": 290,
+      "armor_value": 42,
+      "speed": 148,
+      "weapons": [
+        {
+          "name": "30 mm ZTM-1",
+          "damage": 9,
+          "penetration": 55,
+          "warhead": "high_explosive",
+          "range": 5000,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 115
+        },
+        {
+          "name": "KT-7.62 Coax MG",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "Barrier ATGM",
+          "damage": 58,
+          "penetration": 138,
+          "warhead": "missile",
+          "range": 5600,
+          "reload_ticks": 84,
+          "aim_ticks": 11,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "t84_oplot",
+      "extends": "t90m",
+      "display_name": "BM Oplot-M",
+      "description": "Agile Ukrainian main battle tank with Duplet ERA and 125 mm KBA-3 smoothbore gun.",
+      "cost": 880,
+      "build_seconds": 11,
+      "max_hp": 540,
+      "armor_value": 105,
+      "speed": 105,
+      "weapons": [
+        {
+          "name": "125 mm KBA-3",
+          "damage": 74,
+          "penetration": 135,
+          "warhead": "armor_piercing",
+          "range": 5100,
+          "reload_ticks": 25,
+          "aim_ticks": 4,
+          "suppression": 100
+        },
+        {
+          "name": "KT-12.7 RCWS",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "bohdana",
+      "extends": "howitzer",
+      "display_name": "2S22 Bohdana 155 mm",
+      "description": "Highly mobile wheeled Ukrainian 155 mm self-propelled howitzer for shoot-and-scoot fire.",
+      "cost": 1100,
+      "build_seconds": 13,
+      "max_hp": 280,
+      "armor_value": 20,
+      "speed": 110,
+      "weapons": [
+        {
+          "name": "155 mm Bohdana L/52",
+          "damage": 138,
+          "penetration": 85,
+          "warhead": "high_explosive",
+          "range": 15800,
+          "min_range": 4000,
+          "reload_ticks": 74,
+          "aim_ticks": 10,
+          "splash": 1850,
+          "suppression": 410
+        }
+      ]
+    },
+    {
+      "id": "baba_yaga",
+      "extends": "reaper",
+      "display_name": "Heavy Bomber Drone",
+      "description": "Heavy multi-rotor Ukrainian bomber drone dropping high-explosive mortar rounds on armor.",
+      "cost": 480,
+      "build_seconds": 7,
+      "max_hp": 115,
+      "speed": 150,
+      "sight": 9,
+      "weapons": [
+        {
+          "name": "82 mm Mortar Drop",
+          "damage": 34,
+          "penetration": 100,
+          "warhead": "high_explosive",
+          "range": 3400,
+          "reload_ticks": 22,
+          "aim_ticks": 4,
+          "splash": 900,
+          "suppression": 110
+        }
+      ]
+    },
+    {
+      "id": "fpv_swarm",
+      "extends": "geran",
+      "display_name": "FPV Drone Swarm",
+      "description": "Five fast anti-armor FPV kamikaze drones armed with shaped-charge warheads.",
+      "cost": 420,
+      "build_seconds": 8,
+      "max_hp": 22,
+      "speed": 155,
+      "batch_size": 5,
+      "weapons": [
+        {
+          "name": "PG-7VL HEAT Warhead",
+          "damage": 95,
+          "penetration": 135,
+          "warhead": "missile",
+          "range": 650,
+          "reload_ticks": 15,
+          "splash": 750,
+          "suppression": 140
+        }
+      ]
+    }
+  ]
+}

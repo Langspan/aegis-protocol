@@ -8,6 +8,8 @@ enum Armor { NONE, LIGHT, HEAVY, STRUCTURE, AIR }
 enum Warhead { NONE, BULLET, ARMOR_PIERCING, HIGH_EXPLOSIVE, MISSILE, BOMB }
 
 var id: String
+## Base def id when this unit is a national variant loaded via JSON "extends".
+var base_def_id: String = ""
 var display_name: String
 ## Faction id -> the name that side uses (e.g. "Stinger Team" / "Igla Team").
 var names_by_faction: Dictionary[String, String] = {}
@@ -81,7 +83,12 @@ var income_ticks: int = 0
 
 
 func name_for(side: String) -> String:
-	return names_by_faction.get(side, display_name)
+	if names_by_faction.has(side):
+		return names_by_faction[side]
+	var base := Rules.base_faction_of(side)
+	if base != side and names_by_faction.has(base):
+		return names_by_faction[base]
+	return display_name
 
 
 ## Registers a weapon and keeps legacy single-weapon fields synced with weapon 0.
@@ -142,3 +149,50 @@ func can_hit(target: EntityDef) -> bool:
 				return true
 		return false
 	return hits_air if target.is_air() else hits_ground
+
+
+## Returns a deep copy of this def for national variant inheritance via JSON "extends".
+func duplicate_def() -> EntityDef:
+	var c := EntityDef.new()
+	c.id = id
+	c.base_def_id = base_def_id
+	c.display_name = display_name
+	c.names_by_faction = names_by_faction.duplicate()
+	c.description = description
+	c.kind = kind
+	c.category = category
+	c.faction = faction
+	c.cost = cost
+	c.build_ticks = build_ticks
+	c.max_hp = max_hp
+	c.armor = armor
+	c.armor_value = armor_value
+	c.speed = speed
+	c.sight = sight
+	c.power = power
+	c.footprint = footprint
+	c.requires = requires.duplicate()
+	c.produced_by = produced_by
+	c.is_harvester = is_harvester
+	c.is_engineer = is_engineer
+	c.is_demolition = is_demolition
+	c.is_infiltrator = is_infiltrator
+	c.deploys_to = deploys_to
+	c.gives_radar = gives_radar
+	c.free_unit = free_unit
+	c.radius = radius
+	c.max_ammo = max_ammo
+	c.hovers = hovers
+	c.stealth = stealth
+	c.docks = docks
+	c.carry_capacity = carry_capacity
+	c.is_repair_depot = is_repair_depot
+	c.batch_size = batch_size
+	c.is_kamikaze = is_kamikaze
+	c.ew_radius = ew_radius
+	c.is_super_bomber = is_super_bomber
+	c.income_amount = income_amount
+	c.income_ticks = income_ticks
+	for w: WeaponDef in weapons:
+		c.add_weapon(w.duplicate_weapon())
+	return c

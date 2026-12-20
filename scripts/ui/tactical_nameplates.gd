@@ -61,9 +61,9 @@ static func short_name_for(sim: Sim, entity: Entity) -> String:
 	if sim != null and entity.owner >= 0 and entity.owner < sim.players.size():
 		faction = sim.players[entity.owner].faction
 	var id := entity.def.id
-	if FACTION_SHORT_NAMES.has(id):
-		var pair: Array = FACTION_SHORT_NAMES[id]
-		return str(pair[1] if faction == "russia" else pair[0])
+	var base := Rules.base_faction_of(faction)
+	if FACTION_SHORT_NAMES.has(id) and (base == "usa" or base == "russia"):
+		return str((FACTION_SHORT_NAMES[id] as Array)[1 if base == "russia" else 0])
 	if SHORT_NAMES.has(id):
 		return str(SHORT_NAMES[id])
 	return entity.def.name_for(faction).to_upper().substr(0, 9)

@@ -227,9 +227,19 @@ static func pick_vehicle(
 	artillery: Array[String],
 	enemy_air: bool
 ) -> String:
-	var aa := "mshorad" if faction == "usa" else "pantsir"
-	var main_tank := "abrams" if faction == "usa" else "t90m"
-	var drone := "reaper" if faction == "usa" else ""
+	var base := Rules.base_faction_of(faction)
+	var aa := "mshorad" if base == "usa" else ("zu23_technical" if base == "iran" else "pantsir")
+	aa = Rules.resolve_def_id(faction, aa)
+	var main_tank := "abrams" if base == "usa" else ("karrar" if base == "iran" else "t90m")
+	if base == "iran" and not options.has("karrar"):
+		main_tank = "zulfiqar"
+	main_tank = Rules.resolve_def_id(faction, main_tank)
+	var drone := "reaper" if base == "usa" else ("mohajer6" if base == "iran" else "")
+	if base == "iran" and not options.has("mohajer6"):
+		drone = "ababil3"
+	if drone != "":
+		drone = Rules.resolve_def_id(faction, drone)
+	var ifv_id := Rules.resolve_def_id(faction, "ifv")
 	var norm := normalize(style)
 	var aa_chance := 2 if norm == TURTLE else 3
 	if enemy_air and options.has(aa) and sim.rng.randi_range(0, aa_chance) == 0:
@@ -244,10 +254,10 @@ static func pick_vehicle(
 	if norm == TURTLE:
 		if options.has(main_tank) and roll < 4:
 			choice = main_tank
-		elif options.has("ifv"):
-			choice = "ifv"
+		elif options.has(ifv_id):
+			choice = ifv_id
 	elif roll < 3 and options.has(main_tank):
 		choice = main_tank
-	elif (norm == RUSH or roll == 3) and options.has("ifv"):
-		choice = "ifv"
+	elif (norm == RUSH or roll == 3) and options.has(ifv_id):
+		choice = ifv_id
 	return choice

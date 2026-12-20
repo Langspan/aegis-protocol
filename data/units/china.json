@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "faction": "china",
+  "faction_info": {
+    "id": "china",
+    "name": "China",
+    "base_faction": "russia",
+    "skirmish": false,
+    "replaces": {
+      "scout_car": "dongfeng_mengshi",
+      "ifv": "zbd04a",
+      "t90m": "type99a",
+      "pantsir": "pgz09",
+      "howitzer": "pcl181",
+      "tos1": "phl16",
+      "su34": "j20",
+      "sam_site": "hq9"
+    }
+  },
+  "shared_names": {
+    "rifleman": "PLA Rifle Squad (QBZ-191)",
+    "rocket_soldier": "HJ-12 Red Arrow Team",
+    "aa_soldier": "QW-18 MANPADS Team",
+    "sniper": "QBU-191 Marksmen",
+    "engineer": "PLA Combat Engineer",
+    "bunker": "HJ-12 Bunker",
+    "point_defense": "LD-2000 CIWS",
+    "attack_heli": "Z-10 Thunderbolt",
+    "transport_heli": "Z-20 Utility Heli",
+    "strategic_ru": "DF-26 Missile Base"
+  },
+  "units": [
+    {
+      "id": "dongfeng_mengshi",
+      "extends": "scout_car",
+      "display_name": "Dongfeng Mengshi",
+      "description": "Fast Chinese CSK-181 armored reconnaissance vehicle with 12.7 mm heavy machine gun.",
+      "cost": 410,
+      "max_hp": 235,
+      "speed": 165,
+      "weapons": [
+        {
+          "name": "QJZ-89 12.7 mm",
+          "damage": 7,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "zbd04a",
+      "extends": "ifv",
+      "display_name": "ZBD-04A IFV",
+      "description": "Heavily armed PLA amphibious IFV with 30 mm cannon and HJ-10 anti-tank missile. Carries one squad.",
+      "cost": 590,
+      "max_hp": 320,
+      "armor_value": 48,
+      "weapons": [
+        {
+          "name": "30 mm ZPT-99",
+          "damage": 10,
+          "penetration": 58,
+          "warhead": "high_explosive",
+          "range": 5100,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 120
+        },
+        {
+          "name": "Type 86 7.62 mm",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "HJ-10 ATGM",
+          "damage": 60,
+          "penetration": 140,
+          "warhead": "missile",
+          "range": 5600,
+          "reload_ticks": 84,
+          "aim_ticks": 11,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "type99a",
+      "extends": "t90m",
+      "display_name": "Type 99A MBT",
+      "description": "High-mobility PLA main battle tank with composite armor and powerful 125 mm ZPT-98 gun.",
+      "cost": 960,
+      "build_seconds": 11,
+      "max_hp": 590,
+      "armor_value": 112,
+      "speed": 100,
+      "weapons": [
+        {
+          "name": "125 mm ZPT-98",
+          "damage": 82,
+          "penetration": 138,
+          "warhead": "armor_piercing",
+          "range": 5200,
+          "reload_ticks": 26,
+          "aim_ticks": 4,
+          "suppression": 110
+        },
+        {
+          "name": "QJC-88 12.7 mm",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "pgz09",
+      "extends": "pantsir",
+      "display_name": "PGZ-09 SPAAG",
+      "description": "PLA tracked mobile air defense with twin 35 mm air-burst cannons and short-range SAMs.",
+      "cost": 660,
+      "max_hp": 340,
+      "speed": 108,
+      "weapons": [
+        {
+          "name": "Twin 35 mm PG99",
+          "damage": 9,
+          "penetration": 48,
+          "warhead": "high_explosive",
+          "range": 7000,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 1,
+          "aim_ticks": 2,
+          "hits_air": true,
+          "suppression": 95
+        },
+        {
+          "name": "HN-6 SAM Pod",
+          "damage": 45,
+          "penetration": 90,
+          "warhead": "missile",
+          "range": 8000,
+          "reload_ticks": 42,
+          "aim_ticks": 6,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "pcl181",
+      "extends": "howitzer",
+      "display_name": "PCL-181 155 mm SPH",
+      "description": "Fast truck-mounted 155 mm PLA howitzer with quick deployment and long-range fire.",
+      "cost": 1180,
+      "build_seconds": 13,
+      "max_hp": 270,
+      "armor_value": 20,
+      "speed": 112,
+      "weapons": [
+        {
+          "name": "155 mm AH-4 Howitzer",
+          "damage": 140,
+          "penetration": 85,
+          "warhead": "high_explosive",
+          "range": 16000,
+          "min_range": 4000,
+          "reload_ticks": 72,
+          "aim_ticks": 10,
+          "splash": 1950,
+          "suppression": 420
+        }
+      ]
+    },
+    {
+      "id": "phl16",
+      "extends": "rocket_artillery",
+      "display_name": "PHL-16 MLRS",
+      "description": "Heavy Tier-3 PLA long-range 370 mm precision rocket launcher with wide saturation blast.",
+      "cost": 1380,
+      "build_seconds": 15,
+      "max_hp": 300,
+      "requires": ["war_factory", "tech_center"],
+      "weapons": [
+        {
+          "name": "370 mm BRC4 Rockets",
+          "damage": 165,
+          "penetration": 95,
+          "warhead": "high_explosive",
+          "range": 17500,
+          "min_range": 4000,
+          "reload_ticks": 85,
+          "aim_ticks": 11,
+          "splash": 2400,
+          "suppression": 500
+        }
+      ]
+    },
+    {
+      "id": "wing_loong",
+      "extends": "reaper",
+      "display_name": "Wing Loong II UCAV",
+      "description": "Chinese armed reconnaissance drone carrying Blue Arrow-7 precision anti-armor missiles.",
+      "cost": 580,
+      "max_hp": 145,
+      "speed": 185,
+      "weapons": [
+        {
+          "name": "BA-7 Blue Arrow ATGM",
+          "damage": 24,
+          "penetration": 130,
+          "warhead": "missile",
+          "range": 4100,
+          "reload_ticks": 18,
+          "aim_ticks": 4,
+          "suppression": 75
+        }
+      ]
+    },
+    {
+      "id": "j20",
+      "extends": "f35",
+      "display_name": "J-20 Mighty Dragon",
+      "description": "PLA fifth-generation stealth strike fighter. Air defense must get twice as close to lock on.",
+      "cost": 1700,
+      "max_hp": 310,
+      "speed": 410,
+      "weapons": [
+        {
+          "name": "LS-6 Glide Bomb",
+          "damage": 210,
+          "penetration": 120,
+          "warhead": "bomb",
+          "range": 1000,
+          "reload_ticks": 1,
+          "splash": 1500,
+          "suppression": 490,
+          "uses_ammo": true
+        }
+      ]
+    },
+    {
+      "id": "hq9",
+      "extends": "sam_site",
+      "display_name": "HQ-9B SAM Battery",
+      "description": "Long-range PLA strategic surface-to-air missile battery. Punishes enemy aircraft at extreme range.",
+      "cost": 1250,
+      "max_hp": 680,
+      "weapons": [
+        {
+          "name": "HQ-9B Long-Range SAM",
+          "damage": 115,
+          "penetration": 145,
+          "warhead": "missile",
+          "range": 15000,
+          "reload_ticks": 28,
+          "aim_ticks": 6,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    }
+  ]
+}

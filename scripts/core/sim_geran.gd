@@ -9,6 +9,7 @@ const SWARM_OFFSETS: Array[Vector2i] = [
 	Vector2i(550, 450),
 	Vector2i(-1050, 900),
 	Vector2i(1050, 900),
+	Vector2i(0, 1150),
 ]
 
 

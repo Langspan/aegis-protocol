@@ -36,16 +36,34 @@ const ROLE_BY_DEF := {
 	"spetsnaz": "special_forces",
 	"strategic_us": "command_center",
 	"strategic_ru": "ballistic_launcher",
+	"strategic_ir": "ballistic_launcher",
 	"ew_truck": "command_vehicle",
 	"geran": "loitering_munition",
+	"shahed136": "loitering_munition",
+	"basij_militia": "soldier_ru",
+	"irgc_infantry": "soldier_ru",
+	"toophan_team": "soldier_ru",
+	"quds_commando": "special_forces",
+	"zu23_technical": "recon_ru",
+	"boragh_ifv": "apc_tracked",
+	"zulfiqar": "tank_light",
+	"karrar": "tank_heavy",
+	"fajr5": "rocket_artillery",
+	"fateh110": "ballistic_launcher",
+	"mohajer6": "attack_drone",
+	"ababil3": "attack_drone",
+	"kowsar": "fighter_alt",
+	"bavar373": "sam_site",
 }
 ## Faction-specific manifest role overrides for shared unit/structure defs.
 const FACTION_ROLE_BY_DEF := {
-	"ifv": {"usa": "ifv", "russia": "ifv_ru"},
-	"scout_car": {"usa": "recon", "russia": "recon_ru"},
-	"transport_heli": {"usa": "transport_helicopter", "russia": "transport_heli_ru"},
-	"point_defense": {"usa": "point_defense_us", "russia": "point_defense_ru"},
-	"sam_site": {"usa": "sam_launcher", "russia": "sam_site"},
+	"ifv": {"usa": "ifv", "russia": "ifv_ru", "iran": "apc_tracked"},
+	"scout_car": {"usa": "recon", "russia": "recon_ru", "iran": "recon_ru"},
+	"transport_heli":
+	{"usa": "transport_helicopter", "russia": "transport_heli_ru", "iran": "transport_helicopter"},
+	"point_defense":
+	{"usa": "point_defense_us", "russia": "point_defense_ru", "iran": "point_defense_ru"},
+	"sam_site": {"usa": "sam_launcher", "russia": "sam_site", "iran": "sam_site"},
 }
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
@@ -67,6 +85,15 @@ const VEHICLE_LENGTH := {
 	"ew_truck": 2.5,
 	"attack_heli": 3.5,
 	"transport_heli": 4.4,
+	"zu23_technical": 1.8,
+	"boragh_ifv": 2.0,
+	"zulfiqar": 2.4,
+	"karrar": 2.6,
+	"fajr5": 2.6,
+	"fateh110": 2.8,
+	"mohajer6": 1.8,
+	"ababil3": 1.5,
+	"kowsar": 3.4,
 }
 const INFANTRY_HEIGHT := 1.1
 const BUILDING_FILL := 0.84
@@ -131,11 +158,19 @@ static func height_of(e: Entity) -> float:
 
 ## Resolves the manifest model role for `def_id` and `faction`.
 static func role_for_def(def_id: String, faction: String = "") -> String:
+	var base_fac := Rules.base_faction_of(faction) if faction != "" else ""
 	if faction != "" and FACTION_ROLE_BY_DEF.has(def_id):
 		var by_fac: Dictionary = FACTION_ROLE_BY_DEF[def_id]
 		if by_fac.has(faction):
 			return str(by_fac[faction])
-	return str(ROLE_BY_DEF.get(def_id, def_id))
+		if by_fac.has(base_fac):
+			return str(by_fac[base_fac])
+	if ROLE_BY_DEF.has(def_id):
+		return str(ROLE_BY_DEF[def_id])
+	var def := Rules.get_def(def_id)
+	if def != null and def.base_def_id != "":
+		return role_for_def(def.base_def_id, faction)
+	return def_id
 
 
 ## A new node showing `def`, facing -Z, sized for the map grid.
@@ -153,7 +188,7 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		root.add_child(_helipad(def))
 	elif def.id == "repair_depot":
 		root.add_child(_repair_depot(def))
-	elif def.id == "sam_site":
+	elif def.id == "sam_site" or def.id == "bavar373" or def.base_def_id == "sam_site":
 		root.add_child(_sam_site(def, resolved))
 	elif StrikeModels.handles(def):
 		root.add_child(StrikeModels.try_build(def, _imported, _scenes))
@@ -161,7 +196,8 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		root.add_child(_aircraft(def, resolved))
 	elif def.category == EntityDef.Category.INFANTRY:
 		var offsets := SquadAnimator.offsets_for(def)
-		var soldier_role := "soldier_ru" if resolved == "russia" else "soldier_us"
+		var base_fac := Rules.base_faction_of(resolved)
+		var soldier_role := "soldier_us" if base_fac == "usa" or base_fac == "" else "soldier_ru"
 		for i: int in offsets.size():
 			var soldier := _imported(soldier_role, "y", INFANTRY_HEIGHT)
 			soldier.name = "Soldier_%d" % i
@@ -172,11 +208,15 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 			root.add_child(soldier)
 	elif def.is_building():
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
-		root.add_child(_imported(def.id, "xz", span))
+		var b_role := role_for_def(def.id, resolved)
+		root.add_child(_imported(b_role, "xz", span))
 	else:
 		var role := role_for_def(def.id, resolved)
-		var veh := _imported(role, "z", VEHICLE_LENGTH.get(def.id, 2.0))
-		VehicleSilhouettes.tune(veh, def.id)
+		var length: float = float(
+			VEHICLE_LENGTH.get(def.id, VEHICLE_LENGTH.get(def.base_def_id, 2.0))
+		)
+		var veh := _imported(role, "z", length)
+		VehicleSilhouettes.tune(veh, def.base_def_id if def.base_def_id != "" else def.id)
 		root.add_child(veh)
 	return root
 
@@ -250,10 +290,11 @@ static func _guard_turret(def: EntityDef) -> Node3D:
 	return turret
 
 
-## Faction point defense: US Phalanx C-RAM or Russian Tor-M2 emplacement.
+## Faction point defense: US Phalanx C-RAM or Russian/Iranian Tor-M2 emplacement.
 static func _point_defense(def: EntityDef, faction: String) -> Node3D:
 	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
-	var role := "point_defense_ru" if faction == "russia" else "point_defense_us"
+	var base := Rules.base_faction_of(faction)
+	var role := "point_defense_us" if base == "usa" or base == "" else "point_defense_ru"
 	var pd := _imported(role, "x", span * BUILDING_FILL)
 	pd.position.y = 0.08
 	return pd
@@ -263,7 +304,8 @@ static func _aircraft(def: EntityDef, faction: String = "") -> Node3D:
 	var role := role_for_def(def.id, faction)
 	if not manifest().has(role):
 		return _drone()
-	var model := _imported(role, "z", VEHICLE_LENGTH.get(def.id, 2.0))
+	var length: float = float(VEHICLE_LENGTH.get(def.id, VEHICLE_LENGTH.get(def.base_def_id, 2.0)))
+	var model := _imported(role, "z", length)
 	for side: String in ["L", "R"]:
 		var wing := model.find_child("Wing_Fold_" + side, true, false) as Node3D
 		if wing != null:
@@ -297,10 +339,11 @@ static func _repair_depot(def: EntityDef) -> Node3D:
 	return depot
 
 
-## Integrated SAM site: US Patriot MAN 8x8 launcher or Russian S-400 fortified battery.
+## Integrated SAM site: US Patriot MAN 8x8 launcher or Russian/Iranian fortified battery.
 static func _sam_site(def: EntityDef, faction: String = "") -> Node3D:
 	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
-	var role := "sam_launcher" if faction == "usa" else "sam_site"
+	var base := Rules.base_faction_of(faction)
+	var role := "sam_launcher" if base == "usa" else "sam_site"
 	var site := _imported(role, "xz", span)
 	site.position.y = 0.06
 	return site

@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "faction": "poland",
+  "faction_info": {
+    "id": "poland",
+    "name": "Poland",
+    "base_faction": "usa",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "grot_squad",
+      "aa_soldier": "piorun_team",
+      "scout_car": "rosomak",
+      "ifv": "borsuk",
+      "abrams": "k2pl",
+      "rocket_artillery": "krab"
+    }
+  },
+  "shared_names": {
+    "rocket_soldier": "Spike-LR Team",
+    "sniper": "Bor Sniper Team",
+    "engineer": "Polish Sapper",
+    "bunker": "Spike Bunker",
+    "sam_site": "Wisla Patriot",
+    "point_defense": "Pilica+ CIWS",
+    "attack_heli": "AH-64E Guardian",
+    "transport_heli": "S-70i Black Hawk"
+  },
+  "units": [
+    {
+      "id": "grot_squad",
+      "extends": "rifleman",
+      "display_name": "Polish Rifle Squad (Grot)",
+      "description": "Disciplined Polish infantry armed with MSBS Grot rifles and UKM-2000P machine guns.",
+      "cost": 110,
+      "max_hp": 55,
+      "weapons": [
+        {
+          "name": "MSBS Grot 5.56 mm",
+          "damage": 4,
+          "penetration": 13,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 12,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 45
+        },
+        {
+          "name": "UKM-2000P 7.62 mm",
+          "damage": 3,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4900,
+          "reload_ticks": 17,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "piorun_team",
+      "extends": "aa_soldier",
+      "display_name": "Piorun MANPADS Team",
+      "description": "High-accuracy Polish shoulder-fired air defense missiles with extended lock-on range.",
+      "cost": 420,
+      "sight": 8,
+      "weapons": [
+        {
+          "name": "PPZR Piorun MANPADS",
+          "damage": 80,
+          "penetration": 95,
+          "warhead": "missile",
+          "range": 7500,
+          "reload_ticks": 36,
+          "aim_ticks": 4,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "rosomak",
+      "extends": "scout_car",
+      "display_name": "KTO Rosomak",
+      "description": "Armored 8x8 Polish wheeled scout and fire-support carrier with 30 mm autocannon.",
+      "cost": 450,
+      "max_hp": 265,
+      "armor_value": 35,
+      "speed": 152,
+      "weapons": [
+        {
+          "name": "30 mm Mk44 Bushmaster",
+          "damage": 8,
+          "penetration": 42,
+          "warhead": "high_explosive",
+          "range": 4800,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 105
+        }
+      ]
+    },
+    {
+      "id": "borsuk",
+      "extends": "ifv",
+      "display_name": "BWP Borsuk IFV",
+      "description": "Modern Polish amphibious IFV with ZSSW-30 unmanned turret and Spike-LR missiles.",
+      "cost": 580,
+      "max_hp": 315,
+      "armor_value": 48,
+      "speed": 140,
+      "weapons": [
+        {
+          "name": "30 mm Mk44S Bushmaster",
+          "damage": 10,
+          "penetration": 58,
+          "warhead": "high_explosive",
+          "range": 5100,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 120
+        },
+        {
+          "name": "UKM-2000C 7.62 mm",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "Spike-LR ATGM",
+          "damage": 60,
+          "penetration": 140,
+          "warhead": "missile",
+          "range": 5700,
+          "reload_ticks": 82,
+          "aim_ticks": 11,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "k2pl",
+      "extends": "abrams",
+      "display_name": "K2PL Black Panther",
+      "description": "Fast autoloaded Polish main battle tank with rapid-firing 120 mm L/55 smoothbore gun.",
+      "cost": 820,
+      "max_hp": 480,
+      "armor_value": 105,
+      "speed": 125,
+      "weapons": [
+        {
+          "name": "120 mm CN08 L/55",
+          "damage": 64,
+          "penetration": 135,
+          "warhead": "armor_piercing",
+          "range": 5200,
+          "reload_ticks": 18,
+          "aim_ticks": 4,
+          "suppression": 90
+        },
+        {
+          "name": "WKM-B 12.7 mm",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "leopard_2pl",
+      "extends": "abrams",
+      "display_name": "Leopard 2PL",
+      "description": "Heavily armored Polish main battle tank with upgraded turret composite protection.",
+      "cost": 920,
+      "build_seconds": 11,
+      "max_hp": 560,
+      "armor_value": 110,
+      "speed": 105,
+      "requires": ["war_factory", "tech_center"],
+      "weapons": [
+        {
+          "name": "120 mm Rh-120 L/44",
+          "damage": 70,
+          "penetration": 132,
+          "warhead": "armor_piercing",
+          "range": 5100,
+          "reload_ticks": 22,
+          "aim_ticks": 4,
+          "suppression": 95
+        },
+        {
+          "name": "MG3A1 7.62 mm",
+          "damage": 6,
+          "penetration": 16,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 95
+        }
+      ]
+    },
+    {
+      "id": "krab",
+      "extends": "howitzer",
+      "display_name": "AHS Krab 155 mm",
+      "description": "Polish 155 mm NATO self-propelled howitzer with rapid-fire precision shells.",
+      "cost": 1200,
+      "max_hp": 330,
+      "speed": 85,
+      "weapons": [
+        {
+          "name": "155 mm L/52 Howitzer",
+          "damage": 145,
+          "penetration": 85,
+          "warhead": "high_explosive",
+          "range": 16000,
+          "min_range": 4000,
+          "reload_ticks": 74,
+          "aim_ticks": 10,
+          "splash": 1900,
+          "suppression": 420
+        }
+      ]
+    },
+    {
+      "id": "homar_k",
+      "extends": "rocket_artillery",
+      "display_name": "Homar-K MLRS",
+      "description": "Polish-mounted Chunmoo precision rocket artillery truck with heavy 239 mm salvos.",
+      "cost": 1300,
+      "max_hp": 260,
+      "requires": ["war_factory", "tech_center"],
+      "weapons": [
+        {
+          "name": "239 mm CGR-080 Rockets",
+          "damage": 150,
+          "penetration": 90,
+          "warhead": "high_explosive",
+          "range": 16500,
+          "min_range": 4000,
+          "reload_ticks": 78,
+          "aim_ticks": 10,
+          "splash": 1900,
+          "suppression": 440
+        }
+      ]
+    }
+  ]
+}

@@ -120,6 +120,19 @@ func _row(rows: VBoxContainer, text: String, control: Control) -> void:
 	rows.add_child(row)
 
 
+## Selects a faction in the picker by id ("usa", "russia", "iran").
+func select_faction(faction_id: String) -> void:
+	for i: int in Rules.FACTIONS.size():
+		if Rules.FACTIONS[i] == faction_id:
+			_faction.selected = i
+			return
+
+
+## Currently selected faction id ("usa", "russia", "iran").
+func selected_faction() -> String:
+	return Rules.FACTIONS[_faction.selected]
+
+
 ## Currently selected AI difficulty id ("easy", "normal", "hard").
 func selected_difficulty() -> String:
 	return str(DIFFICULTY[_difficulty.selected][2])

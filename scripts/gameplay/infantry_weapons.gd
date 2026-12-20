@@ -38,17 +38,20 @@ static func clear_cache() -> void:
 
 ## Faction- and role-specific weapon manifest role for one soldier in a squad.
 static func role_for(def_id: String, faction: String, soldier_idx: int, squad_size: int) -> String:
-	var is_ru := faction == "russia"
-	var role := str(WEAPON_PROP_BY_DEF.get(def_id, ""))
-	match def_id:
-		"rifleman":
+	var base_fac := Rules.base_faction_of(faction)
+	var is_ru := base_fac == "russia" or base_fac == "iran"
+	var def := Rules.get_def(def_id)
+	var key := def.base_def_id if (def != null and def.base_def_id != "") else def_id
+	var role := str(WEAPON_PROP_BY_DEF.get(key, ""))
+	match key:
+		"rifleman", "basij_militia", "irgc_infantry":
 			if squad_size >= 4 and soldier_idx == 3:
 				role = "weapon_pkm" if is_ru else "weapon_m249"
 			elif is_ru:
 				role = "weapon_ak74m" if (soldier_idx == 2 or soldier_idx == 5) else "weapon_ak12"
 			else:
 				role = "weapon_m4a1"
-		"rocket_soldier":
+		"rocket_soldier", "toophan_team":
 			role = "weapon_kornet" if is_ru else "weapon_javelin"
 		"aa_soldier":
 			role = "weapon_igla" if is_ru else "weapon_stinger"
@@ -56,7 +59,7 @@ static func role_for(def_id: String, faction: String, soldier_idx: int, squad_si
 			role = "weapon_svd" if is_ru else "weapon_m110"
 		"delta":
 			role = "weapon_m4a1"
-		"spetsnaz":
+		"spetsnaz", "quds_commando":
 			role = "weapon_ak12"
 	return role
 

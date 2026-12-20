@@ -310,7 +310,7 @@ func _on_match_over(winner: int) -> void:
 	if game.spectating:
 		accent = WorldSpace.player_color(winner).lightened(0.22)
 		_banner_title.text = (
-			"%s WINS" % str(Rules.FACTION_NAMES[game.sim.players[winner].faction]).to_upper()
+			"%s WINS" % Rules.faction_name(game.sim.players[winner].faction).to_upper()
 		)
 		_banner_sub.text = "Match concluded."
 	else:

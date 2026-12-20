@@ -190,7 +190,8 @@ static func voice_duration_for(key: String) -> float:
 
 ## Resolves the faction-specific radio acknowledgement sound key for select/move/attack.
 static func radio_ack_key(faction: String, kind: String) -> String:
-	var prefix := "radio_ru" if faction == "russia" else "radio_us"
+	var base := Rules.base_faction_of(faction)
+	var prefix := "radio_ru" if (base == "russia" or base == "iran") else "radio_us"
 	match kind:
 		"select":
 			return "%s_select" % prefix

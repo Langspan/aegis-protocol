@@ -54,7 +54,7 @@ func front(category: int) -> String:
 
 
 func meets_requirements(def: EntityDef) -> bool:
-	if def.faction != "" and def.faction != faction:
+	if def == null or not Rules.faction_allows(faction, def):
 		return false
 	if not allowed_defs.is_empty() and not allowed_defs.has(def.id):
 		return false

@@ -48,7 +48,7 @@ func show_preview(power_id: String, target_cell: Vector2i, sim: Sim, player: int
 	var at := WorldSpace.cell_center(target_cell)
 	_preview.position = at + Vector3.UP * 0.12
 	_preview.visible = true
-	var radius := 6.0 if power_id == "iskander" else 3.4
+	var radius := 6.0 if (power_id == "iskander" or power_id == "shahab3") else 3.4
 	if power_id == "b2_strike":
 		radius = 2.8
 	var torus := _preview_ring.mesh as TorusMesh
@@ -126,9 +126,9 @@ func _position_missile(node: Node3D, s: Dictionary, alpha: float) -> void:
 
 static func _missile_height(power: String, t: float) -> float:
 	match power:
-		"iskander":
+		"iskander", "shahab3":
 			return 1.2 + sin(t * PI) * 26.0
-		"kinzhal":
+		"kinzhal", "qiam_strike":
 			return lerpf(24.0, 0.3, pow(t, 1.2))
 		_:
 			var cruise := 5.2

@@ -9,20 +9,23 @@ const GERAN_LENGTH := 1.85
 
 
 static func handles(def: EntityDef) -> bool:
-	return def.id in ["strategic_ru", "ew_truck", "b2", "geran"]
+	return (
+		def.id
+		in ["strategic_ru", "strategic_ir", "ew_truck", "b2", "geran", "shahed136", "fpv_swarm"]
+	)
 
 
 static func try_build(
 	def: EntityDef, import_fn: Callable, scenes: Dictionary[String, PackedScene] = {}
 ) -> Node3D:
-	if def.id == "strategic_ru":
+	if def.id == "strategic_ru" or def.id == "strategic_ir":
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
-		return strategic_ru_pad(def, import_fn.call("strategic_ru", "xz", span * 0.80))
+		return strategic_ru_pad(def, import_fn.call(def.id, "xz", span * 0.80))
 	if def.id == "ew_truck":
 		return attach_ew_array(import_fn.call(def.id, "z", EW_LENGTH))
 	if def.id == "b2":
 		return _imported_strike_air("stealth_bomber", "x", B2_SPAN, import_fn, scenes, b2_bomber)
-	if def.id == "geran":
+	if def.id == "geran" or def.id == "shahed136" or def.id == "fpv_swarm":
 		return _imported_strike_air(
 			"loitering_munition", "z", GERAN_LENGTH, import_fn, scenes, geran_drone
 		)

@@ -6,6 +6,7 @@ extends RefCounted
 const SUPER_TARGETS: Array[String] = [
 	"strategic_us",
 	"strategic_ru",
+	"strategic_ir",
 	"construction_yard",
 	"war_factory",
 	"refinery",
@@ -16,7 +17,10 @@ const SUPER_TARGETS: Array[String] = [
 
 ## Picks Tier-4 strategic structures or anti-drone point defense for the AI.
 static func next_structure(sim: Sim, player_id: int, p: PlayerState, style: String = "") -> String:
-	var super_id := "strategic_us" if p.faction == "usa" else "strategic_ru"
+	var base := Rules.base_faction_of(p.faction)
+	var super_id := (
+		"strategic_us" if base == "usa" else ("strategic_ir" if base == "iran" else "strategic_ru")
+	)
 	var resolved := style if style != "" else p.ai_personality
 	var tech_focus := AiPersonality.normalize(resolved) == AiPersonality.TECH
 	var econ_ok := (
@@ -41,7 +45,16 @@ static func next_structure(sim: Sim, player_id: int, p: PlayerState, style: Stri
 
 
 static func pick_vehicle(sim: Sim, player_id: int, p: PlayerState) -> String:
-	if p.faction != "russia":
+	var base := Rules.base_faction_of(p.faction)
+	if base == "iran":
+		if (
+			int(p.owned.get("radar", 0)) > 0
+			and _count_def(sim, player_id, p, "shahed136") < 6
+			and sim.rng.randi_range(0, 3) == 0
+		):
+			return "shahed136"
+		return ""
+	if base != "russia":
 		return ""
 	if (
 		int(p.owned.get("tech_center", 0)) > 0

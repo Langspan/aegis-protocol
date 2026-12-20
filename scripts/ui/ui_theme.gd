@@ -29,6 +29,25 @@ const COL_POWER_WARN := Color(0.96, 0.72, 0.18, 1.0)
 const COL_ALERT := Color(0.95, 0.28, 0.24, 1.0)
 const COL_READY := Color(0.22, 0.88, 0.46, 1.0)
 const COL_PROGRESS := Color(0.28, 0.72, 0.98, 1.0)
+const ICON_FALLBACK_DEF := {
+	"basij_militia": "rifleman",
+	"irgc_infantry": "rifleman",
+	"toophan_team": "rocket_soldier",
+	"quds_commando": "spetsnaz",
+	"zu23_technical": "scout_car",
+	"boragh_ifv": "ifv",
+	"zulfiqar": "t90m",
+	"karrar": "t90m",
+	"fajr5": "rocket_artillery",
+	"fateh110": "strategic_ru",
+	"shahed136": "geran",
+	"mohajer6": "reaper",
+	"ababil3": "reaper",
+	"kowsar": "su34",
+	"bavar373": "sam_site",
+	"strategic_ir": "strategic_ru",
+}
+const ICON_FALLBACK_STRIKE := {"qiam_strike": "kinzhal", "shahab3": "iskander"}
 
 static var _base_theme: Theme
 static var _icon_cache: Dictionary[String, Texture2D] = {}
@@ -151,14 +170,27 @@ static func icon_for_def(def_id: String, faction: String = "usa") -> Texture2D:
 	var key := "%s:%s" % [def_id, faction]
 	if _icon_cache.has(key):
 		return _icon_cache[key]
-	var tex: Texture2D = null
-	if faction == "russia":
-		var ru_path := "%s/%s_russia.png" % [ICON_DIR, def_id]
-		tex = _load_texture(ru_path)
+	var tex := _resolve_icon(def_id, faction)
 	if tex == null:
-		var base_path := "%s/%s.png" % [ICON_DIR, def_id]
-		tex = _load_texture(base_path)
+		var def := Rules.get_def(def_id)
+		var fallback_id := ""
+		if def != null and def.base_def_id != "":
+			fallback_id = def.base_def_id
+		elif ICON_FALLBACK_DEF.has(def_id):
+			fallback_id = str(ICON_FALLBACK_DEF[def_id])
+		if fallback_id != "":
+			tex = _resolve_icon(fallback_id, faction)
 	_icon_cache[key] = tex
+	return tex
+
+
+static func _resolve_icon(def_id: String, faction: String) -> Texture2D:
+	var base := Rules.base_faction_of(faction)
+	var tex: Texture2D = null
+	if base == "russia" or base == "iran":
+		tex = _load_texture("%s/%s_russia.png" % [ICON_DIR, def_id])
+	if tex == null:
+		tex = _load_texture("%s/%s.png" % [ICON_DIR, def_id])
 	return tex
 
 
@@ -168,6 +200,8 @@ static func icon_for_strike(power_id: String) -> Texture2D:
 	if _icon_cache.has(key):
 		return _icon_cache[key]
 	var tex := _load_texture("%s/strike_%s.png" % [ICON_DIR, power_id])
+	if tex == null and ICON_FALLBACK_STRIKE.has(power_id):
+		tex = _load_texture("%s/strike_%s.png" % [ICON_DIR, str(ICON_FALLBACK_STRIKE[power_id])])
 	_icon_cache[key] = tex
 	return tex
 
@@ -227,7 +261,7 @@ static func make_icon(tex: Texture2D, min_size: Vector2 = Vector2.ZERO) -> Textu
 static func format_unit_stats(e: Entity, owner_faction: String, armor_names: Dictionary) -> String:
 	var def := e.def
 	var lines: Array[String] = [
-		"%s (%s)" % [def.name_for(owner_faction), str(Rules.FACTION_NAMES.get(owner_faction, ""))]
+		"%s (%s)" % [def.name_for(owner_faction), Rules.faction_name(owner_faction)]
 	]
 	var rank_line := SimVeterancy.format_rank_line(e)
 	if rank_line != "":

@@ -59,8 +59,9 @@ func setup(
 			p.ai_personality = style
 			ais[i] = AiController.new(i, style)
 		spawn_unit("mcv", i, p.start_cell)
+		var start_inf := Rules.resolve_def_id(p.faction, "rifleman")
 		for n in tuning.starting_units:
-			spawn_unit("rifleman", i, p.start_cell + Vector2i(2 + n, 2))
+			spawn_unit(start_inf, i, p.start_cell + Vector2i(2 + n, 2))
 	fog.setup(map, players.size())
 	fog.refresh(self)
 	SimEconomy.refresh_owned(self)
@@ -166,7 +167,7 @@ func spawn_building(def_id: String, owner: int, cell: Vector2i) -> Entity:
 	SimMovement.push_out_of(self, e)
 	events.append({"type": "built", "id": e.id, "player": owner})
 	fog.reveal_entity(self, e)
-	if def_id == "strategic_us" or def_id == "strategic_ru":
+	if def_id == "strategic_us" or def_id == "strategic_ru" or def_id == "strategic_ir":
 		var det := {
 			"type": "superweapon_detected",
 			"id": e.id,

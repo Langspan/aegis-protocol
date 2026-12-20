@@ -31,37 +31,42 @@ battlefield: drones, air defense, sensors and, later, electronic warfare.
 4. **Fight**: defend your tankers and base, then attack-move a wave into the enemy base.
 5. **Win** by destroying the enemy Construction Yard and any MCVs (a match takes 6–10 minutes).
 
-## Factions: United States vs Russia (Iran comes third)
+## Factions: United States, Russia & Iran (+ National Campaign Variants)
 
-| | United States (blue by default) | Russia (red by default) |
-|---|---|---|
-| Flavor | Precision, stealth, sensors, drones | Mass, armor, layered air defense |
-| Main tank | **M1A2 Abrams**: fast (115), accurate, 420 HP, $800 | **T-90M Proryv**: slower (80), 650 HP, big gun, $950 |
-| Strike jet | **F-35A Lightning II**: stealth (air defense must be twice as close), 2 bombs, $1800 | **Su-34 Fullback**: tougher (400 HP), 3 bombs, $1600 |
-| Signature | **MQ-9 Reaper** drone: flies over everything | **Pantsir-S1**: mobile air defense, also shreds infantry |
-
-Shared for now: Rifle Squad, Rocket Team, Engineer, Fuel Tanker, MCV and every structure.
-
-### Full roster plan (built a few at a time, each tested and balanced)
-
-| Role | United States | Russia | Status |
+| | United States (blue) | Russia (red) | Iran (emerald) |
 |---|---|---|---|
-| Rifle infantry | Rifle Squad (M4) | Rifle Squad (AK-12) | ✅ (shared) |
-| Anti-tank infantry | Javelin Team | Kornet Team | ✅ (shared, each side's name) |
-| Anti-air infantry | Stinger Team | Igla Team | ✅ (shared) |
-| Scout car | JLTV | Tigr-M | ✅ (shared) |
-| Engineer | Combat Engineer | Sapper | ✅ (shared) |
-| Main battle tank | M1A2 Abrams | T-90M Proryv | ✅ |
-| Infantry fighting vehicle | M2 Bradley | BMP-3 | ✅ |
-| Air defense vehicle | M-SHORAD | Pantsir-S1 | ✅ |
-| Artillery | M142 HIMARS | 2S19 Msta-S / TOS-1A | ✅ |
-| Drone | MQ-9 Reaper | Geran-2 (one-way attack swarm, x5) | ✅ |
-| Electronic warfare | — | Krasukha EW (jams drones & radar) | ✅ Russia only |
-| Attack helicopter | AH-64 Apache | Ka-52 Alligator | ✅ |
-| Strike jet | F-35A Lightning II | Su-34 Fullback | ✅ |
-| Long-range SAM (building) | Patriot | S-400 | ✅ |
-| Support power | Tomahawk strike | Kinzhal strike | ✅ |
-| Superweapon (Tier 4) | Strategic Command (B-2 Spirit) | Iskander-M Site | ✅ |
+| Flavor | Precision, stealth, sensors, drones | Mass, armor, layered air defense | Asymmetric missiles, drone swarms, cheap irregulars |
+| Main tank | **M1A2 Abrams**: fast (115), accurate, 500 HP, $800 | **T-90M Proryv**: tough (620 HP), heavy gun, $1000 | **Zulfiqar-3** ($680, lighter armor) & **Karrar MBT** ($860, Tier-3) |
+| Strike jet | **F-35A Lightning II**: stealth, 2 bombs, $1650 | **Su-34 Fullback**: tough (400 HP), 3 bombs, $1550 | **HESA Kowsar**: light, cheap ($1150), 2 guided bombs |
+| Signature | **MQ-9 Reaper** UCAV & **B-2 Spirit** | **Pantsir-S1**, **TOS-1A** & **Krasukha EW** | **Shahed-136** (×6 swarm), **Fateh-110 TEL**, **Bavar-373 SAM** |
+
+All unit and building definitions live in deterministic JSON data files under `data/units/` (`shared.json`, `usa.json`, `russia.json`, `iran.json`, `poland.json`, `ukraine.json`, `china.json`), loaded into integer `Rules` structures by `RulesLoader`. National campaign rosters extend a base faction via `extends` + `replaces` purely in data (**84 total units/buildings** in Step 1 toward the 150+ goal).
+
+### Full roster (84 units/buildings across 6 nations)
+
+| Role | United States | Russia | Iran | Status |
+|---|---|---|---|---|
+| Rifle infantry | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | IRGC Ground Force / Basij Militia | ✅ |
+| Anti-tank infantry | Javelin Team | Kornet Team | Toophan ATGM Team | ✅ |
+| Anti-air infantry | Stinger Team | Igla Team | Misagh-3 Team | ✅ |
+| Specialist infantry | Delta Operators | Spetsnaz | Quds Force Saboteur | ✅ |
+| Scout / gun truck | JLTV | Tigr-M | ZU-23 Technical | ✅ |
+| IFV | M2 Bradley | BMP-3 | Boragh IFV | ✅ |
+| Main battle tank | M1A2 Abrams | T-90M Proryv | Zulfiqar-3 / Karrar MBT | ✅ |
+| Air defense vehicle | M-SHORAD Stryker | Pantsir-S1 | ZU-23 Technical (AA/ground) | ✅ |
+| Artillery / TEL | M142 HIMARS | 2S19 Msta-S / TOS-1A | Fajr-5 MLRS / Fateh-110 TEL | ✅ |
+| Drones | MQ-9 Reaper | Geran-2 (×5 swarm) | Shahed-136 (×6), Mohajer-6, Ababil-3 | ✅ |
+| Electronic warfare | — | Krasukha EW | — | ✅ |
+| Attack helicopter | AH-64 Apache | Ka-52 Alligator | Toufan II | ✅ |
+| Strike jet | F-35A Lightning II | Su-34 Fullback | HESA Kowsar | ✅ |
+| Long-range SAM | Patriot Battery | S-400 Triumf | Bavar-373 SAM | ✅ |
+| Support power | Tomahawk Strike | Kinzhal Strike | Qiam-1 Strike | ✅ |
+| Superweapon (Tier 4) | Strategic Command (B-2 Spirit) | Iskander-M Site | Missile City Silo (Shahab-3) | ✅ |
+
+**National campaign variants (pure JSON data in `data/units/`):**
+- **Poland (`poland.json`, base `usa`, 8 variants):** Grot Rifle Squad, Piorun MANPADS, KTO Rosomak, BWP Borsuk IFV, K2PL Black Panther, Leopard 2PL, AHS Krab 155 mm, Homar-K MLRS.
+- **Ukraine (`ukraine.json`, base `usa`, 7 variants):** Stugna-P ATGM, Kozak-2M MRAP, BTR-4 Bucephalus, BM Oplot-M, 2S22 Bohdana 155 mm, Heavy Bomber Drone (Baba Yaga), FPV Drone Swarm.
+- **China (`china.json`, base `russia`, 9 variants):** Dongfeng Mengshi, ZBD-04A IFV, Type 99A MBT, PGZ-09 SPAAG, PCL-181 155 mm SPH, PHL-16 MLRS, Wing Loong II UCAV, J-20 Mighty Dragon, HQ-9B SAM Battery.
 
 ## Resource system
 
@@ -447,7 +452,7 @@ goals; every system is judged against them.
 | Distinct units and counters | 40+ units with weapon/armor stats and distinct top-down vehicle silhouettes (MBT, IFV, AA, artillery, EW, trucks) | Bespoke 3D models still planned for stand-in slots (TOS-1A, M-SHORAD, Pantsir 8×8) |
 | Faction personality | Real names, unique units per side, distinct US (clean two-tone NATO chirp) vs Russia (harsher single-tone VHF + static) radio acknowledgements | No voice lines or faction UI chrome variants yet |
 | Skirmish AI | Blind fog-honest AI with 4 distinct personalities (`rush`, `boom`, `tech`, `turtle`) and 3 deterministic difficulty levels (`Easy`, `Normal` default, `Hard`) in `StartMenu` & `AiDifficulty`; Easy/Normal gate early attacks (~6:00+) and support strikes (~8:00+) so new players can build a base; Hard keeps full pressure; scouts & expands with forward refineries/MCVs, defends expansions, fans out in fog to finish games | Smarter tactical micro (focus fire, kiting, counter-picking enemy army comps) still future work |
-| Longevity | Seeded `"Random"` map generator plus deterministic data-driven JSON hand-made maps (`maps/crossroads.json`, `maps/ridge_line.json`, `MapLoader`, `StartMenu` map picker) | Move unit/building stats from `Rules` code into data files for modding; add more maps |
+| Longevity | Seeded `"Random"` map generator, deterministic JSON hand-made maps (`maps/*.json`), and data-driven JSON unit rosters (`data/units/*.json`, `RulesLoader`) powering 84 units across 6 nations | Expand nations toward 150+ units; add custom map/mod browser |
 | Atmosphere | Bus graph with F1 dB mixer and ~6 dB explosion/radio ducking; 3-track adaptive cross-fading music (menu/calm/combat); biome wind/birds + fight-scaled distant artillery & small-arms bed; 4–80 m positional 3D combat SFX with cooldowns & voice caps; faction radio tones & priority warning alerts (`test_audio.gd`); desert & temperate skies/haze | Spoken unit voice lines (if ever recorded with CC0/CC-BY actors) and map-specific foley |
 | Dual-scale presentation | Camera bands 4–80 m with pitch curve (−60° to −15°) and anti-clipping, free spectator camera (`V`: pause, orbit, fly, slow-mo 0.25×, zero shake), `t`-driven post/DOF/volumetric haze/shadows, 5.74× close VFX density with heat shimmer & muzzle lights, 256-cap persistent tracks/craters/bouncing debris, and `VISIBILITY_RANGE_FADE_SELF` LOD cross-fades | Hero vehicle/building/infantry LOD0 art polish continuing in dedicated asset passes |
 
@@ -633,6 +638,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | 2026-12-20 | 😀 (New-player pass) | E2E bot on default settings was wiped before 4:00 by an AI tank wave + Kinzhal strike, identical "Construction complete" toasts stacked 3 lines, and Russian infantry looked neon toy-soldier green up close | Added deterministic `AiDifficulty` (Easy / Normal default / Hard) in `StartMenu` & sim (Normal gates attacks until 6:00 with a capped probe until 8:00, and gates support strikes/air raids until 8:00; Hard keeps full immediate pressure), merged consecutive HUD toasts with `(xN)` counts and named ready structures (`<Building> ready - click it in the sidebar, then click the map to place it.`), and re-graded Russian EMR/Ratnik HQ + LOD1 uniforms to desaturated olive-green with darker brown-grey breakup (mean sat 0.53 → 0.25); passive human survives past 8:00 on Normal, AI-vs-AI balance sweep finishes in 9:06–12:45 with 0 stalemates, and windowed bot passes with player base standing; `tests/test_newplayer.gd` guards all three |
 | 2026-12-20 | 😀 (Hand-made maps) | Added deterministic JSON map format (`MapLoader`, integer heights & bridges, tiered oil fields, derricks, starts), two distinct point-symmetric 1v1 maps (`Crossroads` with open center + two bridged flank rivers; `Ridge Line` with a tall central ridge, three passes, and rich behind-ridge oil), 3D concrete `BridgeView`, minimap bridge/ridge shading, and `StartMenu` map picker (`Random / Crossroads / Ridge Line`) | 3-seed AI-vs-AI sweeps (aggression 5) finished with 0 stalemates and both sides winning on each map: Crossroads 9:13–9:36 (RU 2–1 US), Ridge Line 8:44–9:22 (RU 2–1 US); lockstep hashes match across runs, 80 m overviews verified via `tools/map_shots.gd`, windowed bot passes 10/10 at 76.3 fps; `tests/test_maps.gd` guards loading, symmetry, reachability, picker, AI completion and determinism |
 | 2026-12-20 | 😀 (Real-place maps & bridge) | Upgraded Crossroads road bridges from flat slabs to modular Blender 5.3 LOD0/LOD1 concrete-and-asphalt girder bridges (`BridgeView`: curbs, steel guardrails, cutwater river piers plunging into visible river water, sloped abutment ramps, smooth unit deck elevation; 5,520 tris LOD0 / 1,728 tris LOD1) and added two point-symmetric real-place skirmish maps (`Oil Terminal` coastal tank farm/refinery/piers with two land approaches; `Airbase` abandoned military airfield with 120 m runway kill zone, 6 hardened aircraft shelters, ATC towers, perimeter fence, and rich airfield oil) rendered via `MapLandmarksView` | 3-seed AI-vs-AI sweeps (aggression 5) finished with 0 stalemates and both sides winning on each map: Oil Terminal 9:13–9:45 (US 2–1 RU), Airbase 11:25–13:07 (RU 2–1 US); lockstep hashes match across runs, before/after bridge shots (40 m & 6 m) and 80 m / 40 m map shots verified, windowed bot passes 10/10 with 0 errors at 83.8 fps; `tests/test_real_maps.gd` guards loading, symmetry, reachability, landmark/pathing contract, bridge LOD budgets, AI completion and determinism |
+| 2026-12-20 | 😀 (Nations Step 1: data-driven rosters, Iran & national variants) | Moved all unit/building stats out of `Rules` code into deterministic `data/units/*.json` loaded by `RulesLoader` (bit-for-bit identical baseline stats and `3378458622` lockstep hash), added Iran as the 3rd playable skirmish faction (16 asymmetric units: Basij/IRGC/Toophan/Quds, ZU-23 Technical, Boragh IFV, Zulfiqar-3 & Karrar MBTs, Fajr-5 MLRS, Fateh-110 TEL, Shahed-136 ×6 swarm, Mohajer-6, Ababil-3, HESA Kowsar, Bavar-373 SAM, Missile City Silo + Qiam-1/Shahab-3 strikes), and added pure-data national variants for Poland (8), Ukraine (7), and China (9) wired into campaign battle rosters (84 total units across 6 nations) | AI-vs-AI sweeps (aggression 5, seeds 1–3) finished with 0 stalemates and both sides winning: Iran vs USA 9:21–10:15 (USA 2–1 Iran; 5-seed Iran 3–2 USA), Iran vs Russia 9:57–10:18 (Iran 2–1 Russia; 5-seed Iran 4–1 Russia); `tests/test_nations.gd` guards golden baseline, lockstep hash, bad-file errors, Iran roster/AI/StartMenu, national campaign rosters, and balance |
 
 ## Asset sources and credits
 

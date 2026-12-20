@@ -221,7 +221,7 @@ func _show_single(game: Game, entity: Entity, formatted_stats: String) -> void:
 	_stats_scroll.visible = true
 	_info_text = formatted_stats
 	var owner_faction := game.sim.players[entity.owner].faction if entity.owner >= 0 else ""
-	var owner_name: String = Rules.FACTION_NAMES.get(owner_faction, "Neutral")
+	var owner_name := Rules.faction_name(owner_faction) if owner_faction != "" else "Neutral"
 	var owner_col := (
 		WorldSpace.player_color(entity.owner).lightened(0.20)
 		if entity.owner >= 0

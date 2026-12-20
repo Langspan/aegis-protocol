@@ -183,11 +183,13 @@ static func command_scouts(
 	var fallback_rifle: Entity = null
 	var active_rifle_scout := false
 	var rifle_count := 0
+	var scout_id := Rules.resolve_def_id(p.faction, "scout_car")
+	var rifle_id := Rules.resolve_def_id(p.faction, "rifleman")
 	for u: Entity in sim.units_of(player_id):
-		if u.def.id == "scout_car" or (can_attack and u.def.id == "reaper"):
+		if u.def.id == scout_id or (can_attack and u.def.is_drone() and not u.def.is_kamikaze):
 			if u.order == Entity.Order.IDLE and not SimEw.is_jammed(u):
 				scouts.append(u)
-		elif (known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "rifleman":
+		elif (known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == rifle_id:
 			rifle_count += 1
 			if u.order == Entity.Order.ATTACK_MOVE or u.order == Entity.Order.MOVE:
 				active_rifle_scout = true
@@ -213,7 +215,7 @@ static func command_scouts(
 		if spot != Pathing.NO_CELL:
 			var rush_scout := (
 				not can_attack
-				or ((known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == "scout_car")
+				or ((known_empty or exp_spot != Pathing.NO_CELL) and u.def.id == scout_id)
 			)
 			var cmd_type := Command.Type.MOVE if rush_scout else Command.Type.ATTACK_MOVE
 			cmds.append(Command.make(cmd_type, player_id, [u.id], spot))
@@ -222,8 +224,11 @@ static func command_scouts(
 static func _recall_early_scouts(
 	sim: Sim, player_id: int, base: Vector2i, cmds: Array[Command]
 ) -> void:
+	var fac := sim.players[player_id].faction
+	var scout_id := Rules.resolve_def_id(fac, "scout_car")
+	var rifle_id := Rules.resolve_def_id(fac, "rifleman")
 	for u: Entity in sim.units_of(player_id):
-		if u.def.id != "scout_car" and u.def.id != "rifleman":
+		if u.def.id != scout_id and u.def.id != rifle_id:
 			continue
 		if Fx.dist_sq(u.center_cell(), base) <= 400:
 			continue

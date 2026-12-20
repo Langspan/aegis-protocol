@@ -27,6 +27,12 @@ const MECHANIZED_UNITS: Array[String] = [
 	"ifv",
 	"mshorad",
 	"pantsir",
+	"basij_militia",
+	"irgc_infantry",
+	"toophan_team",
+	"zu23_technical",
+	"boragh_ifv",
+	"ababil3",
 ]
 const ARMORED_UNITS: Array[String] = [
 	"abrams",
@@ -38,6 +44,12 @@ const ARMORED_UNITS: Array[String] = [
 	"reaper",
 	"geran",
 	"tech_center",
+	"zulfiqar",
+	"karrar",
+	"fajr5",
+	"fateh110",
+	"shahed136",
+	"mohajer6",
 ]
 const AIR_ASSAULT_UNITS: Array[String] = [
 	"airfield",
@@ -52,6 +64,10 @@ const AIR_ASSAULT_UNITS: Array[String] = [
 	"spetsnaz",
 	"strategic_us",
 	"strategic_ru",
+	"kowsar",
+	"bavar373",
+	"quds_commando",
+	"strategic_ir",
 ]
 const AIR_DEFENSE_UNITS: Array[String] = [
 	"sam_site",
@@ -60,12 +76,16 @@ const AIR_DEFENSE_UNITS: Array[String] = [
 	"pantsir",
 	"ew_truck",
 	"tech_center",
+	"bavar373",
+	"zu23_technical",
 ]
 const ARTILLERY_UNITS: Array[String] = [
 	"rocket_artillery",
 	"howitzer",
 	"tos1",
 	"tech_center",
+	"fajr5",
+	"fateh110",
 ]
 const NATION_PERSONALITIES := {
 	"russia": "boom",
@@ -87,8 +107,9 @@ static func build_setup(sim: CampaignSim, front_id: String, attacker_team: int =
 	var atk_reg: Dictionary = sim.regions_by_id[atk_rid]
 	var def_reg: Dictionary = sim.regions_by_id[def_rid]
 	var atk_nation: Dictionary = sim.nations[str(atk_reg["owner"])]
+	var def_nation: Dictionary = sim.nations[str(def_reg["owner"])]
 	var player_faction := str(atk_nation["battle_faction"])
-	var enemy_faction := "russia" if player_faction == "usa" else "usa"
+	var enemy_faction := str(def_nation["battle_faction"])
 
 	var atk_divs := sim.divisions_in(atk_rid)
 	var def_divs := sim.divisions_in(def_rid)
@@ -153,10 +174,11 @@ static func allowed_defs_for_divisions(
 			_add_all(pool, ARTILLERY_UNITS)
 	var out: Array[String] = []
 	for did: String in Rules.all_ids():
-		if not pool.has(did):
-			continue
 		var def := Rules.get_def(did)
-		if def != null and (def.faction == "" or def.faction == faction):
+		if def == null or not Rules.faction_allows(faction, def):
+			continue
+		var in_pool := pool.has(did) or (def.base_def_id != "" and pool.has(def.base_def_id))
+		if in_pool:
 			out.append(did)
 	return out
 

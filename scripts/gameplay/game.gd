@@ -9,7 +9,7 @@ signal sim_events(events: Array[Dictionary])
 signal match_over(winner: int)
 
 const MAX_STEPS_PER_FRAME := 6
-const OTHER_FACTION := {"usa": "russia", "russia": "usa"}
+const OTHER_FACTION := {"usa": "russia", "russia": "usa", "iran": "usa"}
 
 var sim: Sim
 var tuning := SimTuning.new()
@@ -29,7 +29,8 @@ func start_match(
 	faction: String,
 	spectate := false,
 	map_biome: String = "desert",
-	selected_map_id: String = MapData.MAP_RANDOM
+	selected_map_id: String = MapData.MAP_RANDOM,
+	enemy_faction: String = ""
 ) -> void:
 	biome = map_biome if map_biome == "temperate" else "desert"
 	map_id = selected_map_id if selected_map_id != "" else MapData.MAP_RANDOM
@@ -37,7 +38,12 @@ func start_match(
 	sim.tuning = tuning
 	spectating = spectate
 	fog_enabled = not spectate
-	var factions: Array[String] = [faction, OTHER_FACTION.get(faction, "russia")]
+	var opp := (
+		enemy_faction
+		if enemy_faction != ""
+		else str(OTHER_FACTION.get(Rules.base_faction_of(faction), "russia"))
+	)
+	var factions: Array[String] = [faction, opp]
 	sim.setup(map_seed, factions, [spectate, true], map_id)
 	_accumulator = 0.0
 	paused = false

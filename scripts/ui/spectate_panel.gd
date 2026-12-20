@@ -117,7 +117,7 @@ func refresh(sim: Sim) -> void:
 	for card: Dictionary in _cards:
 		var pid := int(card["player"])
 		var s := compute_player_summary(sim, pid)
-		var fname: String = Rules.FACTION_NAMES.get(str(s["faction"]), str(s["faction"]))
+		var fname := Rules.faction_name(str(s["faction"]))
 		(card["title"] as Label).text = "%s (P%d)" % [fname, pid + 1]
 		(card["credits"] as Label).text = UiTheme.format_credits(int(s["credits"]))
 		var low := bool(s["low_power"])

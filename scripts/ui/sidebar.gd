@@ -162,7 +162,7 @@ func _rebuild() -> void:
 		_refresh_radar_status()
 		return
 	var faction := game.local_state().faction
-	var fname: String = Rules.FACTION_NAMES.get(faction, faction.to_upper())
+	var fname := Rules.faction_name(faction)
 	_faction_lbl.text = "%s COMMAND" % fname.to_upper()
 	_faction_lbl.add_theme_color_override("font_color", _accent.lightened(0.22))
 	_prod_deck.rebuild(faction, team_col)

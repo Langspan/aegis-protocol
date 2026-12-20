@@ -49,7 +49,8 @@ func start(
 	personality: String = "auto",
 	biome: String = "desert",
 	difficulty: String = "",
-	map_id: String = MapData.MAP_RANDOM
+	map_id: String = MapData.MAP_RANDOM,
+	enemy_faction: String = ""
 ) -> void:
 	var resolved_diff := (
 		AiDifficulty.normalize(difficulty)
@@ -71,7 +72,7 @@ func start(
 	game.tuning.ai_aggression = aggression
 	game.tuning.ai_personality = personality
 	game.tuning.ai_difficulty = resolved_diff
-	game.start_match(map_seed, faction, spectate, biome, resolved_map)
+	game.start_match(map_seed, faction, spectate, biome, resolved_map, enemy_faction)
 	var map := game.sim.map
 	rts_camera.bounds = Rect2(
 		0, 0, map.width * WorldSpace.CELL_SIZE, map.height * WorldSpace.CELL_SIZE
@@ -135,7 +136,8 @@ func start_campaign_battle(setup: Dictionary) -> void:
 		str(setup.get("personality", "auto")),
 		str(setup.get("biome", "desert")),
 		str(setup.get("difficulty", AiDifficulty.NORMAL)),
-		str(setup.get("map_id", MapData.MAP_RANDOM))
+		str(setup.get("map_id", MapData.MAP_RANDOM)),
+		str(setup.get("enemy_faction", ""))
 	)
 
 

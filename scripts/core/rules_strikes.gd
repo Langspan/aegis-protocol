@@ -47,17 +47,40 @@ const POWERS := {
 		"cooldown": SUPER_COOLDOWN,
 		"description": "Ballistic missile strike with massive blast radius.",
 	},
+	"qiam_strike":
+	{
+		"id": "qiam_strike",
+		"name": "Qiam-1 Strike",
+		"faction": "iran",
+		"building": "radar",
+		"superweapon": false,
+		"cooldown": SUPPORT_COOLDOWN,
+		"description": "Tactical ballistic missile unlocked by Radar Station. Click a target.",
+	},
+	"shahab3":
+	{
+		"id": "shahab3",
+		"name": "Shahab-3 Salvo",
+		"faction": "iran",
+		"building": "strategic_ir",
+		"superweapon": true,
+		"cooldown": SUPER_COOLDOWN,
+		"description": "Medium-range ballistic missile strike with massive blast radius.",
+	},
 }
 
 const POWERS_BY_FACTION := {
 	"usa": ["tomahawk", "b2_strike"],
 	"russia": ["kinzhal", "iskander"],
+	"iran": ["qiam_strike", "shahab3"],
 }
 
 
 static func powers_for(faction: String) -> Array[String]:
 	var out: Array[String] = []
 	var raw: Array = POWERS_BY_FACTION.get(faction, [])
+	if raw.is_empty():
+		raw = POWERS_BY_FACTION.get(Rules.base_faction_of(faction), [])
 	for id: Variant in raw:
 		out.append(str(id))
 	return out

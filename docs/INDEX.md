@@ -67,6 +67,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | AI difficulty & new-player polish | ✅ | Deterministic Easy/Normal/Hard difficulty in `StartMenu` & `AiDifficulty` (Normal gates attacks until 6:00 and strikes until 8:00; Hard keeps full pressure); consecutive HUD toast merging `(xN)` & building-ready text; muted Russian EMR/Ratnik uniform | `test_difficulty_gates_normal_and_easy_attacks_and_strikes_while_hard_keeps_pressure`, `test_hud_merges_consecutive_toasts_and_names_ready_building`, `test_russian_emr_uniform_is_desaturated_olive_and_distinct_from_us_ocp` |
 | Early / mid / late progression | ✅ | Early mech (IFV/Scout/MCV) → mid Radar (MBTs/arty/drones) → late Tech Center/Air/Tier 4; multi-factory production scaling; balanced Abrams vs T-90M | `test_early_mid_late_progression_and_abrams_vs_t90m_balance` |
 | Audio mix, adaptive music & faction radio | ✅ | Bus graph (`Master` > `Music`/`MusicDuck`, `SFX` > `Weapons`/`Explosions`/`Ambience`/`UI`, `Radio`), F1 dB mixer, ~6 dB explosion/radio ducking, smooth Menu/Calm/Combat cross-fading music, biome wind/birds & fight-scaled distant artillery/small-arms bed, 4–80 m positional 3D combat SFX, throttled US/Russia non-voice radio tones & warnings | `test_audio_bus_layout_hierarchy_effects_and_debug_sliders`, `test_every_audio_file_exists_loads_and_is_credited`, `test_audio_throttling_cooldowns_voice_cap_and_3d_attenuation`, `test_adaptive_music_ducking_and_biome_battle_ambience` |
+| Data-driven unit roster | ✅ | Unit & building definitions live in `data/units/*.json` (`shared`, `usa`, `russia`, `iran`, `poland`, `ukraine`, `china`) and load deterministically into integer `Rules` via `RulesLoader` with strict integer validation and `extends` inheritance | `test_data_driven_roster_matches_golden_baseline`, `test_data_driven_roster_preserves_lockstep_hash`, `test_bad_unit_data_file_fails_with_clear_message` |
 
 ### Detail level (target: the Systemic War comp, see `docs/COMP_SYSTEMIC_WAR.md`)
 
@@ -152,11 +153,59 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `su34` | — | Su-34 Fullback (unique) | 3 | Armored strike jet, 3 bombs | ✅ | `fighter_alt` | ✅ | `test_ai_builds_an_airfield_and_strikes` |
 | `b2` | B-2 Spirit (unique, via Strategic Command) | — | 4 | Stealth bomber superweapon | ✅ | `stealth_bomber` | ✅ | `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 
-### Iran (third faction, after the US and Russia are complete)
+### Iran (third skirmish faction — asymmetric missiles, drones and irregulars)
 
-Asymmetric: cheap missiles and drones, irregular infantry, no strike jets.
-Shahed-136 swarms, Fateh-110 missile trucks, Karrar tank, IRGC infantry, Basij
-militia, Bavar-373 SAM. Rows get added here when we start on Iran.
+16 Iran-specific units and structures defined in `data/units/iran.json` (plus Iran-localized shared structures and units, Radar support power `qiam_strike`, and Tier-4 `shahab3` ballistic superweapon). Existing manifest roles are used as stand-ins except `shahed136` (shares the real Geran-2/Shahed-136 `loitering_munition` model).
+
+| ID | Name | Tier | Role | Status | Model role | Model | Test |
+|---|---|---|---|---|---|---|---|
+| `basij_militia` | Basij Militia | 1 | Ultra-cheap irregular rifle + light RPG swarm infantry | ✅ | `soldier_ru` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `irgc_infantry` | IRGC Ground Force | 1 | Core Iranian rifle + PKM squad (replaces `rifleman`) | ✅ | `soldier_ru` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `toophan_team` | Toophan ATGM Team | 1 | Cheap tandem-warhead anti-tank team (replaces `rocket_soldier`) | ✅ | `soldier_ru` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `quds_commando` | Quds Force Saboteur | 3 | Fast Tier-3 building demolition commando | ✅ | `special_forces` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `zu23_technical` | ZU-23 Technical | 2 | Fast twin-23 mm gun truck; shreds infantry & drones (replaces `scout_car`) | ✅ | `recon_ru` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `boragh_ifv` | Boragh IFV | 2 | Affordable tracked 23 mm + Toophan IFV; carries 1 squad (replaces `ifv`) | ✅ | `apc_tracked` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `zulfiqar` | Zulfiqar-3 Tank | 2 | Cheap mass-producible medium MBT with lighter armor | ✅ | `tank_light` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `karrar` | Karrar MBT | 3 | Upgraded Iranian heavy tank with 125 mm gun & barrel ATGM | ✅ | `tank_heavy` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `fajr5` | Fajr-5 MLRS | 2 | Mobile 333 mm saturation rocket artillery truck | ✅ | `rocket_artillery` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `fateh110` | Fateh-110 TEL | 3 | Road-mobile tactical ballistic missile launcher | ✅ | `ballistic_launcher` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `shahed136` | Shahed-136 Swarm | 2 | Six cheap one-way attack drones launched per War Factory build | ✅ | `loitering_munition` | ✅ | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `mohajer6` | Mohajer-6 UCAV | 2 | Armed recon drone with Qaem-5 guided munitions | ✅ | `attack_drone` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `ababil3` | Ababil-3 Drone | 2 | Cheap early-tier recon and harassment drone | ✅ | `attack_drone` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `kowsar` | HESA Kowsar | 3 | Light, cheap domestic strike jet (2 guided bombs) | ✅ | `fighter_alt` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `bavar373` | Bavar-373 SAM | 3 | Long-range strategic SAM battery (replaces `sam_site`) | ✅ | `sam_site` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+| `strategic_ir` | Missile City Silo | 4 | Tier-4 hardened silo unlocking Shahab-3 ballistic superweapon | ✅ | `ballistic_launcher` | 🟡 stand-in | `test_iran_roster_loads_plays_and_builds_all_models` |
+
+### National variants (Poland, Ukraine, China — data-only campaign rosters)
+
+24 national variants defined purely in `data/units/{poland,ukraine,china}.json` via `extends` and `replaces`, bringing the Step 1 roster to **84 units/buildings** across 6 nations (toward 150+ across later steps). All variants currently reuse base manifest roles as 🟡 stand-ins.
+
+| ID | Nation | Name | Base (`extends`) | Tier | Role | Status | Model role | Model | Test |
+|---|---|---|---|---|---|---|---|---|---|
+| `grot_squad` | Poland | Polish Rifle Squad (Grot) | `rifleman` | 1 | Disciplined MSBS Grot rifle squad | ✅ | `soldier_us` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `piorun_team` | Poland | Piorun MANPADS Team | `aa_soldier` | 1 | Extended-range high-accuracy MANPADS | ✅ | `soldier_us` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `rosomak` | Poland | KTO Rosomak | `scout_car` | 2 | Armored 8×8 wheeled scout with 30 mm gun | ✅ | `recon` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `borsuk` | Poland | BWP Borsuk IFV | `ifv` | 2 | Modern amphibious 30 mm + Spike-LR IFV | ✅ | `ifv` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `k2pl` | Poland | K2PL Black Panther | `abrams` | 2 | Fast autoloaded Polish 120 mm MBT | ✅ | `tank_urban` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `leopard_2pl` | Poland | Leopard 2PL | `abrams` | 2 | Heavy-armor upgraded Polish 120 mm MBT | ✅ | `tank_urban` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `krab` | Poland | AHS Krab 155 mm | `howitzer` | 3 | Rapid-fire Polish 155 mm NATO SPG | ✅ | `howitzer_sp` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `homar_k` | Poland | Homar-K MLRS | `rocket_artillery` | 3 | Heavy Chunmoo-chassis Polish precision MLRS | ✅ | `rocket_artillery` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `stugna_team` | Ukraine | Stugna-P ATGM Team | `rocket_soldier` | 1 | Remote-operated long-range ATGM team | ✅ | `soldier_us` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `kozak` | Ukraine | Kozak-2M MRAP | `scout_car` | 2 | Mine-resistant 12.7 mm Ukrainian recon MRAP | ✅ | `recon` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `btr4` | Ukraine | BTR-4 Bucephalus | `ifv` | 2 | Fast 8×8 Ukrainian 30 mm + Barrier ATGM IFV | ✅ | `ifv` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `t84_oplot` | Ukraine | BM Oplot-M | `t90m` | 2 | Agile Duplet-ERA Ukrainian 125 mm MBT | ✅ | `tank_heavy` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `bohdana` | Ukraine | 2S22 Bohdana 155 mm | `howitzer` | 3 | Mobile wheeled Ukrainian 155 mm NATO SPG | ✅ | `howitzer_sp` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `baba_yaga` | Ukraine | Heavy Bomber Drone | `reaper` | 2 | Heavy multi-rotor mortar-bombing UCAV | ✅ | `attack_drone` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `fpv_swarm` | Ukraine | FPV Drone Swarm | `geran` | 2 | Five fast shaped-charge anti-armor FPV drones | ✅ | `loitering_munition` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `dongfeng_mengshi` | China | Dongfeng Mengshi | `scout_car` | 2 | Fast PLA CSK-181 armored recon vehicle | ✅ | `recon_ru` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `zbd04a` | China | ZBD-04A IFV | `ifv` | 2 | PLA amphibious 30 mm + HJ-10 ATGM IFV | ✅ | `ifv_ru` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `type99a` | China | Type 99A MBT | `t90m` | 2 | High-mobility PLA 125 mm composite-armor MBT | ✅ | `tank_heavy` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `pgz09` | China | PGZ-09 SPAAG | `pantsir` | 2 | PLA tracked twin-35 mm air-burst SPAAG | ✅ | `aa_vehicle` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `pcl181` | China | PCL-181 155 mm SPH | `howitzer` | 3 | Fast truck-mounted PLA 155 mm howitzer | ✅ | `howitzer_sp` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `phl16` | China | PHL-16 MLRS | `rocket_artillery` | 3 | Heavy Tier-3 PLA 370 mm precision MLRS | ✅ | `rocket_artillery` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `wing_loong` | China | Wing Loong II UCAV | `reaper` | 2 | PLA armed recon drone with Blue Arrow-7 ATGMs | ✅ | `attack_drone` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `j20` | China | J-20 Mighty Dragon | `f35` | 3 | PLA 5th-generation stealth strike fighter | ✅ | `stealth_fighter` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
+| `hq9` | China | HQ-9B SAM Battery | `sam_site` | 3 | Long-range PLA strategic SAM battery | ✅ | `sam_site` | 🟡 stand-in | `test_national_variants_poland_ukraine_china_and_campaign_rosters` |
 
 ## 4. How a new row gets built (the pipeline)
 
@@ -206,5 +255,5 @@ Look at every model at once: `godot --path . -s res://tools/model_sheet.gd -- <o
 | National economy | ✅ | Per-nation integer GDP, oil income from Gulf/Caspian/Siberia regions, industry level, imports, and coalition-wide AI/player sanctions cutting imports by 65% (`CampaignEconomy` + Nation Economy panel) | `test_campaign_national_economy_gdp_oil_industry_imports_and_sanctions` |
 | Production | ✅ | Regional factories build 5 division types (`mechanized`, `armored`, `air_assault`, `air_defense`, `artillery`) over N turns in parallel slots with cancel refunds (`CampaignProduction` + Queue panel); losing a factory region stops its queue | `test_campaign_factory_production_queue_cancel_and_capture_halt` |
 | Diplomacy | ✅ | Integer nation-pair relations (`-100..100` → allied/friendly/neutral/hostile/at war), 4 neutral actors (`Turkey`, `Saudi Arabia`, `India`, `Kazakhstan`), turn Commands (`improve_relations`, `offer_alliance`, bilateral `sanction_nation` tied to `CampaignEconomy`, `request_reinforcements`, `offer_ceasefire`, `deescalate`), 0–5 escalation ladder (superweapons, capitals, homeland strikes; Lv 5 = mutual nuclear loss), deterministic AI diplomacy & de-escalation, `SaveData` v4/M2 migration, and 1080p Diplomacy panel + top-bar gauge | `test_campaign_diplomacy_relations_states_and_neutral_actors`, `test_campaign_diplomacy_alliance_flow_and_allied_reinforcements`, `test_campaign_escalation_ladder_triggers_ai_deescalation_and_nuclear_loss`, `test_campaign_diplomacy_ai_determinism_and_neutral_alignment`, `test_campaign_m2_save_migration_and_m3_round_trip` |
-| Nations | ⬜ | Many nations with real rosters (150+ units total) | ⬜ |
+| Nations | ✅ | Step 1 of 150+ goal (84 total units/buildings across 6 nations): data-driven JSON rosters (`data/units/*.json` + `RulesLoader`), Iran as the 3rd playable skirmish faction (16 asymmetric units, StartMenu picker, AI, balanced vs US & Russia), and data-only national variants for Poland (8), Ukraine (7) & China (9) wired into campaign battles | `test_data_driven_roster_matches_golden_baseline`, `test_data_driven_roster_preserves_lockstep_hash`, `test_bad_unit_data_file_fails_with_clear_message`, `test_iran_roster_loads_plays_and_builds_all_models`, `test_national_variants_poland_ukraine_china_and_campaign_rosters`, `test_iran_vs_us_and_russia_balance_no_stalemates` |
 

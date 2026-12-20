@@ -21,6 +21,53 @@ const ISKANDER_DAMAGE := 1100
 const ISKANDER_PEN := 180
 const ISKANDER_INNER := 3500
 const ISKANDER_SPLASH := 6000
+const QIAM_SPEED := 900
+const QIAM_DAMAGE := 530
+const QIAM_PEN := 150
+const QIAM_SPLASH := 3100
+const SHAHAB_FLIGHT := 62
+const SHAHAB_DAMAGE := 1080
+const SHAHAB_PEN := 175
+const SHAHAB_INNER := 3400
+const SHAHAB_SPLASH := 5800
+const STRIKE_SPECS := {
+	"tomahawk":
+	[
+		"radar",
+		false,
+		TOMAHAWK_SPEED,
+		0,
+		TOMAHAWK_DAMAGE,
+		TOMAHAWK_PEN,
+		TOMAHAWK_SPLASH,
+		TOMAHAWK_SPLASH,
+	],
+	"kinzhal":
+	["", false, KINZHAL_SPEED, 0, KINZHAL_DAMAGE, KINZHAL_PEN, KINZHAL_SPLASH, KINZHAL_SPLASH],
+	"iskander":
+	[
+		"strategic_ru",
+		true,
+		0,
+		ISKANDER_FLIGHT,
+		ISKANDER_DAMAGE,
+		ISKANDER_PEN,
+		ISKANDER_SPLASH,
+		ISKANDER_INNER,
+	],
+	"qiam_strike": ["radar", false, QIAM_SPEED, 0, QIAM_DAMAGE, QIAM_PEN, QIAM_SPLASH, QIAM_SPLASH],
+	"shahab3":
+	[
+		"strategic_ir",
+		true,
+		0,
+		SHAHAB_FLIGHT,
+		SHAHAB_DAMAGE,
+		SHAHAB_PEN,
+		SHAHAB_SPLASH,
+		SHAHAB_INNER,
+	],
+}
 const B2_DROP_SPACING := 2000
 const B2_DROP_REACH := 1100
 
@@ -30,7 +77,8 @@ static func is_ready(sim: Sim, player: int, power_id: String) -> bool:
 		return false
 	var p := sim.players[player]
 	var spec := RulesStrikes.power_def(power_id)
-	if spec.is_empty() or str(spec["faction"]) != p.faction:
+	var base := Rules.base_faction_of(p.faction)
+	if spec.is_empty() or (str(spec["faction"]) != p.faction and str(spec["faction"]) != base):
 		return false
 	var req := str(spec["building"])
 	if int(p.owned.get(req, 0)) <= 0:
@@ -51,17 +99,19 @@ static func launch(sim: Sim, player: int, power_id: String, target_cell: Vector2
 	var edge := Vector2i(sim.map.width - 1, sim.map.height - 1)
 	var clamped := target_cell.clamp(Vector2i.ZERO, edge)
 	var target_pos := Fx.cell_center(clamped)
-	match power_id:
-		"tomahawk":
-			_spawn_cruise(sim, player, target_pos)
-		"kinzhal":
-			_spawn_hypersonic(sim, player, target_pos)
-		"iskander":
-			_spawn_ballistic(sim, player, target_pos)
-		"b2_strike":
-			_spawn_b2_run(sim, player, target_pos)
-		_:
-			return false
+	if power_id == "b2_strike":
+		_spawn_b2_run(sim, player, target_pos)
+		return true
+	if not STRIKE_SPECS.has(power_id):
+		return false
+	var cfg: Array = STRIKE_SPECS[power_id]
+	var bld := str(cfg[0])
+	var origin := (
+		_building_or_edge(sim, player, bld, target_pos)
+		if bld != ""
+		else _edge_behind(sim, player, target_pos)
+	)
+	_spawn_strike(sim, player, power_id, origin, target_pos, cfg)
 	return true
 
 
@@ -113,89 +163,33 @@ static func _emit_super_milestones(sim: Sim, player: int, pid: String, rem: int)
 		sim.events.append(ev)
 
 
-static func _spawn_cruise(sim: Sim, player: int, target_pos: Vector2i) -> void:
-	var origin := _building_or_edge(sim, player, "radar", target_pos)
+static func _spawn_strike(
+	sim: Sim, player: int, power_id: String, origin: Vector2i, target_pos: Vector2i, cfg: Array
+) -> void:
+	var is_super := bool(cfg[1])
+	var speed := int(cfg[2])
+	var total := int(cfg[3]) if speed <= 0 else maxi(Fx.div(Fx.dist(origin, target_pos), speed), 1)
 	var entry := {
 		"id": sim.next_strike_id(),
-		"power": "tomahawk",
+		"power": power_id,
 		"owner": player,
-		"superweapon": false,
+		"superweapon": is_super,
 		"origin": origin,
 		"pos": origin,
 		"prev_pos": origin,
 		"target": target_pos,
-		"speed": TOMAHAWK_SPEED,
+		"speed": speed,
 		"elapsed": 0,
-		"total_ticks": maxi(Fx.div(Fx.dist(origin, target_pos), TOMAHAWK_SPEED), 1),
-		"damage": TOMAHAWK_DAMAGE,
-		"penetration": TOMAHAWK_PEN,
-		"splash": TOMAHAWK_SPLASH,
-		"inner": TOMAHAWK_SPLASH,
+		"total_ticks": total,
+		"damage": int(cfg[4]),
+		"penetration": int(cfg[5]),
+		"splash": int(cfg[6]),
+		"inner": int(cfg[7]),
 	}
 	sim.strikes.append(entry)
 	var ev := {
-		"type": "strike_launched",
-		"power": "tomahawk",
-		"player": player,
-		"pos": target_pos,
-		"from_pos": origin,
-	}
-	sim.events.append(ev)
-
-
-static func _spawn_hypersonic(sim: Sim, player: int, target_pos: Vector2i) -> void:
-	var origin := _edge_behind(sim, player, target_pos)
-	var entry := {
-		"id": sim.next_strike_id(),
-		"power": "kinzhal",
-		"owner": player,
-		"superweapon": false,
-		"origin": origin,
-		"pos": origin,
-		"prev_pos": origin,
-		"target": target_pos,
-		"speed": KINZHAL_SPEED,
-		"elapsed": 0,
-		"total_ticks": maxi(Fx.div(Fx.dist(origin, target_pos), KINZHAL_SPEED), 1),
-		"damage": KINZHAL_DAMAGE,
-		"penetration": KINZHAL_PEN,
-		"splash": KINZHAL_SPLASH,
-		"inner": KINZHAL_SPLASH,
-	}
-	sim.strikes.append(entry)
-	var ev := {
-		"type": "strike_launched",
-		"power": "kinzhal",
-		"player": player,
-		"pos": target_pos,
-		"from_pos": origin,
-	}
-	sim.events.append(ev)
-
-
-static func _spawn_ballistic(sim: Sim, player: int, target_pos: Vector2i) -> void:
-	var origin := _building_or_edge(sim, player, "strategic_ru", target_pos)
-	var entry := {
-		"id": sim.next_strike_id(),
-		"power": "iskander",
-		"owner": player,
-		"superweapon": true,
-		"origin": origin,
-		"pos": origin,
-		"prev_pos": origin,
-		"target": target_pos,
-		"speed": 0,
-		"elapsed": 0,
-		"total_ticks": ISKANDER_FLIGHT,
-		"damage": ISKANDER_DAMAGE,
-		"penetration": ISKANDER_PEN,
-		"splash": ISKANDER_SPLASH,
-		"inner": ISKANDER_INNER,
-	}
-	sim.strikes.append(entry)
-	var ev := {
-		"type": "superweapon_launched",
-		"power": "iskander",
+		"type": "superweapon_launched" if is_super else "strike_launched",
+		"power": power_id,
 		"player": player,
 		"pos": target_pos,
 		"from_pos": origin,

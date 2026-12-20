@@ -40,7 +40,8 @@ var _last_muzzle_pos := Vector3.INF
 static func offsets_for(def: EntityDef) -> Array[Vector3]:
 	if def.is_engineer:
 		return [Vector3.ZERO]
-	if def.id == "rifleman":
+	var key := def.base_def_id if def.base_def_id != "" else def.id
+	if key == "rifleman" or key == "basij_militia" or key == "irgc_infantry":
 		return RIFLE_SQUAD_OFFSETS
 	return TEAM_SQUAD_OFFSETS
 

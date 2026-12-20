@@ -61,15 +61,14 @@ static func make_nations() -> Dictionary:
 		"usa":
 		make_nation_entry("usa", "United States", 0, "usa", [61, 143, 250], 420, 300, 140, 60, 20),
 		"poland":
-		make_nation_entry("poland", "Poland", 0, "usa", [36, 209, 235], 240, 110, 90, 40, 14),
+		make_nation_entry("poland", "Poland", 0, "poland", [36, 209, 235], 240, 110, 90, 40, 14),
 		"ukraine":
-		make_nation_entry("ukraine", "Ukraine", 0, "usa", [245, 204, 46], 220, 90, 110, 40, 14),
+		make_nation_entry("ukraine", "Ukraine", 0, "ukraine", [245, 204, 46], 220, 90, 110, 40, 14),
 		"russia":
 		make_nation_entry("russia", "Russia", 1, "russia", [240, 69, 69], 380, 180, 130, 60, 20),
-		"iran":
-		make_nation_entry("iran", "Iran", 1, "russia", [20, 199, 128], 260, 100, 100, 40, 14),
+		"iran": make_nation_entry("iran", "Iran", 1, "iran", [20, 199, 128], 260, 100, 100, 40, 14),
 		"china":
-		make_nation_entry("china", "China", 1, "russia", [250, 122, 36], 400, 260, 160, 60, 20),
+		make_nation_entry("china", "China", 1, "china", [250, 122, 36], 400, 260, 160, 60, 20),
 	}
 	CampaignNeutralData.populate_neutrals(out)
 	return out

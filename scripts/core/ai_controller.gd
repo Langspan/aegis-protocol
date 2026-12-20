@@ -78,21 +78,26 @@ func _next_structure(sim: Sim, p: PlayerState) -> String:
 		return exp_or_air
 	var seen := {}
 	for id: String in AiPersonality.build_order(personality):
-		seen[id] = seen.get(id, 0) + 1
-		if p.owned.get(id, 0) < seen[id] and p.meets_requirements(Rules.get_def(id)):
-			return id
+		var resolved := Rules.resolve_def_id(p.faction, id)
+		seen[resolved] = seen.get(resolved, 0) + 1
+		if (
+			p.owned.get(resolved, 0) < seen[resolved]
+			and p.meets_requirements(Rules.get_def(resolved))
+		):
+			return resolved
 	return AiStrikes.next_structure(sim, player_id, p)
 
 
 func _reactive_defense(sim: Sim, p: PlayerState) -> String:
 	if p.owned.get("airfield", 0) == 0:
 		return ""
+	var sam_id := Rules.resolve_def_id(p.faction, "sam_site")
 	if (
 		_enemy_has_air(sim)
-		and p.owned.get("sam_site", 0) < 1
-		and p.meets_requirements(Rules.get_def("sam_site"))
+		and p.owned.get(sam_id, 0) < 1
+		and p.meets_requirements(Rules.get_def(sam_id))
 	):
-		return "sam_site"
+		return sam_id
 	if (
 		_enemy_has_armor(sim)
 		and p.owned.get("bunker", 0) < 2
@@ -185,14 +190,15 @@ func _pick_vehicle(sim: Sim, p: PlayerState) -> String:
 		return "tanker"
 	options.sort()
 	artillery.sort()
+	var scout_id := Rules.resolve_def_id(p.faction, "scout_car")
 	if (
 		sim.tick > 0
 		and sim.fog.known_for(player_id).is_empty()
-		and options.has("scout_car")
-		and AiPlanner.count_vehicle(sim, player_id, p, "scout_car") == 0
+		and options.has(scout_id)
+		and AiPlanner.count_vehicle(sim, player_id, p, scout_id) == 0
 		and sim.rng.randi_range(0, 1) == 0
 	):
-		return "scout_car"
+		return scout_id
 	return AiPersonality.pick_vehicle(
 		sim, personality, p.faction, options, artillery, _enemy_has_air(sim)
 	)

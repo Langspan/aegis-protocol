@@ -32,7 +32,12 @@ var uses_ammo: bool = false
 
 
 func name_for(side: String) -> String:
-	return names_by_faction.get(side, name)
+	if names_by_faction.has(side):
+		return names_by_faction[side]
+	var base := Rules.base_faction_of(side)
+	if base != side and names_by_faction.has(base):
+		return names_by_faction[base]
+	return name
 
 
 func can_hit(target: EntityDef) -> bool:
@@ -44,3 +49,25 @@ func can_hit(target: EntityDef) -> bool:
 ## Ticks for one full burst + reload cycle.
 func cycle_ticks() -> int:
 	return maxi(reload_ticks + maxi(burst - 1, 0) * burst_ticks, 1)
+
+
+## Returns a deep copy of this weapon definition for national variant inheritance.
+func duplicate_weapon() -> WeaponDef:
+	var c := WeaponDef.new()
+	c.name = name
+	c.names_by_faction = names_by_faction.duplicate()
+	c.damage = damage
+	c.penetration = penetration
+	c.warhead = warhead
+	c.weapon_range = weapon_range
+	c.min_range = min_range
+	c.reload_ticks = reload_ticks
+	c.burst = burst
+	c.burst_ticks = burst_ticks
+	c.aim_ticks = aim_ticks
+	c.splash = splash
+	c.hits_ground = hits_ground
+	c.hits_air = hits_air
+	c.suppression = suppression
+	c.uses_ammo = uses_ammo
+	return c
