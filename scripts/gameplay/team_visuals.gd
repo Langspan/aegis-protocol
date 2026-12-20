@@ -32,6 +32,7 @@ static func clear_cache() -> void:
 ## Syncs shared team-color and ground-ring materials with the current Presentation blend t.
 static func sync_presentation() -> void:
 	VehicleMaterials.sync_presentation()
+	AircraftMaterials.sync_presentation()
 	BuildingMaterials.sync_presentation()
 	var ring_a := Presentation.ring_opacity()
 	var strength := Presentation.team_color_strength()
@@ -68,9 +69,12 @@ static func apply_team(model: Node3D, def: EntityDef, owner_id: int) -> void:
 			VehicleMaterials.apply_to(model, role, owner_id)
 		_ensure_building_trim(model, def, owner_id)
 		return
-	VehicleMaterials.apply_to(model, role, owner_id)
 	if def.is_air():
-		_apply_standard_team_tint(model, owner_id, 0.08)
+		if not AircraftMaterials.apply_team(model, role, owner_id):
+			VehicleMaterials.apply_to(model, role, owner_id)
+			_apply_standard_team_tint(model, owner_id, 0.08)
+	else:
+		VehicleMaterials.apply_to(model, role, owner_id)
 
 
 ## Shared crisp ground ring material for an owner (opacity driven by Presentation).
@@ -124,8 +128,8 @@ static func ground_ring_mesh(radius: float) -> ArrayMesh:
 	if _ring_meshes.has(key):
 		return _ring_meshes[key]
 	var r := float(key) / 20.0
-	var inner := r * 0.85
-	var outer := r * 0.93
+	var inner := r * 0.89
+	var outer := r * 0.94
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
@@ -173,17 +177,17 @@ static func selection_brackets_mesh(
 	st.set_normal(Vector3.UP)
 	var hx := radius * 1.00
 	var hz := radius * 1.00
-	var arm := clampf(radius * 0.24, 0.20, 0.36)
-	var thick := 0.055
+	var arm := clampf(radius * 0.22, 0.18, 0.34)
+	var thick := 0.045
 	if is_building:
 		var span := Vector2(footprint) * WorldSpace.CELL_SIZE
 		hx = span.x * 0.5 + 0.08
 		hz = span.y * 0.5 + 0.08
 		arm = clampf(minf(span.x, span.y) * 0.16, 0.35, 0.72)
-		thick = 0.10
+		thick = 0.08
 	else:
-		var inner := radius * 0.89
-		var outer := radius * 0.96
+		var inner := radius * 0.90
+		var outer := radius * 0.95
 		for i: int in RING_SEGMENTS:
 			var a0 := TAU * float(i) / float(RING_SEGMENTS)
 			var a1 := TAU * float(i + 1) / float(RING_SEGMENTS)

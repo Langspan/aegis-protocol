@@ -87,7 +87,7 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -
 	if def.is_kamikaze:
 		_pusher_prop = model.find_child("PusherProp", true, false) as Node3D
 	set_owner_id(entity.owner)
-	if def.category == EntityDef.Category.VEHICLE:
+	if def.category == EntityDef.Category.VEHICLE or def.is_heli():
 		VehicleMaterials.apply_variation(model, entity.id)
 	if def.is_building():
 		BuildingMaterials.apply_to(model, def.id, entity.owner)

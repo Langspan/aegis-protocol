@@ -8,11 +8,15 @@ const ROCK_SHADER := "res://scripts/gameplay/desert_rock.gdshader"
 const TEXTURE_TILES := 16.0
 ## Ground slot -> texture sets to try, first found wins (desert first, older sets as fallback).
 const SURFACES := {
-	"base": ["sand", "grass"], "patch": ["cracked_ground", "dirt"], "rock": ["desert_rock", "rock"]
+	"base": ["sand", "grass"],
+	"patch": ["cracked_ground", "dirt"],
+	"gravel": ["gravel_desert", "concrete"],
+	"rock": ["desert_rock", "rock"],
 }
 const TEMPERATE_SURFACES := {
 	"base": ["temperate_grass", "grass"],
-	"patch": ["temperate_mud", "dirt"],
+	"patch": ["dirt", "cracked_ground"],
+	"gravel": ["gravel_desert", "concrete"],
 	"rock": ["temperate_forest", "rock"],
 }
 const SAND := Color(0.86, 0.8, 0.72)
@@ -74,9 +78,10 @@ func _add_ground() -> void:
 		var albedo := _texture(slot, "albedo")
 		if albedo != null:
 			mat.set_shader_parameter(slot + "_tex", albedo)
-	var normal := _texture("base", "normal")
-	if normal != null:
-		mat.set_shader_parameter("base_normal", normal)
+	for n_slot: String in ["base", "patch", "gravel"]:
+		var normal := _texture(n_slot, "normal")
+		if normal != null:
+			mat.set_shader_parameter(n_slot + "_normal", normal)
 	ground.material_override = mat
 	add_child(ground)
 	var outer := MeshInstance3D.new()
@@ -106,19 +111,23 @@ func _mask_texture() -> ImageTexture:
 	for y in _map.height:
 		for x in _map.width:
 			var c := Vector2i(x, y)
-			var dirt := 1.0 if _near_well(c) else 0.0
+			var dirt := _well_dirt_weight(c)
 			var rock := 1.0 if _map.terrain_at(c) == MapData.Terrain.ROCK else 0.0
 			var water := 1.0 if _map.terrain_at(c) == MapData.Terrain.WATER else 0.0
 			img.set_pixel(x, y, Color(dirt, rock, water))
 	return ImageTexture.create_from_image(img)
 
 
-func _near_well(cell: Vector2i) -> bool:
+func _well_dirt_weight(cell: Vector2i) -> float:
+	var min_d := 99.0
 	for y in range(-2, 3):
 		for x in range(-2, 3):
 			if _map.is_well(cell + Vector2i(x, y)):
-				return true
-	return false
+				min_d = minf(min_d, sqrt(float(x * x + y * y)))
+	if min_d > 2.4:
+		return 0.0
+	# WHY: smooth radial falloff avoids dark blocky squares around oil fields.
+	return 1.0 - smoothstep(0.65, 2.35, min_d)
 
 
 func _rock_neighbors(cell: Vector2i) -> int:

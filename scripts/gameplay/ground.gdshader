@@ -1,46 +1,117 @@
 shader_type spatial;
 
-// Dual-biome ground: desert (sand, cracked earth, desert rock, oasis water) or
-// temperate Eastern-European (mottled dark grass/earth, muddy tracks, forest floor, dark ponds).
-// The mask texture has one pixel per map cell (r=patch, g=rock/woods, b=water).
+// Dual-biome ground: desert (sand, gravel, cracked earth, desert rock, oasis water) or
+// temperate Eastern-European (organic meadow grass, packed earth, weathered gravel, forest floor).
+// The mask texture has one pixel per map cell (r=oil-pad dirt/gravel, g=rock/woods, b=water).
 uniform sampler2D mask : filter_linear;
 uniform sampler2D base_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D base_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D patch_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D patch_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D gravel_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D gravel_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform float tiles = 16.0;
 uniform float biome_temperate = 0.0;
 
+float hash21(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float amp = 0.5;
+	mat2 rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	for (int i = 0; i < 4; i++) {
+		v += amp * vnoise(p);
+		p = rot * p * 2.07 + vec2(13.7, 7.3);
+		amp *= 0.5;
+	}
+	return v;
+}
+
+vec2 rot_uv(vec2 uv, float ang) {
+	float c = cos(ang);
+	float s = sin(ang);
+	return mat2(vec2(c, -s), vec2(s, c)) * uv;
+}
+
+// Dual rotated sample eliminates tile seams and directional streaks at 4 m and 40 m.
+vec3 sample_natural(sampler2D tex, vec2 uv, float blend_w) {
+	vec3 a = texture(tex, uv).rgb;
+	vec3 b = texture(tex, rot_uv(uv * 0.67 + vec2(0.31, 0.57), 0.78)).rgb;
+	return mix(a, b, blend_w);
+}
+
 void fragment() {
 	vec3 m = texture(mask, UV).rgb;
 	vec2 tuv = UV * tiles;
-	// WHY: broad low-frequency mottling breaks up tile repetition across both desert and temperate maps.
-	float broad_a = texture(base_tex, UV * tiles * 0.17).r;
-	float broad_b = texture(patch_tex, UV * tiles * 0.11 + vec2(0.37, 0.61)).g;
-	float mottle = smoothstep(0.28, 0.74, broad_a * 0.6 + broad_b * 0.4);
 
-	vec3 desert_base = texture(base_tex, tuv).rgb * mix(0.72, 0.92, broad_a) * vec3(1.0, 0.94, 0.86);
-	vec3 temp_grass = texture(base_tex, tuv).rgb * vec3(0.72, 0.78, 0.64);
-	vec3 temp_mud = texture(patch_tex, tuv * 1.15).rgb * vec3(0.68, 0.64, 0.54);
-	vec3 temp_base = mix(temp_grass, temp_mud, mottle * 0.42) * mix(0.78, 1.04, broad_a);
+	// Multi-scale organic noise drives natural grass, packed dirt, and gravel variation.
+	float n_macro = fbm(UV * 11.5);
+	float n_mid = fbm(UV * 29.0 + vec2(4.2, 9.1));
+	float n_detail = fbm(UV * 68.0 + vec2(1.7, 5.3));
+	float rot_blend = smoothstep(0.25, 0.75, n_mid);
+	// Desert biome: warm rippled sand + natural gravel scatter + cracked hardpan around wells.
+	vec3 desert_sand = sample_natural(base_tex, tuv, rot_blend * 0.45) * mix(0.76, 0.94, n_macro) * vec3(1.0, 0.94, 0.86);
+	vec3 desert_gravel = sample_natural(gravel_tex, tuv * 1.45, rot_blend * 0.5) * vec3(0.92, 0.84, 0.72);
+	float desert_grv_w = smoothstep(0.54, 0.82, n_macro * 0.65 + n_mid * 0.35) * 0.32;
+	vec3 desert_base = mix(desert_sand, desert_gravel, desert_grv_w);
+	// Temperate biome: natural muted meadow grass + dry earth + crushed gravel (zero stripes).
+	vec3 temp_grass = sample_natural(base_tex, tuv * 1.12, rot_blend * 0.55) * vec3(0.84, 0.89, 0.76);
+	vec3 temp_dirt = sample_natural(patch_tex, tuv * 1.35, rot_blend * 0.55) * vec3(0.76, 0.70, 0.59);
+	vec3 temp_gravel = sample_natural(gravel_tex, tuv * 1.85, rot_blend * 0.55) * vec3(0.80, 0.77, 0.71);
+	float dirt_field = smoothstep(0.42, 0.74, n_macro * 0.62 + n_mid * 0.38) * 0.38;
+	float gravel_field = smoothstep(0.56, 0.84, n_mid * 0.55 + n_detail * 0.45) * 0.24;
+	vec3 temp_base = mix(mix(temp_grass, temp_dirt, dirt_field), temp_gravel, gravel_field);
+	// Gentle broad cloud-shadow / soil moisture modulation (never dark smears).
+	temp_base *= mix(0.88, 1.08, n_macro);
 	vec3 base_col = mix(desert_base, temp_base, biome_temperate);
 
-	vec3 patch_col = texture(patch_tex, tuv * 1.5).rgb * mix(vec3(1.0), vec3(0.72, 0.66, 0.58), biome_temperate);
-	vec3 rock_col = texture(rock_tex, tuv * 0.65).rgb * mix(vec3(1.0), vec3(0.62, 0.66, 0.56), biome_temperate);
+	// Oil-field pad: compacted dirt + crushed gravel with organic ragged edge (no dark square smears).
+	float pad_noise = (n_mid - 0.5) * 0.38 + (n_detail - 0.5) * 0.18;
+	float pad_mask = smoothstep(0.14, 0.78, m.r + pad_noise * smoothstep(0.02, 0.28, m.r));
+	vec3 desert_pad = sample_natural(patch_tex, tuv * 1.45, rot_blend * 0.5) * vec3(0.95, 0.90, 0.84);
+	vec3 temp_pad = mix(temp_dirt * 0.94, temp_gravel * 0.96, smoothstep(0.32, 0.72, n_detail * 0.6 + n_mid * 0.4));
+	vec3 patch_col = mix(desert_pad, temp_pad, biome_temperate);
 
-	vec3 col = mix(base_col, patch_col, m.r * mix(0.90, 0.82, biome_temperate));
-	col = mix(col, rock_col, m.g * mix(0.85, 0.88, biome_temperate));
+	vec3 rock_col = sample_natural(rock_tex, tuv * 0.75, rot_blend * 0.45) * mix(vec3(1.0), vec3(0.74, 0.77, 0.67), biome_temperate);
+
+	vec3 col = mix(base_col, patch_col, pad_mask * mix(0.82, 0.76, biome_temperate));
+	col = mix(col, rock_col, m.g * mix(0.85, 0.82, biome_temperate));
 	float water = smoothstep(0.35, 0.65, m.b);
-	vec3 water_col = mix(vec3(0.06, 0.20, 0.22), vec3(0.05, 0.10, 0.11), biome_temperate);
+	vec3 water_col = mix(vec3(0.06, 0.20, 0.22), vec3(0.06, 0.12, 0.13), biome_temperate);
 	col = mix(col, water_col, water);
 
 	// Grounded military desaturation so HDR VFX and saturated tactical markers read first.
 	float luma = dot(col, vec3(0.299, 0.587, 0.114));
-	float sat = mix(0.76, 0.68, biome_temperate);
+	float sat = mix(0.76, 0.72, biome_temperate);
 	col = mix(vec3(luma), col, mix(sat, 0.84, water));
+
+	// Blended surface normal across grass/sand, packed dirt, and gravel for close-up 4 m fidelity.
+	vec3 n_base = texture(base_normal, tuv * mix(1.0, 1.12, biome_temperate)).rgb;
+	vec3 n_patch = texture(patch_normal, tuv * 1.35).rgb;
+	vec3 n_gravel = texture(gravel_normal, tuv * 1.85).rgb;
+	float grv_n_w = clamp(gravel_field * biome_temperate + pad_mask * 0.48 * biome_temperate, 0.0, 0.75);
+	vec3 n_mix = mix(n_base, n_patch, clamp(pad_mask * 0.65 + dirt_field * biome_temperate, 0.0, 0.8));
+	n_mix = mix(n_mix, n_gravel, grv_n_w);
+
 	ALBEDO = col;
-	NORMAL_MAP = texture(base_normal, tuv).rgb;
-	NORMAL_MAP_DEPTH = (1.0 - water) * mix(1.0, 1.15, biome_temperate);
-	ROUGHNESS = mix(mix(0.93, 0.95, biome_temperate), 0.08, water);
-	SPECULAR = mix(mix(0.32, 0.18, biome_temperate), 0.88, water);
+	NORMAL_MAP = n_mix;
+	NORMAL_MAP_DEPTH = (1.0 - water) * mix(0.95, 1.05, biome_temperate);
+	ROUGHNESS = mix(mix(0.93, 0.94, biome_temperate), 0.08, water);
+	SPECULAR = mix(mix(0.32, 0.20, biome_temperate), 0.88, water);
 }

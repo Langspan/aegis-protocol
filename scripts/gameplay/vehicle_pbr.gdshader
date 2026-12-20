@@ -40,6 +40,8 @@ uniform float crevice_grime_strength = 0.56;
 uniform float ao_darkening = 0.48;
 uniform float rust_strength = 0.18;
 uniform vec3 rust_color : source_color = vec3(0.30, 0.14, 0.07);
+uniform float panel_scale = 1.0;
+uniform float panel_contrast = 1.0;
 
 // Per-vehicle deterministic variation (preserves 100% material sharing across platoons):
 //   x = paint sun-fade / tonal shift (-1..1)
@@ -161,20 +163,21 @@ void fragment() {
 	// Subtle armor plate tonal shift & hairline weld seams (real 3D details carry primary silhouette).
 	float armor_mask = smoothstep(0.24, 0.48, edge_wear_strength);
 	if (armor_mask > 0.01) {
-		vec3 p_x = sample_armor_panels(v_local_pos.zy);
-		vec3 p_y = sample_armor_panels(v_local_pos.xz);
-		vec3 p_z = sample_armor_panels(v_local_pos.xy);
+		vec3 p_x = sample_armor_panels(v_local_pos.zy * panel_scale);
+		vec3 p_y = sample_armor_panels(v_local_pos.xz * panel_scale);
+		vec3 p_z = sample_armor_panels(v_local_pos.xy * panel_scale);
 		vec3 panel = p_x * w.x + p_y * w.y + p_z * w.z;
 		float plate_tone = mix(0.94, 1.06, panel.z);
-		surface_col *= mix(1.0, plate_tone, armor_mask * 0.72);
-		rough = clamp(rough + (panel.z - 0.5) * 0.12 * armor_mask, 0.08, 0.98);
-		float seam_k = clamp(panel.x * armor_mask, 0.0, 1.0);
-		surface_col = mix(surface_col, surface_col * 0.66, seam_k * 0.42);
-		rough = mix(rough, 0.88, seam_k * 0.40);
-		float bolt_k = clamp(panel.y * armor_mask, 0.0, 1.0);
-		surface_col = mix(surface_col, edge_color * 0.82, bolt_k * 0.34);
-		metal = mix(metal, 0.64, bolt_k * 0.45);
-		rough = mix(rough, 0.36, bolt_k * 0.40);
+		surface_col *= mix(1.0, plate_tone, clamp(armor_mask * 0.72 * panel_contrast, 0.0, 1.0));
+		rough = clamp(rough + (panel.z - 0.5) * 0.12 * armor_mask * panel_contrast, 0.08, 0.98);
+		float seam_k = clamp(panel.x * armor_mask * panel_contrast, 0.0, 1.0);
+		float seam_dark = mix(0.62, 0.40, clamp(panel_contrast - 1.0, 0.0, 1.0));
+		surface_col = mix(surface_col, surface_col * seam_dark, seam_k * 0.62);
+		rough = mix(rough, 0.90, seam_k * 0.46);
+		float bolt_k = clamp(panel.y * armor_mask * panel_contrast, 0.0, 1.0);
+		surface_col = mix(surface_col, edge_color * 0.88, bolt_k * 0.44);
+		metal = mix(metal, 0.68, bolt_k * 0.48);
+		rough = mix(rough, 0.34, bolt_k * 0.44);
 	}
 
 	float bake_ao = clamp(v_bake.r, 0.12, 1.0);

@@ -16,7 +16,7 @@ const APPROACH_FLARE_DIST := 4.5 * Fx.ONE
 
 static var _disc_tex: ImageTexture
 static var _disc_mat: StandardMaterial3D
-static var _disc_mesh: CylinderMesh
+static var _disc_mesh: ArrayMesh
 
 var _main_rotor: Node3D
 var _tail_rotor: Node3D
@@ -91,7 +91,7 @@ func update(
 	if _tail_rotor != null:
 		_tail_rotor.rotate_x(delta * tail_speed)
 	if _tail_disc != null:
-		_tail_disc.rotate_x(delta * tail_speed)
+		_tail_disc.rotate_object_local(Vector3.UP, delta * tail_speed)
 	_sync_blur_discs()
 	var bank := clampf(-turn * 1.1, -0.58, 0.58) if airborne else 0.0
 	var moving := entity.prev_pos != entity.pos
@@ -178,22 +178,63 @@ static func _rotor_radius(rotor: Node3D, fallback: float) -> float:
 	return max_r if max_r > 0.4 else fallback
 
 
+## Returns the cached motion-blurred rotor disc texture (used by visual tests).
+static func rotor_disc_texture() -> ImageTexture:
+	_ensure_disc_resources()
+	return _disc_tex
+
+
+## Maximum alpha sampled along the outer rim of the rotor disc texture (must fade to 0).
+static func rotor_disc_rim_alpha() -> float:
+	_ensure_disc_resources()
+	var img := _disc_tex.get_image()
+	var sz := img.get_width()
+	var half := float(sz) * 0.5
+	var max_a := 0.0
+	for i: int in 32:
+		var ang := TAU * float(i) / 32.0
+		var px := clampi(int(half + cos(ang) * (half - 1.5)), 0, sz - 1)
+		var py := clampi(int(half + sin(ang) * (half - 1.5)), 0, sz - 1)
+		max_a = maxf(max_a, img.get_pixel(px, py).a)
+	return max_a
+
+
 static func _ensure_disc_resources() -> void:
 	if _disc_mesh != null:
 		return
-	_disc_mesh = CylinderMesh.new()
-	_disc_mesh.top_radius = 1.0
-	_disc_mesh.bottom_radius = 1.0
-	_disc_mesh.height = 0.03
-	_disc_mesh.radial_segments = 28
+	# WHY: coned disc has exact [0..1] UVs (no CylinderMesh UV clip) and reads from side angles.
+	_disc_mesh = _build_coned_disc_mesh(32, 0.045)
 	_disc_tex = _make_rotor_disc_tex(128)
 	_disc_mat = StandardMaterial3D.new()
 	_disc_mat.albedo_texture = _disc_tex
-	_disc_mat.albedo_color = Color(0.11, 0.12, 0.12, 0.72)
+	_disc_mat.albedo_color = Color(0.72, 0.74, 0.72, 0.72)
+	_disc_mat.roughness = 0.68
+	_disc_mat.metallic = 0.16
 	_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	_disc_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_disc_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+
+
+static func _build_coned_disc_mesh(segs: int, cone_lift: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in segs:
+		var a0 := TAU * float(i) / float(segs)
+		var a1 := TAU * float(i + 1) / float(segs)
+		var p0 := Vector3(0.0, 0.0, 0.0)
+		var p1 := Vector3(cos(a0), cone_lift, sin(a0))
+		var p2 := Vector3(cos(a1), cone_lift, sin(a1))
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.5, 0.5))
+		st.add_vertex(p0)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.5 + cos(a0) * 0.5, 0.5 + sin(a0) * 0.5))
+		st.add_vertex(p1)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.5 + cos(a1) * 0.5, 0.5 + sin(a1) * 0.5))
+		st.add_vertex(p2)
+	return st.commit()
 
 
 static func _make_rotor_disc_tex(size: int) -> ImageTexture:
@@ -204,15 +245,21 @@ static func _make_rotor_disc_tex(size: int) -> ImageTexture:
 			var dx := (float(x) + 0.5 - half) / half
 			var dy := (float(y) + 0.5 - half) / half
 			var r := sqrt(dx * dx + dy * dy)
-			if r > 0.99:
-				img.set_pixel(x, y, Color(0.08, 0.09, 0.09, 0.0))
+			if r >= 0.96:
+				img.set_pixel(x, y, Color(0.12, 0.13, 0.12, 0.0))
 				continue
 			var ang := atan2(dy, dx)
-			var blades := pow(0.5 + 0.5 * cos(ang * 4.0), 1.8)
-			var rim := exp(-pow((r - 0.90) / 0.09, 2.0)) * 0.52
-			var hub := 1.0 - smoothstep(0.08, 0.18, r)
-			var sweep := smoothstep(0.10, 0.25, r) * (1.0 - smoothstep(0.92, 0.99, r))
-			var alpha := clampf((0.18 + blades * 0.36) * sweep + rim + hub * 0.65, 0.0, 0.85)
-			var shade := lerpf(0.08, 0.22, rim * 1.4 + blades * 0.25)
-			img.set_pixel(x, y, Color(shade, shade * 1.02, shade, alpha))
+			# WHY: subtle dark-grey 4-blade blur with muted tip band, fading to 0 at rim.
+			var blades := pow(0.5 + 0.5 * cos(ang * 4.0), 3.4)
+			var trail_blur := pow(0.5 + 0.5 * cos(ang * 4.0 + 0.42), 2.2) * 0.42
+			var sweep := smoothstep(0.08, 0.22, r) * (1.0 - smoothstep(0.82, 0.95, r))
+			var tip_ring := exp(-pow((r - 0.86) / 0.045, 2.0)) * (0.08 + blades * 0.13)
+			var hub := (1.0 - smoothstep(0.05, 0.12, r)) * 0.72
+			var alpha := clampf(
+				(0.08 + (blades + trail_blur) * 0.30) * sweep + tip_ring + hub, 0.0, 0.68
+			)
+			var blade_col := Color(0.10, 0.11, 0.11)
+			var tip_col := Color(0.28, 0.29, 0.27)
+			var col := blade_col.lerp(tip_col, clampf(tip_ring * 2.8, 0.0, 1.0))
+			img.set_pixel(x, y, Color(col.r, col.g, col.b, alpha))
 	return ImageTexture.create_from_image(img)
