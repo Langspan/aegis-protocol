@@ -33,9 +33,11 @@ static func _run_nation(sim: CampaignSim, nid: String) -> void:
 static func _plan_coalition_sanctions(sim: CampaignSim) -> void:
 	if sim.turn < SANCTION_MIN_TURN or not sim.nations.has("russia"):
 		return
-	var blue_inc := CampaignEconomy.coalition_income(sim, 0)
-	var red_inc := CampaignEconomy.coalition_income(sim, 1)
-	var want_sanctions := blue_inc > red_inc or sim.is_team_sanctioned(1)
+	var usa_inc := (
+		int((sim.nations["usa"] as Dictionary)["income"]) if sim.nations.has("usa") else 0
+	)
+	var ru_inc := int((sim.nations["russia"] as Dictionary)["income"])
+	var want_sanctions := sim.is_team_sanctioned(1) or usa_inc > ru_inc
 	if want_sanctions != sim.is_team_sanctioned(0):
 		sim.apply_internal(CampaignCommand.set_sanctions("russia", 0, want_sanctions))
 
@@ -75,7 +77,7 @@ static func _plan_rail_upgrades(sim: CampaignSim, nid: String) -> void:
 	var best_score := 1_000_000
 	var active_regs := _active_front_regions(sim)
 	for r: Dictionary in sim.regions:
-		if str(r["owner"]) != nid:
+		if str(r["owner"]) != nid or not bool(r.get("supplied", true)):
 			continue
 		var rid := str(r["id"])
 		var sup := sim.region_supply_pct(rid)
@@ -110,7 +112,7 @@ static func _plan_factory_production(sim: CampaignSim, nid: String) -> void:
 	var best_rid := ""
 	var best_len := 1_000_000
 	for r: Dictionary in sim.regions:
-		if str(r["owner"]) != nid:
+		if str(r["owner"]) != nid or not bool(r.get("supplied", true)):
 			continue
 		var facs := int(r.get("factories", 0))
 		if facs <= 0:

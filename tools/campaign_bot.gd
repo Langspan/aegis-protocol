@@ -1,4 +1,4 @@
-## Real-input end-to-end Campaign bot (Fronts) using Viewport.push_input.
+## Real-input end-to-end Campaign bot (Fronts Milestone 2) using Viewport.push_input.
 ## Windowed with screenshots: godot --path . -s res://tools/campaign_bot.gd -- <out_dir>
 ## Headless check:            godot --headless --path . -s res://tools/campaign_bot.gd
 extends SceneTree
@@ -70,8 +70,11 @@ class BotRunner:
 		await _step_start_campaign()
 		await _step_zoom_and_pan()
 		await _step_upgrade_rail()
+		await _step_interdict_rail_link()
+		await _step_toggle_sanctions()
+		await _step_queue_division_and_wait()
 		await _step_push_and_autoresolve()
-		await _step_end_turn_and_continue()
+		await _step_save_and_continue()
 
 		main.queue_free()
 		await io.frames(3)
@@ -91,17 +94,21 @@ class BotRunner:
 		if new_btn != null:
 			await io.push_click(new_btn.get_global_rect().get_center())
 			await io.frames(4)
+		var world_btn := _find_button(screen, "World")
+		if world_btn != null:
+			await io.push_click(world_btn.get_global_rect().get_center())
+			await io.frames(4)
 		ok = ok and screen != null and screen.visible and screen.sim != null
-		await io.shot("02_campaign_overview")
+		await io.shot("02_world_overview")
 		_rec(
 			1,
-			"Start Campaign from StartMenu",
+			"Start Campaign & World Zoom Readability",
 			ok,
 			(
-				"visible=%s turn=%d"
+				"visible=%s zoom=%.2f"
 				% [
 					screen.visible if screen != null else false,
-					screen.sim.turn if screen != null and screen.sim != null else 0,
+					screen.map_canvas.get_zoom() if screen != null else 0.0,
 				]
 			)
 		)
@@ -158,9 +165,91 @@ class BotRunner:
 			"cap %d->%d sup %d%%->%d%%" % [before_cap, after_cap, before_sup, after_sup]
 		)
 
+	func _step_interdict_rail_link() -> void:
+		var asia_btn := _find_button(screen, "E. Asia")
+		if asia_btn != null:
+			await io.push_click(asia_btn.get_global_rect().get_center())
+			await io.frames(4)
+		var canvas := screen.map_canvas
+		var lid := CampaignLogistics.link_id("north_china", "east_china")
+		var lpos := canvas.get_global_position() + canvas.link_screen_pos(lid)
+		await io.push_click(lpos)
+		await io.frames(3)
+		var selected_ok := canvas.selected_link_id == lid and not screen.interdict_button.disabled
+		if selected_ok:
+			await io.push_click(screen.interdict_button.get_global_rect().get_center())
+			await io.frames(4)
+		var status := CampaignLogistics.link_status(screen.sim, "north_china", "east_china")
+		var ec_cut := not bool((screen.sim.regions_by_id["east_china"] as Dictionary)["supplied"])
+		await io.shot("05_rail_interdicted_cut")
+		var ok := selected_ok and status == "interdicted" and ec_cut
+		_rec(
+			4,
+			"Cut Enemy Rail Link (Interdiction)",
+			ok,
+			"selected=%s status=%s east_china_cut=%s" % [selected_ok, status, ec_cut]
+		)
+
+	func _step_toggle_sanctions() -> void:
+		var ru_imp0 := int((screen.sim.nations["russia"] as Dictionary)["imports"])
+		await io.push_click(screen.sanctions_button.get_global_rect().get_center())
+		await io.frames(4)
+		var ru_imp1 := int((screen.sim.nations["russia"] as Dictionary)["imports"])
+		await io.shot("06_economy_sanctions")
+		var ok := screen.sim.is_team_sanctioned(1) and ru_imp1 < ru_imp0
+		_rec(
+			5,
+			"National Economy & Coalition Sanctions",
+			ok,
+			"ru_imports %d->%d" % [ru_imp0, ru_imp1]
+		)
+
+	func _step_queue_division_and_wait() -> void:
+		var eu_btn := _find_button(screen, "E. Europe")
+		if eu_btn != null:
+			await io.push_click(eu_btn.get_global_rect().get_center())
+			await io.frames(4)
+		var canvas := screen.map_canvas
+		var nc_pos := canvas.get_global_position() + canvas.region_screen_pos("nato_central")
+		await io.push_click(nc_pos)
+		await io.frames(3)
+		screen.template_option.select(0)
+		screen.refresh_ui()
+		await io.frames(2)
+		var divs_before := screen.sim.divisions.size()
+		await io.push_click(screen.queue_button.get_global_rect().get_center())
+		await io.frames(4)
+		var nc_reg: Dictionary = screen.sim.regions_by_id["nato_central"]
+		var queued_ok := (nc_reg["production_queue"] as Array).size() == 1
+		await io.shot("07_production_queued")
+		await io.push_click(screen.end_turn_button.get_global_rect().get_center())
+		await io.frames(4)
+		await io.push_click(screen.end_turn_button.get_global_rect().get_center())
+		await io.frames(4)
+		var arrived_ok := (
+			(nc_reg["production_queue"] as Array).is_empty()
+			and screen.sim.divisions.size() > divs_before
+		)
+		await io.shot("08_division_arrived")
+		var ok := queued_ok and arrived_ok
+		_rec(
+			6,
+			"Queue Division & End Turns Until Arrival",
+			ok,
+			(
+				"queued=%s divs %d->%d turn=%d"
+				% [queued_ok, divs_before, screen.sim.divisions.size(), screen.sim.turn]
+			)
+		)
+
 	func _step_push_and_autoresolve() -> void:
 		var canvas := screen.map_canvas
 		var fid := "east_ukraine__south_russia"
+		if screen.sim.find_front(fid).is_empty():
+			for f: Dictionary in screen.sim.fronts:
+				if screen.sim.is_front_contested(str(f["id"])):
+					fid = str(f["id"])
+					break
 		var before_prog := int(screen.sim.find_front(fid)["progress"])
 		var fpos := canvas.get_global_position() + canvas.front_screen_pos(fid)
 		await io.push_click(fpos)
@@ -168,16 +257,16 @@ class BotRunner:
 		await io.push_click(screen.push_button.get_global_rect().get_center())
 		await io.frames(4)
 		var dialog_open := screen.battle_dialog.visible
-		await io.shot("05_battle_choice_dialog")
+		await io.shot("09_battle_choice_dialog")
 		if dialog_open:
 			await io.push_click(screen.battle_dialog.auto_button.get_global_rect().get_center())
 			await io.frames(4)
-		await io.shot("06_after_autoresolve")
+		await io.shot("10_after_autoresolve")
 		var f_after := screen.sim.find_front(fid)
 		var moved := f_after.is_empty() or int(f_after["progress"]) != before_prog
 		var ok := dialog_open and not screen.battle_dialog.visible and moved
 		_rec(
-			4,
+			7,
 			"Push Front & Auto-resolve",
 			ok,
 			(
@@ -186,13 +275,10 @@ class BotRunner:
 			)
 		)
 
-	func _step_end_turn_and_continue() -> void:
-		var t0 := screen.sim.turn
-		await io.push_click(screen.end_turn_button.get_global_rect().get_center())
-		await io.frames(4)
-		var t1 := screen.sim.turn
-		var hash_after_turn := screen.sim.state_hash()
-		await io.shot("07_turn2_after_ai")
+	func _step_save_and_continue() -> void:
+		await io.push_click(screen.save_button.get_global_rect().get_center())
+		await io.frames(3)
+		var saved_hash := screen.sim.state_hash()
 		await io.push_click(screen.menu_button.get_global_rect().get_center())
 		await io.frames(4)
 		var cont_btn := _find_button(start_menu, "Continue campaign")
@@ -201,14 +287,14 @@ class BotRunner:
 			await io.push_click(cont_btn.get_global_rect().get_center())
 			await io.frames(4)
 		var resumed_ok := (
-			screen.visible and screen.sim != null and screen.sim.state_hash() == hash_after_turn
+			screen.visible and screen.sim != null and screen.sim.state_hash() == saved_hash
 		)
-		var ok := t1 == t0 + 1 and can_continue and resumed_ok
+		var ok := can_continue and resumed_ok
 		_rec(
-			5,
-			"End Turn, Auto-save & Continue",
+			8,
+			"Save, Return to Menu & Continue",
 			ok,
-			"turn %d->%d continue=%s hash_match=%s" % [t0, t1, can_continue, resumed_ok]
+			"continue=%s hash_match=%s" % [can_continue, resumed_ok]
 		)
 
 	func _find_button(root: Node, label: String) -> Button:

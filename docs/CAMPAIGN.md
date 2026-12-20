@@ -47,6 +47,26 @@ Decided with the user after the Systemic War comp (`docs/COMP_SYSTEMIC_WAR.md`):
    - Deterministic AI turns (`CampaignAi`: rail upgrades, rear reserve redeployment, raising
      divisions, pushing the weakest enemy front). Guarded by `tests/test_campaign.gd` and
      `tools/campaign_bot.gd`.
-3. Nations and roster scale-up toward 150+ units (data-driven roster, national variants).
-4. Economy, production, then diplomacy.
+3. **Done (2026-12-20): Campaign Milestone 2 (Logistics, National Economy, Production & Readability).**
+   - **Road & rail logistics (`CampaignLogistics`):** adjacent regional rail links trace BFS supply
+     paths back to friendly capitals and ports; enemy fronts reaching 100% on a junction region cut
+     the link, and cut-off regions lose supply % each turn (with attrition at low supply) while
+     rendering as broken/red rail lines on the map. Each nation also gets a per-turn **Interdict
+     Rail** strike (`CampaignCommand.interdict_rail`) to sever an enemy rail corridor.
+   - **National economy (`CampaignEconomy` + Nation Economy panel):** pure integer GDP, oil income
+     from Gulf (`Arabian Gulf`, `Western Iran`), Caspian (`Southern Russia`) and Siberia (`Russian
+     Far East`), industry level from factories, and imports; coalition-wide **Sanctions** (usable
+     by both player and deterministic AI) cut enemy coalition imports by 65% and feed turn income.
+   - **Factory production (`CampaignProduction` + Production Queue panel):** replaces instant
+     division raising with regional factory queues building 5 division types (`mechanized`,
+     `armored`, `air_assault`, `air_defense`, `artillery`) over N turns in parallel slots with
+     cancel refunds; losing a factory region immediately halts its queue.
+   - **World-zoom readability (`CampaignMapDraw`):** region labels scale smoothly with zoom
+     (minimum 12 px / 11 px on-screen sizes), hiding individual division chips and front boxes at
+     world zoom in favor of one clean per-region strength + supply badge.
+   - **Save migration (`SaveData` v3 + `CampaignSerializer` v2):** Milestone-1 saves auto-migrate
+     cleanly; Milestone-2 saves preserve exact `state_hash()`. Guarded by `tests/test_campaign_m2.gd`
+     and the 8-step real-input `tools/campaign_bot.gd`.
+4. Nations and roster scale-up toward 150+ units (data-driven roster, national variants), then
+   diplomacy escalation ladder.
 5. Real-place battle maps for key nodes.

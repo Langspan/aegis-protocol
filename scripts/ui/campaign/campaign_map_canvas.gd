@@ -1,10 +1,11 @@
 ## Dark ops-room world map canvas for Campaign Fronts (Variant C).
-## Draws Natural Earth coastlines, theater regions, division counters, glowing fronts,
-## and supports click-select/redeploy, drag-pan, and wheel/pinch/two-finger zoom via ZoomInput.
+## Draws Natural Earth coastlines, rail links, theater regions, division counters, glowing fronts,
+## and supports click-select/redeploy/interdict, drag-pan, and zoom via ZoomInput.
 class_name CampaignMapCanvas
 extends Control
 
 signal front_clicked(front_id: String)
+signal link_clicked(link_id: String)
 signal region_clicked(region_id: String)
 signal empty_clicked
 
@@ -23,6 +24,7 @@ const MAX_ZOOM := 6.5
 var sim: CampaignSim
 var selected_region_id: String = ""
 var selected_front_id: String = ""
+var selected_link_id: String = ""
 var selected_division_id: int = -1
 var battle_flashes: Array[Dictionary] = []
 
@@ -56,7 +58,7 @@ func set_camera(center: Vector2, zoom_val: float) -> void:
 func focus_theater(theater: String) -> void:
 	match theater:
 		"world":
-			set_camera(Vector2(38.0, 26.0), 0.90)
+			set_camera(Vector2(68.0, 35.0), 0.96)
 		"europe":
 			set_camera(Vector2(31.0, 50.8), 3.7)
 		"mideast":
@@ -64,7 +66,7 @@ func focus_theater(theater: String) -> void:
 		"asia":
 			set_camera(Vector2(130.0, 33.5), 3.1)
 		_:
-			set_camera(Vector2(84.0, 37.5), 1.18)
+			set_camera(Vector2(80.0, 37.5), 1.18)
 
 
 ## Returns the current map zoom multiplier.
@@ -79,7 +81,7 @@ func get_center_geo() -> Vector2:
 
 ## Projects WGS-84 (lon, lat) degrees into local canvas pixel coordinates.
 func geo_to_screen(geo: Vector2) -> Vector2:
-	var half := Vector2((size.x - 320.0) * 0.5, (size.y + 54.0) * 0.5)
+	var half := Vector2((size.x - 348.0) * 0.5, (size.y + 54.0) * 0.5)
 	var base_scale := minf(size.x / 310.0, size.y / 145.0) * _zoom
 	return Vector2(
 		half.x + (geo.x - _center_geo.x) * base_scale,
@@ -89,7 +91,7 @@ func geo_to_screen(geo: Vector2) -> Vector2:
 
 ## Inverse projects a local canvas pixel into WGS-84 (lon, lat) degrees.
 func screen_to_geo(screen: Vector2) -> Vector2:
-	var half := Vector2((size.x - 320.0) * 0.5, (size.y + 54.0) * 0.5)
+	var half := Vector2((size.x - 348.0) * 0.5, (size.y + 54.0) * 0.5)
 	var base_scale := maxf(0.01, minf(size.x / 310.0, size.y / 145.0) * _zoom)
 	return Vector2(
 		_center_geo.x + (screen.x - half.x) / base_scale,
@@ -113,6 +115,16 @@ func front_screen_pos(front_id: String) -> Vector2:
 	if f.is_empty():
 		return Vector2.ZERO
 	return (region_screen_pos(str(f["a"])) + region_screen_pos(str(f["b"]))) * 0.5
+
+
+## Returns the screen midpoint of a rail link for overlays and real-input bots.
+func link_screen_pos(target_link_id: String) -> Vector2:
+	if sim == null:
+		return Vector2.ZERO
+	var pair := CampaignLogistics.find_link_pair(sim, target_link_id)
+	if pair.is_empty():
+		return Vector2.ZERO
+	return (region_screen_pos(str(pair[0])) + region_screen_pos(str(pair[1]))) * 0.5
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -169,6 +181,10 @@ func _pick_at(click_s: Vector2) -> void:
 	if fid != "":
 		front_clicked.emit(fid)
 		return
+	var lid := _pick_rail_link(click_s)
+	if lid != "":
+		link_clicked.emit(lid)
+		return
 	var rid := _pick_region(click_s)
 	if rid != "":
 		region_clicked.emit(rid)
@@ -178,13 +194,33 @@ func _pick_at(click_s: Vector2) -> void:
 
 func _pick_front(click_s: Vector2) -> String:
 	var best := ""
-	var best_d := 28.0
+	var best_d := 26.0
 	for f: Dictionary in sim.fronts:
 		var mid := front_screen_pos(str(f["id"]))
 		var d := click_s.distance_to(mid)
 		if d < best_d:
 			best_d = d
 			best = str(f["id"])
+	return best
+
+
+func _pick_rail_link(click_s: Vector2) -> String:
+	var best := ""
+	var best_d := 22.0
+	for pair: Array in sim.region_links:
+		var a := str(pair[0])
+		var b := str(pair[1])
+		if sim.region_team(a) != sim.region_team(b):
+			continue
+		var pa := region_screen_pos(a)
+		var pb := region_screen_pos(b)
+		if click_s.distance_to(pa) < 24.0 or click_s.distance_to(pb) < 24.0:
+			continue
+		var mid := (pa + pb) * 0.5
+		var d := click_s.distance_to(mid)
+		if d < best_d:
+			best_d = d
+			best = CampaignLogistics.link_id(a, b)
 	return best
 
 
@@ -285,7 +321,7 @@ func _draw_theater_frames() -> void:
 		var br := geo_to_screen(Vector2((b[2] as Vector2).x, (b[1] as Vector2).y))
 		draw_rect(Rect2(tl, br - tl), Color(0.32, 0.56, 0.78, 0.16), false, 1.0)
 		draw_string(
-			font, tl + Vector2(6.0, 14.0), str(b[0]), 0, -1, 11, Color(0.58, 0.80, 0.96, 0.52)
+			font, tl + Vector2(6.0, 15.0), str(b[0]), 0, -1, 12, Color(0.58, 0.80, 0.96, 0.62)
 		)
 
 
