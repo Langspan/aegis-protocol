@@ -20,19 +20,34 @@ const CENTER_OIL_MIN := 210
 const CENTER_OIL_MAX := 260
 const OIL_PER_WELL_MIN := BASE_OIL_MIN
 const OIL_PER_WELL_MAX := BASE_OIL_MAX
+const MAP_RANDOM := "random"
+const MAP_CROSSROADS := "crossroads"
+const MAP_RIDGE_LINE := "ridge_line"
+const MENU_MAPS: Array[Array] = [
+	[MAP_RANDOM, "Random"],
+	[MAP_CROSSROADS, "Crossroads"],
+	[MAP_RIDGE_LINE, "Ridge Line"],
+]
 const WELL_LAYOUT: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(3, 0), Vector2i(-2, 2), Vector2i(1, 3), Vector2i(-1, -3)
 ]
 
+var map_id: String = MAP_RANDOM
+var map_name: String = "Random"
 var width: int = SIZE
 var height: int = SIZE
 var seed_used: int = 0
 var terrain := PackedByteArray()
+var heights := PackedInt32Array()
+var bridges := PackedByteArray()
 var oil := PackedInt32Array()
 var oil_max := PackedInt32Array()
 var starts: Array[Vector2i] = [Vector2i(12, SIZE - 13), Vector2i(SIZE - 13, 12)]
 ## Top-left 2x2 cells of mirrored neutral oil derricks on the map.
 var derricks: Array[Vector2i] = []
+var _base_fields: Dictionary[int, Array] = {}
+var _expansion_fields: Dictionary[int, Array] = {}
+var _center_field := Vector2i(-1, -1)
 
 
 static func generate(map_seed: int) -> MapData:
@@ -44,6 +59,13 @@ static func generate(map_seed: int) -> MapData:
 			return map
 		attempt += 1
 	return null
+
+
+## Loads a hand-made map by id ("crossroads", "ridge_line") or generates a seeded "random" map.
+static func load_map(id: String, map_seed: int = 0) -> MapData:
+	if id == "" or id == MAP_RANDOM:
+		return generate(map_seed)
+	return MapLoader.load_file(MapLoader.path_for(id), map_seed)
 
 
 func in_bounds(cell: Vector2i) -> bool:
@@ -58,6 +80,20 @@ func terrain_at(cell: Vector2i) -> Terrain:
 	if not in_bounds(cell):
 		return Terrain.ROCK
 	return terrain[index(cell)] as Terrain
+
+
+## Integer elevation at `cell` (0 = flat ground, >0 = rock ridge, <0 = water basin).
+func height_at(cell: Vector2i) -> int:
+	if not in_bounds(cell) or heights.is_empty():
+		return 0
+	return heights[index(cell)]
+
+
+## True when `cell` is a passable bridge deck crossing a river chokepoint.
+func is_bridge(cell: Vector2i) -> bool:
+	if not in_bounds(cell) or bridges.is_empty():
+		return false
+	return bridges[index(cell)] > 0
 
 
 ## Wells hold a pumpjack, so nothing drives through them.
@@ -99,6 +135,10 @@ func mirror(cell: Vector2i) -> Vector2i:
 
 ## Centers of the two safe base oil fields belonging to `player_index` (0 or 1).
 func base_field_centers(player_index: int) -> Array[Vector2i]:
+	if _base_fields.has(player_index):
+		var custom: Array[Vector2i] = []
+		custom.assign(_base_fields[player_index])
+		return custom
 	var out: Array[Vector2i] = []
 	for offset: Vector2i in BASE_FIELDS:
 		var c := starts[0] + offset
@@ -106,8 +146,12 @@ func base_field_centers(player_index: int) -> Array[Vector2i]:
 	return out
 
 
-## Centers of the two mid-map expansion oil fields on `player_index`'s side.
+## Centers of the mid-map expansion oil fields on `player_index`'s side.
 func expansion_field_centers(player_index: int) -> Array[Vector2i]:
+	if _expansion_fields.has(player_index):
+		var custom: Array[Vector2i] = []
+		custom.assign(_expansion_fields[player_index])
+		return custom
 	var out: Array[Vector2i] = []
 	for offset: Vector2i in EXPANSION_FIELDS:
 		var c := starts[0] + offset
@@ -117,6 +161,8 @@ func expansion_field_centers(player_index: int) -> Array[Vector2i]:
 
 ## Center cell of the rich contested central oil field.
 func center_field_cell() -> Vector2i:
+	if _center_field.x >= 0:
+		return _center_field
 	return Vector2i(Fx.div(width, 2) - 1, Fx.div(height, 2) - 1)
 
 
@@ -155,11 +201,17 @@ func oil_max_near(center: Vector2i, radius: int) -> int:
 
 
 func _build(map_seed: int) -> void:
+	map_id = MAP_RANDOM
+	map_name = "Random"
 	seed_used = map_seed
 	var rng := RandomNumberGenerator.new()
 	rng.seed = map_seed
 	terrain.resize(width * height)
 	terrain.fill(Terrain.GROUND)
+	heights.resize(width * height)
+	heights.fill(0)
+	bridges.resize(width * height)
+	bridges.fill(0)
 	oil.resize(width * height)
 	oil.fill(0)
 	oil_max.resize(width * height)
@@ -179,6 +231,26 @@ func _build(map_seed: int) -> void:
 		_oil_field(rng, starts[0] + offset, 2, EXPANSION_OIL_MIN, EXPANSION_OIL_MAX)
 	_oil_field(rng, center_field_cell(), 2, CENTER_OIL_MIN, CENTER_OIL_MAX)
 	_place_derricks(rng)
+	_sync_default_heights()
+
+
+func _sync_default_heights() -> void:
+	for i: int in terrain.size():
+		var t := terrain[i] as Terrain
+		heights[i] = 1 if t == Terrain.ROCK else (-1 if t == Terrain.WATER else 0)
+
+
+func _record_field_center(tier: String, owner_id: int, center: Vector2i) -> void:
+	if tier == "base" and owner_id >= 0:
+		if not _base_fields.has(owner_id):
+			_base_fields[owner_id] = []
+		_base_fields[owner_id].append(center)
+	elif tier == "expansion" and owner_id >= 0:
+		if not _expansion_fields.has(owner_id):
+			_expansion_fields[owner_id] = []
+		_expansion_fields[owner_id].append(center)
+	elif tier == "center":
+		_center_field = center
 
 
 func _border() -> void:

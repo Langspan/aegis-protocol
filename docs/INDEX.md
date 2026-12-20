@@ -29,6 +29,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Faction names for shared units | ✅ | Same unit, each side's real name (Stinger / Igla) | `test_shared_units_use_each_sides_name` |
 | Deterministic sim (lockstep-ready) | ✅ | Integer sim, 15 ticks/s, orders only through Commands | `test_same_seed_and_commands_give_the_same_game` |
 | Mirrored fair maps | ✅ | Seeded, point-symmetric, every well and base reachable | `test_map_is_mirrored_and_reachable` |
+| Hand-made skirmish maps | ✅ | Data-driven JSON maps under `maps/` (`Crossroads`, `Ridge Line`) loaded deterministically by `MapLoader` alongside `Random`, with integer heights, 3D river bridges (`BridgeView`) and `StartMenu` map picker | `test_handmade_maps_load_mirror_and_reachability`, `test_start_menu_map_picker_wires_through_main_start`, `test_ai_vs_ai_finishes_within_20_min_on_each_handmade_map`, `test_handmade_maps_stay_lockstep_deterministic` |
 | MCV deploy | ✅ | MCV unpacks into the Construction Yard | `test_mcv_deploys_into_construction_yard` |
 | Oil economy | ✅ | Tankers pump wells, haul crude to a Refinery for credits; wells run dry | `test_build_power_and_refinery_then_harvest_for_credits`, `test_tankers_never_get_stuck_across_many_maps` |
 | Wells block ground | ✅ | Pumpjacks block movement and building | `test_wells_block_movement_and_building` |

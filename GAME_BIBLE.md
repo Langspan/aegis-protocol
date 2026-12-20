@@ -125,13 +125,21 @@ Damage is `weapon damage × warhead-vs-armor % × SimTuning.damage_percent`
 
 ## Map design principles
 
-- Point-symmetric (mirrored) maps from a seed, so both sides are always fair.
-  `tests/test_sim.gd` checks the mirror and that the oil wells and both bases are reachable.
+- Point-symmetric (mirrored) maps — both the seeded `"Random"` generator and hand-made JSON maps
+  under `maps/` (`MapLoader`) — so both sides are always fair. `tests/test_sim.gd` and
+  `tests/test_maps.gd` verify exact mirror symmetry and reachability for bases, wells and derricks.
 - Each base has two safe oil fields; a contested field in the center
   pulls armies into the middle.
-- Rock ridges and lakes make chokepoints but never wall a base off.
+- Rock ridges, rivers and bridges make chokepoints but never wall a base off.
 - 96×96 cells (was 64×64), start bases in opposite corners about 100 cells apart. Each side has two
   safe base fields and two expansion fields toward the middle. One cell = 2 m on screen.
+- **Hand-made skirmish maps (`maps/*.json`, selectable in `StartMenu` alongside `Random`):**
+  - **Crossroads** (`maps/crossroads.json`): wide open central arena with a contested 6-well field,
+    two flanking rivers sealing off NW and SE expansion pockets (oil + derrick each), and two
+    5-cell-wide concrete road bridges (`BridgeView`) as chokepoints.
+  - **Ridge Line** (`maps/ridge_line.json`): a tall diagonal central rock ridge (`height = 2`)
+    splitting the battlefield with three mountain passes (NW, Center, SE), rich oil basins tucked
+    directly behind the ridge on each side, and pass-flank Oil Derricks.
 
 ## Audience and tone
 
@@ -350,7 +358,7 @@ and pooled effects.
 | VFX | Closed: burning building (4), explosion (3) and wreck (4) smoke capped (≤ 11 sources total), wreck smoke cut off at 6 s, smoke and ambient desert dust thinned at strategic zoom via `Presentation` |
 | Feedback | Closed: `OrderMarkers` flashes green ring on move, amber crosshair on attack-move, red target-lock on attack, gold on harvest; crisp green corner brackets + inner ring on selection |
 | Economy clarity | Closed: `StatusOverlay` draws pulsing unpowered lightning bolts on low-power buildings, production progress bars on active factories, working cargo vs pulsing `IDLE` badges on tankers, and oil well fill gauges (`DRY` when empty) |
-| Strategic space | One seeded generator; now 9 oil fields (2 safe + 2 expansions per side, 1 center) and 2 flank derricks. No hand-made maps yet |
+| Strategic space | Closed for skirmish variety: seeded `"Random"` generator plus data-driven hand-made JSON maps (`maps/crossroads.json`, `maps/ridge_line.json`) loaded deterministically via `MapLoader` with 9 oil fields and 2 mirrored derricks each, selectable in `StartMenu` (`tests/test_maps.gd`) |
 | Performance | Closed for 1v1 200-unit target: `tools/perf_probe.gd` measured 202 mixed units fighting at 1080p over 20 s — after adding upgraded vehicles/infantry/nameplates/VFX, improved from **36.8 fps** (`27.16 ms` avg / `118.76 ms` worst, `5,435` draw calls, `7.04M` primitives) to **70.9 fps** (`14.10 ms` avg / `26.75 ms` worst, `1,727` draw calls `-68.2%`, `3.28M` primitives `-53.4%`) via tightened `28 m ± 2.2 m` vehicle LOD cutoffs, merged 1-surface vehicle LOD1 palette-atlas shader (`vehicle_lod1.gdshader`, 1 shared material/team across all 21 roles), `170–220` tri voxel shadow proxies, 1-surface helicopter LOD1 + cached aircraft/silhouette materials, LOD1 wrecks + MultiMesh building rubble + cached wreck particle materials, and 2-split unblended `92 m` strategic sun shadows (`tests/test_performance.gd`) |
 
 ## Art review 2026-12-19 (user): the quality bar
@@ -420,14 +428,14 @@ goals; every system is judged against them.
 |---|---|---|
 | Core loop | Works end to end with tiered oil, multi-factory macro scaling, forward refineries/MCV expansion, and early→mid→late shifts; 24-match personality sweep runs 6:26–13:27 with 0 stalemates | No human playtest session logged in the fun log yet |
 | Several ways to win | Tiers 1–4, armor/penetration counters, strikes/superweapons, and 4 viable AI strategies (`rush`, `boom`, `tech`, `turtle`) where every style wins across a 24-match pair sweep (`rush` 8/12, `boom` 8/12, `tech` 5/12, `turtle` 3/12; USA 14–10 Russia) | Tune Turtle/Tech matchups further from human play feedback |
-| Expansion tension | Base fields (85–105/well) dry up around minute 6–8; expansions (145–190) and center (210–260) hold much richer oil; derricks yield $900/min; forward refineries beside explored wells and $2000 MCVs make expanding practical; blind AIs scout, expand (48/48 in sweep), fortify and defend expansions | Hand-made maps with varied expansion chokepoints still planned |
+| Expansion tension | Base fields (85–105/well) dry up around minute 6–8; expansions (145–190) and center (210–260) hold much richer oil; derricks yield $900/min; forward refineries beside explored wells and $2000 MCVs make expanding practical; blind AIs scout, expand (48/48 in sweep), fortify and defend expansions across Random, Crossroads (bridged flank pockets) and Ridge Line (behind-ridge oil basins) | More themed hand-made maps (e.g. urban/airbase layouts) |
 | Readability and control | Ack sounds, health bars, crisp ground rings & selection brackets, 3D order markers, team color on models scaled by `Presentation` `t`, distinct class silhouettes, capped/thinned smoke | Close-up camera band & zoom-driven post-processing in progress |
 | Scale and pacing | Map 96 × 96, bases ~100 cells apart; early (infantry + Scout/IFV) → mid (Radar + MBT + arty/drones) → late (air + Tech Center + Tier 4) composition shifts; unit & building scale tuned (67 fps at 200 units / 1080p) | Fine-tune early/mid/late timings from human play |
 | Economy and base building | Tankers, pumpjacks, power, derricks, forward refineries, multi-factory production speed bonus, unpowered/production/idle-tanker/well-fill status overlays | Economy pacing not yet tuned from human play |
 | Distinct units and counters | 40+ units with weapon/armor stats and distinct top-down vehicle silhouettes (MBT, IFV, AA, artillery, EW, trucks) | Bespoke 3D models still planned for stand-in slots (TOS-1A, M-SHORAD, Pantsir 8×8) |
 | Faction personality | Real names, unique units per side, distinct US (clean two-tone NATO chirp) vs Russia (harsher single-tone VHF + static) radio acknowledgements | No voice lines or faction UI chrome variants yet |
 | Skirmish AI | Blind fog-honest AI with 4 distinct personalities (`rush`, `boom`, `tech`, `turtle`) and 3 deterministic difficulty levels (`Easy`, `Normal` default, `Hard`) in `StartMenu` & `AiDifficulty`; Easy/Normal gate early attacks (~6:00+) and support strikes (~8:00+) so new players can build a base; Hard keeps full pressure; scouts & expands with forward refineries/MCVs, defends expansions, fans out in fog to finish games | Smarter tactical micro (focus fire, kiting, counter-picking enemy army comps) still future work |
-| Longevity | Seeded map generator | No hand-made maps; rules live in code, not data files |
+| Longevity | Seeded `"Random"` map generator plus deterministic data-driven JSON hand-made maps (`maps/crossroads.json`, `maps/ridge_line.json`, `MapLoader`, `StartMenu` map picker) | Move unit/building stats from `Rules` code into data files for modding; add more maps |
 | Atmosphere | Bus graph with F1 dB mixer and ~6 dB explosion/radio ducking; 3-track adaptive cross-fading music (menu/calm/combat); biome wind/birds + fight-scaled distant artillery & small-arms bed; 4–80 m positional 3D combat SFX with cooldowns & voice caps; faction radio tones & priority warning alerts (`test_audio.gd`); desert & temperate skies/haze | Spoken unit voice lines (if ever recorded with CC0/CC-BY actors) and map-specific foley |
 | Dual-scale presentation | Camera bands 4–80 m with pitch curve (−60° to −15°) and anti-clipping, free spectator camera (`V`: pause, orbit, fly, slow-mo 0.25×, zero shake), `t`-driven post/DOF/volumetric haze/shadows, 5.74× close VFX density with heat shimmer & muzzle lights, 256-cap persistent tracks/craters/bouncing debris, and `VISIBILITY_RANGE_FADE_SELF` LOD cross-fades | Hero vehicle/building/infantry LOD0 art polish continuing in dedicated asset passes |
 
@@ -547,7 +555,7 @@ The ranked plan now lives in "Design pillars" → "Next steps"; the list below i
 10. [ ] Walls and mines.
 11. [x] One support power per faction (long cooldown: Tomahawk / Kinzhal) + Tier-4 superweapons.
 12. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
-13. [ ] More maps (hand-made layouts on top of the seeded generator), then a map editor.
+13. [x] More maps (hand-made layouts on top of the seeded generator: Crossroads & Ridge Line in `maps/*.json`), then a map editor.
 14. [x] Veterancy (3 ranks with chevrons, modest bonuses, Elite slow self-heal).
 
 The full design index (every mechanic, unit and building, with status, model and test) is
@@ -606,6 +614,7 @@ Write down what you noticed while playing. Be specific about what happened, wher
 | 2026-12-19 | 😀 (AI vs AI) | Added sim-side fog of war / shroud (`SimFog`, smooth depth-projected `FogView`, last-known building ghosts, fog-aware minimap, spectate/F1 toggle, blind scouting AI) and 3-rank unit veterancy (`SimVeterancy`, chevrons, Elite self-heal). Initially P0 won 10/10 because top-left `find_spot` tie-breaking plus refinery dock overlap gave P0 zero-drive unloads while P1's refinery sat behind base | Added mirror-symmetric `find_spot` tie-breaking + 2-cell refinery dock oil margin (`AiPlanner`), symmetric scout waypoints + Geran/heli recon (`SimFog`/`AiStrikes`/`AiHelis`), and modest non-snowballing veterancy bonuses. Isolated 10-seed sweep on 96x96 map (aggression 5, seeds 1–10) ended in 5:09–11:12 (median 7:53, one 18:20 outlier) with 0 stalemates and both sides winning (Russia 8–2 USA); `tests/test_fog_veterancy.gd` guards both features |
 | 2026-12-19 | 😀 (AI vs AI) | Core loop & strategy pass: tuned map oil tiers (base 85–105 drying ~6–8 min, expansions 145–190, center 210–260, derricks $30/2s), added fog-honest forward refineries and practical $2000 MCV expansion, multi-factory production speed bonus, early/mid/late unit gates (MBTs behind Radar, TOS-1A behind Tech Center, balanced Abrams vs T-90M), and 4 AI personalities (`rush`, `boom`, `tech`, `turtle`) in `StartMenu` & `tools/balance_report.gd -- pairs` | 24-match personality-pair sweep (aggression 5, seeds 1–2, both sides) ran 6:26–13:27 with 0 stalemates, 48/48 AI expansions, balanced factions (USA 14–10 Russia), and all 4 styles winning (`rush` 8/12, `boom` 8/12, `tech` 5/12, `turtle` 3/12); `tests/test_coreloop.gd` guards every mechanic |
 | 2026-12-20 | 😀 (New-player pass) | E2E bot on default settings was wiped before 4:00 by an AI tank wave + Kinzhal strike, identical "Construction complete" toasts stacked 3 lines, and Russian infantry looked neon toy-soldier green up close | Added deterministic `AiDifficulty` (Easy / Normal default / Hard) in `StartMenu` & sim (Normal gates attacks until 6:00 with a capped probe until 8:00, and gates support strikes/air raids until 8:00; Hard keeps full immediate pressure), merged consecutive HUD toasts with `(xN)` counts and named ready structures (`<Building> ready - click it in the sidebar, then click the map to place it.`), and re-graded Russian EMR/Ratnik HQ + LOD1 uniforms to desaturated olive-green with darker brown-grey breakup (mean sat 0.53 → 0.25); passive human survives past 8:00 on Normal, AI-vs-AI balance sweep finishes in 9:06–12:45 with 0 stalemates, and windowed bot passes with player base standing; `tests/test_newplayer.gd` guards all three |
+| 2026-12-20 | 😀 (Hand-made maps) | Added deterministic JSON map format (`MapLoader`, integer heights & bridges, tiered oil fields, derricks, starts), two distinct point-symmetric 1v1 maps (`Crossroads` with open center + two bridged flank rivers; `Ridge Line` with a tall central ridge, three passes, and rich behind-ridge oil), 3D concrete `BridgeView`, minimap bridge/ridge shading, and `StartMenu` map picker (`Random / Crossroads / Ridge Line`) | 3-seed AI-vs-AI sweeps (aggression 5) finished with 0 stalemates and both sides winning on each map: Crossroads 9:13–9:36 (RU 2–1 US), Ridge Line 8:44–9:22 (RU 2–1 US); lockstep hashes match across runs, 80 m overviews verified via `tools/map_shots.gd`, windowed bot passes 10/10 at 76.3 fps; `tests/test_maps.gd` guards loading, symmetry, reachability, picker, AI completion and determinism |
 
 ## Asset sources and credits
 

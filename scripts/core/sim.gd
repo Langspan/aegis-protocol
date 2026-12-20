@@ -28,9 +28,14 @@ var _next_id: int = 1
 var _next_strike_id: int = 1
 
 
-func setup(map_seed: int, factions: Array[String], ai_flags: Array[bool]) -> void:
+func setup(
+	map_seed: int,
+	factions: Array[String],
+	ai_flags: Array[bool],
+	map_id: String = MapData.MAP_RANDOM
+) -> void:
 	rng.seed = map_seed
-	map = MapData.generate(map_seed)
+	map = MapData.load_map(map_id, map_seed)
 	pathing.setup(map)
 	SimDerricks.spawn_map_derricks(self)
 	for i in factions.size():
@@ -188,7 +193,9 @@ func damage(target: Entity, amount: int, attacker: Entity = null) -> void:
 ## A number that changes if anything in the match differs. Lockstep peers
 ## compare these to detect desyncs.
 func state_hash() -> int:
-	var parts: Array = [tick, map.total_oil(), fog.state_hash(), SimTransport.state_hash(self)]
+	var parts: Array = [
+		tick, map.map_id, map.total_oil(), fog.state_hash(), SimTransport.state_hash(self)
+	]
 	for p in players:
 		parts.append_array(
 			[p.credits, p.defeated, p.front(0), p.progress.get(0, 0), p.blackout_ticks]

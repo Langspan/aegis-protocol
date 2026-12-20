@@ -9,7 +9,8 @@ signal start_requested(
 	spectate: bool,
 	personality: String,
 	biome: String,
-	difficulty: String
+	difficulty: String,
+	map_id: String
 )
 
 const CREDIT_LINE := (
@@ -29,6 +30,7 @@ var _faction := OptionButton.new()
 var _difficulty := OptionButton.new()
 var _personality := OptionButton.new()
 var _biome := OptionButton.new()
+var _map := OptionButton.new()
 var _seed := SpinBox.new()
 var _spectate := CheckBox.new()
 
@@ -64,6 +66,10 @@ func _ready() -> void:
 		_biome.add_item(str(b_entry[0]))
 	_biome.selected = 0
 	_row(rows, "Biome", _biome)
+	for m_entry: Array in MapData.MENU_MAPS:
+		_map.add_item(str(m_entry[1]))
+	_map.selected = 0
+	_row(rows, "Map", _map)
 	_seed.min_value = 1
 	_seed.max_value = 9999
 	_seed.value = 7
@@ -110,6 +116,19 @@ func selected_biome() -> String:
 	return str(BIOMES[_biome.selected][1])
 
 
+## Currently selected map id ("random", "crossroads", "ridge_line").
+func selected_map() -> String:
+	return str(MapData.MENU_MAPS[_map.selected][0])
+
+
+## Selects a map in the picker by id ("random", "crossroads", "ridge_line").
+func select_map(map_id: String) -> void:
+	for i: int in MapData.MENU_MAPS.size():
+		if str(MapData.MENU_MAPS[i][0]) == map_id:
+			_map.selected = i
+			return
+
+
 func _on_start() -> void:
 	var faction := Rules.FACTIONS[_faction.selected]
 	var aggression: int = DIFFICULTY[_difficulty.selected][1]
@@ -120,5 +139,6 @@ func _on_start() -> void:
 		_spectate.button_pressed,
 		selected_personality(),
 		selected_biome(),
-		selected_difficulty()
+		selected_difficulty(),
+		selected_map()
 	)

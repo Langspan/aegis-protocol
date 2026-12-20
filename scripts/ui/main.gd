@@ -1,7 +1,9 @@
 ## Wires the match together: Game (sim clock), WorldView (3D), camera and UI.
 extends Node3D
 
-var _last_choice: Array = ["usa", 5, 7, false, "auto", "desert", AiDifficulty.NORMAL]
+var _last_choice: Array = [
+	"usa", 5, 7, false, "auto", "desert", AiDifficulty.NORMAL, MapData.MAP_RANDOM
+]
 
 @onready var game: Game = $Game
 @onready var world: WorldView = $WorldView
@@ -28,7 +30,7 @@ func _ready() -> void:
 	hud.visible = false
 
 
-## Launches a local skirmish match with the chosen faction, difficulty, seed, AI style and biome.
+## Launches a local skirmish match with the chosen faction, difficulty, seed, style, biome and map.
 func start(
 	faction: String,
 	aggression: int,
@@ -36,20 +38,24 @@ func start(
 	spectate: bool,
 	personality: String = "auto",
 	biome: String = "desert",
-	difficulty: String = ""
+	difficulty: String = "",
+	map_id: String = MapData.MAP_RANDOM
 ) -> void:
 	var resolved_diff := (
 		AiDifficulty.normalize(difficulty)
 		if AiDifficulty.ALL.has(difficulty)
 		else AiDifficulty.from_aggression(aggression)
 	)
-	_last_choice = [faction, aggression, map_seed, spectate, personality, biome, resolved_diff]
+	var resolved_map := map_id if map_id != "" else MapData.MAP_RANDOM
+	_last_choice = [
+		faction, aggression, map_seed, spectate, personality, biome, resolved_diff, resolved_map
+	]
 	var env: WorldEnvironment = $WorldEnvironment
 	WorldLook.apply(env.environment, $Sun, biome)
 	game.tuning.ai_aggression = aggression
 	game.tuning.ai_personality = personality
 	game.tuning.ai_difficulty = resolved_diff
-	game.start_match(map_seed, faction, spectate, biome)
+	game.start_match(map_seed, faction, spectate, biome, resolved_map)
 	var map := game.sim.map
 	rts_camera.bounds = Rect2(
 		0, 0, map.width * WorldSpace.CELL_SIZE, map.height * WorldSpace.CELL_SIZE

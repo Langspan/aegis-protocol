@@ -16,6 +16,7 @@ var tuning := SimTuning.new()
 var local_player: int = 0
 var spectating := false
 var biome: String = "desert"
+var map_id: String = MapData.MAP_RANDOM
 var fog_enabled := true
 var paused := false
 var speed := 1.0
@@ -24,15 +25,20 @@ var _accumulator := 0.0
 
 
 func start_match(
-	map_seed: int, faction: String, spectate := false, map_biome: String = "desert"
+	map_seed: int,
+	faction: String,
+	spectate := false,
+	map_biome: String = "desert",
+	selected_map_id: String = MapData.MAP_RANDOM
 ) -> void:
 	biome = map_biome if map_biome == "temperate" else "desert"
+	map_id = selected_map_id if selected_map_id != "" else MapData.MAP_RANDOM
 	sim = Sim.new()
 	sim.tuning = tuning
 	spectating = spectate
 	fog_enabled = not spectate
 	var factions: Array[String] = [faction, OTHER_FACTION.get(faction, "russia")]
-	sim.setup(map_seed, factions, [spectate, true])
+	sim.setup(map_seed, factions, [spectate, true], map_id)
 	_accumulator = 0.0
 	paused = false
 	match_started.emit()

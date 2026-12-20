@@ -40,6 +40,10 @@ func build(map: MapData, biome: String = "desert") -> void:
 		child.queue_free()
 	_pumps.clear()
 	_add_ground()
+	var bridge_view := BridgeView.new()
+	bridge_view.name = "Bridges"
+	add_child(bridge_view)
+	bridge_view.build(map, _biome)
 	_add_scatter()
 	props = MapProps.new()
 	props.name = "Props"
@@ -163,9 +167,10 @@ func _add_scatter() -> void:
 			if t != MapData.Terrain.ROCK:
 				continue
 			var neighbors := _rock_neighbors(c)
+			var elev := maxi(_map.height_at(c), 1)
 			var variant := h % rock_meshes.size()
 			var mesh: Mesh = rock_meshes[variant]
-			rock_batches[variant].append(_rock_xform(mesh, spot, h, neighbors, 1.0))
+			rock_batches[variant].append(_rock_xform(mesh, spot, h, neighbors, 1.0, elev))
 			rock_colors[variant].append(_rock_color(h))
 			# WHY: a smaller talus boulder beside half the ridge cells breaks the grid look.
 			var h2 := _cell_hash(x, y, 91)
@@ -175,7 +180,7 @@ func _add_scatter() -> void:
 				var dist := 0.55 + _hash_unit(h2, 7) * 0.45
 				var sub_spot := spot + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
 				rock_batches[sub_var].append(
-					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.58)
+					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.58, elev)
 				)
 				rock_colors[sub_var].append(_rock_color(h2))
 			if is_temp and neighbors >= 1 and h2 % 3 == 0:
@@ -219,11 +224,13 @@ func _add_scatter() -> void:
 		sm.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
-func _rock_xform(mesh: Mesh, spot: Vector3, h: int, neighbors: int, size_mul: float) -> Transform3D:
+func _rock_xform(
+	mesh: Mesh, spot: Vector3, h: int, neighbors: int, size_mul: float, elev: int = 1
+) -> Transform3D:
 	var aabb := mesh.get_aabb()
 	var horiz := maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
 	var base_scale := (WorldSpace.CELL_SIZE * 1.42) / horiz
-	var ridge_boost := 1.0 + float(neighbors) * 0.11
+	var ridge_boost := 1.0 + float(neighbors) * 0.11 + maxf(float(elev - 1), 0.0) * 0.42
 	var sx := base_scale * size_mul * lerpf(0.84, 1.24, _hash_unit(h, 1))
 	var sy := base_scale * size_mul * ridge_boost * lerpf(0.75, 1.38, _hash_unit(h, 2))
 	var sz := base_scale * size_mul * lerpf(0.84, 1.24, _hash_unit(h, 3))
@@ -242,7 +249,10 @@ func _add_shore_shrub(
 	batches: Array[Array], meshes: Array[Mesh], cell: Vector2i, spot: Vector3, h: int
 ) -> void:
 	for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if _map.terrain_at(cell + offset) == MapData.Terrain.GROUND:
+		if (
+			_map.terrain_at(cell + offset) == MapData.Terrain.GROUND
+			and not _map.is_bridge(cell + offset)
+		):
 			var edge := (
 				Vector3(float(offset.x), 0.0, float(offset.y)) * (WorldSpace.CELL_SIZE * 0.55)
 			)

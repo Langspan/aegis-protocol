@@ -39,11 +39,18 @@ func _bake() -> void:
 		for x in map.width:
 			var c := Vector2i(x, y)
 			var color := Color(0.72, 0.6, 0.42)
-			match map.terrain_at(c):
-				MapData.Terrain.ROCK:
-					color = Color(0.5, 0.4, 0.3)
-				MapData.Terrain.WATER:
-					color = Color(0.12, 0.32, 0.38)
+			if map.is_bridge(c):
+				color = Color(0.58, 0.56, 0.52)
+			else:
+				match map.terrain_at(c):
+					MapData.Terrain.ROCK:
+						color = (
+							Color(0.38, 0.30, 0.22)
+							if map.height_at(c) >= 2
+							else Color(0.5, 0.4, 0.3)
+						)
+					MapData.Terrain.WATER:
+						color = Color(0.12, 0.32, 0.38)
 			img.set_pixel(x, y, color)
 	_terrain = ImageTexture.create_from_image(img)
 	_fog_img = Image.create(map.width, map.height, false, Image.FORMAT_RGBA8)

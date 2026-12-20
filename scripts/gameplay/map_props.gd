@@ -69,6 +69,8 @@ func _build_exclusion_mask() -> void:
 			var c := Vector2i(x, y)
 			if _map.is_well(c):
 				MapPropAssets.mark_disc(_map, _blocked, c, WELL_EXCLUSION_RADIUS)
+			elif _map.is_bridge(c):
+				MapPropAssets.mark_disc(_map, _blocked, c, 2)
 	var derricks: Variant = _map.get("derricks")
 	if derricks is Array:
 		for d_val: Variant in derricks as Array:
