@@ -1704,3 +1704,133 @@ Excluded:    BMP-3 (scout.), TOS-1A (L_elo), B-2 Spirit (Immersive3A) and FGM-14
   Source: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable  License: MIT
   (assets/licenses/terrain3d-LICENSE.txt). Changes: kept only the Windows x86_64, Linux x86_64 and
   macOS binaries; removed the C# helpers and the demo.
+
+------------------------------------------------------------------------------
+AUDIO EXPANSION - MUSIC, BATTLEFIELD AMBIENCE, WEAPONS & RADIO TONES (2026-12-20)
+------------------------------------------------------------------------------
+License texts: assets/licenses/CC0-1.0-legalcode.txt,
+               assets/licenses/CC-BY-3.0-legalcode.txt,
+               assets/licenses/CC-BY-4.0-legalcode.txt,
+               assets/licenses/opengameart-LICENSE.txt.
+
+Music (128 kbps stereo Ogg Vorbis, normalized to -18 LUFS / -1.5 dBTP):
+
+  assets/sounds/music_menu.ogg
+    "Iron wasteland" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov)
+    Source page:  https://opengameart.org/content/iron-wasteland
+    Download URL: https://opengameart.org/sites/default/files/Iron%20wasteland.ogg
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-20
+    Changes:      Normalized loudness (-18 LUFS, -1.5 dBTP) via ffmpeg and re-encoded to 128 kbps
+                  stereo 44.1 kHz Ogg Vorbis; loop=true in Godot import.
+
+  assets/sounds/music_calm.ogg
+    "Enemy spotted" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov)
+    Source page:  https://opengameart.org/content/enemy-spotted
+    Download URL: https://opengameart.org/sites/default/files/Enemy%20spotted.ogg
+    License:      CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-20
+    Changes:      Normalized loudness (-18 LUFS, -1.5 dBTP) via ffmpeg and re-encoded to 128 kbps
+                  stereo 44.1 kHz Ogg Vorbis; loop=true in Godot import.
+
+  assets/sounds/music_combat.ogg
+    "Act of War" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov)
+    Source page:  https://opengameart.org/content/act-of-war
+    Download URL: https://opengameart.org/sites/default/files/Act%20of%20War.ogg
+    License:      CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-20
+    Changes:      Normalized loudness (-18 LUFS, -1.5 dBTP) via ffmpeg and re-encoded to 128 kbps
+                  stereo 44.1 kHz Ogg Vorbis; loop=true in Godot import.
+
+Battlefield ambience loops (96 kbps mono Ogg Vorbis, seamless equal-power crossfaded):
+
+  assets/sounds/ambience_desert_wind.ogg
+    "Strong Wind Blowing" by Flixberry Entertainment
+    Source page:  https://opengameart.org/content/strong-wind-blowing
+    Download URL: https://opengameart.org/sites/default/files/strong%20wind%20blowing_0.mp3
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-20
+    Changes:      Trimmed 20 s segment, equal-power crossfaded 2 s seam for seamless looping,
+                  band-shaped (60-1100 Hz) for dry desert wind, normalized (-24 LUFS), mono 96 kbps OGG.
+
+  assets/sounds/ambience_temperate_wind.ogg
+    "Wind Loop" by AntumDeluge (derived from Jonathan Shaw / InspectorJ:
+    https://freesound.org/people/InspectorJ/sounds/376415/)
+    Source page:  https://opengameart.org/content/wind-loop
+    Download URL: https://opengameart.org/sites/default/files/wind-01_0.flac
+    License:      CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-20
+    Changes:      Trimmed 20 s segment, equal-power crossfaded 2 s seam, band-shaped (60-1800 Hz),
+                  normalized (-24 LUFS), encoded to mono 96 kbps OGG.
+
+  assets/sounds/ambience_temperate_birds.ogg
+    "Ambient Bird Sounds" by isaiah658
+    Source page:  https://opengameart.org/content/ambient-bird-sounds
+    Download URL: https://opengameart.org/sites/default/files/birds-isaiah658_0.ogg
+    License:      CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+    Changes:      Trimmed 20 s segment, equal-power crossfaded 2 s seam, high-passed at 400 Hz,
+                  normalized (-24 LUFS), encoded to mono 96 kbps OGG.
+
+  assets/sounds/ambience_distant_artillery.ogg
+    Derived from "Muffled Distant Explosion" by NenadSimic
+    Source page:  https://opengameart.org/content/muffled-distant-explosion
+    Download URL: https://opengameart.org/sites/default/files/NenadSimic%20-%20Muffled%20Distant%20Explosion.wav
+    License:      CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+    Changes:      Layered 5 pitch-varied (0.85x-1.10x), low-passed (35-320 Hz) distant booms across
+                  a wrap-around 14 s seamless mono loop, peak-normalized to -3 dB, 96 kbps OGG.
+
+  assets/sounds/ambience_distant_small_arms.ogg
+    Derived from "Light Machine Gun" by KuraiWolf (CC BY 4.0) and "Gunshot Sounds" (sks.wav)
+    by Vincent Sevedge (uploaded by Tabasco, CC BY 3.0)
+    Source pages: https://opengameart.org/content/light-machine-gun
+                  https://opengameart.org/content/gunshot-sounds
+    Download URLs: https://opengameart.org/sites/default/files/lmg_fire01.mp3
+                   https://opengameart.org/sites/default/files/sounds.zip
+    Licenses:     CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+                  CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-20
+    Changes:      Band-passed (350-2400 Hz) with distant canyon echo, staggered across a 12 s
+                  wrap-around seamless mono loop, peak-normalized, 96 kbps OGG.
+
+Close-combat weapon SFX (96 kbps mono Ogg Vorbis):
+
+  assets/sounds/shot_rifle.ogg
+    "Gunshot Sounds" (sounds/sks.wav) by Vincent Sevedge (uploaded by Tabasco)
+    Source page:  https://opengameart.org/content/gunshot-sounds
+    Download URL: https://opengameart.org/sites/default/files/sounds.zip
+    License:      CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+    Downloaded:   2026-12-20
+    Changes:      Extracted single SKS rifle shot (0.33-0.78 s), fade-out tail, normalized (-16 LUFS),
+                  encoded to mono 96 kbps OGG.
+
+  assets/sounds/shot_mg.ogg
+    "Light Machine Gun" (lmg_fire01.mp3) by KuraiWolf
+    Source page:  https://opengameart.org/content/light-machine-gun
+    Download URL: https://opengameart.org/sites/default/files/lmg_fire01.mp3
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-20
+    Changes:      Trimmed crisp 0.42 s burst with smooth fade-out, normalized (-16 LUFS), encoded to
+                  mono 96 kbps OGG.
+
+Faction radio tones and radio warning alerts (96 kbps mono Ogg Vorbis; no voices):
+  Original procedural tones synthesized for Aegis Protocol (CC0 1.0) layered with band-passed
+  radio static from "Static" (ScatterNoise1.mp3) by xhunterko:
+    Source page:  https://opengameart.org/content/static
+    Download URL: https://opengameart.org/sites/default/files/ScatterNoise1.mp3
+    License:      CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+  Files:
+    assets/sounds/radio_us_select.ogg
+    assets/sounds/radio_us_move.ogg
+    assets/sounds/radio_us_attack.ogg
+    assets/sounds/radio_ru_select.ogg
+    assets/sounds/radio_ru_move.ogg
+    assets/sounds/radio_ru_attack.ogg
+    assets/sounds/radio_base_under_attack.ogg
+    assets/sounds/radio_construction_complete.ogg
+    assets/sounds/radio_superweapon_alert.ogg
+  Changes:      Synthesized faction-distinct NATO two-tone chirps (US) and saturated VHF single-tone
+                + static patterns (Russia), plus military warning/confirmation tones, mixed with
+                band-passed ScatterNoise1.mp3 squelches and encoded to mono 96 kbps OGG.

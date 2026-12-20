@@ -1,15 +1,31 @@
-OpenGameArt.org sounds - license statement
-==========================================
-OpenGameArt downloads do not include a license file; the license is chosen
-by the uploader and shown in the "License(s)" field of each asset page.
-Every OpenGameArt file used here was checked to list ONLY "CC0" on its page
-(retrieved 2026-12-19). Files licensed under more than one license, or under
-CC-BY / CC-BY-SA / GPL / OGA-BY, were not used.
+OpenGameArt.org sounds and music - license statement
+====================================================
+OpenGameArt downloads do not always include a license file; the license is
+chosen by the uploader and shown in the "License(s)" field of each asset page
+(and verified against any bundled copyright notice inside archives). Every
+OpenGameArt file used here is licensed under CC0 1.0, CC BY 3.0, or CC BY 4.0.
 
-  https://opengameart.org/content/rocket-launch        qubodup      CC0
-  https://opengameart.org/content/chunky-explosion     Joth         CC0
-  https://opengameart.org/content/helicopter-sounds    aquinn       CC0
-  https://opengameart.org/content/short-alarm          yd           CC0
+CC0 1.0 Universal (CC0-1.0-legalcode.txt in this folder):
+  https://opengameart.org/content/rocket-launch              qubodup               CC0 1.0
+  https://opengameart.org/content/chunky-explosion           Joth                  CC0 1.0
+  https://opengameart.org/content/helicopter-sounds          aquinn                CC0 1.0
+  https://opengameart.org/content/short-alarm                yd                    CC0 1.0
+  https://opengameart.org/content/ambient-bird-sounds        isaiah658             CC0 1.0
+  https://opengameart.org/content/muffled-distant-explosion  NenadSimic            CC0 1.0
+  https://opengameart.org/content/static                     xhunterko             CC0 1.0
 
-License: CC0 1.0 Universal - https://creativecommons.org/publicdomain/zero/1.0/
-Full legal code: CC0-1.0-legalcode.txt in this folder.
+CC BY 3.0 Unported (CC-BY-3.0-legalcode.txt in this folder):
+  https://opengameart.org/content/enemy-spotted              Alexandr Zhelanov     CC BY 3.0
+  https://opengameart.org/content/act-of-war                 Alexandr Zhelanov     CC BY 3.0
+  https://opengameart.org/content/wind-loop                  AntumDeluge / InspectorJ (Jonathan Shaw) CC BY 3.0
+  https://opengameart.org/content/gunshot-sounds             Vincent Sevedge (uploaded by Tabasco) CC BY 3.0
+
+CC BY 4.0 International (CC-BY-4.0-legalcode.txt in this folder):
+  https://opengameart.org/content/iron-wasteland             Alexandr Zhelanov     CC BY 4.0
+  https://opengameart.org/content/strong-wind-blowing        Flixberry Entertainment CC BY 4.0
+  https://opengameart.org/content/light-machine-gun          KuraiWolf             CC BY 4.0
+
+Full legal codes in this folder:
+  CC0-1.0-legalcode.txt   https://creativecommons.org/publicdomain/zero/1.0/
+  CC-BY-3.0-legalcode.txt https://creativecommons.org/licenses/by/3.0/
+  CC-BY-4.0-legalcode.txt https://creativecommons.org/licenses/by/4.0/

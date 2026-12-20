@@ -210,6 +210,8 @@
   },
   "sounds": {
     "shot": "res://assets/sounds/shot_cannon.ogg",
+    "shot_rifle": "res://assets/sounds/shot_rifle.ogg",
+    "shot_mg": "res://assets/sounds/shot_mg.ogg",
     "explosion": "res://assets/sounds/explosion.ogg",
     "place": "res://assets/sounds/building_place.ogg",
     "click": "res://assets/sounds/ui_click.ogg",
@@ -219,7 +221,24 @@
     "missile": "res://assets/sounds/missile_launch.wav",
     "bomb": "res://assets/sounds/bomb_explosion.wav",
     "rotor": "res://assets/sounds/rotor_loop.wav",
-    "alarm": "res://assets/sounds/alarm_warning.ogg"
+    "alarm": "res://assets/sounds/alarm_warning.ogg",
+    "music_menu": "res://assets/sounds/music_menu.ogg",
+    "music_calm": "res://assets/sounds/music_calm.ogg",
+    "music_combat": "res://assets/sounds/music_combat.ogg",
+    "ambience_desert_wind": "res://assets/sounds/ambience_desert_wind.ogg",
+    "ambience_temperate_wind": "res://assets/sounds/ambience_temperate_wind.ogg",
+    "ambience_temperate_birds": "res://assets/sounds/ambience_temperate_birds.ogg",
+    "ambience_distant_artillery": "res://assets/sounds/ambience_distant_artillery.ogg",
+    "ambience_distant_small_arms": "res://assets/sounds/ambience_distant_small_arms.ogg",
+    "radio_us_select": "res://assets/sounds/radio_us_select.ogg",
+    "radio_us_move": "res://assets/sounds/radio_us_move.ogg",
+    "radio_us_attack": "res://assets/sounds/radio_us_attack.ogg",
+    "radio_ru_select": "res://assets/sounds/radio_ru_select.ogg",
+    "radio_ru_move": "res://assets/sounds/radio_ru_move.ogg",
+    "radio_ru_attack": "res://assets/sounds/radio_ru_attack.ogg",
+    "radio_base_under_attack": "res://assets/sounds/radio_base_under_attack.ogg",
+    "radio_construction_complete": "res://assets/sounds/radio_construction_complete.ogg",
+    "radio_superweapon_alert": "res://assets/sounds/radio_superweapon_alert.ogg"
   },
   "textures": {
     "grass": {
