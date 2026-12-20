@@ -17,7 +17,9 @@ const ROLE_BY_DEF := {
 	"repair_depot": "repair_depot",
 	"reaper": "attack_drone",
 	"scout_car": "recon",
-	"aa_soldier": "rocket_soldier",
+	"rifleman": "special_forces",
+	"rocket_soldier": "special_forces",
+	"aa_soldier": "special_forces",
 	"ifv": "ifv",
 	"mshorad": "aa_vehicle_us",
 	"rocket_artillery": "rocket_artillery",
@@ -52,9 +54,6 @@ const VEHICLE_LENGTH := {
 	"transport_heli": 3.1,
 }
 const INFANTRY_HEIGHT := 1.0
-const SQUAD_OFFSETS: Array[Vector3] = [
-	Vector3(0, 0, -0.25), Vector3(-0.3, 0, 0.2), Vector3(0.3, 0, 0.2)
-]
 const BUILDING_FILL := 0.9
 const DRONE_HEIGHT := 2.5
 const HELI_HEIGHT := 3.8
@@ -78,6 +77,7 @@ static func clear_cache() -> void:
 	_scenes.clear()
 	_manifest.clear()
 	VehicleMaterials.clear_cache()
+	SquadAnimator.clear_cache()
 
 
 static func sound_path(key: String) -> String:
@@ -123,13 +123,14 @@ static func build(def: EntityDef) -> Node3D:
 	elif def.is_air():
 		root.add_child(_aircraft(def))
 	elif def.category == EntityDef.Category.INFANTRY:
-		var solo := def.is_engineer or def.is_demolition or def.is_infiltrator
-		var count := 1 if solo else (2 if def.id == "sniper" else SQUAD_OFFSETS.size())
-		for i in count:
+		var offsets := SquadAnimator.offsets_for(def)
+		var prop_role: String = SquadAnimator.WEAPON_PROP_BY_DEF.get(def.id, "")
+		for i: int in offsets.size():
 			var soldier := _imported(def.id, "y", INFANTRY_HEIGHT)
-			if def.id == "sniper":
-				_attach_prop(soldier, "sniper_rifle_prop")
-			soldier.position = SQUAD_OFFSETS[i] if count > 1 else Vector3.ZERO
+			soldier.name = "Soldier_%d" % i
+			if prop_role != "":
+				_attach_prop(soldier, prop_role)
+			soldier.position = offsets[i]
 			root.add_child(soldier)
 	elif def.is_building():
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
@@ -171,17 +172,7 @@ static func _attach_prop(soldier: Node3D, prop_role: String) -> void:
 	if not _scenes.has(path):
 		_scenes[path] = load(path)
 	var prop: Node3D = _scenes[path].instantiate()
-	var skels := soldier.find_children("*", "Skeleton3D", true, false)
-	if not skels.is_empty():
-		var skel := skels[0] as Skeleton3D
-		if skel.find_bone("Wrist.R") >= 0:
-			var att := BoneAttachment3D.new()
-			att.bone_name = "Wrist.R"
-			att.add_child(prop)
-			skel.add_child(att)
-			return
-	prop.position = Vector3(0.15, 1.1, 0.25)
-	soldier.add_child(prop)
+	SquadAnimator.attach_weapon(soldier, prop, prop_role, entry)
 
 
 static func _box(size: Vector3, color: Color) -> MeshInstance3D:
@@ -208,13 +199,22 @@ static func _cylinder(radius: float, height: float, color: Color) -> MeshInstanc
 static func _turret() -> Node3D:
 	var root := Node3D.new()
 	root.add_child(_box(Vector3(1.6, 0.4, 1.6), Color(0.55, 0.55, 0.52)))
-	var head := _cylinder(0.55, 0.5, Color(0.35, 0.4, 0.32))
-	head.position.y = 0.65
-	root.add_child(head)
+	var turret := Node3D.new()
+	turret.name = "Turret"
+	turret.position.y = 0.65
+	root.add_child(turret)
+	turret.add_child(_cylinder(0.55, 0.5, Color(0.35, 0.4, 0.32)))
+	var gun := Node3D.new()
+	gun.name = "Gun"
+	gun.position = Vector3(0.0, 0.05, -0.7)
+	turret.add_child(gun)
 	var barrel := _cylinder(0.08, 1.2, Color(0.2, 0.2, 0.2))
 	barrel.rotation.x = PI / 2.0
-	barrel.position = Vector3(0, 0.7, -0.7)
-	root.add_child(barrel)
+	gun.add_child(barrel)
+	var muzzle := Node3D.new()
+	muzzle.name = "Muzzle"
+	muzzle.position = Vector3(0.0, 0.0, -0.6)
+	gun.add_child(muzzle)
 	return root
 
 

@@ -36,8 +36,8 @@
     "notes": "Single mesh node (turret not separate). Antenna raises Y to ~4 m; hull ~2 m. Bounds min [-1.4, 0.0, -2.566] max [1.4, 4.037, 3.02]; 23246 tris; 1671 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "tank_heavy": {
-    "path": "res://assets/models/vehicles/tank_heavy_hq.glb",
-    "lod1": "res://assets/models/vehicles/tank_heavy_lod1.glb",
+    "path": "res://assets/models/vehicles/tank_heavy_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/tank_heavy_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/tank_heavy.tscn",
     "size_m": [
       3.9,
@@ -48,8 +48,8 @@
     "notes": "Single mesh node (turret not separate). Gun barrel extends to +z 7.2; ~36k tris, heaviest asset. Bounds min [-1.95, 0.0, -3.832] max [1.95, 5.167, 7.22]; 36505 tris; 2538 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "aa_vehicle": {
-    "path": "res://assets/models/vehicles/aa_vehicle_hq.glb",
-    "lod1": "res://assets/models/vehicles/aa_vehicle_lod1.glb",
+    "path": "res://assets/models/vehicles/aa_vehicle_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/aa_vehicle_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle.tscn",
     "size_m": [
       3.5,
@@ -60,8 +60,8 @@
     "notes": "Tracked AA with twin autocannons + radar dish. Single mesh node. Bounds min [-1.76, 0.0, -3.403] max [1.74, 3.777, 3.428]; 33772 tris; 2353 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
   },
   "recon": {
-    "path": "res://assets/models/vehicles/recon_hq.glb",
-    "lod1": "res://assets/models/vehicles/recon_lod1.glb",
+    "path": "res://assets/models/vehicles/recon_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/recon_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/recon.tscn",
     "size_m": [
       2.55,
@@ -462,8 +462,8 @@
     "usage": "PanoramaSkyMaterial.panorama = load(path); WorldEnvironment background = Sky. The HDRs include ground; for an RTS camera the ground half is rarely seen."
   },
   "ifv": {
-    "path": "res://assets/models/vehicles/ifv_hq.glb",
-    "lod1": "res://assets/models/vehicles/ifv_lod1.glb",
+    "path": "res://assets/models/vehicles/ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/ifv_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/ifv.tscn",
     "size_m": [
       3.33,
@@ -474,8 +474,8 @@
     "notes": "BMP/Bradley-style tracked IFV, small turret with autocannon; whip antenna makes Y ~4.6 m (hull ~2.3 m). Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.666,0,-3.36] max [1.666,4.587,3.52]; 34045 tris; 2296 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file tracked-ifv.glb."
   },
   "rocket_artillery": {
-    "path": "res://assets/models/vehicles/rocket_artillery_hq.glb",
-    "lod1": "res://assets/models/vehicles/rocket_artillery_lod1.glb",
+    "path": "res://assets/models/vehicles/rocket_artillery_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/rocket_artillery_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/rocket_artillery.tscn",
     "size_m": [
       2.96,
@@ -486,8 +486,8 @@
     "notes": "6x6 truck, cab at front, 12-tube rocket box on a rotating mount at rear; antenna raises Y to 4.8 m. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.48,0,-4.06] max [1.48,4.8,4.132]; 12148 tris; 799 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-launcher-6x6.glb."
   },
   "howitzer_sp": {
-    "path": "res://assets/models/vehicles/howitzer_sp_hq.glb",
-    "lod1": "res://assets/models/vehicles/howitzer_sp_lod1.glb",
+    "path": "res://assets/models/vehicles/howitzer_sp_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/howitzer_sp_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/howitzer_sp.tscn",
     "size_m": [
       3.6,
@@ -498,8 +498,8 @@
     "notes": "tracked SP howitzer, big boxy turret, long barrel with muzzle brake; barrel points +z so the 11.25 m length is mostly barrel (hull ~7 m); antenna raises Y. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.8,0,-3.729] max [1.8,5.408,7.521]; 34704 tris; 2310 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file self-propelled-howitzer.glb."
   },
   "aa_vehicle_us": {
-    "path": "res://assets/models/vehicles/aa_vehicle_us_hq.glb",
-    "lod1": "res://assets/models/vehicles/aa_vehicle_us_lod1.glb",
+    "path": "res://assets/models/vehicles/aa_vehicle_us_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/aa_vehicle_us_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle_us.tscn",
     "size_m": [
       3.12,
@@ -522,8 +522,8 @@
     "notes": "WEAK STAND-IN: two-wheel trailer with stabiliser feet and a large white missile raised on an erector (about 60 deg); not self-propelled and not a truck. Forward/tow end not verified. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.55,0,-5.194] max [1.55,6.27,2.8]; 7896 tris; 576 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file rocket-on-erector-trailer.glb."
   },
   "thermobaric_launcher": {
-    "path": "res://assets/models/vehicles/rocket_artillery_hq.glb",
-    "lod1": "res://assets/models/vehicles/rocket_artillery_lod1.glb",
+    "path": "res://assets/models/vehicles/rocket_artillery_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/rocket_artillery_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/rocket_artillery.tscn",
     "size_m": [
       2.96,
@@ -824,8 +824,8 @@
     "notes": "Tactical Utility 4x4 (vinish.dev, CC BY 4.0). JLTV/Humvee-style light tactical 4x4. Bounds min [-1.3, 0.0, -2.835] max [1.3, 3.849, 2.852]; 10831 tris; 815 KB. glTF Y-up, origin at ground, faces +Z."
   },
   "tank_urban": {
-    "path": "res://assets/models/vehicles/tank_urban_hq.glb",
-    "lod1": "res://assets/models/vehicles/tank_urban_lod1.glb",
+    "path": "res://assets/models/vehicles/tank_urban_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/tank_urban_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/tank_urban.tscn",
     "size_m": [
       4.07,

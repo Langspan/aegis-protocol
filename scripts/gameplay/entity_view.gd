@@ -20,6 +20,8 @@ var _animators: Array[AnimationPlayer] = []
 var _wheels: Array[Node3D] = []
 var _walking := false
 var _heli: HeliAnimator
+var _turret: TurretAnimator
+var _squad: SquadAnimator
 
 
 func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
@@ -37,7 +39,15 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null) -> void:
 	_ring.visible = false
 	add_child(_ring)
 	add_child(_marker)
-	_find_animators(model)
+	if def.category == EntityDef.Category.INFANTRY:
+		_squad = SquadAnimator.new()
+		_squad.setup(entity, model, _vfx_assets)
+	else:
+		_find_animators(model)
+		var turret := TurretAnimator.new()
+		turret.setup(model)
+		if turret.has_turret():
+			_turret = turret
 	if def.is_jet():
 		for wheel_name: String in ["Wheel_Nose", "Wheel_L", "Wheel_R"]:
 			var wheel := model.find_child(wheel_name, true, false) as Node3D
@@ -90,10 +100,12 @@ func set_selected(selected: bool) -> void:
 	_ring.visible = selected
 
 
-func update_from(entity: Entity, alpha: float, delta: float) -> void:
+func update_from(entity: Entity, alpha: float, delta: float, sim: Sim = null) -> void:
 	set_owner_id(entity.owner)
 	if def.is_building():
 		_update_building_fire(entity)
+		if _turret != null:
+			_turret.update(self, entity, delta, sim)
 		return
 	position = WorldSpace.lerp_world(entity.prev_pos, entity.pos, alpha)
 	var target := WorldSpace.yaw_for(entity.facing)
@@ -103,12 +115,43 @@ func update_from(entity: Entity, alpha: float, delta: float) -> void:
 	if _heli != null:
 		_heli.update(self, model, _marker, entity, target, delta)
 		return
+	if _turret != null:
+		_turret.update(self, entity, delta, sim)
+		return
 	rotation.y = lerp_angle(rotation.y, target, clampf(delta * TURN_SPEED, 0.0, 1.0))
+	if _squad != null:
+		_squad.update(entity, delta)
+		return
 	var walking := entity.prev_pos != entity.pos
 	if walking != _walking:
 		_walking = walking
 		for player in _animators:
 			_play(player, "walk" if walking else "idle")
+
+
+## Triggered on sim "shot" events: recoils turret guns or plays squad fire animations.
+func on_shot(from_world: Vector3, to_world: Vector3, weapon_idx: int = 0) -> void:
+	if _turret != null:
+		_turret.on_shot(from_world, to_world, weapon_idx)
+	if _squad != null:
+		_squad.on_shot()
+
+
+## Returns the world-space barrel/weapon tip for muzzle effects, or Vector3.INF if none.
+func muzzle_world_pos(weapon_idx: int = 0) -> Vector3:
+	if _turret != null and weapon_idx == 0:
+		return _turret.muzzle_world_pos()
+	if _squad != null:
+		return _squad.muzzle_world_pos()
+	return Vector3.INF
+
+
+func turret_animator() -> TurretAnimator:
+	return _turret
+
+
+func squad_animator() -> SquadAnimator:
+	return _squad
 
 
 ## Jets climb off the apron, bank into turns and settle back down to park.

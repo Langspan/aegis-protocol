@@ -64,8 +64,8 @@ needs buildings from the tier before it, and every step costs oil money.
 
 | Mechanic | Status | How it works | Test |
 |---|---|---|---|
-| Detail: vehicle models | ⬜ | Turret and gun nodes that aim at the target; recoil; tracks or wheels turn | ⬜ |
-| Detail: infantry squads | ⬜ | 6–8 animated soldiers per squad who run, kneel, aim and fire, and fall one by one as HP drops | ⬜ |
+| Detail: vehicle models | ✅ | Turret and gun nodes that aim at the target; recoil; hull keeps its own facing | `test_vehicle_turrets_split_aim_toward_target_and_recoil_on_shot` |
+| Detail: infantry squads | ✅ | 6 (rifles) / 3 (teams) animated soldiers who run, aim, fire with muzzle flash, hold weapon props, and fall one by one as HP drops | `test_infantry_squad_shows_soldiers_for_hp_with_weapons_and_animations`, `test_two_hundred_soldiers_share_animation_library_and_materials` |
 | Weapon systems | ✅ | Several weapons per unit (main gun + MG), each with damage, penetration, range, aim time, burst; armor value | `test_tank_mg_kills_infantry_while_main_gun_hits_vehicle`, `test_penetration_below_armor_does_little_or_no_damage` |
 | Suppression | ✅ | Infantry under heavy fire get pinned: slower, slower fire rate, decays out of fire | `test_suppressed_infantry_moves_slower_fires_slower_and_recovers` |
 | Detail: map props and ground cover | ⬜ | Cars, hangars, fences, lamp posts, sandbags, grass and scrub | ⬜ |

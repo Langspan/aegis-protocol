@@ -1164,5 +1164,24 @@ scripts/gameplay/vehicle_pbr.gdshader + scripts/gameplay/vehicle_materials.gd.
                   material-aware decimated LOD1 (~35-53% tris, heavily reducing wheels/tracks)
                   and Godot prefab scenes under assets/models/vehicles/prefabs/
 
+11C. DERIVED TURRET-SPLIT VEHICLE GLBs & LOD1s - vinish.dev (CC BY 4.0 - attribution REQUIRED)
+Original author & license: vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Derived from the upgraded GLBs in section 11B
+via Blender 5.3.1 headless using tools/blender/split_turrets.py (our original code).
+
+  assets/models/vehicles/{tank_urban,tank_heavy,ifv,aa_vehicle,aa_vehicle_us,howitzer_sp,rocket_artillery,recon}_turret_{hq,lod1}.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Created:      2026-12-19 (Blender 5.3.1 headless via tools/blender/split_turrets.py)
+    Changes:      split each upgraded single-mesh vehicle GLB (both HQ and LOD1) into separate
+                  Hull, Turret (pivoted at the turret ring), Gun (child of Turret pivoted at the
+                  trunnion) and Muzzle marker nodes while preserving all original triangles,
+                  normals, UVs, materials and baked COLOR_0 attributes.
 
 
+
+
+## Terrain3D (addon)
+- addons/terrain_3d/ : Terrain3D v1.1.0-stable by Cory Petkovsek, Roope Palmroos and contributors.
+  Source: https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable  License: MIT
+  (assets/licenses/terrain3d-LICENSE.txt). Changes: kept only the Windows x86_64, Linux x86_64 and
+  macOS binaries; removed the C# helpers and the demo.

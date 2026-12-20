@@ -183,19 +183,21 @@ func fire_shot(
 	target_h: float,
 	warhead: EntityDef.Warhead = EntityDef.Warhead.BULLET,
 	barrel_offset: float = 0.5,
-	shooter_h: float = 0.65
+	shooter_h: float = 0.65,
+	muzzle_world: Vector3 = Vector3.INF
 ) -> void:
-	var origin := from + Vector3.UP * maxf(shooter_h, 0.55)
+	var has_muzzle := muzzle_world != Vector3.INF
+	var origin := muzzle_world if has_muzzle else from + Vector3.UP * maxf(shooter_h, 0.55)
 	var impact := to + Vector3.UP * maxf(target_h + 0.45, 0.45)
-	_projectiles.spawn_shot(origin, impact, warhead, barrel_offset)
+	_projectiles.spawn_shot(origin, impact, warhead, 0.0 if has_muzzle else barrel_offset)
 	if warhead == EntityDef.Warhead.ARMOR_PIERCING:
 		_flash_light(origin, 3.8, 7.0, 0.1)
 	_play_throttled_shot("missile" if warhead == EntityDef.Warhead.MISSILE else "shot")
 
 
 ## High parabolic smoking shell/rocket arc for artillery, ending in a blast.
-func artillery_shot(from: Vector3, to: Vector3, big: bool) -> void:
-	var origin := from + Vector3.UP * 1.0
+func artillery_shot(from: Vector3, to: Vector3, big: bool, exact_origin := false) -> void:
+	var origin := from if exact_origin else from + Vector3.UP * 1.0
 	var impact := to + Vector3.UP * 0.2
 	_flash_light(origin, 4.5, 9.0, 0.14)
 	_projectiles.spawn_artillery(origin, impact, _on_artillery_hit.bind(to, big))

@@ -113,19 +113,30 @@ func _inspect_glb(label: String, path: String, expected: Vector3) -> Dictionary:
 	var tris := 0
 	var has_box := false
 	var box := AABB()
-	for child: Node in inst.find_children("*", "MeshInstance3D", true, false):
-		var mi := child as MeshInstance3D
-		if mi == null or mi.mesh == null:
-			continue
-		var aabb := mi.mesh.get_aabb()
-		box = aabb if not has_box else box.merge(aabb)
-		has_box = true
-		var am := mi.mesh as ArrayMesh
-		if am != null:
-			for s: int in am.get_surface_count():
-				var idx_len := am.surface_get_array_index_len(s)
-				var cnt := idx_len if idx_len > 0 else am.surface_get_array_len(s)
-				tris += int(floor(float(cnt) / 3.0))
+	var stack: Array = [[inst, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var pair: Array = stack.pop_back()
+		var node := pair[0] as Node
+		var xform: Transform3D = pair[1]
+		if node is Node3D:
+			xform = xform * (node as Node3D).transform
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh != null:
+				var lb := mi.mesh.get_aabb()
+				var aabb := AABB(xform * lb.get_endpoint(0), Vector3.ZERO)
+				for i: int in range(1, 8):
+					aabb = aabb.expand(xform * lb.get_endpoint(i))
+				box = aabb if not has_box else box.merge(aabb)
+				has_box = true
+				var am := mi.mesh as ArrayMesh
+				if am != null:
+					for s: int in am.get_surface_count():
+						var idx_len := am.surface_get_array_index_len(s)
+						var cnt := idx_len if idx_len > 0 else am.surface_get_array_len(s)
+						tris += int(floor(float(cnt) / 3.0))
+		for child: Node in node.get_children():
+			stack.append([child, xform])
 	inst.free()
 	check(has_box, "%s has no MeshInstance3D geometry" % label)
 	if has_box:

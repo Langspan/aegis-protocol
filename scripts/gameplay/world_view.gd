@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 		var view: EntityView = _views.get(e.id)
 		if view == null:
 			view = _create_view(e)
-		view.update_from(e, game.alpha, delta)
+		view.update_from(e, game.alpha, delta, sim)
 	_frame += 1
 	if _frame % WELL_REFRESH_FRAMES == 0:
 		terrain.refresh_wells()
@@ -137,10 +137,23 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 			"shot":
 				var from_w := WorldSpace.to_world(ev["from_pos"])
 				var to_w := WorldSpace.to_world(ev["to_pos"])
+				var shooter_id := int(ev.get("from", -1))
+				var weapon_idx := int(ev.get("weapon_idx", 0))
+				var shooter_view: EntityView = _views.get(shooter_id)
+				var muzzle_world := Vector3.INF
+				if shooter_view != null:
+					shooter_view.on_shot(from_w, to_w, weapon_idx)
+					muzzle_world = shooter_view.muzzle_world_pos(weapon_idx)
 				if bool(ev.get("arc", false)):
-					effects.artillery_shot(from_w, to_w, int(ev.get("splash", 0)) >= 2500)
+					var arc_origin := muzzle_world if muzzle_world != Vector3.INF else from_w
+					effects.artillery_shot(
+						arc_origin,
+						to_w,
+						int(ev.get("splash", 0)) >= 2500,
+						muzzle_world != Vector3.INF
+					)
 				else:
-					var shooter := game.sim.get_entity(int(ev.get("from", -1)))
+					var shooter := game.sim.get_entity(shooter_id)
 					var target := game.sim.get_entity(int(ev["to"]))
 					var from_h := ModelLibrary.height_of(shooter) if shooter != null else 0.0
 					var to_h := ModelLibrary.height_of(target) if target != null else 0.0
@@ -150,7 +163,9 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					var warhead: EntityDef.Warhead = (
 						int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
 					)
-					effects.fire_shot(from_w, to_w, to_h, warhead, muzzle, from_h + 0.65)
+					effects.fire_shot(
+						from_w, to_w, to_h, warhead, muzzle, from_h + 0.65, muzzle_world
+					)
 			"bomb":
 				effects.bomb(WorldSpace.to_world(ev["pos"]))
 			"launch":
