@@ -54,11 +54,11 @@ needs buildings from the tier before it, and every step costs oil money.
 | Artillery | ✅ | Long range, minimum range, splash damage, slow arcing shells (needs radar) | `test_artillery_hits_long_range_and_respects_min_range` |
 | Infantry transport | ✅ | IFVs and transport helicopters carry a squad | `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_passengers_die_with_carrier`, `test_transport_heli_flies_squad_over_ridge` |
 | Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
-| Neutral oil derricks | ⬜ | Capture with an engineer for steady income | ⬜ |
+| Neutral oil derricks | ✅ | Mirrored neutral `oil_derrick` structures captured with an engineer for steady passive income; AI captures them too | `test_neutral_oil_derricks_mirror_yield_income_and_ai_captures_them` |
 | Support powers | ✅ | Recharging strikes (Tomahawk / Kinzhal) unlocked by Radar Station | `test_support_powers_recharge_with_radar_and_strike_target` |
 | Superweapons | ✅ | Tier 4, long cooldown, warning, countdown and minimap ping to the enemy | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
 | Veterancy | ⬜ | Units that score kills get tougher and more accurate | ⬜ |
-| Wreckage and craters | ⬜ | Destroyed vehicles leave wrecks for a while | ⬜ |
+| Wreckage and craters | ✅ | Destroyed vehicles leave darkened charred wrecks with askew turrets that smoke and fade; big explosions leave normal-mapped crater decals | `test_destroyed_vehicles_leave_smoking_wreckage_and_blast_craters` |
 
 ### Detail level (target: the Systemic War comp, see `docs/COMP_SYSTEMIC_WAR.md`)
 
@@ -68,7 +68,7 @@ needs buildings from the tier before it, and every step costs oil money.
 | Detail: infantry squads | ✅ | 6 (rifles) / 3 (teams) animated US (coyote/multicam) & Russia (EMR green) soldiers who run, aim, fire two-handed with muzzle flash, hold weapon props, share LOD1/materials, and fall one by one as HP drops | `test_infantry_squad_shows_soldiers_for_hp_with_weapons_and_animations`, `test_two_hundred_soldiers_share_animation_library_and_materials`, `test_kitbashed_soldiers_meet_budget_have_lod1_and_two_handed_animations` |
 | Weapon systems | ✅ | Several weapons per unit (main gun + MG), each with damage, penetration, range, aim time, burst; armor value | `test_tank_mg_kills_infantry_while_main_gun_hits_vehicle`, `test_penetration_below_armor_does_little_or_no_damage` |
 | Suppression | ✅ | Infantry under heavy fire get pinned: slower, slower fire rate, decays out of fire | `test_suppressed_infantry_moves_slower_fires_slower_and_recovers` |
-| Detail: map props and ground cover | ⬜ | Cars, hangars, fences, lamp posts, sandbags, grass and scrub | ⬜ |
+| Detail: map props and ground cover | ✅ | Seeded view-only MultiMesh grass/scrub, boulders, sandbags, hedgehogs, razor wire, fences, parked civilian cars, lamp posts, and central ruined buildings off paths | `test_map_props_and_ground_cover_are_seeded_multimeshed_and_off_paths` |
 | Real-place maps | ⬜ | Hand-made maps inspired by real places (an airbase, a desert town, an oil terminal) | ⬜ |
 | Unit stats panel | ✅ | Selected unit shows cost, armor, sight, speed and each weapon's numbers | `test_unit_stats_panel_lists_stats_and_weapons` |
 
@@ -86,19 +86,20 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `power_plant` | Power Plant | Power Plant | 1 | +100 power | ✅ | `power_plant` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `refinery` | Refinery | Refinery | 1 | Turns crude into credits, comes with a tanker | ✅ | `refinery` | ✅ | `test_build_power_and_refinery_then_harvest_for_credits` |
 | `barracks` | Barracks | Barracks | 1 | Trains infantry | ✅ | `barracks` | ✅ | `test_cannot_build_without_prerequisites_or_far_away` |
-| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `gun_tower` | 🟡 tower, no gun | `test_guard_turret_shoots_enemy_tank` |
+| `guard_turret` | Guard Turret | Guard Turret | 1 | Anti-vehicle base defense | ✅ | `guard_turret` | ✅ | `test_guard_turret_shoots_enemy_tank`, `test_upgraded_defense_and_repair_depot_models_and_turret_aim` |
 | `wall` | HESCO Barrier | Concrete Barrier | 1 | Blocks ground units | ✅ | `wall_barrier` | ✅ | `test_wall_blocks_pathing_and_tanks_can_destroy_it` |
 | `bunker` | Javelin Bunker | Kornet Bunker | 1 | Garrisoned anti-tank defense | ✅ | `bunker` | ✅ | `test_bunker_kills_approaching_tank` |
 | `war_factory` | War Factory | War Factory | 2 | Builds vehicles | ✅ | `war_factory` | ✅ | `test_ai_beats_a_passive_player` |
 | `radar` | Radar Station | Radar Station | 2 | Minimap; unlocks advanced units | ✅ | `radar` | ✅ | `test_ai_beats_a_passive_player` |
-| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ✅ | `repair_depot` | 🟡 plain garage | `test_repair_depot_heals_damaged_tank_and_charges_credits` |
+| `repair_depot` | Repair Depot | Repair Depot | 2 | Repairs vehicles parked on it | ✅ | `repair_depot` | ✅ | `test_repair_depot_heals_damaged_tank_and_charges_credits`, `test_upgraded_defense_and_repair_depot_models_and_turret_aim` |
 | `airfield` | Airfield | Airfield | 3 | Parks and rearms two jets | ✅ | `airfield` | ✅ | `test_airfield_parks_two_jets_only` |
 | `helipad` | Helipad | Helipad | 3 | Builds and rearms helicopters | ✅ | `helipad` | ✅ | `test_helipad_parks_one_heli_only` |
 | `tech_center` | Tech Center | Tech Center | 3 | Unlocks specials and long-range weapons | ✅ | `tech_center` | ✅ | `test_tech_center_gates_sam_site_and_specialists` |
 | `sam_site` | Patriot Battery | S-400 Triumf | 3 | Long-range air defense | ✅ | `sam_launcher` + `sam_radar` | ✅ | `test_sam_site_shoots_down_jet_at_long_range_and_ignores_tanks` |
-| `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ✅ | `aa_gun` | 🟡 | `test_point_defense_kills_drone` |
+| `point_defense` | C-RAM (Phalanx) | Tor-M2 | 3 | Short-range AA, shoots down drones and missiles | ✅ | `point_defense_us` / `point_defense_ru` | ✅ | `test_point_defense_kills_drone`, `test_upgraded_defense_and_repair_depot_models_and_turret_aim` |
 | `strategic_us` | Strategic Command (unique) | — | 4 | B-2 Spirit strike: stealth bomber carpet-bombs a target | ✅ | `command_center` | 🟡 radome | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
 | `strategic_ru` | — | Iskander-M Site (unique) | 4 | Ballistic missile strike on a target | ✅ | `ballistic_launcher` | 🟡 towed erector | `test_superweapons_require_tech_center_warn_enemy_and_fire` |
+| `oil_derrick` | Oil Derrick (neutral) | Oil Derrick (neutral) | 0 | Capturable map structure giving steady passive income | ✅ | `oil_derrick` | ✅ | `test_neutral_oil_derricks_mirror_yield_income_and_ai_captures_them` |
 
 ### Infantry
 

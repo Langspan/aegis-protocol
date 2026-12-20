@@ -7,6 +7,16 @@ extends Node3D
 const BASE_EXCLUSION_RADIUS := 11
 const WELL_EXCLUSION_RADIUS := 3
 const CORRIDOR_PADDING := 2
+const RUIN_OFFSETS: Array[Vector2i] = [
+	Vector2i(3, 1),
+	Vector2i(-3, -1),
+	Vector2i(1, 3),
+	Vector2i(-1, -3),
+	Vector2i(3, -2),
+	Vector2i(-3, 2),
+	Vector2i(2, -3),
+	Vector2i(-2, 3),
+]
 
 ## Category -> total placed instance count (read by tests and perf checks).
 var counts: Dictionary[String, int] = {}
@@ -114,20 +124,19 @@ func _place_ruined_buildings() -> void:
 func _place_urban_and_fortifications() -> void:
 	var edges := _collect_shoulder_cells()
 	MapPropAssets.shuffle_cells(edges, _rng)
-	var cur := 0
 	var specs := [
-		["cars", "civilian_car", 6, 2.35, "z", 175.0, true, 1],
-		["lamp_posts", "lamp_post", 10, 3.3, "y", 140.0, true, 0],
-		["fences", "fence", 8, 3.6, "x", 150.0, true, 1],
-		["sandbags", "sandbags", 8, 2.1, "xz", 135.0, true, 1],
-		["hedgehogs", "at_hedgehog", 12, 1.05, "xz", 130.0, true, 0],
-		["razor_wire", "razor_wire", 8, 2.6, "x", 120.0, false, 1],
+		["cars", "civilian_car", 8, 2.55, "z", 175.0, true, 1],
+		["lamp_posts", "lamp_post", 10, 3.3, "y", 140.0, true, 1],
+		["fences", "fence", 10, 3.6, "x", 150.0, true, 1],
+		["sandbags", "sandbags", 10, 2.2, "xz", 135.0, true, 1],
+		["hedgehogs", "at_hedgehog", 14, 1.1, "xz", 130.0, true, 0],
+		["razor_wire", "razor_wire", 10, 2.6, "x", 120.0, false, 1],
 	]
 	for sp: Array in specs:
-		cur = _scatter_role(sp, edges, cur)
+		_scatter_role(sp, edges)
 
 
-func _scatter_role(sp: Array, candidates: Array[Vector2i], start_idx: int) -> int:
+func _scatter_role(sp: Array, candidates: Array[Vector2i]) -> void:
 	var category := str(sp[0])
 	var role := str(sp[1])
 	var target_count := int(sp[2])
@@ -138,38 +147,36 @@ func _scatter_role(sp: Array, candidates: Array[Vector2i], start_idx: int) -> in
 	var pad_radius := int(sp[7])
 	var meshes := MapPropAssets.load_meshes(role)
 	if meshes.is_empty():
-		return start_idx
+		return
 	var batches := MapPropAssets.empty_batches(meshes.size())
-	var idx := start_idx
 	var placed := 0
-	if category == "cars" or category == "lamp_posts" or category == "fences":
-		for rc: Vector2i in _ruin_centers:
-			for off: Vector2i in [
-				Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2)
-			]:
-				if placed >= mini(target_count, 4):
-					break
-				var c := rc + off
-				if not _is_open_prop_cell(c, pad_radius):
-					continue
-				var v := placed % meshes.size()
-				var sc := MapPropAssets.fit_scale(meshes[v], target_size, axis)
-				_append_prop(
-					batches,
-					v,
-					meshes[v],
-					c,
-					sc * _rng.randf_range(0.92, 1.08),
-					_rng.randf() * TAU,
-					-0.03
-				)
-				MapPropAssets.mark_disc(_map, _occupied, c, pad_radius)
-				_record_cell(category, c)
-				placed += 1
-	while idx < candidates.size() and placed < target_count:
-		var c := candidates[idx]
-		idx += 1
-		if not _is_open_prop_cell(c, pad_radius):
+	var offsets := RUIN_OFFSETS.duplicate()
+	for rc: Vector2i in _ruin_centers:
+		if placed >= target_count:
+			break
+		MapPropAssets.shuffle_cells(offsets, _rng)
+		for off: Vector2i in offsets:
+			var c := rc + off
+			if not _is_shoulder_free(c, pad_radius):
+				continue
+			var v := placed % meshes.size()
+			var sc := (
+				MapPropAssets.fit_scale(meshes[v], target_size, axis) * _rng.randf_range(0.92, 1.08)
+			)
+			_append_prop(batches, v, meshes[v], c, sc, _rng.randf() * TAU, -0.03)
+			MapPropAssets.mark_disc(_map, _occupied, c, pad_radius)
+			_record_cell(category, c)
+			placed += 1
+			break
+	for c: Vector2i in candidates:
+		if placed >= target_count:
+			break
+		if not _is_shoulder_free(c, pad_radius):
+			continue
+		if (
+			(category == "cars" or category == "fences")
+			and _has_neighbor_terrain(c, MapData.Terrain.WATER)
+		):
 			continue
 		var v := placed % meshes.size()
 		var sc := MapPropAssets.fit_scale(meshes[v], target_size, axis) * _rng.randf_range(0.9, 1.1)
@@ -181,7 +188,6 @@ func _scatter_role(sp: Array, candidates: Array[Vector2i], start_idx: int) -> in
 	_commit_batches(
 		"Prop_" + category.capitalize(), category, meshes, batches, vis_end, cast_shadows
 	)
-	return idx
 
 
 func _place_scatter_boulders() -> void:
@@ -242,7 +248,7 @@ func _place_ground_cover() -> void:
 			if not grass_meshes.is_empty() and _rng.randf() < g_p:
 				for k in 2 if nw else 1:
 					var gv := _rng.randi_range(0, grass_meshes.size() - 1)
-					var th := _rng.randf_range(0.32, 0.56) if nw else _rng.randf_range(0.22, 0.40)
+					var th := _rng.randf_range(0.42, 0.72) if nw else _rng.randf_range(0.30, 0.52)
 					_append_cover(grass_b, gv, grass_meshes[gv], c, th, 0.78, -0.02)
 			var s_p := 0.30 if nw else (0.14 if nr else 0.018)
 			if not scrub_meshes.is_empty() and not _occupied.has(c) and _rng.randf() < s_p:
@@ -286,6 +292,19 @@ func _collect_shoulder_cells() -> Array[Vector2i]:
 			):
 				out.append(c)
 	return out
+
+
+func _is_shoulder_free(cell: Vector2i, pad: int) -> bool:
+	if _map.terrain_at(cell) != MapData.Terrain.GROUND or _map.is_well(cell):
+		return false
+	if _blocked.has(cell) or _occupied.has(cell):
+		return false
+	for dy in range(-pad, pad + 1):
+		for dx in range(-pad, pad + 1):
+			var n := cell + Vector2i(dx, dy)
+			if _occupied.has(n):
+				return false
+	return true
 
 
 func _is_open_prop_cell(cell: Vector2i, pad: int) -> bool:
@@ -357,32 +376,25 @@ func _append_prop(
 
 
 func _commit_batches(
-	prefix: String,
-	category: String,
-	meshes: Array[Mesh],
-	batches: Array[Array],
-	vis_end: float,
-	cast_shadows: bool
+	prefix: String, cat: String, meshes: Array[Mesh], batches: Array[Array], vis: float, shad: bool
 ) -> void:
 	for i in meshes.size():
 		var xf: Array[Transform3D] = []
 		xf.assign(batches[i])
 		if not xf.is_empty():
-			_add_mm("%s_%d" % [prefix, i], category, meshes[i], xf, [], vis_end, cast_shadows)
+			_add_mm("%s_%d" % [prefix, i], cat, meshes[i], xf, [], vis, shad)
 
 
 func _add_mm(
-	node_name: String,
-	category: String,
+	nm: String,
+	cat: String,
 	mesh: Mesh,
-	transforms: Array[Transform3D],
-	colors: Array[Color],
-	vis_end: float,
-	cast_shadows: bool
+	xf: Array[Transform3D],
+	cols: Array[Color],
+	vis: float,
+	shad: bool
 ) -> void:
-	var node := MapPropAssets.make_multimesh(
-		node_name, mesh, transforms, colors, vis_end, cast_shadows
-	)
+	var node := MapPropAssets.make_multimesh(nm, mesh, xf, cols, vis, shad)
 	add_child(node)
 	multimeshes.append(node)
-	counts[category] = counts.get(category, 0) + transforms.size()
+	counts[cat] = counts.get(cat, 0) + xf.size()
