@@ -518,9 +518,11 @@ Russia crimson), keeping 85.6% of the 1920×1080 viewport open for the battlefie
 | Free spectator / cinematic | `V` = free spectator (`WASD`/`QE` fly, drag look, mid/Alt-drag orbit, `O` recenter, `P`/`Space` pause, `T` 0.25× slow-mo, `[`/`]` speed, `V`/`Esc` exit), `C` = cinematic follow |
 | Debug menu | F1 |
 
-## Current state (2026-12-19)
+## Current state (2026-12-20)
 
-The playable skirmish MVP is done: menu → match vs AI → victory/defeat → play again.
+The playable skirmish MVP and **Campaign Milestone 1 (Variant C "Fronts")** are in the game:
+- **Campaign (`scripts/campaign/`, `scripts/ui/campaign/`):** accessible from `StartMenu` via **New campaign** / **Continue campaign** alongside unchanged Skirmish. Deterministic integer turn-based Fronts sim (6 nations: US/Poland/Ukraine vs Russia/Iran/China; 15 theater regions across Eastern Europe, Middle East, East Asia; `CampaignCommand` mutations, `state_hash`, `SaveData`/`SaveStore` persistence, deterministic `CampaignAi` turns). Dark ops-room map with Natural Earth outlines (`assets/campaign/world_outline.json`), glowing fronts, rail capacity & supply %, division counters, `UiTheme` inspector & turn bar, `ZoomInput` wheel/pinch/two-finger zoom, and drag pan. Pushing a contested front offers **Fight this battle** (real Aegis skirmish on the region's hand-made map/biome with division-derived starting credits and unit allowlists; win/loss and surviving force value return to move the front) or deterministic **Auto-resolve** (`tests/test_campaign.gd`, `tools/campaign_bot.gd`).
+- **Skirmish:** menu → match vs AI → victory/defeat → play again.
 Deterministic integer sim at 15 ticks/s, the US vs Russia, 17 structures, 26 units,
 harvesting, power, production queues, placement, A* pathing, formations,
 attack-move, control groups, rally points, engineers, specialists, transports,
@@ -557,6 +559,7 @@ The ranked plan now lives in "Design pillars" → "Next steps"; the list below i
 12. [ ] Smarter AI: scouting, rebuilding, army composition vs what it sees.
 13. [x] More maps (hand-made layouts on top of the seeded generator: Crossroads & Ridge Line in `maps/*.json`), then a map editor.
 14. [x] Veterancy (3 ranks with chevrons, modest bonuses, Elite slow self-heal).
+15. [x] Campaign Milestone 1 (Variant C "Fronts": deterministic campaign sim, dark ops-room world map, AI turns, save/load, and skirmish battle hand-off/hand-back).
 
 The full design index (every mechanic, unit and building, with status, model and test) is
 `docs/INDEX.md`; `tools/check_project.py` keeps it in step with `Rules` and the tests.

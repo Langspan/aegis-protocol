@@ -21,6 +21,7 @@ var _help_panel := PanelContainer.new()
 var _banner := PanelContainer.new()
 var _banner_title := Label.new()
 var _banner_sub := Label.new()
+var _again_button := Button.new()
 var _was_low_power := false
 var _toasts: HudToasts
 
@@ -298,6 +299,11 @@ func _on_events(events: Array[Dictionary]) -> void:
 					say("Unit promoted to %s!" % rname, UiTheme.COL_CREDITS)
 
 
+## Sets the end-of-match banner button label ("PLAY AGAIN" or "RETURN TO CAMPAIGN").
+func set_return_label(label_text: String) -> void:
+	_again_button.text = label_text
+
+
 func _on_match_over(winner: int) -> void:
 	var won := winner == game.local_player
 	var accent := UiTheme.COL_READY if won else UiTheme.COL_ALERT
@@ -340,11 +346,10 @@ func _build_banner() -> void:
 	_banner_sub.add_theme_color_override("font_color", UiTheme.COL_TEXT_MUTED)
 	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_banner_sub)
-	var again := Button.new()
-	again.text = "PLAY AGAIN"
-	again.custom_minimum_size = Vector2(180.0, 36.0)
-	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	again.focus_mode = Control.FOCUS_NONE
-	again.add_theme_font_size_override("font_size", 14)
-	again.pressed.connect(func() -> void: play_again.emit())
-	rows.add_child(again)
+	_again_button.text = "PLAY AGAIN"
+	_again_button.custom_minimum_size = Vector2(210.0, 36.0)
+	_again_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_again_button.focus_mode = Control.FOCUS_NONE
+	_again_button.add_theme_font_size_override("font_size", 14)
+	_again_button.pressed.connect(func() -> void: play_again.emit())
+	rows.add_child(_again_button)

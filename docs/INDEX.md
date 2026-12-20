@@ -199,9 +199,9 @@ Look at every model at once: `godot --path . -s res://tools/model_sheet.gd -- <o
 | Mechanic | Status | How it works | Test |
 |---|---|---|---|
 | Campaign prototypes | ✅ | 3 variants of world map + logistics in `prototypes/campaign/` | `test_campaign_world_outline_and_data_valid`, `test_campaign_variant_a_rail_movement_and_supply_cut`, `test_campaign_variant_b_depot_radius_and_convoy_raid`, `test_campaign_variant_c_fronts_push_and_rail_capacity` |
-| Campaign sim | ⬜ | Deterministic turn-based world state, Commands, save/load | ⬜ |
-| World map view | ⬜ | Globe/world map with nations, cities, roads, rail, armies | ⬜ |
-| Battle hand-off | ⬜ | Attacking a node starts an Aegis battle; the result updates the map | ⬜ |
+| Campaign sim | ✅ | Deterministic integer Fronts sim (`scripts/campaign/`), Commands, `state_hash`, `SaveData`/`SaveStore` save/load, rail supply %, front capture at 100%, deterministic AI turns | `test_campaign_lockstep_hash_matches_across_two_runs`, `test_campaign_save_load_round_trip_through_save_store`, `test_campaign_front_capture_at_100_transfers_region_and_rebuilds_fronts`, `test_campaign_supply_pct_scales_with_rail_capacity_and_upgrades`, `test_campaign_ai_turns_are_deterministic_and_take_strategic_actions` |
+| World map view | ✅ | Dark ops-room Fronts map (`scripts/ui/campaign/`) with Natural Earth outlines (`assets/campaign/world_outline.json`), 15 regions, glowing front lines, rail/supply badges, division counters, `UiTheme` inspector/turn bar, `ZoomInput` zoom, drag pan, and `StartMenu` New/Continue Campaign entry | `test_campaign_real_input_playthrough_and_map_controls` |
+| Battle hand-off | ✅ | Pushing a contested front offers Fight (real Aegis skirmish on region map/biome with division-derived starting credits & allowed units) or Auto-resolve; battle win/loss and surviving value return to move the front | `test_campaign_battle_handoff_setup_and_result_apply` |
 | Road and rail logistics | ⬜ | Movement and supply along the network; cutting lines starves armies | ⬜ |
 | National economy | ⬜ | GDP, oil income, industry, imports, sanctions | ⬜ |
 | Production | ⬜ | Factories build units over turns | ⬜ |

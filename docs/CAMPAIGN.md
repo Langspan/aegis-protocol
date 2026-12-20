@@ -29,8 +29,24 @@ Decided with the user after the Systemic War comp (`docs/COMP_SYSTEMIC_WAR.md`):
    to 100% captures the region. Chosen over A (Rail Network) and B (Supply Range) because it keeps
    strategic momentum readable with the least map micro. Rail cuts and convoy raids from A/B can
    return later as front modifiers.
-2. Campaign sim in `scripts/campaign/` (deterministic integer data like the battle sim, its
-   own Commands, save/load), world map view, battle hand-off and result hand-back.
+2. **Done (2026-12-20): Campaign Milestone 1 (Fronts).**
+   - Deterministic integer campaign sim in `scripts/campaign/` (`CampaignSim`, `CampaignCommand`,
+     `CampaignWorldData`, `CampaignFronts`, `CampaignAi`, `CampaignBattle`, `CampaignSerializer`):
+     6 nations (US, Poland, Ukraine vs Russia, Iran, China), 15 theater regions across Eastern
+     Europe, Middle East and East Asia, seeded RNG, `state_hash`, and `SaveData`/`SaveStore`
+     persistence.
+   - Dark ops-room map view in `scripts/ui/campaign/` (`CampaignMapCanvas`, `CampaignMapDraw`,
+     `CampaignBattleDialog`, `CampaignScreen`) using `assets/campaign/world_outline.json` (Natural
+     Earth 1:110m Public Domain), `UiTheme` styling, `ZoomInput` wheel/pinch/two-finger zoom, drag
+     pan, click-to-redeploy, rail upgrades, division raising, and `StartMenu` New/Continue entry.
+   - Battle hand-off (`CampaignBattle` ↔ `Main.start_campaign_battle` / `finish_campaign_battle`):
+     pushing a contested front offers **Fight this battle** (launches a real Aegis skirmish on the
+     region's hand-made map or seeded biome with division-derived credits and unit allowlists) or
+     deterministic **Auto-resolve**; battle win/loss and surviving force value return to move the
+     front (capturing at 100%).
+   - Deterministic AI turns (`CampaignAi`: rail upgrades, rear reserve redeployment, raising
+     divisions, pushing the weakest enemy front). Guarded by `tests/test_campaign.gd` and
+     `tools/campaign_bot.gd`.
 3. Nations and roster scale-up toward 150+ units (data-driven roster, national variants).
 4. Economy, production, then diplomacy.
 5. Real-place battle maps for key nodes.

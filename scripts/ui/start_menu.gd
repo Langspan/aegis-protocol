@@ -12,6 +12,8 @@ signal start_requested(
 	difficulty: String,
 	map_id: String
 )
+signal new_campaign_requested
+signal continue_campaign_requested
 
 const CREDIT_LINE := (
 	"3D models by vinish.dev (vinish.dev/free-3d-models), CC BY 4.0. "
@@ -33,6 +35,8 @@ var _biome := OptionButton.new()
 var _map := OptionButton.new()
 var _seed := SpinBox.new()
 var _spectate := CheckBox.new()
+var _new_campaign := Button.new()
+var _continue_campaign := Button.new()
 
 
 func _ready() -> void:
@@ -81,6 +85,21 @@ func _ready() -> void:
 	start.add_theme_font_size_override("font_size", 24)
 	start.pressed.connect(_on_start)
 	rows.add_child(start)
+	var camp_row := HBoxContainer.new()
+	camp_row.add_theme_constant_override("separation", 8)
+	_new_campaign.text = "New campaign"
+	_new_campaign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_new_campaign.add_theme_font_size_override("font_size", 18)
+	_new_campaign.pressed.connect(func() -> void: new_campaign_requested.emit())
+	camp_row.add_child(_new_campaign)
+	_continue_campaign.text = "Continue campaign"
+	_continue_campaign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_continue_campaign.add_theme_font_size_override("font_size", 18)
+	_continue_campaign.pressed.connect(func() -> void: continue_campaign_requested.emit())
+	camp_row.add_child(_continue_campaign)
+	rows.add_child(camp_row)
+	refresh_campaign_buttons()
+	visibility_changed.connect(refresh_campaign_buttons)
 	var credits := Label.new()
 	credits.text = CREDIT_LINE
 	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -127,6 +146,11 @@ func select_map(map_id: String) -> void:
 		if str(MapData.MENU_MAPS[i][0]) == map_id:
 			_map.selected = i
 			return
+
+
+## Updates Continue Campaign button enabled state from SaveStore.
+func refresh_campaign_buttons() -> void:
+	_continue_campaign.disabled = not CampaignSerializer.has_saved_campaign()
 
 
 func _on_start() -> void:

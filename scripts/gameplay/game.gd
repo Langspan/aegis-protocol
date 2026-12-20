@@ -48,6 +48,13 @@ func is_running() -> bool:
 	return sim != null
 
 
+## Stops the active match cleanly when returning to menus or the campaign map.
+func stop_match() -> void:
+	sim = null
+	paused = false
+	_accumulator = 0.0
+
+
 func local_state() -> PlayerState:
 	return sim.players[local_player]
 
