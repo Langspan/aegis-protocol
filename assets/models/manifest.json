@@ -1320,5 +1320,101 @@
     ],
     "forward": "+x",
     "notes": "Infantry weapon m249 (Sketchfab CC BY 4.0, decimated <=4k tris, 3393 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "bridge_deck": {
+    "path": "res://assets/models/props/bridge_deck_hq.glb",
+    "lod1": "res://assets/models/props/bridge_deck_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      10.5,
+      1.87,
+      4.0
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 modular highway/military concrete girder bridge deck (Blender 5.3 via tools/blender/build_realmaps_assets.py): 4 m span x 10 m wide precast I-girder deck, Poly Haven aerial_asphalt_01 road surface, ambientCG weathered_concrete curbs/fascia, steel W-beam guardrails & drainage grates, baked COLOR_0 for BuildingMaterials PBR + LOD1. 1592 tris HQ / 336 tris LOD1."
+  },
+  "bridge_pier": {
+    "path": "res://assets/models/props/bridge_pier_hq.glb",
+    "lod1": "res://assets/models/props/bridge_pier_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      12.658,
+      1.195,
+      1.358
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 modular concrete hammerhead river bridge pier (Blender 5.3): four river columns with proud triangular cutwater noses, dark wet waterline plinth collar, cap beam and elastomeric girder bearing pads, baked COLOR_0 for BuildingMaterials PBR + LOD1. 720 tris HQ / 240 tris LOD1."
+  },
+  "bridge_abutment": {
+    "path": "res://assets/models/props/bridge_abutment_hq.glb",
+    "lod1": "res://assets/models/props/bridge_abutment_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      12.595,
+      2.818,
+      4.28
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 concrete bridge bank abutment and sloped asphalt approach ramp (Blender 5.3): headwall, flared retaining wing walls, sloped curbs, seamless flared steel approach guardrails and hazard corner bollards, baked COLOR_0 for BuildingMaterials PBR + LOD1. 448 tris HQ / 288 tris LOD1."
+  },
+  "oil_tank_large": {
+    "path": "res://assets/models/props/oil_tank_large_hq.glb",
+    "lod1": "res://assets/models/props/oil_tank_large_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      7.92,
+      5.4,
+      7.8
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 bulk coastal crude storage tank inside concrete containment bund (Blender 5.3): welded steel tank, domed roof, perimeter handrail, caged access ladder and discharge pipes, baked COLOR_0 for BuildingMaterials PBR + LOD1. 2588 tris HQ / 740 tris LOD1."
+  },
+  "oil_pipeline": {
+    "path": "res://assets/models/props/oil_pipeline_hq.glb",
+    "lod1": "res://assets/models/props/oil_pipeline_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      8.0,
+      1.945,
+      1.755
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 modular 8 m industrial crude pipeline rack on concrete-footed steel trestles with triple flanged pipes and isolation gate valve (Blender 5.3), baked COLOR_0 for BuildingMaterials PBR + LOD1. 1280 tris HQ / 240 tris LOD1."
+  },
+  "terminal_pier": {
+    "path": "res://assets/models/props/terminal_pier_hq.glb",
+    "lod1": "res://assets/models/props/terminal_pier_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      10.02,
+      7.055,
+      15.6
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 coastal oil-tanker loading jetty/pier over water (Blender 5.3): concrete deck on pilings, rubber fenders, mooring bollards, manifold pipes, twin articulated marine loading arms, control booth and navigation beacon, baked COLOR_0 for BuildingMaterials PBR + LOD1. 3176 tris HQ / 1220 tris LOD1."
+  },
+  "airbase_shelter": {
+    "path": "res://assets/models/props/airbase_shelter_hq.glb",
+    "lod1": "res://assets/models/props/airbase_shelter_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      8.38,
+      6.2,
+      10.03
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 abandoned hardened aircraft shelter (HAS) cover prop (Blender 5.3): ribbed reinforced concrete arch, corrugated liner, ajar sliding blast doors, rear exhaust chute and lightning mast, baked COLOR_0 for BuildingMaterials PBR + LOD1. 1272 tris HQ / 560 tris LOD1."
+  },
+  "airbase_tower": {
+    "path": "res://assets/models/props/airbase_tower_hq.glb",
+    "lod1": "res://assets/models/props/airbase_tower_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      6.0,
+      12.1,
+      6.0
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 abandoned military airfield ATC control tower landmark prop (Blender 5.3): ops bunker annex, ribbed concrete shaft with caged ladder, cantilevered catwalk, unlit panoramic glass cab, radar mast and antennas, baked COLOR_0 for BuildingMaterials PBR + LOD1. 1996 tris HQ / 704 tris LOD1."
   }
 }

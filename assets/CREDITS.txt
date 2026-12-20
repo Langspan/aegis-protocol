@@ -1835,3 +1835,24 @@ Faction radio tones and radio warning alerts (96 kbps mono Ogg Vorbis; no voices
   Changes:      Synthesized faction-distinct NATO two-tone chirps (US) and saturated VHF single-tone
                 + static patterns (Russia), plus military warning/confirmation tones, mixed with
                 band-passed ScatterNoise1.mp3 squelches and encoded to mono 96 kbps OGG.
+
+------------------------------------------------------------------------------
+18. ORIGINAL BLENDER ENVIRONMENT ASSETS - BRIDGE & REAL-PLACE MAP PROPS (CC0)
+------------------------------------------------------------------------------
+Author:      Aegis Protocol contributors (built procedurally in Blender 5.3 via
+             tools/blender/build_realmaps_assets.py using building_lib.py)
+License:     CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+Created:     2026-12-20
+Textures:    Shaded at runtime via BuildingMaterials (building_pbr.gdshader) using
+             existing CC0 Poly Haven aerial_asphalt_01 and ambientCG weathered_concrete,
+             corrugated_steel, painted_metal, rust_metal, and dark_steel_1k PBR maps
+             credited in Sections 4 & 10 above.
+Files:
+  assets/models/props/bridge_deck_hq.glb        (1592 tris) + bridge_deck_lod1.glb (336 tris)
+  assets/models/props/bridge_pier_hq.glb        ( 720 tris) + bridge_pier_lod1.glb (240 tris)
+  assets/models/props/bridge_abutment_hq.glb    ( 448 tris) + bridge_abutment_lod1.glb (288 tris)
+  assets/models/props/oil_tank_large_hq.glb     (2588 tris) + oil_tank_large_lod1.glb (740 tris)
+  assets/models/props/oil_pipeline_hq.glb       (1280 tris) + oil_pipeline_lod1.glb (240 tris)
+  assets/models/props/terminal_pier_hq.glb      (3176 tris) + terminal_pier_lod1.glb (1220 tris)
+  assets/models/props/airbase_shelter_hq.glb    (1272 tris) + airbase_shelter_lod1.glb (560 tris)
+  assets/models/props/airbase_tower_hq.glb      (1996 tris) + airbase_tower_lod1.glb (704 tris)

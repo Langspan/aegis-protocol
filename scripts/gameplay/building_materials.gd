@@ -295,6 +295,8 @@ static func _pbr_recipes() -> Dictionary:
 	var rust_cfg := _fam([0.65, 1.35, 0.58, 0.96, 0.38, 0.45, 0.62, 0.72, 0.0, 0.0, 0.42])
 	var grate_cfg := _fam([1.25, 1.10, 0.46, 0.84, 0.64, 0.35, 0.42, 0.42, 0.0, 0.0, 0.26])
 	var asphalt_cfg := _fam([0.24, 1.10, 0.80, 0.98, 0.0, 0.0, 0.60, 0.18, 0.22, 0.24, 0.26])
+	var road_cfg := _fam([0.34, 1.25, 0.78, 0.96, 0.0, 0.0, 0.68, 0.20, 0.0, 0.0, 0.18])
+	road_cfg["top_dust_strength"] = 0.14
 	var canvas_cfg := _fam([1.20, 1.10, 0.84, 0.98, 0.0, 0.0, 0.52, 0.08, 0.0, 0.0, 0.26])
 	_recipes = {
 		"Concrete_Base": _conc(Color(0.56, 0.53, 0.48), 0.36, 0.42, 0.45, concrete_cfg),
@@ -326,6 +328,8 @@ static func _pbr_recipes() -> Dictionary:
 		_surface("grate", Color(0.20, 0.19, 0.18), Color(0.42, 0.40, 0.38), grate_cfg),
 		"Asphalt_Pad":
 		_surface("asphalt", Color(0.36, 0.36, 0.35), Color(0.46, 0.45, 0.42), asphalt_cfg),
+		"Asphalt_Road":
+		_surface("asphalt", Color(0.22, 0.22, 0.23), Color(0.34, 0.33, 0.31), road_cfg),
 		"Sandbag_Canvas":
 		_surface("canvas", Color(0.58, 0.52, 0.40), Color(0.68, 0.62, 0.50), canvas_cfg),
 	}
