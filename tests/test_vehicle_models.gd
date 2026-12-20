@@ -57,6 +57,15 @@ func test_every_vehicle_role_loads_has_lod_and_matches_size() -> void:
 			ratio <= 0.60,
 			"vehicle[%s] LOD1 ratio %.1f%% should be <= 60%% of HQ" % [role, ratio * 100.0]
 		)
+		if PRIORITY_ROLES.has(role):
+			check(
+				hq_tris <= MAX_LOD0_TRIS,
+				"priority vehicle[%s] LOD0 tris (%d) must be <= %d" % [role, hq_tris, MAX_LOD0_TRIS]
+			)
+			check(
+				ratio >= 0.35 and ratio <= 0.55,
+				"priority vehicle[%s] LOD1 ratio %.1f%% must be in 35-55%%" % [role, ratio * 100.0]
+			)
 		if ResourceLoader.exists(prefab_path):
 			_check_prefab(role, prefab_path)
 	check(vehicle_roles >= 20, "expected >= 20 vehicle roles in manifest, got %d" % vehicle_roles)
@@ -86,6 +95,92 @@ func test_model_library_builds_upgraded_vehicles_with_lod1_and_materials() -> vo
 		built.free()
 		checked += 1
 	check(checked >= 10, "expected >= 10 vehicle defs tested, got %d" % checked)
+	ModelLibrary.clear_cache()
+
+
+func test_priority_vehicles_have_2k_textures_fade_lods_hierarchy_and_variation() -> void:
+	ModelLibrary.clear_cache()
+	var manifest := ModelLibrary.manifest()
+	for role: String in PRIORITY_ROLES:
+		var entry: Dictionary = manifest.get(role, {})
+		for key: String in ["path", "lod1"]:
+			var p := str(entry.get(key, ""))
+			var packed := load(p) as PackedScene
+			check(packed != null, "priority[%s:%s] should load" % [role, key])
+			if packed == null:
+				continue
+			var inst := packed.instantiate()
+			var hull := inst.find_child("Hull", true, false) as MeshInstance3D
+			var turret := inst.find_child("Turret", true, false) as MeshInstance3D
+			var gun := turret.get_node_or_null("Gun") as MeshInstance3D if turret != null else null
+			var muzzle := gun.get_node_or_null("Muzzle") as Node3D if gun != null else null
+			check(
+				hull != null and turret != null and gun != null and muzzle != null,
+				"priority[%s:%s] must preserve Hull/Turret/Gun/Muzzle hierarchy" % [role, key]
+			)
+			if role == "aa_vehicle_us":
+				var wheels := inst.find_children("Wheel_*", "MeshInstance3D", true, false)
+				check(
+					wheels.size() == 8,
+					(
+						"M-SHORAD[%s] should keep 8 separate Wheel_* nodes (got %d)"
+						% [key, wheels.size()]
+					)
+				)
+			inst.free()
+
+	for hero_role: String in HERO_2K_ROLES:
+		check(
+			VehicleMaterials.HERO_ROLES.has(hero_role),
+			"priority hero role %s must receive 2K PBR textures" % hero_role
+		)
+	var sim := SimHelpers.new_match(7, [false, false])
+	var u1 := sim.spawn_unit("abrams", 0, Vector2i(20, 20))
+	var u2 := sim.spawn_unit("abrams", 0, Vector2i(23, 20))
+	var ifv_u := sim.spawn_unit("ifv", 0, Vector2i(26, 20))
+	var v1 := EntityView.new()
+	var v2 := EntityView.new()
+	var vifv := EntityView.new()
+	v1.setup(u1, null, "usa")
+	v2.setup(u2, null, "usa")
+	vifv.setup(ifv_u, null, "usa")
+	var m1 := v1.model.find_child("Hull", true, false) as MeshInstance3D
+	var m2 := v2.model.find_child("Hull", true, false) as MeshInstance3D
+	var m_ifv := vifv.model.find_child("Hull", true, false) as MeshInstance3D
+	check(m1 != null and m2 != null and m_ifv != null, "hero vehicles should expose Hull mesh")
+	if m1 != null and m2 != null and m_ifv != null:
+		check(
+			m1.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF,
+			"LOD0 should use fade transitions instead of popping"
+		)
+		var var1: Variant = m1.get_instance_shader_parameter("vehicle_var")
+		var var2: Variant = m2.get_instance_shader_parameter("vehicle_var")
+		check(
+			var1 is Vector4 and var2 is Vector4 and var1 != var2,
+			"adjacent vehicles should receive distinct per-instance vehicle_var uniforms"
+		)
+		var ifv_mat: ShaderMaterial = null
+		if m_ifv.mesh != null:
+			for s: int in m_ifv.mesh.get_surface_count():
+				var cand := m_ifv.get_surface_override_material(s) as ShaderMaterial
+				if cand != null and cand.get_shader_parameter("albedo_tex") is Texture2D:
+					ifv_mat = cand
+					break
+		check(ifv_mat != null, "IFV Hull should use vehicle_pbr ShaderMaterial")
+		if ifv_mat != null:
+			var alb := ifv_mat.get_shader_parameter("albedo_tex") as Texture2D
+			var grime := ifv_mat.get_shader_parameter("grime_albedo_tex") as Texture2D
+			check(
+				alb != null and alb.get_width() >= 2048,
+				"IFV hero armor albedo should be 2K (got %d)" % (alb.get_width() if alb else 0)
+			)
+			check(
+				grime != null and grime.get_width() >= 2048,
+				"IFV hero mud/dust map should be 2K (got %d)" % (grime.get_width() if grime else 0)
+			)
+	v1.free()
+	v2.free()
+	vifv.free()
 	ModelLibrary.clear_cache()
 
 

@@ -22,6 +22,7 @@ var _groups: Dictionary[int, Array] = {}
 var _drag_from := Vector2.ZERO
 var _dragging := false
 var _mouse := Vector2.ZERO
+var _elapsed := 0.0
 
 
 func setup(game_node: Game, world_view: WorldView, cam: RtsCamera) -> void:
@@ -52,8 +53,17 @@ func select(ids: Array[int]) -> void:
 	selection_changed.emit(selected)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_elapsed += delta
 	if game == null or not game.is_running():
+		return
+	var in_spec := rts_camera != null and rts_camera.is_spectator()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if in_spec else Control.MOUSE_FILTER_STOP
+	if in_spec:
+		_dragging = false
+		world.hide_ghost()
+		world.hide_strike_preview()
+		queue_redraw()
 		return
 	var alive: Array[int] = []
 	var viewer := game.fog_viewer()
@@ -73,7 +83,7 @@ func _process(_delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if game == null or not game.is_running():
+	if game == null or not game.is_running() or (rts_camera != null and rts_camera.is_spectator()):
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
@@ -94,6 +104,14 @@ func _gui_input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or game == null or not game.is_running():
+		return
+	if key.keycode == KEY_V:
+		notice.emit(rts_camera.spectator.toggle_notice(rts_camera.toggle_spectator()))
+		return
+	if rts_camera.is_spectator():
+		var spec_msg := rts_camera.spectator.handle_key(rts_camera, game, key)
+		if spec_msg != "":
+			notice.emit(spec_msg)
 		return
 	match key.keycode:
 		KEY_A:
@@ -156,7 +174,12 @@ func _left_pressed() -> void:
 		return
 	if attack_move_armed:
 		attack_move_armed = false
-		_issue_units(Command.Type.ATTACK_MOVE, _mouse_cell())
+		var cell := _mouse_cell()
+		var units := _own_units()
+		if not units.is_empty():
+			game.issue(Command.make(Command.Type.ATTACK_MOVE, 0, units, cell))
+			world.order_markers.show_attack_move(WorldSpace.cell_center(cell))
+			world.effects.play_sound("ack")
 		return
 	_dragging = true
 	_drag_from = _mouse
@@ -202,16 +225,22 @@ func _right_pressed() -> void:
 			notice.emit("Rally point set")
 		return
 	if target != null and _try_board(units, target, cell):
+		world.order_markers.show_move(WorldSpace.to_world(target.pos))
 		world.effects.play_sound("ack")
 		return
 	if target != null and _wants_attack(units, target):
 		var cmd := Command.make(Command.Type.ATTACK, 0, units)
 		cmd.target_id = target.id
 		game.issue(cmd)
+		world.order_markers.show_attack_target(
+			WorldSpace.to_world(target.pos), EntityView.entity_radius(target.def), target.id
+		)
 	elif game.sim.map.oil_at(cell) > 0 and _all_harvesters(units):
 		game.issue(Command.make(Command.Type.HARVEST, 0, units, cell))
+		world.order_markers.show_harvest(WorldSpace.cell_center(cell))
 	else:
 		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))
+		world.order_markers.show_move(rts_camera.ground_point(_mouse))
 	world.effects.play_sound("ack")
 
 
@@ -315,8 +344,9 @@ func _screen_pos(e: Entity) -> Vector2:
 
 
 func _draw() -> void:
-	if game == null or not game.is_running():
+	if game == null or not game.is_running() or (rts_camera != null and rts_camera.is_spectator()):
 		return
+	StatusOverlay.draw(self, game, rts_camera.camera, _elapsed)
 	for e: Entity in game.sim.entities.values():
 		if e.dead:
 			continue
@@ -333,13 +363,9 @@ func _draw() -> void:
 			continue
 		var screen := rts_camera.camera.unproject_position(at)
 		if show_bar:
-			var top := screen - Vector2(BAR_WIDTH / 2.0, 28.0)
-			var frac := float(e.hp) / e.def.max_hp
-			draw_rect(Rect2(top, Vector2(BAR_WIDTH, 5)), Color(0, 0, 0, 0.6))
-			var color := Color.GREEN if frac > 0.5 else (Color.YELLOW if frac > 0.25 else Color.RED)
-			draw_rect(Rect2(top, Vector2(BAR_WIDTH * frac, 5)), color)
+			StatusOverlay.draw_health_bar(self, screen, e)
 		if show_vet:
-			var base_y := 34.0 if show_bar else 26.0
+			var base_y := 38.0 if show_bar else 26.0
 			_draw_chevrons(screen - Vector2(0.0, base_y), e.vet_rank)
 	if _dragging and _drag_from.distance_to(_mouse) > DRAG_MIN:
 		var box := Rect2(_drag_from, _mouse - _drag_from).abs()

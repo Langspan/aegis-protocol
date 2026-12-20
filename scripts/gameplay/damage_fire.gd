@@ -4,6 +4,7 @@ class_name DamageFire
 extends Node3D
 
 const MAX_ACTIVE_SMOKE := 4
+const SHIMMER_SHADER := "res://scripts/gameplay/heat_shimmer.gdshader"
 
 static var _smoking_fires: Array[DamageFire] = []
 
@@ -13,6 +14,8 @@ var _fire: GPUParticles3D
 var _smoke: GPUParticles3D
 var _heavy_smoke: GPUParticles3D
 var _embers: GPUParticles3D
+var _shimmer: MeshInstance3D
+var _shimmer_mat: ShaderMaterial
 
 
 ## Number of building DamageFire nodes currently allowed to emit smoke plumes.
@@ -47,7 +50,37 @@ func setup(assets: VfxAssets, footprint: Vector2i) -> void:
 	add_child(_smoke)
 	add_child(_heavy_smoke)
 	add_child(_embers)
+	_shimmer_mat = ShaderMaterial.new()
+	_shimmer_mat.shader = load(SHIMMER_SHADER)
+	_shimmer = MeshInstance3D.new()
+	_shimmer.mesh = assets.quad_mesh
+	_shimmer.material_override = _shimmer_mat
+	_shimmer.scale = Vector3(maxf(span.x * 0.65, 2.2), 3.0, 1.0)
+	_shimmer.position.y = 1.4
+	_shimmer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shimmer.visible = false
+	add_child(_shimmer)
+	sync_presentation()
 	visible = false
+
+
+func _process(_delta: float) -> void:
+	if _level > 0:
+		sync_presentation()
+
+
+## Scales building fire/smoke density and close-only heat shimmer from Presentation blend t.
+func sync_presentation() -> void:
+	var t := Presentation.blend_t()
+	var ratio := lerpf(1.0, 0.32, t)
+	for em: GPUParticles3D in [_fire, _smoke, _heavy_smoke, _embers]:
+		if em != null:
+			em.amount_ratio = ratio
+	if _shimmer != null and _shimmer_mat != null:
+		var close_w := 1.0 - smoothstep(0.0, 0.55, t)
+		_shimmer.visible = _level > 0 and close_w > 0.05
+		if _shimmer.visible:
+			_shimmer_mat.set_shader_parameter("intensity", close_w * (0.95 if _level >= 2 else 0.6))
 
 
 ## Sets damage state: 0 = healthy, 1 = below 50% HP, 2 = below 25% HP.

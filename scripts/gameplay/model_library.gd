@@ -26,7 +26,7 @@ const ROLE_BY_DEF := {
 	"howitzer": "howitzer_sp",
 	"tos1": "thermobaric_launcher",
 	"wall": "wall_barrier",
-	"sam_site": "sam_launcher",
+	"sam_site": "sam_site",
 	"guard_turret": "guard_turret",
 	"point_defense": "point_defense_us",
 	"oil_derrick": "oil_derrick",
@@ -41,25 +41,26 @@ const ROLE_BY_DEF := {
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
 const VEHICLE_LENGTH := {
-	"mcv": 2.6,
-	"tanker": 2.3,
+	"mcv": 2.7,
+	"tanker": 2.4,
 	"abrams": 2.6,
 	"t90m": 2.6,
-	"pantsir": 2.0,
-	"f35": 3.4,
-	"su34": 3.8,
-	"reaper": 1.6,
+	"pantsir": 2.2,
+	"f35": 3.6,
+	"su34": 3.7,
+	"reaper": 1.9,
 	"scout_car": 1.8,
 	"ifv": 2.1,
-	"mshorad": 2.3,
-	"rocket_artillery": 2.3,
-	"howitzer": 2.7,
-	"tos1": 2.3,
-	"attack_heli": 2.8,
-	"transport_heli": 3.1,
+	"mshorad": 2.2,
+	"rocket_artillery": 2.6,
+	"howitzer": 2.8,
+	"tos1": 2.7,
+	"ew_truck": 2.5,
+	"attack_heli": 3.5,
+	"transport_heli": 4.4,
 }
-const INFANTRY_HEIGHT := 1.0
-const BUILDING_FILL := 0.9
+const INFANTRY_HEIGHT := 1.1
+const BUILDING_FILL := 0.84
 const DRONE_HEIGHT := 2.5
 const HELI_HEIGHT := 3.8
 const JET_HEIGHT := 6.0
@@ -81,8 +82,12 @@ static func manifest() -> Dictionary:
 static func clear_cache() -> void:
 	_scenes.clear()
 	_manifest.clear()
+	AircraftMaterials.clear_cache()
 	VehicleMaterials.clear_cache()
+	BuildingMaterials.clear_cache()
+	TeamVisuals.clear_cache()
 	SquadAnimator.clear_cache()
+	HeliAnimator.clear_cache()
 
 
 static func sound_path(key: String) -> String:
@@ -149,7 +154,9 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
 		root.add_child(_imported(def.id, "xz", span))
 	else:
-		root.add_child(_imported(def.id, "z", VEHICLE_LENGTH.get(def.id, 2.0)))
+		var veh := _imported(def.id, "z", VEHICLE_LENGTH.get(def.id, 2.0))
+		VehicleSilhouettes.tune(veh, def.id)
+		root.add_child(veh)
 	return root
 
 
@@ -175,7 +182,10 @@ static func _imported(def_id: String, axis: String, target: float) -> Node3D:
 	model.scale = Vector3.ONE * (target / maxf(extent, 0.01))
 	if str(entry.get("forward", "")) == "+z":
 		model.rotation.y = PI
-	VehicleMaterials.enhance_imported(model, role, entry)
+	if BuildingMaterials.uses_building_pbr(entry):
+		BuildingMaterials.enhance_imported(model, role, entry)
+	else:
+		VehicleMaterials.enhance_imported(model, role, entry)
 	return model
 
 
@@ -214,7 +224,7 @@ static func _cylinder(radius: float, height: float, color: Color) -> MeshInstanc
 ## Fortified 57mm automated gun turret with Turret/Gun/Muzzle nodes for TurretAnimator.
 static func _guard_turret(def: EntityDef) -> Node3D:
 	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
-	var turret := _imported("guard_turret", "x", span * 0.94)
+	var turret := _imported("guard_turret", "x", span * BUILDING_FILL)
 	turret.position.y = 0.08
 	return turret
 
@@ -223,7 +233,7 @@ static func _guard_turret(def: EntityDef) -> Node3D:
 static func _point_defense(def: EntityDef, faction: String) -> Node3D:
 	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
 	var role := "point_defense_ru" if faction == "russia" else "point_defense_us"
-	var pd := _imported(role, "x", span * 0.94)
+	var pd := _imported(role, "x", span * BUILDING_FILL)
 	pd.position.y = 0.08
 	return pd
 
@@ -237,110 +247,16 @@ static func _aircraft(def: EntityDef) -> Node3D:
 		var wing := model.find_child("Wing_Fold_" + side, true, false) as Node3D
 		if wing != null:
 			wing.rotation.z = WING_UNFOLD if side == "L" else -WING_UNFOLD
-	_tune_aircraft_materials(model, role)
+	AircraftMaterials.tune_and_attach_lod1(model, role, _scenes)
 	return model
 
 
-## Gives military aircraft realistic matte/satin tactical paint so they read as grey
-## military airframes under the midday desert sun rather than glossy plastic toys.
-static func _tune_aircraft_materials(model: Node3D, role: String) -> void:
-	for child in model.find_children("*", "MeshInstance3D", true, false):
-		var mi := child as MeshInstance3D
-		if mi == null or mi.mesh == null:
-			continue
-		var dup: Mesh = null
-		for s in mi.mesh.get_surface_count():
-			var src := mi.mesh.surface_get_material(s) as StandardMaterial3D
-			if src == null:
-				continue
-			var tuned := _tuned_air_mat(src, role)
-			if tuned != null:
-				if dup == null:
-					dup = mi.mesh.duplicate() as Mesh
-				dup.surface_set_material(s, tuned)
-		if dup != null:
-			mi.mesh = dup
-
-
-static func _tuned_air_mat(src: StandardMaterial3D, role: String) -> StandardMaterial3D:
-	var mname := src.resource_name
-	var color := src.albedo_color
-	var rough := src.roughness
-	var metal := src.metallic
-	var spec_val := src.metallic_specular
-	if mname == "Aluminium" or mname == "Steel":
-		color = src.albedo_color.darkened(0.28)
-		rough = 0.5
-		metal = 0.55
-		spec_val = 0.35
-	else:
-		var spec := _air_paint_spec(role, mname)
-		if spec.is_empty():
-			return null
-		color = spec[0] as Color
-		rough = float(spec[1])
-		metal = float(spec[2])
-		spec_val = float(spec[3])
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.albedo_texture = src.albedo_texture
-	mat.normal_enabled = src.normal_enabled
-	mat.normal_texture = src.normal_texture
-	mat.transparency = src.transparency
-	mat.cull_mode = src.cull_mode
-	mat.roughness = rough
-	mat.metallic = metal
-	mat.metallic_specular = spec_val
-	return mat
-
-
-static func _air_paint_spec(role: String, mname: String) -> Array:
-	var table := {
-		"stealth_fighter":
-		{
-			"Paint_Charcoal": [Color(0.27, 0.29, 0.32), 0.58, 0.2, 0.32],
-			"Canopy_Gold": [Color(0.24, 0.2, 0.13, 0.68), 0.1, 0.35, 0.5],
-			"Paint_Yellow": [Color(0.36, 0.34, 0.28), 0.65, 0.1, 0.32],
-		},
-		"fighter_alt":
-		{
-			"Paint_Gull": [Color(0.37, 0.42, 0.48), 0.66, 0.14, 0.3],
-			"Paint_White": [Color(0.48, 0.52, 0.56), 0.7, 0.08, 0.28],
-			"Plastic_White": [Color(0.48, 0.52, 0.56), 0.7, 0.08, 0.28],
-			"Paint_DarkGrey": [Color(0.22, 0.25, 0.29), 0.64, 0.14, 0.32],
-			"Paint_Yellow": [Color(0.42, 0.39, 0.32), 0.66, 0.1, 0.32],
-		},
-		"attack_helicopter":
-		{
-			"Paint_Olive": [Color(0.34, 0.37, 0.32), 0.74, 0.1, 0.28],
-			"Paint_DarkGrey": [Color(0.23, 0.25, 0.28), 0.68, 0.14, 0.32],
-		},
-		"transport_helicopter":
-		{
-			"Paint_SeaGrey": [Color(0.38, 0.42, 0.46), 0.72, 0.1, 0.28],
-			"Paint_DarkGrey": [Color(0.23, 0.25, 0.28), 0.68, 0.14, 0.32],
-		},
-	}
-	var by_role: Dictionary = table.get(role, {})
-	return by_role.get(mname, [])
-
-
-## A concrete apron with a hardened shelter at the back and two parking spots in front.
+## Full-footprint forward military airbase with hardened shelter, ATC tower, and apron.
 static func _airfield(def: EntityDef) -> Node3D:
-	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
-	var root := Node3D.new()
-	var apron := _box(Vector3(span.x - 0.6, 0.12, span.y - 0.6), Color(0.42, 0.42, 0.4))
-	root.add_child(apron)
-	for x: float in [-span.x / 4.0, span.x / 4.0]:
-		var line := _box(Vector3(0.12, 0.13, span.y * 0.45), Color(0.85, 0.75, 0.3))
-		line.position.x = x
-		line.position.z = span.y * 0.22
-		root.add_child(line)
-	var shelter := _imported("airfield", "xz", span.x * 0.6)
-	shelter.rotation.y = 0.0
-	shelter.position.z = -span.y * 0.22
-	root.add_child(shelter)
-	return root
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
+	var base := _imported("airfield", "xz", span)
+	base.position.y = 0.06
+	return base
 
 
 ## Landing pad raised slightly above the base slab so its painted markings stay visible.
@@ -353,24 +269,19 @@ static func _helipad(def: EntityDef) -> Node3D:
 
 ## Open drive-on concrete repair bay with overhead portal gantry crane and rear workshop.
 static func _repair_depot(def: EntityDef) -> Node3D:
-	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * 0.94
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
 	var depot := _imported("repair_depot", "xz", span)
 	depot.rotation.y = 0.0
 	depot.position.y = 0.08
 	return depot
 
 
-## Composes a SAM launcher trailer beside its tracking radar on the same pad.
+## Integrated fortified SAM battery emplacement with rotating canister launcher & radar.
 static func _sam_site(def: EntityDef) -> Node3D:
-	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
-	var root := Node3D.new()
-	var launcher := _imported("sam_launcher", "xz", span * 0.55)
-	launcher.position = Vector3(-span * 0.18, 0.0, span * 0.08)
-	root.add_child(launcher)
-	var radar := _imported("sam_radar", "xz", span * 0.45)
-	radar.position = Vector3(span * 0.22, 0.0, -span * 0.14)
-	root.add_child(radar)
-	return root
+	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
+	var site := _imported("sam_site", "xz", span)
+	site.position.y = 0.06
+	return site
 
 
 static func _drone() -> Node3D:

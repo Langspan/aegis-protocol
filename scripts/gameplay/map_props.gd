@@ -24,14 +24,16 @@ var counts: Dictionary[String, int] = {}
 var placed_cells: Dictionary[String, Array] = {}
 var multimeshes: Array[MultiMeshInstance3D] = []
 var _map: MapData
+var _biome: String = "desert"
 var _rng := RandomNumberGenerator.new()
 var _blocked: Dictionary[Vector2i, bool] = {}
 var _occupied: Dictionary[Vector2i, bool] = {}
 var _ruin_centers: Array[Vector2i] = []
 
 
-func build(map: MapData) -> void:
+func build(map: MapData, biome: String = "desert") -> void:
 	_map = map
+	_biome = biome if biome == "temperate" else "desert"
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -46,6 +48,8 @@ func build(map: MapData) -> void:
 	_place_ruined_buildings()
 	_place_urban_and_fortifications()
 	_place_scatter_boulders()
+	if _biome == "temperate":
+		TemperateForest.place(_map, _rng, _blocked, _occupied, _record_cell, _commit_batches)
 	_place_ground_cover()
 
 
@@ -223,7 +227,12 @@ func _place_scatter_boulders() -> void:
 		var ca: Array[Color] = []
 		ca.assign(cols[i])
 		if not xf.is_empty():
-			_add_mm("Prop_Boulders_%d" % i, "boulders", meshes[i], xf, ca, 120.0, false)
+			var bn := MapPropAssets.make_multimesh(
+				"Prop_Boulders_%d" % i, meshes[i], xf, ca, 120.0, false
+			)
+			add_child(bn)
+			multimeshes.append(bn)
+			counts["boulders"] = counts.get("boulders", 0) + xf.size()
 
 
 func _place_ground_cover() -> void:
@@ -352,9 +361,8 @@ func _near_any_well(cell: Vector2i, radius: int) -> bool:
 
 
 func _too_close_to_ruins(cell: Vector2i, dist: int) -> bool:
-	var d_sq := dist * dist
 	for rc: Vector2i in _ruin_centers:
-		if (cell - rc).length_squared() <= d_sq:
+		if (cell - rc).length_squared() <= dist * dist:
 			return true
 	return false
 
@@ -381,19 +389,9 @@ func _commit_batches(
 		var xf: Array[Transform3D] = []
 		xf.assign(batches[i])
 		if not xf.is_empty():
-			_add_mm("%s_%d" % [prefix, i], cat, meshes[i], xf, [], vis, shad)
-
-
-func _add_mm(
-	nm: String,
-	cat: String,
-	mesh: Mesh,
-	xf: Array[Transform3D],
-	cols: Array[Color],
-	vis: float,
-	shad: bool
-) -> void:
-	var node := MapPropAssets.make_multimesh(nm, mesh, xf, cols, vis, shad)
-	add_child(node)
-	multimeshes.append(node)
-	counts[cat] = counts.get(cat, 0) + xf.size()
+			var node := MapPropAssets.make_multimesh(
+				"%s_%d" % [prefix, i], meshes[i], xf, [], vis, shad
+			)
+			add_child(node)
+			multimeshes.append(node)
+			counts[cat] = counts.get(cat, 0) + xf.size()

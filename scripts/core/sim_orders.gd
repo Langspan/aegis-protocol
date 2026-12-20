@@ -79,6 +79,10 @@ static func _jet_command(sim: Sim, u: Entity, cmd: Command) -> void:
 
 ## Helicopters hover freely when armed, and return to their helipad when empty.
 static func _heli_command(sim: Sim, u: Entity, cmd: Command, spot: Vector2i) -> void:
+	if cmd.type == Command.Type.HOT_DROP:
+		SimTransport.order_drop(sim, u, spot)
+		return
+	SimTransport.cancel_drop(sim, u.id)
 	if cmd.type == Command.Type.DEPLOY or cmd.type == Command.Type.UNLOAD:
 		if u.def.carry_capacity > 0:
 			SimSupport.unload(sim, u)

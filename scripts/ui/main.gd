@@ -1,7 +1,7 @@
 ## Wires the match together: Game (sim clock), WorldView (3D), camera and UI.
 extends Node3D
 
-var _last_choice: Array = ["usa", 5, 7, false]
+var _last_choice: Array = ["usa", 5, 7, false, "auto", "desert"]
 
 @onready var game: Game = $Game
 @onready var world: WorldView = $WorldView
@@ -27,10 +27,21 @@ func _ready() -> void:
 	sidebar.visible = false
 
 
-func start(faction: String, aggression: int, map_seed: int, spectate: bool) -> void:
-	_last_choice = [faction, aggression, map_seed, spectate]
+## Launches a local skirmish match with the chosen faction, difficulty, seed, AI style and biome.
+func start(
+	faction: String,
+	aggression: int,
+	map_seed: int,
+	spectate: bool,
+	personality: String = "auto",
+	biome: String = "desert"
+) -> void:
+	_last_choice = [faction, aggression, map_seed, spectate, personality, biome]
+	var env: WorldEnvironment = $WorldEnvironment
+	WorldLook.apply(env.environment, $Sun, biome)
 	game.tuning.ai_aggression = aggression
-	game.start_match(map_seed, faction, spectate)
+	game.tuning.ai_personality = personality
+	game.start_match(map_seed, faction, spectate, biome)
 	var map := game.sim.map
 	rts_camera.bounds = Rect2(
 		0, 0, map.width * WorldSpace.CELL_SIZE, map.height * WorldSpace.CELL_SIZE

@@ -37,6 +37,7 @@ static func train(sim: Sim, player_id: int, p: PlayerState, cmds: Array[Command]
 static func command(sim: Sim, player_id: int, base_cell: Vector2i, cmds: Array[Command]) -> void:
 	if sim.tuning.ai_aggression <= 0:
 		return
+	SimTransport.ai_step(sim, player_id, base_cell, cmds)
 	var ready: Array[int] = []
 	for u in sim.units_of(player_id):
 		if not u.def.is_heli() or not u.def.has_weapon():

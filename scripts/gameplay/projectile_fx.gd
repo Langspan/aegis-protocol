@@ -2,10 +2,10 @@
 class_name ProjectileFx
 extends Node3D
 
-const MUZZLE_POOL := 20
-const TRACER_POOL := 36
-const MISSILE_POOL := 16
-const MISSILE_TRAIL_HOLD := 2.2
+const MUZZLE_POOL := 24
+const TRACER_POOL := 48
+const MISSILE_POOL := 20
+const MISSILE_TRAIL_HOLD := 4.2
 
 var _assets: VfxAssets
 var _muzzles: Array[Dictionary] = []
@@ -84,7 +84,11 @@ func clear_all() -> void:
 
 
 func spawn_shot(
-	start: Vector3, end: Vector3, warhead: EntityDef.Warhead, muzzle_offset: float
+	start: Vector3,
+	end: Vector3,
+	warhead: EntityDef.Warhead,
+	muzzle_offset: float,
+	owner_id: int = 0
 ) -> void:
 	if _assets == null:
 		return
@@ -95,14 +99,14 @@ func spawn_shot(
 	var dir := diff / dist
 	var muzzle := start + dir * minf(muzzle_offset, dist * 0.4)
 	if warhead == EntityDef.Warhead.MISSILE:
-		_spawn_muzzle(muzzle, 0.9, 0.09)
+		_spawn_muzzle(muzzle, 1.1, 0.11)
 		_spawn_missile(muzzle, end, dist, clampf(dist * 0.14, 0.45, 2.8), Callable())
 		return
 	var is_ap := warhead == EntityDef.Warhead.ARMOR_PIERCING
 	var is_he := warhead == EntityDef.Warhead.HIGH_EXPLOSIVE
-	var flash_scale := 1.45 if is_ap else (1.05 if is_he else 0.55)
-	_spawn_muzzle(muzzle, flash_scale, 0.1 if is_ap else 0.07)
-	_spawn_tracer(muzzle, end, dist, warhead)
+	var flash_scale := 1.75 if is_ap else (1.25 if is_he else 0.62)
+	_spawn_muzzle(muzzle, flash_scale, 0.12 if is_ap else 0.08)
+	_spawn_tracer(muzzle, end, dist, warhead, owner_id)
 
 
 ## High parabolic smoking rocket/shell arc for artillery, calling `on_hit` on impact.
@@ -130,32 +134,36 @@ func _spawn_muzzle(at: Vector3, base_scale: float, life: float) -> void:
 	entry["base_scale"] = base_scale
 
 
-func _spawn_tracer(start: Vector3, end: Vector3, dist: float, warhead: EntityDef.Warhead) -> void:
+func _spawn_tracer(
+	start: Vector3, end: Vector3, dist: float, warhead: EntityDef.Warhead, owner_id: int = 0
+) -> void:
 	var entry := _tracers[_tracer_cursor]
 	_tracer_cursor = (_tracer_cursor + 1) % _tracers.size()
 	var node: MeshInstance3D = entry["node"]
-	var speed := 68.0
-	var width := 0.7
-	var bolt_len := 2.4
+	var speed := 62.0
+	var width := 0.85
+	var bolt_len := 2.9
 	if warhead == EntityDef.Warhead.ARMOR_PIERCING:
 		node.material_override = _assets.tracer_ap_mat
-		speed = 54.0
-		width = 1.6
-		bolt_len = 3.8
+		speed = 50.0
+		width = 1.75
+		bolt_len = 4.4
 	elif warhead == EntityDef.Warhead.HIGH_EXPLOSIVE:
-		node.material_override = _assets.tracer_he_mat
-		speed = 60.0
-		width = 1.2
-		bolt_len = 2.8
+		node.material_override = _assets.tracer_red_mat if owner_id == 1 else _assets.tracer_he_mat
+		speed = 56.0
+		width = 1.35
+		bolt_len = 3.4
 	else:
-		node.material_override = _assets.tracer_bullet_mat
+		node.material_override = (
+			_assets.tracer_red_mat if owner_id == 1 else _assets.tracer_bullet_mat
+		)
 	entry["active"] = true
 	entry["start"] = start
 	entry["end"] = end
 	entry["t"] = 0.0
-	entry["duration"] = clampf(dist / speed, 0.07, 0.28)
+	entry["duration"] = clampf(dist / speed, 0.09, 0.34)
 	entry["width"] = width
-	entry["bolt_len"] = minf(bolt_len, dist * 0.85)
+	entry["bolt_len"] = minf(bolt_len, dist * 0.88)
 	node.visible = true
 	_position_tracer(entry)
 
@@ -230,8 +238,8 @@ func _position_tracer(entry: Dictionary) -> void:
 	var look_to := end if pos.distance_squared_to(end) > 0.001 else end + (end - start)
 	var up := Vector3.UP if absf((look_to - pos).normalized().y) < 0.96 else Vector3.RIGHT
 	node.look_at_from_position(pos, look_to, up)
-	var w: float = float(entry["width"])
-	var bl: float = float(entry["bolt_len"])
+	var w: float = float(entry["width"]) * Presentation.tracer_width_scale()
+	var bl: float = float(entry["bolt_len"]) * lerpf(1.0, 1.22, Presentation.zoom_t())
 	node.scale = Vector3(w, w, bl)
 
 
@@ -285,24 +293,24 @@ func _make_missile_trail(assets: VfxAssets) -> GPUParticles3D:
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -25.0
 	pm.angular_velocity_max = 25.0
-	pm.scale_min = 0.48
-	pm.scale_max = 0.78
+	pm.scale_min = 0.56
+	pm.scale_max = 0.96
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.45), Vector2(0.3, 1.15), Vector2(1.0, 2.2)]
+		[Vector2(0.0, 0.45), Vector2(0.28, 1.25), Vector2(1.0, 2.45)]
 	)
 	var trail_cols: Array[Color] = [
-		Color(1.0, 0.92, 0.78, 0.0),
-		Color(0.92, 0.9, 0.88, 0.78),
-		Color(0.84, 0.82, 0.8, 0.38),
-		Color(0.8, 0.78, 0.76, 0.0),
+		Color(1.0, 0.95, 0.84, 0.0),
+		Color(0.94, 0.94, 0.96, 0.88),
+		Color(0.86, 0.87, 0.90, 0.58),
+		Color(0.80, 0.82, 0.85, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.12, 0.65, 1.0], trail_cols)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.08, 0.68, 1.0], trail_cols)
 	var p := GPUParticles3D.new()
 	p.process_material = pm
 	p.draw_pass_1 = assets.quad_mesh
 	p.material_override = assets.missile_trail_mat
 	p.amount = 64
-	p.lifetime = 1.8
+	p.lifetime = 3.8
 	p.local_coords = false
 	p.emitting = false
 	p.visibility_aabb = AABB(Vector3(-30.0, -8.0, -30.0), Vector3(60.0, 30.0, 60.0))

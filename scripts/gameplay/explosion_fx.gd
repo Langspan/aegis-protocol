@@ -1,9 +1,20 @@
-## One pooled explosion instance: additive fireball, sparks, debris, shockwave ring
-## and a rising dark smoke column that lingers 6-10 seconds.
+## One pooled explosion instance with dual-scale presentation layers:
+## fire, flash, sparks, airborne debris, radial shockwave dust ring, smoke column,
+## and close-only rising heat shimmer driven by Presentation blend t.
 class_name ExplosionFx
 extends Node3D
 
 const RING_DURATION := 0.45
+const SHIMMER_SHADER := "res://scripts/gameplay/heat_shimmer.gdshader"
+const SHIMMER_T_CUTOFF := 0.55
+const SHIMMER_DURATION := 2.4
+
+const FIRE_RATIO_STRATEGIC := 0.25
+const FLASH_RATIO_STRATEGIC := 0.38
+const SPARK_RATIO_STRATEGIC := 0.18
+const DEBRIS_RATIO_STRATEGIC := 0.20
+const DUST_RATIO_STRATEGIC := 0.12
+const SMOKE_RATIO_STRATEGIC := 0.25
 
 var age := 99.0
 var duration := 9.0
@@ -11,9 +22,12 @@ var _fire: GPUParticles3D
 var _flash: GPUParticles3D
 var _sparks: GPUParticles3D
 var _debris: GPUParticles3D
+var _dust: GPUParticles3D
 var _smoke: GPUParticles3D
 var _ring: MeshInstance3D
 var _ring_mat: StandardMaterial3D
+var _shimmer: MeshInstance3D
+var _shimmer_mat: ShaderMaterial
 var _ring_scale := 1.0
 var _big := false
 var _smoke_active := false
@@ -27,12 +41,10 @@ func setup(assets: VfxAssets, big: bool) -> void:
 	_flash = _make_flash(assets, s, big)
 	_sparks = _make_sparks(assets, s, big)
 	_debris = _make_debris(assets, s, big)
+	_dust = _make_shockwave_dust(assets, s, big)
 	_smoke = _make_smoke(assets, s, big)
-	add_child(_fire)
-	add_child(_flash)
-	add_child(_sparks)
-	add_child(_debris)
-	add_child(_smoke)
+	for em: GPUParticles3D in [_fire, _flash, _sparks, _debris, _dust, _smoke]:
+		add_child(em)
 	if big:
 		_ring_mat = assets.ring_mat.duplicate() as StandardMaterial3D
 		_ring = MeshInstance3D.new()
@@ -41,6 +53,17 @@ func setup(assets: VfxAssets, big: bool) -> void:
 		_ring.position.y = 0.16
 		_ring.visible = false
 		add_child(_ring)
+	_shimmer_mat = ShaderMaterial.new()
+	_shimmer_mat.shader = load(SHIMMER_SHADER)
+	_shimmer = MeshInstance3D.new()
+	_shimmer.mesh = assets.quad_mesh
+	_shimmer.material_override = _shimmer_mat
+	_shimmer.scale = Vector3.ONE * (4.6 if big else 2.2)
+	_shimmer.position.y = 1.6 if big else 0.9
+	_shimmer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shimmer.visible = false
+	add_child(_shimmer)
+	sync_presentation()
 	visible = false
 
 
@@ -50,7 +73,8 @@ func trigger(at: Vector3, scale_mul := 1.0, emit_smoke := true) -> void:
 	age = 0.0
 	visible = true
 	_smoke_active = emit_smoke
-	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris]:
+	sync_presentation()
+	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris, _dust]:
 		emitter.emitting = false
 		emitter.restart()
 		emitter.emitting = true
@@ -63,6 +87,42 @@ func trigger(at: Vector3, scale_mul := 1.0, emit_smoke := true) -> void:
 		_ring.scale = Vector3(1.0, 1.0, 1.0)
 		_ring_mat.albedo_color = Color(1.7, 1.25, 0.78, 0.85)
 		_ring.visible = true
+	_update_shimmer()
+
+
+## Syncs particle density ratios and close-only heat shimmer with Presentation blend t.
+func sync_presentation() -> void:
+	var t := Presentation.blend_t()
+	if _fire != null:
+		_fire.amount_ratio = lerpf(1.0, FIRE_RATIO_STRATEGIC, t)
+	if _flash != null:
+		_flash.amount_ratio = lerpf(1.0, FLASH_RATIO_STRATEGIC, t)
+	if _sparks != null:
+		# WHY: cull micro-sparks cleanly at 40 m strategic zoom while keeping full burst at 4 m.
+		_sparks.amount_ratio = lerpf(0.0, 1.0, Presentation.micro_vfx_weight())
+		_sparks.emitting = _sparks.emitting and _sparks.amount_ratio > 0.02
+	if _debris != null:
+		_debris.amount_ratio = lerpf(1.0, DEBRIS_RATIO_STRATEGIC, t)
+	if _dust != null:
+		_dust.amount_ratio = lerpf(1.0, DUST_RATIO_STRATEGIC, t)
+	if _smoke != null:
+		_smoke.amount_ratio = lerpf(1.0, SMOKE_RATIO_STRATEGIC, t)
+	_update_shimmer()
+
+
+## Effective active particle budget across all live sub-emitters on this explosion.
+func active_particle_count() -> int:
+	if not visible:
+		return 0
+	var total := 0
+	for em: GPUParticles3D in [_fire, _flash, _sparks, _debris, _dust, _smoke]:
+		if em != null and age < em.lifetime and (em != _smoke or _smoke_active):
+			total += int(roundf(float(em.amount) * em.amount_ratio))
+	return total
+
+
+func is_shimmer_visible() -> bool:
+	return visible and _shimmer != null and _shimmer.visible
 
 
 func is_smoking() -> bool:
@@ -79,10 +139,12 @@ func reset_idle() -> void:
 	age = duration + 1.0
 	visible = false
 	_smoke_active = false
-	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris, _smoke]:
+	for emitter: GPUParticles3D in [_fire, _flash, _sparks, _debris, _dust, _smoke]:
 		emitter.emitting = false
 	if _ring != null:
 		_ring.visible = false
+	if _shimmer != null:
+		_shimmer.visible = false
 
 
 func _process(delta: float) -> void:
@@ -96,8 +158,20 @@ func _process(delta: float) -> void:
 		_ring_mat.albedo_color.a = (1.0 - t) * (1.0 - t) * 0.85
 		if t >= 1.0:
 			_ring.visible = false
+	_update_shimmer()
 	if age >= duration:
 		visible = false
+
+
+func _update_shimmer() -> void:
+	if _shimmer == null or _shimmer_mat == null:
+		return
+	var close_w := 1.0 - smoothstep(0.0, SHIMMER_T_CUTOFF, Presentation.blend_t())
+	var time_w := clampf(1.0 - age / SHIMMER_DURATION, 0.0, 1.0)
+	var active := visible and close_w > 0.05 and time_w > 0.02
+	_shimmer.visible = active
+	if active:
+		_shimmer_mat.set_shader_parameter("intensity", close_w * time_w)
 
 
 func _make_fire(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
@@ -115,22 +189,22 @@ func _make_fire(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -70.0
 	pm.angular_velocity_max = 70.0
-	pm.scale_min = 1.15 * s
-	pm.scale_max = 2.05 * s
+	pm.scale_min = 0.72 * s
+	pm.scale_max = 1.38 * s
 	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.32), Vector2(0.2, 1.25), Vector2(0.58, 1.55), Vector2(1.0, 1.1)]
+		[Vector2(0.0, 0.35), Vector2(0.18, 1.15), Vector2(0.55, 1.28), Vector2(1.0, 0.85)]
 	)
 	var fire_cols: Array[Color] = [
-		Color(3.4, 2.6, 1.25, 0.96),
-		Color(2.6, 1.15, 0.18, 0.95),
-		Color(1.75, 0.42, 0.05, 0.9),
-		Color(0.75, 0.14, 0.02, 0.72),
-		Color(0.2, 0.06, 0.03, 0.35),
-		Color(0.12, 0.08, 0.06, 0.0),
+		Color(5.4, 4.2, 1.9, 0.98),
+		Color(3.4, 1.65, 0.36, 0.94),
+		Color(1.15, 0.34, 0.06, 0.85),
+		Color(0.22, 0.14, 0.09, 0.72),
+		Color(0.14, 0.13, 0.12, 0.44),
+		Color(0.11, 0.10, 0.10, 0.0),
 	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.36, 0.68, 0.88, 1.0], fire_cols)
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.12, 0.28, 0.50, 0.78, 1.0], fire_cols)
 	return _particles(
-		pm, assets.quad_mesh, assets.fire_mat, 24 if big else 14, 0.82 if big else 0.55, 0.92
+		pm, assets.quad_mesh, assets.fire_mat, 48 if big else 26, 0.68 if big else 0.44, 0.94
 	)
 
 
@@ -151,14 +225,14 @@ func _make_flash(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 		[Vector2(0.0, 0.35), Vector2(0.28, 1.35), Vector2(1.0, 1.7)]
 	)
 	var flash_cols: Array[Color] = [
-		Color(2.6, 2.0, 0.95, 0.85),
-		Color(2.1, 0.95, 0.2, 0.65),
-		Color(1.0, 0.28, 0.04, 0.22),
+		Color(4.8, 3.6, 1.5, 0.90),
+		Color(3.2, 1.35, 0.25, 0.70),
+		Color(1.2, 0.32, 0.05, 0.24),
 		Color(0.2, 0.04, 0.0, 0.0),
 	]
 	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.25, 0.7, 1.0], flash_cols)
 	return _particles(
-		pm, assets.quad_mesh, assets.fire_add_mat, 4 if big else 3, 0.34 if big else 0.24, 0.98
+		pm, assets.quad_mesh, assets.fire_add_mat, 8 if big else 5, 0.36 if big else 0.26, 0.98
 	)
 
 
@@ -168,23 +242,23 @@ func _make_sparks(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	pm.emission_sphere_radius = 0.25 * s
 	pm.direction = Vector3(0.0, 1.0, 0.0)
-	pm.spread = 74.0
+	pm.spread = 76.0
 	pm.initial_velocity_min = 6.0 * s
-	pm.initial_velocity_max = 14.5 * s
+	pm.initial_velocity_max = 15.5 * s
 	pm.damping_min = 0.9
 	pm.damping_max = 2.0
 	pm.gravity = Vector3(0.0, -15.0, 0.0)
 	pm.scale_min = 0.42
-	pm.scale_max = 0.95 if big else 0.72
+	pm.scale_max = 0.98 if big else 0.74
 	var spark_cols: Array[Color] = [
-		Color(2.6, 2.0, 0.9, 1.0),
-		Color(2.0, 0.9, 0.16, 0.92),
+		Color(2.8, 2.1, 0.95, 1.0),
+		Color(2.1, 0.92, 0.16, 0.92),
 		Color(1.1, 0.28, 0.04, 0.6),
 		Color(0.35, 0.06, 0.0, 0.0),
 	]
 	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.35, 0.75, 1.0], spark_cols)
 	return _particles(
-		pm, assets.spark_mesh, assets.spark_mat, 34 if big else 16, 1.15 if big else 0.85, 0.96
+		pm, assets.spark_mesh, assets.spark_mat, 96 if big else 44, 1.25 if big else 0.92, 0.96
 	)
 
 
@@ -193,21 +267,58 @@ func _make_debris(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	pm.emission_sphere_radius = 0.35 * s
 	pm.direction = Vector3(0.0, 1.0, 0.0)
-	pm.spread = 60.0
+	pm.spread = 62.0
 	pm.initial_velocity_min = 4.5 * s
-	pm.initial_velocity_max = 10.5 * s
+	pm.initial_velocity_max = 11.2 * s
 	pm.gravity = Vector3(0.0, -18.5, 0.0)
 	pm.angular_velocity_min = -360.0
 	pm.angular_velocity_max = 360.0
-	pm.scale_min = 0.35 if big else 0.28
-	pm.scale_max = 0.82 if big else 0.56
+	pm.scale_min = 0.15 if big else 0.11
+	pm.scale_max = 0.34 if big else 0.24
 	pm.color_ramp = VfxAssets.hdr_ramp(
 		[0.0, 0.7, 1.0],
 		[Color(0.2, 0.18, 0.16, 1.0), Color(0.15, 0.13, 0.12, 1.0), Color(0.15, 0.13, 0.12, 0.0)]
 	)
 	return _particles(
-		pm, assets.debris_mesh, assets.debris_mat, 14 if big else 7, 1.15 if big else 0.9, 0.95
+		pm, assets.debris_mesh, assets.debris_mat, 36 if big else 18, 1.25 if big else 0.95, 0.95
 	)
+
+
+func _make_shockwave_dust(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3(0.0, 1.0, 0.0)
+	pm.emission_ring_radius = 0.65 * s
+	pm.emission_ring_inner_radius = 0.25 * s
+	pm.emission_ring_height = 0.12
+	pm.direction = Vector3(0.0, 0.38, 0.0)
+	pm.spread = 86.0
+	pm.initial_velocity_min = 1.4 * s
+	pm.initial_velocity_max = 4.2 * s
+	pm.radial_velocity_min = 4.5 * s
+	pm.radial_velocity_max = 9.2 * s
+	pm.damping_min = 2.4
+	pm.damping_max = 4.0
+	pm.gravity = Vector3(0.45, -1.2, 0.2)
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.scale_min = 0.85 * s
+	pm.scale_max = 1.65 * s
+	pm.scale_curve = VfxAssets.curve_tex(
+		[Vector2(0.0, 0.40), Vector2(0.30, 1.10), Vector2(1.0, 1.65)]
+	)
+	var dust_cols: Array[Color] = [
+		Color(0.76, 0.62, 0.44, 0.0),
+		Color(0.70, 0.56, 0.39, 0.48),
+		Color(0.74, 0.61, 0.44, 0.28),
+		Color(0.78, 0.65, 0.48, 0.0),
+	]
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.12, 0.55, 1.0], dust_cols)
+	var p := _particles(
+		pm, assets.quad_mesh, assets.smoke_mat, 56 if big else 28, 2.2 if big else 1.45, 0.94
+	)
+	p.position.y = 0.22
+	return p
 
 
 func _make_smoke(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
@@ -239,7 +350,7 @@ func _make_smoke(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	]
 	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.08, 0.32, 0.70, 1.0], smoke_cols)
 	return _particles(
-		pm, assets.quad_mesh, assets.dark_smoke_mat, 18 if big else 10, 4.0 if big else 2.8, 0.30
+		pm, assets.quad_mesh, assets.dark_smoke_mat, 32 if big else 18, 4.0 if big else 2.8, 0.30
 	)
 
 

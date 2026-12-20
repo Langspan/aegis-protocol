@@ -1,0 +1,380 @@
+## Pooled radial helicopter rotor-wash dust clouds and momentum-preserving heli crashes.
+## Whenever a helicopter flies below LOW_HOVER_ALT, radial billowing brown/grey dust expands
+## outward from under the hull, lingers densely for ~9.5 s after liftoff, then fades over ~10 s.
+class_name RotorWashFx
+extends Node3D
+
+const LOW_HOVER_ALT := 2.45
+const LINGER_HOLD_SEC := 9.5
+const FADE_OUT_SEC := 10.0
+const ACTIVE_GRACE_SEC := 0.25
+const MAX_ACTIVE_WASH := 3
+const MAX_ACTIVE_CRASHES := 4
+const RADIAL_PARTICLES := 68
+const BILLOW_PARTICLES := 40
+const STRATEGIC_RATIO := 0.34
+
+var _assets: VfxAssets
+var _washes: Array[Dictionary] = []
+var _crashes: Array[Dictionary] = []
+var _biome: String = "desert"
+
+
+func setup(assets: VfxAssets) -> void:
+	_assets = assets
+	for i: int in MAX_ACTIVE_WASH:
+		var root := Node3D.new()
+		root.name = "RotorWash_%d" % i
+		root.visible = false
+		var mat := _make_wash_material(assets)
+		var radial := _make_ring_emitter(assets, mat, true)
+		var billow := _make_ring_emitter(assets, mat, false)
+		root.add_child(radial)
+		root.add_child(billow)
+		add_child(root)
+		var slot := {
+			"id": -1,
+			"root": root,
+			"mat": mat,
+			"radial": radial,
+			"billow": billow,
+			"active": false,
+			"pulsed_age": 99.0,
+			"liftoff_elapsed": 0.0,
+			"phase": "idle",
+			"opacity": 0.0,
+			"intensity": 1.0,
+		}
+		_washes.append(slot)
+
+
+func set_biome(biome: String) -> void:
+	_biome = biome
+	var base := _biome_dust_color()
+	for w: Dictionary in _washes:
+		var mat := w["mat"] as StandardMaterial3D
+		if mat != null:
+			mat.albedo_color = Color(base.r, base.g, base.b, mat.albedo_color.a)
+
+
+func clear_all() -> void:
+	for w: Dictionary in _washes:
+		w["id"] = -1
+		w["active"] = false
+		w["phase"] = "idle"
+		w["opacity"] = 0.0
+		w["liftoff_elapsed"] = 0.0
+		w["pulsed_age"] = 99.0
+		(w["root"] as Node3D).visible = false
+		(w["radial"] as GPUParticles3D).emitting = false
+		(w["billow"] as GPUParticles3D).emitting = false
+	for c: Dictionary in _crashes:
+		var n := c["node"] as Node3D
+		if is_instance_valid(n):
+			n.queue_free()
+	_crashes.clear()
+
+
+func pulse(entity_id: int, ground_pos: Vector3, intensity := 1.0) -> void:
+	if _washes.is_empty():
+		return
+	var slot := _find_or_alloc_slot(entity_id)
+	var root := slot["root"] as Node3D
+	var radial := slot["radial"] as GPUParticles3D
+	var billow := slot["billow"] as GPUParticles3D
+	var was_idle := not bool(slot["active"])
+	slot["id"] = entity_id
+	slot["active"] = true
+	slot["pulsed_age"] = 0.0
+	slot["liftoff_elapsed"] = 0.0
+	slot["phase"] = "active"
+	slot["intensity"] = clampf(intensity, 0.25, 1.4)
+	slot["opacity"] = 1.0
+	root.position = Vector3(ground_pos.x, 0.06, ground_pos.z)
+	root.visible = true
+	if was_idle:
+		radial.restart()
+		billow.restart()
+	radial.emitting = true
+	billow.emitting = true
+	_sync_slot_presentation(slot)
+
+
+func spawn_crash(
+	def: EntityDef, world_pos: Vector3, yaw: float, velocity: Vector3, on_impact: Callable
+) -> void:
+	if _assets == null:
+		return
+	while _crashes.size() >= MAX_ACTIVE_CRASHES:
+		var old: Dictionary = _crashes.pop_front()
+		if is_instance_valid(old["node"] as Node3D):
+			(old["node"] as Node3D).queue_free()
+	var holder := Node3D.new()
+	holder.name = "HeliCrash_%s" % def.id
+	holder.position = world_pos
+	holder.rotation = Vector3(0.0, yaw, 0.0)
+	var hull := ModelLibrary.build(def)
+	for child: Node in hull.find_children("*", "MeshInstance3D", true, false):
+		(child as MeshInstance3D).material_override = _assets.wreck_mat
+	holder.add_child(hull)
+	var trail := _make_crash_smoke(_assets)
+	holder.add_child(trail)
+	add_child(holder)
+	var horiz := Vector3(velocity.x, 0.0, velocity.z)
+	if horiz.length_squared() < 1.5:
+		horiz = Vector3(-sin(yaw), 0.0, -cos(yaw)) * 4.5
+	var rec := {
+		"node": holder,
+		"trail": trail,
+		"vel": Vector3(horiz.x, -0.8, horiz.z),
+		"spin": Vector3(1.8, 5.4, 2.6),
+		"age": 0.0,
+		"impacted": false,
+		"on_impact": on_impact,
+		"def": def,
+	}
+	_crashes.append(rec)
+
+
+func state_of(entity_id: int) -> Dictionary:
+	for w: Dictionary in _washes:
+		if int(w["id"]) == entity_id and bool(w["active"]):
+			return {
+				"active": true,
+				"phase": str(w["phase"]),
+				"opacity": float(w["opacity"]),
+				"liftoff_elapsed": float(w["liftoff_elapsed"]),
+				"particles": _slot_particles(w),
+			}
+	return {
+		"active": false, "phase": "idle", "opacity": 0.0, "liftoff_elapsed": 0.0, "particles": 0
+	}
+
+
+func active_wash_count() -> int:
+	var n := 0
+	for w: Dictionary in _washes:
+		if bool(w["active"]):
+			n += 1
+	return n
+
+
+func active_particle_count() -> int:
+	var total := 0
+	for w: Dictionary in _washes:
+		if bool(w["active"]):
+			total += _slot_particles(w)
+	return total
+
+
+func sync_presentation() -> void:
+	for w: Dictionary in _washes:
+		if bool(w["active"]):
+			_sync_slot_presentation(w)
+
+
+func _process(delta: float) -> void:
+	step_wash(delta)
+	_step_crashes(delta)
+
+
+func step_wash(delta: float) -> void:
+	for w: Dictionary in _washes:
+		if not bool(w["active"]):
+			continue
+		var pulsed_age := float(w["pulsed_age"]) + delta
+		w["pulsed_age"] = pulsed_age
+		var radial := w["radial"] as GPUParticles3D
+		var billow := w["billow"] as GPUParticles3D
+		if pulsed_age <= ACTIVE_GRACE_SEC:
+			w["phase"] = "active"
+			w["liftoff_elapsed"] = 0.0
+			w["opacity"] = 1.0
+		else:
+			var elapsed := float(w["liftoff_elapsed"]) + delta
+			w["liftoff_elapsed"] = elapsed
+			radial.emitting = false
+			if elapsed < LINGER_HOLD_SEC:
+				w["phase"] = "linger"
+				w["opacity"] = lerpf(1.0, 0.88, elapsed / LINGER_HOLD_SEC)
+				billow.emitting = true
+			elif elapsed < LINGER_HOLD_SEC + FADE_OUT_SEC:
+				w["phase"] = "fade"
+				var fu := (elapsed - LINGER_HOLD_SEC) / FADE_OUT_SEC
+				w["opacity"] = clampf(1.0 - fu, 0.0, 1.0) * 0.88
+				billow.emitting = fu < 0.35
+			else:
+				w["active"] = false
+				w["phase"] = "idle"
+				w["opacity"] = 0.0
+				w["id"] = -1
+				billow.emitting = false
+				(w["root"] as Node3D).visible = false
+				continue
+		_sync_slot_presentation(w)
+
+
+func _step_crashes(delta: float) -> void:
+	var kept: Array[Dictionary] = []
+	for c: Dictionary in _crashes:
+		var node := c["node"] as Node3D
+		if not is_instance_valid(node):
+			continue
+		c["age"] = float(c["age"]) + delta
+		if not bool(c["impacted"]):
+			var vel: Vector3 = c["vel"]
+			vel.y -= 14.5 * delta
+			c["vel"] = vel
+			node.position += vel * delta
+			node.rotation += (c["spin"] as Vector3) * delta
+			if node.position.y <= 0.12:
+				node.position.y = 0.0
+				c["impacted"] = true
+				var trail := c["trail"] as GPUParticles3D
+				if trail != null:
+					trail.emitting = false
+				var cb: Callable = c["on_impact"]
+				if cb.is_valid():
+					cb.call(c["def"], node.position, node.rotation.y)
+				node.visible = false
+			kept.append(c)
+		elif float(c["age"]) < 5.0:
+			kept.append(c)
+		else:
+			node.queue_free()
+	_crashes = kept
+
+
+func _find_or_alloc_slot(entity_id: int) -> Dictionary:
+	for w: Dictionary in _washes:
+		if int(w["id"]) == entity_id and bool(w["active"]):
+			return w
+	for w: Dictionary in _washes:
+		if not bool(w["active"]):
+			return w
+	var oldest: Dictionary = _washes[0]
+	for w: Dictionary in _washes:
+		if float(w["liftoff_elapsed"]) > float(oldest["liftoff_elapsed"]):
+			oldest = w
+	return oldest
+
+
+func _sync_slot_presentation(w: Dictionary) -> void:
+	var zt := Presentation.zoom_t()
+	var scale_r := lerpf(1.0, STRATEGIC_RATIO, zt)
+	var op := float(w["opacity"])
+	(w["radial"] as GPUParticles3D).amount_ratio = clampf(
+		scale_r * float(w["intensity"]), 0.12, 1.0
+	)
+	(w["billow"] as GPUParticles3D).amount_ratio = clampf(scale_r * op, 0.08, 1.0)
+	var base := _biome_dust_color()
+	(w["mat"] as StandardMaterial3D).albedo_color = Color(
+		base.r, base.g, base.b, clampf(lerpf(0.84, 0.48, zt) * op, 0.0, 0.90)
+	)
+
+
+func _slot_particles(w: Dictionary) -> int:
+	var total := 0
+	var radial := w["radial"] as GPUParticles3D
+	var billow := w["billow"] as GPUParticles3D
+	if radial != null and radial.emitting:
+		total += int(roundf(float(radial.amount) * radial.amount_ratio))
+	if billow != null and (billow.emitting or float(w["opacity"]) > 0.05):
+		total += int(roundf(float(billow.amount) * billow.amount_ratio * float(w["opacity"])))
+	return total
+
+
+func _biome_dust_color() -> Color:
+	return Color(0.58, 0.48, 0.36) if _biome == "temperate" else Color(0.76, 0.65, 0.49)
+
+
+func _make_wash_material(assets: VfxAssets) -> StandardMaterial3D:
+	var mat := assets.smoke_mat.duplicate() as StandardMaterial3D
+	var c := _biome_dust_color()
+	mat.albedo_color = Color(c.r, c.g, c.b, 0.72)
+	mat.proximity_fade_enabled = true
+	mat.proximity_fade_distance = 0.85
+	return mat
+
+
+func _make_dust_emitter(
+	assets: VfxAssets,
+	mat: Material,
+	pm: ParticleProcessMaterial,
+	amount: int,
+	life: float,
+	span: float,
+	emit_now := false
+) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.process_material = pm
+	p.draw_pass_1 = assets.quad_mesh
+	p.material_override = mat
+	p.amount = amount
+	p.lifetime = life
+	p.local_coords = false
+	p.emitting = emit_now
+	p.visibility_aabb = AABB(Vector3(-span, -4.0, -span), Vector3(span * 2.0, 22.0, span * 2.0))
+	return p
+
+
+func _make_ring_emitter(
+	assets: VfxAssets, mat: StandardMaterial3D, is_radial: bool
+) -> GPUParticles3D:
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = 1.65 if is_radial else 2.8
+	pm.emission_ring_inner_radius = 0.45 if is_radial else 0.6
+	pm.emission_ring_height = 0.28 if is_radial else 0.6
+	pm.direction = Vector3(0.0, 0.26, 0.0) if is_radial else Vector3(0.18, 0.35, 0.08)
+	pm.spread = 88.0 if is_radial else 55.0
+	pm.initial_velocity_min = 0.8 if is_radial else 0.28
+	pm.initial_velocity_max = 1.8 if is_radial else 0.85
+	pm.radial_velocity_min = 3.2 if is_radial else 0.35
+	pm.radial_velocity_max = 6.4 if is_radial else 0.95
+	pm.damping_min = 1.6 if is_radial else 0.45
+	pm.damping_max = 2.8 if is_radial else 0.85
+	pm.gravity = Vector3(0.35, 0.48, 0.18) if is_radial else Vector3(0.15, 0.18, 0.08)
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -45.0 if is_radial else -16.0
+	pm.angular_velocity_max = 45.0 if is_radial else 16.0
+	pm.scale_min = 1.35 if is_radial else 1.9
+	pm.scale_max = 2.65 if is_radial else 3.5
+	pm.scale_curve = VfxAssets.curve_tex(
+		[Vector2(0.0, 0.45), Vector2(0.28, 1.10), Vector2(0.75, 1.55), Vector2(1.0, 1.85)]
+	)
+	var cols: Array[Color] = [
+		Color(0.70, 0.65, 0.56, 0.0),
+		Color(0.66, 0.61, 0.52, 0.78 if is_radial else 0.66),
+		Color(0.63, 0.58, 0.50, 0.54 if is_radial else 0.48),
+		Color(0.59, 0.55, 0.48, 0.0),
+	]
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.16, 0.64, 1.0], cols)
+	var amt := RADIAL_PARTICLES if is_radial else BILLOW_PARTICLES
+	return _make_dust_emitter(
+		assets, mat, pm, amt, 3.6 if is_radial else 6.2, 18.0 if is_radial else 22.0
+	)
+
+
+func _make_crash_smoke(assets: VfxAssets) -> GPUParticles3D:
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.35
+	pm.direction = Vector3(0.0, 1.0, 0.0)
+	pm.spread = 28.0
+	pm.initial_velocity_min = 0.8
+	pm.initial_velocity_max = 2.0
+	pm.gravity = Vector3(0.6, 1.1, 0.3)
+	pm.scale_min = 0.85
+	pm.scale_max = 1.65
+	pm.scale_curve = VfxAssets.curve_tex([Vector2(0.0, 0.45), Vector2(0.4, 1.2), Vector2(1.0, 1.9)])
+	var cols: Array[Color] = [
+		Color(1.4, 0.55, 0.12, 0.85),
+		Color(0.14, 0.13, 0.12, 0.90),
+		Color(0.18, 0.17, 0.16, 0.62),
+		Color(0.24, 0.23, 0.22, 0.0),
+	]
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.62, 1.0], cols)
+	return _make_dust_emitter(assets, assets.dark_smoke_mat, pm, 36, 2.6, 30.0, true)

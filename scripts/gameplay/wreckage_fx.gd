@@ -13,8 +13,11 @@ const WRECK_FADE_TIME := 3.0
 var _assets: VfxAssets
 var _scorches: Array[Decal] = []
 var _scorch_cursor := 0
+var _scorch_total := 0
 var _wreck_seq := 0
 var _wrecks: Array[Dictionary] = []
+var _smoke_pm: ParticleProcessMaterial
+var _glow_pm: ParticleProcessMaterial
 
 
 func setup(assets: VfxAssets) -> void:
@@ -36,6 +39,7 @@ func clear_all() -> void:
 	for d in _scorches:
 		d.visible = false
 	_scorch_cursor = 0
+	_scorch_total = 0
 	_wreck_seq = 0
 	for entry in _wrecks:
 		var node: Node3D = entry["node"]
@@ -71,6 +75,7 @@ func add_scorch(at: Vector3, diameter: float) -> void:
 		return
 	var d := _scorches[_scorch_cursor]
 	_scorch_cursor = (_scorch_cursor + 1) % _scorches.size()
+	_scorch_total += 1
 	var rng := _pose_rng(at, _scorch_cursor)
 	# WHY: thin vertical projection hits desert sand and building slabs without marking tank turrets.
 	d.position = Vector3(at.x, 0.0, at.z)
@@ -78,6 +83,61 @@ func add_scorch(at: Vector3, diameter: float) -> void:
 	d.rotation.y = rng.randf() * TAU
 	d.modulate = Color(1.0, 1.0, 1.0, rng.randf_range(0.86, 0.98))
 	d.visible = true
+	if _scorch_total >= SCORCH_POOL:
+		var tail := 12
+		for step_i: int in tail:
+			var idx := (_scorch_cursor + step_i) % SCORCH_POOL
+			_scorches[idx].modulate.a = 0.92 * float(step_i + 1) / float(tail)
+
+
+func add_building_rubble(def: EntityDef, at: Vector3) -> void:
+	if _assets == null:
+		return
+	while _wrecks.size() >= MAX_WRECKS:
+		var oldest: Dictionary = _wrecks.pop_front()
+		var old_node: Node3D = oldest["node"]
+		if is_instance_valid(old_node):
+			old_node.queue_free()
+	_wreck_seq += 1
+	var rng := _pose_rng(at, _wreck_seq)
+	var holder := Node3D.new()
+	holder.name = "Rubble_%s_%d" % [def.id, _wreck_seq]
+	holder.position = Vector3(at.x, 0.0, at.z)
+	var span := Vector2(def.footprint) * WorldSpace.CELL_SIZE
+	var slab_count := clampi(def.footprint.x * def.footprint.y + 3, 5, 11)
+	var rubble_box := BoxMesh.new()
+	rubble_box.size = Vector3.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = rubble_box
+	mm.instance_count = slab_count
+	for i: int in slab_count:
+		var sz := Vector3(
+			rng.randf_range(0.65, 1.55), rng.randf_range(0.28, 0.85), rng.randf_range(0.65, 1.45)
+		)
+		var pos := Vector3(
+			rng.randf_range(-span.x * 0.34, span.x * 0.34),
+			sz.y * 0.35,
+			rng.randf_range(-span.y * 0.34, span.y * 0.34)
+		)
+		var rot := Basis.from_euler(
+			Vector3(rng.randf_range(-0.35, 0.35), rng.randf() * TAU, rng.randf_range(-0.35, 0.35))
+		)
+		mm.set_instance_transform(i, Transform3D(rot.scaled(sz), pos))
+	var rubble_mm := MultiMeshInstance3D.new()
+	rubble_mm.name = "RubbleChunks"
+	rubble_mm.multimesh = mm
+	rubble_mm.material_override = _assets.wreck_mat
+	rubble_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(rubble_mm)
+	var smoke := _make_wreck_smoke()
+	holder.add_child(smoke)
+	var fire := _make_wreck_glow()
+	holder.add_child(fire)
+	add_child(holder)
+	add_scorch(at, maxf(span.x, span.y) * 1.18)
+	_wrecks.append({"node": holder, "def": def.id, "smoke": smoke, "fire": fire, "age": 0.0})
+	_cap_smoking_wrecks()
 
 
 ## Leaves a dark charred husk of a destroyed vehicle with lingering smoke and blast crater.
@@ -99,16 +159,31 @@ func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 		yaw + rng.randf_range(-0.22, 0.22),
 		rng.randf_range(-0.14, 0.14)
 	)
-	var husk := ModelLibrary.build(def)
+	var husk := VehicleLod1Materials.build_wreck(def)
 	husk.position.y = -0.06
-	# WHY: remove LOD1 duplicates on wrecks so one charred hull renders cleanly at all RTS zoom levels.
+	# WHY: remove any fallback LOD1 wrapper so one charred LOD1 hull renders cleanly at all zooms.
 	for lod: Node in husk.find_children("LOD1", "Node3D", true, false):
 		lod.free()
-	for child in husk.find_children("*", "MeshInstance3D", true, false):
+	var has_shadow_proxy := false
+	var meshes: Array[MeshInstance3D] = []
+	for child: Node in husk.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
+		meshes.append(mi)
+		if mi.name.begins_with("ShadowProxy") or mi.name.begins_with("TurretShadowProxy"):
+			has_shadow_proxy = true
+	for mi: MeshInstance3D in meshes:
 		mi.visibility_range_begin = 0.0
 		mi.visibility_range_end = 180.0
 		mi.material_override = _assets.wreck_mat
+		if has_shadow_proxy:
+			var is_proxy := (
+				mi.name.begins_with("ShadowProxy") or mi.name.begins_with("TurretShadowProxy")
+			)
+			mi.cast_shadow = (
+				GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				if is_proxy
+				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			)
 	for turret_node: Node in husk.find_children("Turret", "Node3D", true, false):
 		var turret := turret_node as Node3D
 		turret.rotation.y += rng.randf_range(-0.55, 0.55)
@@ -117,7 +192,7 @@ func add_wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 		turret.position += Vector3(
 			rng.randf_range(-0.12, 0.12), -0.04, rng.randf_range(-0.12, 0.12)
 		)
-	for child in husk.find_children("*", "AnimationPlayer", true, false):
+	for child: Node in husk.find_children("*", "AnimationPlayer", true, false):
 		(child as AnimationPlayer).stop()
 	holder.add_child(husk)
 	var smoke := _make_wreck_smoke()
@@ -181,34 +256,36 @@ func _pose_rng(at: Vector3, salt: int) -> RandomNumberGenerator:
 
 
 func _make_wreck_smoke() -> GPUParticles3D:
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.34
-	pm.direction = Vector3(0.15, 1.0, 0.07)
-	pm.spread = 15.0
-	pm.initial_velocity_min = 1.1
-	pm.initial_velocity_max = 1.9
-	pm.damping_min = 0.35
-	pm.damping_max = 0.60
-	pm.gravity = Vector3(0.85, 0.72, 0.35)
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	pm.angular_velocity_min = -16.0
-	pm.angular_velocity_max = 16.0
-	pm.scale_min = 0.60
-	pm.scale_max = 1.05
-	pm.scale_curve = VfxAssets.curve_tex(
-		[Vector2(0.0, 0.45), Vector2(0.32, 1.05), Vector2(0.75, 1.5), Vector2(1.0, 1.75)]
-	)
-	var smoke_cols: Array[Color] = [
-		Color(0.18, 0.17, 0.16, 0.0),
-		Color(0.18, 0.17, 0.16, 0.62),
-		Color(0.26, 0.25, 0.23, 0.38),
-		Color(0.34, 0.32, 0.30, 0.0),
-	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.58, 1.0], smoke_cols)
+	if _smoke_pm == null:
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		pm.emission_sphere_radius = 0.34
+		pm.direction = Vector3(0.15, 1.0, 0.07)
+		pm.spread = 15.0
+		pm.initial_velocity_min = 1.1
+		pm.initial_velocity_max = 1.9
+		pm.damping_min = 0.35
+		pm.damping_max = 0.60
+		pm.gravity = Vector3(0.85, 0.72, 0.35)
+		pm.angle_min = -180.0
+		pm.angle_max = 180.0
+		pm.angular_velocity_min = -16.0
+		pm.angular_velocity_max = 16.0
+		pm.scale_min = 0.60
+		pm.scale_max = 1.05
+		pm.scale_curve = VfxAssets.curve_tex(
+			[Vector2(0.0, 0.45), Vector2(0.32, 1.05), Vector2(0.75, 1.5), Vector2(1.0, 1.75)]
+		)
+		var smoke_cols: Array[Color] = [
+			Color(0.18, 0.17, 0.16, 0.0),
+			Color(0.18, 0.17, 0.16, 0.62),
+			Color(0.26, 0.25, 0.23, 0.38),
+			Color(0.34, 0.32, 0.30, 0.0),
+		]
+		pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.14, 0.58, 1.0], smoke_cols)
+		_smoke_pm = pm
 	var p := GPUParticles3D.new()
-	p.process_material = pm
+	p.process_material = _smoke_pm
 	p.draw_pass_1 = _assets.quad_mesh
 	p.material_override = _assets.dark_smoke_mat
 	p.amount = 11
@@ -220,27 +297,29 @@ func _make_wreck_smoke() -> GPUParticles3D:
 
 
 func _make_wreck_glow() -> GPUParticles3D:
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.35
-	pm.direction = Vector3(0.0, 1.0, 0.0)
-	pm.spread = 25.0
-	pm.initial_velocity_min = 0.7
-	pm.initial_velocity_max = 1.5
-	pm.gravity = Vector3(0.3, 1.2, 0.15)
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	pm.scale_min = 0.65
-	pm.scale_max = 1.2
-	var glow_cols: Array[Color] = [
-		Color(2.4, 1.45, 0.4, 0.0),
-		Color(2.0, 0.72, 0.1, 0.88),
-		Color(1.0, 0.22, 0.03, 0.55),
-		Color(0.2, 0.05, 0.02, 0.0),
-	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.25, 0.65, 1.0], glow_cols)
+	if _glow_pm == null:
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		pm.emission_sphere_radius = 0.35
+		pm.direction = Vector3(0.0, 1.0, 0.0)
+		pm.spread = 25.0
+		pm.initial_velocity_min = 0.7
+		pm.initial_velocity_max = 1.5
+		pm.gravity = Vector3(0.3, 1.2, 0.15)
+		pm.angle_min = -180.0
+		pm.angle_max = 180.0
+		pm.scale_min = 0.65
+		pm.scale_max = 1.2
+		var glow_cols: Array[Color] = [
+			Color(2.4, 1.45, 0.4, 0.0),
+			Color(2.0, 0.72, 0.1, 0.88),
+			Color(1.0, 0.22, 0.03, 0.55),
+			Color(0.2, 0.05, 0.02, 0.0),
+		]
+		pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.25, 0.65, 1.0], glow_cols)
+		_glow_pm = pm
 	var p := GPUParticles3D.new()
-	p.process_material = pm
+	p.process_material = _glow_pm
 	p.draw_pass_1 = _assets.quad_mesh
 	p.material_override = _assets.fire_mat
 	p.amount = 10

@@ -19,6 +19,9 @@ var ais: Dictionary[int, AiController] = {}
 var events: Array[Dictionary] = []
 ## Active incoming support-power and ballistic missiles (plain deterministic data).
 var strikes: Array[Dictionary] = []
+## Active transport helicopter hot-drop missions and defensive countermeasure cooldown ticks.
+var transport_drops: Dictionary[int, Dictionary] = {}
+var countermeasure_ticks: Dictionary[int, int] = {}
 var winner: int = -1
 var _pending: Array[Command] = []
 var _next_id: int = 1
@@ -86,6 +89,7 @@ func step() -> void:
 	SimHarvest.step(self)
 	SimAir.step(self)
 	SimHeli.step(self)
+	SimTransport.step(self)
 	SimSupport.step(self)
 	SimEw.step(self)
 	SimCombat.step(self)
@@ -169,6 +173,8 @@ func next_strike_id() -> int:
 
 func damage(target: Entity, amount: int, attacker: Entity = null) -> void:
 	target.hp -= amount
+	if target.hp > 0 and not target.dead:
+		SimTransport.on_damaged(self, target)
 	if target.hp <= 0 and not target.dead:
 		target.dead = true
 		events.append(
@@ -181,7 +187,7 @@ func damage(target: Entity, amount: int, attacker: Entity = null) -> void:
 ## A number that changes if anything in the match differs. Lockstep peers
 ## compare these to detect desyncs.
 func state_hash() -> int:
-	var parts: Array = [tick, map.total_oil(), fog.state_hash()]
+	var parts: Array = [tick, map.total_oil(), fog.state_hash(), SimTransport.state_hash(self)]
 	for p in players:
 		parts.append_array(
 			[p.credits, p.defeated, p.front(0), p.progress.get(0, 0), p.blackout_ticks]

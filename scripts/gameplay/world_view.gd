@@ -11,6 +11,8 @@ var terrain := TerrainView.new()
 var fog_view := FogView.new()
 var effects := Effects.new()
 var strike_fx := StrikeFx.new()
+var order_markers := OrderMarkers.new()
+var tactical_overlay := TacticalOverlay3D.new()
 var _vfx := VfxAssets.new()
 var _atmosphere := BattleAtmosphere.new()
 var _units := Node3D.new()
@@ -21,6 +23,7 @@ var _ghost: MeshInstance3D
 var _ghost_ok := ModelLibrary.flat(Color(0.3, 1.0, 0.4, 0.45))
 var _ghost_bad := ModelLibrary.flat(Color(1.0, 0.25, 0.2, 0.45))
 var _frame := 0
+var _last_pres_zoom := -1.0
 
 
 func _ready() -> void:
@@ -28,17 +31,22 @@ func _ready() -> void:
 	fog_view.name = "Fog"
 	effects.name = "Effects"
 	strike_fx.name = "Strikes"
+	order_markers.name = "OrderMarkers"
+	tactical_overlay.name = "TacticalOverlay"
 	_units.name = "Entities"
 	_atmosphere.name = "Atmosphere"
 	add_child(terrain)
 	add_child(_units)
 	add_child(effects)
 	add_child(strike_fx)
+	add_child(order_markers)
+	add_child(tactical_overlay)
 	add_child(_atmosphere)
 	add_child(fog_view)
 	effects.setup(_vfx)
 	strike_fx.setup(_vfx)
 	_atmosphere.setup(_vfx)
+	effects.set_atmosphere(_atmosphere)
 	_ghost = MeshInstance3D.new()
 	_ghost.mesh = BoxMesh.new()
 	_ghost.visible = false
@@ -122,8 +130,14 @@ func _on_match_started() -> void:
 	_clear_ghosts()
 	_selected.clear()
 	effects.clear_all()
+	effects.rotor_wash.set_biome(game.biome)
+	effects.combat_vfx.set_biome(game.biome)
+	_atmosphere.clear_haze()
+	_atmosphere.set_biome(game.biome)
 	strike_fx.clear_all()
-	terrain.build(game.sim.map)
+	order_markers.clear_all()
+	terrain.build(game.sim.map, game.biome)
+	tactical_overlay.build(game.sim.map)
 	fog_view.setup(game.sim.map)
 
 
@@ -147,7 +161,23 @@ func _process(delta: float) -> void:
 		if not shown:
 			continue
 		view.update_from(e, game.alpha, delta, sim)
+		if e.def.is_heli() and view.heli_animator() != null:
+			var wash_i := view.heli_animator().rotor_wash_intensity()
+			if wash_i > 0.0:
+				effects.rotor_wash.pulse(e.id, view.position, wash_i)
+		if e.def.category == EntityDef.Category.VEHICLE and not e.def.is_air():
+			if e.prev_pos != e.pos:
+				effects.record_vehicle_track(e.id, view.position, view.rotation.y)
+				effects.combat_vfx.pulse_vehicle_dust(view.position, view.rotation.y)
+	if absf(Presentation.zoom() - _last_pres_zoom) > Presentation.EPSILON:
+		_last_pres_zoom = Presentation.zoom()
+		TeamVisuals.sync_presentation()
+		effects.sync_presentation()
+		tactical_overlay.sync_presentation()
+		_atmosphere.sync_presentation()
 	strike_fx.update_from(sim, game.alpha, delta)
+	order_markers.update_from(sim, game.alpha, delta)
+	tactical_overlay.update_from(sim, game.alpha, _selected)
 	_frame += 1
 	if _frame % WELL_REFRESH_FRAMES == 0:
 		terrain.refresh_wells()
@@ -256,9 +286,38 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					var warhead: EntityDef.Warhead = (
 						int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
 					)
+					var shooter_owner := shooter.owner if shooter != null else 0
 					effects.fire_shot(
-						from_w, to_w, to_h, warhead, muzzle, from_h + 0.65, muzzle_world
+						from_w,
+						to_w,
+						to_h,
+						warhead,
+						muzzle,
+						from_h + 0.65,
+						muzzle_world,
+						shooter_owner
 					)
+			"flares":
+				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					continue
+				var f_ent := game.sim.get_entity(int(ev.get("id", -1)))
+				var f_h := (
+					ModelLibrary.height_of(f_ent) if f_ent != null else ModelLibrary.HELI_HEIGHT
+				)
+				var f_view: EntityView = _views.get(int(ev.get("id", -1)))
+				if f_view != null and f_view.model != null:
+					f_h = f_view.model.position.y
+				var f_pos := WorldSpace.to_world(ev["pos"], f_h)
+				var f_dir := Vector3(
+					float((ev.get("facing", Vector2i(1, 0)) as Vector2i).x),
+					0.0,
+					float((ev.get("facing", Vector2i(1, 0)) as Vector2i).y)
+				)
+				effects.combat_vfx.spawn_flares(f_pos, f_dir)
+			"smoke_screen":
+				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					continue
+				effects.combat_vfx.spawn_smoke_screen(WorldSpace.to_world(ev["pos"]), 1.0)
 			"bomb":
 				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					continue
@@ -289,14 +348,24 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 				var old_view: EntityView = _views.get(int(ev.get("id", -1)))
 				var yaw := old_view.rotation.y if old_view != null else randf() * TAU
 				if def.is_building():
-					effects.blast(at, true, 0.72)
-					var crater := (
-						maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * 1.15
-					)
-					effects.scorch(at, crater)
+					effects.blast(at, true, 0.78)
+					effects.marks().spawn_debris_burst(at, 10, 1.35)
+					effects.wreckage().add_building_rubble(def, at)
 				elif def.category == EntityDef.Category.VEHICLE:
 					effects.blast(at, true, 0.38)
 					effects.wreck(def, at, yaw)
+				elif def.is_heli():
+					var crash_y := (
+						old_view.model.position.y
+						if old_view != null and old_view.model != null
+						else ModelLibrary.flight_height(def)
+					)
+					var crash_pos := Vector3(at.x, maxf(crash_y, 1.2), at.z)
+					var vel := Vector3(-sin(yaw), 0.0, -cos(yaw)) * 5.2
+					effects.blast(crash_pos, false, 0.25)
+					effects.rotor_wash.spawn_crash(
+						def, crash_pos, yaw, vel, Callable(effects, "_on_heli_crash_impact")
+					)
 				elif def.is_air():
 					effects.blast(at, true, 0.3)
 				else:

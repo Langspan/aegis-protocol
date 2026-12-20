@@ -15,6 +15,7 @@ var sim: Sim
 var tuning := SimTuning.new()
 var local_player: int = 0
 var spectating := false
+var biome: String = "desert"
 var fog_enabled := true
 var paused := false
 var speed := 1.0
@@ -22,7 +23,10 @@ var alpha := 0.0
 var _accumulator := 0.0
 
 
-func start_match(map_seed: int, faction: String, spectate := false) -> void:
+func start_match(
+	map_seed: int, faction: String, spectate := false, map_biome: String = "desert"
+) -> void:
+	biome = map_biome if map_biome == "temperate" else "desert"
 	sim = Sim.new()
 	sim.tuning = tuning
 	spectating = spectate

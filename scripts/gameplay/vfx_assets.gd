@@ -29,6 +29,7 @@ var ring_mat: StandardMaterial3D
 var dust_mat: StandardMaterial3D
 var muzzle_mat: StandardMaterial3D
 var tracer_bullet_mat: StandardMaterial3D
+var tracer_red_mat: StandardMaterial3D
 var tracer_ap_mat: StandardMaterial3D
 var tracer_he_mat: StandardMaterial3D
 var missile_mat: StandardMaterial3D
@@ -89,12 +90,13 @@ func _build_materials() -> void:
 	ring_mat.vertex_color_use_as_albedo = true
 	dust_mat = _smoke_billboard(dust_tex, Color(0.88, 0.78, 0.62, 0.24), 1.2)
 	dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	muzzle_mat = _additive_aligned(muzzle_tex, Color(2.4, 1.85, 0.85, 1.0))
-	tracer_bullet_mat = _additive_aligned(spark_tex, Color(2.4, 1.85, 0.7, 1.0))
-	tracer_ap_mat = _additive_aligned(spark_tex, Color(3.2, 2.2, 0.95, 1.0))
-	tracer_he_mat = _additive_aligned(spark_tex, Color(3.0, 1.5, 0.5, 1.0))
-	missile_mat = _additive_aligned(spark_tex, Color(3.4, 2.2, 0.95, 1.0))
-	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.95, 0.93, 0.9, 0.86), 0.35)
+	muzzle_mat = _additive_aligned(muzzle_tex, Color(4.6, 3.3, 1.35, 1.0))
+	tracer_bullet_mat = _additive_aligned(spark_tex, Color(4.8, 3.8, 1.65, 1.0))
+	tracer_red_mat = _additive_aligned(spark_tex, Color(5.4, 1.15, 0.45, 1.0))
+	tracer_ap_mat = _additive_aligned(spark_tex, Color(5.8, 4.4, 2.0, 1.0))
+	tracer_he_mat = _additive_aligned(spark_tex, Color(5.2, 2.1, 0.58, 1.0))
+	missile_mat = _additive_aligned(spark_tex, Color(5.6, 3.6, 1.45, 1.0))
+	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.94, 0.94, 0.96, 0.92), 0.35)
 	wreck_mat = StandardMaterial3D.new()
 	wreck_mat.albedo_color = Color(0.14, 0.12, 0.11)
 	wreck_mat.roughness = 0.90

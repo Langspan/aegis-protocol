@@ -10,17 +10,26 @@ const TEXTURE_TILES := 16.0
 const SURFACES := {
 	"base": ["sand", "grass"], "patch": ["cracked_ground", "dirt"], "rock": ["desert_rock", "rock"]
 }
+const TEMPERATE_SURFACES := {
+	"base": ["temperate_grass", "grass"],
+	"patch": ["temperate_mud", "dirt"],
+	"rock": ["temperate_forest", "rock"],
+}
 const SAND := Color(0.86, 0.8, 0.72)
+const TEMPERATE_OUTER := Color(0.24, 0.28, 0.21)
 const ROCK_TINT := Color(0.72, 0.58, 0.44)
 const DESERT_ROCK_PALETTE := Color(1.02, 0.92, 0.8)
+const TEMPERATE_ROCK_PALETTE := Color(0.56, 0.58, 0.54)
 
 var props: MapProps
 var _map: MapData
+var _biome: String = "desert"
 var _pumps: Dictionary[int, PumpjackView] = {}
 
 
-func build(map: MapData) -> void:
+func build(map: MapData, biome: String = "desert") -> void:
 	_map = map
+	_biome = biome if biome == "temperate" else "desert"
 	for child in get_children():
 		# WHY: detach immediately so newly added nodes keep exact names on rebuild.
 		remove_child(child)
@@ -31,7 +40,7 @@ func build(map: MapData) -> void:
 	props = MapProps.new()
 	props.name = "Props"
 	add_child(props)
-	props.build(map)
+	props.build(map, _biome)
 	for i in _map.oil_max.size():
 		if _map.oil_max[i] > 0:
 			var pump := PumpjackView.new()
@@ -55,10 +64,12 @@ func _add_ground() -> void:
 	ground.name = "Ground"
 	ground.mesh = plane
 	ground.position = Vector3(size.x / 2.0, 0.0, size.y / 2.0)
+	var is_temp := _biome == "temperate"
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
 	mat.set_shader_parameter("mask", _mask_texture())
 	mat.set_shader_parameter("tiles", TEXTURE_TILES)
+	mat.set_shader_parameter("biome_temperate", 1.0 if is_temp else 0.0)
 	for slot: String in SURFACES:
 		var albedo := _texture(slot, "albedo")
 		if albedo != null:
@@ -73,15 +84,17 @@ func _add_ground() -> void:
 	outer_plane.size = size * 4.0
 	outer.mesh = outer_plane
 	outer.position = ground.position - Vector3(0, 0.05, 0)
-	var sand := ModelLibrary.flat(SAND)
-	sand.albedo_texture = _texture("base", "albedo")
-	sand.uv1_scale = Vector3.ONE * TEXTURE_TILES * 4.0
-	outer.material_override = sand
+	var outer_mat := ModelLibrary.flat(TEMPERATE_OUTER if is_temp else SAND)
+	outer_mat.roughness = 0.94
+	outer_mat.albedo_texture = _texture("base", "albedo")
+	outer_mat.uv1_scale = Vector3.ONE * TEXTURE_TILES * 4.0
+	outer.material_override = outer_mat
 	add_child(outer)
 
 
 func _texture(slot: String, map: String) -> Texture2D:
-	for surface: String in SURFACES[slot]:
+	var table: Dictionary = TEMPERATE_SURFACES if _biome == "temperate" else SURFACES
+	for surface: String in table[slot]:
 		var path := ModelLibrary.texture_path(surface, map)
 		if path != "" and ResourceLoader.exists(path):
 			return load(path)
@@ -117,8 +130,9 @@ func _rock_neighbors(cell: Vector2i) -> int:
 
 
 func _add_scatter() -> void:
+	var is_temp := _biome == "temperate"
 	var rock_meshes := _prop_meshes("rock", BoxMesh.new())
-	var shrub_meshes := _prop_meshes("tree", BoxMesh.new())
+	var shrub_meshes := _prop_meshes("conifer" if is_temp else "tree", BoxMesh.new())
 	var rock_batches: Array[Array] = []
 	var rock_colors: Array[Array] = []
 	for i in rock_meshes.size():
@@ -134,7 +148,7 @@ func _add_scatter() -> void:
 			var spot := WorldSpace.cell_center(c)
 			var h := _cell_hash(x, y, 17)
 			if t == MapData.Terrain.WATER:
-				if h % 4 == 0:
+				if h % (3 if is_temp else 4) == 0:
 					_add_shore_shrub(shrub_batches, shrub_meshes, c, spot, h)
 				continue
 			if t != MapData.Terrain.ROCK:
@@ -155,10 +169,17 @@ func _add_scatter() -> void:
 					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.58)
 				)
 				rock_colors[sub_var].append(_rock_color(h2))
-			if neighbors <= 2 and h2 % 5 == 0:
+			if is_temp and neighbors >= 1 and h2 % 3 == 0:
+				var cf_angle := _hash_unit(h2, 13) * TAU
+				var cf_spot := spot + Vector3(cos(cf_angle) * 0.65, 0.0, sin(cf_angle) * 0.65)
+				_add_conifer(shrub_batches, shrub_meshes, cf_spot, h2)
+			elif neighbors <= 2 and h2 % (3 if is_temp else 5) == 0:
 				var sh_angle := _hash_unit(h2, 11) * TAU
-				var sh_spot := spot + Vector3(cos(sh_angle) * 1.1, 0.0, sin(sh_angle) * 1.1)
-				_add_shrub(shrub_batches, shrub_meshes, sh_spot, h2)
+				var sh_spot := spot + Vector3(cos(sh_angle) * 1.25, 0.0, sin(sh_angle) * 1.25)
+				if is_temp:
+					_add_conifer(shrub_batches, shrub_meshes, sh_spot, h2)
+				else:
+					_add_shrub(shrub_batches, shrub_meshes, sh_spot, h2)
 	for i in rock_meshes.size():
 		var xforms: Array[Transform3D] = []
 		xforms.assign(rock_batches[i])
@@ -169,13 +190,24 @@ func _add_scatter() -> void:
 		var mm := _add_multimesh("Rocks_%d" % i, rock_meshes[i], xforms, cols)
 		mm.material_override = _desert_rock_material(rock_meshes[i])
 		mm.visibility_range_end = 260.0
+		mm.visibility_range_end_margin = 18.0
+		mm.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	for i in shrub_meshes.size():
 		var xforms: Array[Transform3D] = []
 		xforms.assign(shrub_batches[i])
 		if xforms.is_empty():
 			continue
-		var sm := _add_multimesh("Shrubs_%d" % i, shrub_meshes[i], xforms, [])
-		sm.visibility_range_end = 110.0
+		var sm := _add_multimesh(
+			("Conifers_%d" if is_temp else "Shrubs_%d") % i, shrub_meshes[i], xforms, []
+		)
+		sm.cast_shadow = (
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if is_temp
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+		sm.visibility_range_end = 240.0 if is_temp else 110.0
+		sm.visibility_range_end_margin = 18.0 if is_temp else 14.0
+		sm.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 func _rock_xform(mesh: Mesh, spot: Vector3, h: int, neighbors: int, size_mul: float) -> Transform3D:
@@ -205,8 +237,25 @@ func _add_shore_shrub(
 			var edge := (
 				Vector3(float(offset.x), 0.0, float(offset.y)) * (WorldSpace.CELL_SIZE * 0.55)
 			)
-			_add_shrub(batches, meshes, spot + edge, h)
+			if _biome == "temperate":
+				_add_conifer(batches, meshes, spot + edge, h)
+			else:
+				_add_shrub(batches, meshes, spot + edge, h)
 			return
+
+
+func _add_conifer(batches: Array[Array], meshes: Array[Mesh], spot: Vector3, h: int) -> void:
+	var variant := h % meshes.size()
+	var mesh: Mesh = meshes[variant]
+	var aabb := mesh.get_aabb()
+	var height := maxf(aabb.size.y, 0.1)
+	# WHY: conifer canopies stay ~3.0-3.8 m wide so a 4.4 m Black Hawk reads slightly longer.
+	var target_h := lerpf(5.8, 8.6, _hash_unit(h, 2))
+	var s := target_h / height
+	var yaw := _hash_unit(h, 4) * TAU
+	var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s)
+	var y_off := -aabb.position.y * s - 0.08
+	batches[variant].append(Transform3D(basis, spot + Vector3(0.0, y_off, 0.0)))
 
 
 func _add_shrub(batches: Array[Array], meshes: Array[Mesh], spot: Vector3, h: int) -> void:
@@ -247,7 +296,9 @@ func _desert_rock_material(mesh: Mesh) -> Material:
 	var sand_norm := _texture("base", "normal")
 	if sand_norm != null:
 		mat.set_shader_parameter("sand_normal", sand_norm)
-	mat.set_shader_parameter("desert_tint", DESERT_ROCK_PALETTE)
+	mat.set_shader_parameter(
+		"desert_tint", TEMPERATE_ROCK_PALETTE if _biome == "temperate" else DESERT_ROCK_PALETTE
+	)
 	mat.set_shader_parameter(
 		"map_world_size", Vector2(_map.width, _map.height) * WorldSpace.CELL_SIZE
 	)

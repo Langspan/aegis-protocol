@@ -176,22 +176,35 @@ a bonus; if something looks great close up but unreadable at play zoom, it is wr
 
 ### Camera bands (dual-scale: readable strategy, cinematic close up)
 
-One number drives presentation: the **presentation blend** `t` from the camera distance
-(`t = 1` at the strategic camera and above, `t = 0` at close zoom, smooth in between, about 14–40 m).
-Team-color strength, the small size boost for units, VFX opacity and density, and post-processing all
-read `t`, so the game is clean when you play and dense and cinematic when you lean in.
+One normalized distance parameter drives presentation: `Presentation.zoom_t() = clamp((zoom - 4) / (40 - 4), 0, 1)` (`0.0` at `≤ 4 m` close spectator, `1.0` at `≥ 40 m` strategic; distances `> 40 m` stay `1.0` with overview extras). The legacy smooth blend `t` (`Presentation.compute_t(zoom)`) is expressed directly through `zoom_t` (`smoothstep(BLEND_START_ZT = 10/36 ≈ 0.278, 1.0, zoom_t)`). Team-color strength, unit readability scale boost (`1.35×` vehicles / `1.55×` infantry at 40 m; `1.0×` real proportions close up), smoke-piercing tactical nameplates, sector/range overlays, VFX density, post-processing, shadows, and DOF all read `zoom_t` / `t`.
 
-| Band | Distance | Pitch | What it is for | Presentation |
+| Band | Distance | Pitch (`pitch_deg_for_zoom`) | What it is for | Presentation |
 |---|---|---|---|---|
-| Overview | 60–80 m | 60° | Watching a whole front | `t = 1`: strongest team color, units drawn up to 1.2× size, thinnest smoke, no DOF |
-| **Strategic (default)** | **40 m** (30–60) | **55°** | **Normal play; judge everything here first** | `t = 1`: as above, units 1.1× |
-| Tactical | 14–30 m | eases 55° → 40° | Micro in a fight | `t` blends toward real proportions and fuller effects |
-| Close | 4–14 m | eases 40° → 15° | Watching the battle like a film | `t = 0`: real proportions, full VFX, DOF, stronger grading |
-| Free / spectator | any | free | Pause, orbit, fly through, slow motion | As close, plus a free camera |
+| Overview | 60–80 m | −60° (eases −55° → −60° over 40–60 m) | Watching a whole front | `zoom_t = 1.0`, `t = 1.0`: strongest team color, units `1.45×` (`1.65×` infantry), full tactical UI, thinnest smoke, no DOF or volumetric fog |
+| **Strategic (default)** | **40 m** (30–60 m) | **−55°** (subtle yaw `±35°` via Alt+Mid-drag) | **Normal play; judge at 1080p & 1440×900** | `zoom_t = 1.0`, `t = 1.0`: units `1.35×` (`1.55×` infantry + ground contact shadow), full smoke-piercing nameplates/icons, sector borders, order/LOS lines, 2-split shadows, ACES + HDR VFX bloom |
+| Tactical | 14–30 m | smoothstep −55° → −40° | Micro in a fight | `zoom_t` `0.28 → 0.72`: UI/orders/sectors fade in across named thresholds; DOF enters below `t < 0.65`, volumetric fog below `t < 0.55`, 4-split shadows below `t < 0.45` |
+| Close | 4–14 m | smoothstep −40° → −15° (look target rises `0 → 0.95 m`) | Watching the battle like a film | `zoom_t → 0.0`, `t = 0.0`: real `1.0×` proportions, nameplates/rings/borders faded out (transition pips only `0.08–0.14`), full VFX + micro-VFX, focus DOF, volumetric haze |
+| Free / spectator (`V`) | any (`FOV 42°`) | free (pitch ±84°, min clearance 0.65 m) | Pause (`P`/`Space`), slow-mo (`T` 0.25×, `[`/`]` 0.1–2×), fly (`WASD`/`QE` + drag), orbit (`mid`/`Alt+drag`, `O`), entity tracking (`set_track_entity`) | Forced `zoom_t = 0.0`, `t = 0.0` with focus DOF, zero camera shake; leaving (`V`/`Esc`) restores exact RTS pose & sim clock |
 
-Field of view 45° vertical. `RtsCamera.DEFAULT_ZOOM` = 40 m (about 33 m high); at 16:9 the default
-view shows about 30 × 20 cells (60 × 40 m), a third of the map width. The existing cinematic follow
-camera (C) is one of the spectator tools.
+#### `zoom_t` Tunable Thresholds (`scripts/gameplay/presentation.gd`)
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `UI_FADE_START` / `UI_FADE_END` | `0.14` / `0.55` | Smoothstep fade for tactical nameplates, selection rings (`0.0 → 0.68`), and ground rings (`0.04 → 0.46`) |
+| `NAMEPLATE_PIP_ZT` | `0.08` | Minimal team diamond pips appear between `0.08` and `0.55` when zooming out before full plates |
+| `ORDER_LINE_FADE_START` / `END` | `0.18` / `0.50` | Faint grey/white move lines, bright red targeting/LOS lines, and 3D order markers |
+| `SECTOR_BORDER_FADE_START` / `END` | `0.22` / `0.62` | Glowing blue/red terrain-draped sector boundaries, frontline strip, and objective beacons (`TacticalOverlay3D`) |
+| `RANGE_CIRCLE_FADE_START` / `END` | `0.20` / `0.56` | Semi-transparent selected-unit weapon/radar/supply range circles |
+| `MICRO_VFX_CUTOFF_ZT` | `0.62` | Micro-VFX weight (`1.0` at 4 m → `0.0` by `zoom_t = 0.62`): faint infantry weapon smoke, close sparks, muzzle lights |
+| `TRACER_WIDTH_CLOSE` / `STRATEGIC` | `1.0` / `1.55` | Solid HDR luminous tracer thickness multiplier from 4 m to 40 m |
+| `UNIT_SCALE_STRATEGIC` / `OVERVIEW` | `1.35` / `1.45` | Vehicle/aircraft strategic readability boost (`1.0` close ≤14 m); infantry uses `1.55` / `1.65` |
+
+Field of view 45° vertical (`RtsCamera.RTS_FOV`). `RtsCamera.MIN_ZOOM` = 4.0 m, `DEFAULT_ZOOM` = 40.0 m
+(about 33 m high), `MAX_ZOOM` = 80.0 m, wheel step `1.12×` smoothed with `ZOOM_DAMP = 12.0`. Pan speed
+scales with zoom (`pan_speed * (zoom / DEFAULT_ZOOM)` clamped to `0.25×..1.9×`, drag `zoom * 0.0025`),
+and `SpectatorCamera.clamp_safe_camera_pos` lifts the camera above ground (`MIN_CAM_HEIGHT = 1.15 m`),
+rocks, oil wells, buildings and units so it never clips. The existing cinematic follow camera (`C`,
+`FOV 36°`) stays alongside `V`.
 
 ### Scale and spacing (1 cell = 2 m)
 
@@ -224,42 +237,87 @@ camera (C) is one of the spectator tools.
 
 ### VFX rules (dual-scale)
 
-Every effect is built in layers, and each layer has a strategic and a close setting chosen by `t`:
+Every effect is built in layers driven by `Presentation.blend_t()`, with measured scripted-fight
+particle density **5.74×** higher at `t = 0` (`998` active particles) than `t = 1` (`174`):
 
 | Layer | Close (`t = 0`) | Strategic (`t = 1`) |
 |---|---|---|
-| Muzzle flash, tracer | Bright, with a flash light and heat shimmer | Bright and small, no light |
-| Impact: sparks, dust, debris chunks | Dense, physical, debris bounces and stays | Small puff, a few sparks |
-| Explosion: flash, fireball, shockwave | Full fireball, shockwave dust ring, flying debris | Flash ≤ 0.5 s, fireball ≤ 1.5 s |
-| Smoke: hits, wrecks, burning buildings | Thick plumes that drift and linger, lit by fire | Thin, low, fades within about 6 s; at most about 12 sources |
-| Lingering battlefield haze | Light haze over long fights | Barely visible |
-| Ground marks: scorch, craters, track marks, debris | Persist all match | Persist all match |
+| Muzzle flash, tracer | Bright tracer + pooled `OmniLight3D` muzzle flash (`t < 0.50` only) | Bright tracer, `0` muzzle lights |
+| Impact: sparks, dust, debris chunks | `44` sparks, `28` shockwave dust, `18` airborne + `5–8` physical bouncing debris chunks (`BattlefieldMarks`) | Thinned `amount_ratio` (`0.18` sparks, `0.12` dust, `0.20` debris), `1–2` debris chunks |
+| Explosion: flash, fireball, shockwave | Big: `48` fire, `8` flash, `96` sparks, `36` debris, `56` radial shockwave dust, `32` smoke + rising `heat_shimmer.gdshader` (`t < 0.55`) | Same layers scaled by `amount_ratio`: fire `0.25`, flash `0.38`, sparks `0.18`, debris `0.20`, dust `0.12`, smoke `0.25`; no shimmer; flash `0.36 s`, fire `0.68 s` |
+| Smoke: hits, wrecks, burning buildings | Full plumes (`amount_ratio 1.0`), burning-building heat shimmer (`t < 0.55`) | Thinned (`0.25` blast, `0.32` damage fire), fades within `6 s`; capped (`≤ 3` blast + `4` burning + `4` wreck = `11` sources) |
+| Helicopter rotor wash (`RotorWashFx`) | Below `2.45 m`: `68` radial + `40` billow brown/grey dust particles expanding under hull; lingers densely `9.5 s` after liftoff then fades over `10.0 s` | Scaled `amount_ratio` `0.34×`, alpha `0.44` (vs `0.76` close); capped at `3` concurrent washes |
+| Flares, smoke screens & gun smoke (`CombatVfx`) | `6`-flare starburst HDR orbs (`Color(5.8, 5.1, 3.4)`) + `28`-particle white trails; `34`-particle opaque white tactical smoke screens (`10 s` emit / `16 s` hold); heavy cannon puffs + close-only infantry puffs + vehicle dust | Flare trails `0.55×`, smoke screens `0.52×` (still opaque — tactical nameplates draw above smoke in 2D), vehicle dust `0.32×`, infantry weapon puffs culled (`micro_vfx_weight = 0`) |
+| Lingering battlefield haze | 48-particle `BattleAtmosphere` haze (`max_alpha 0.42`, decays `0.025/s` ~40 s) + `1.0×` ambient dust (`amount_ratio`) | Haze emitter OFF (`0` particles, `t ≥ 0.85`), ambient dust `amount_ratio 0.28` |
+| Ground marks & building rubble | Persist all match (`256` pooled cap: `64` scorch craters + `112` dual-tread tracks every `1.35 m` + `80` bouncing debris chunks + `WreckageFx.add_building_rubble` collapsed slabs) | Persist all match (`256` pooled cap, oldest fade/sink; `+0.12 ms` at 40 m) |
 
-- At the strategic camera a unit is never hidden by smoke or fire for more than about a second.
-- **Battlefield persistence:** scorch marks, craters, debris and wrecks build up so the ground shows the
-  history of the fight. They are flat or low (decals and small meshes), pooled, and the oldest fade
-  out once a cap is reached (about 256 marks), so they never block the view.
-- Burning buildings: flames and smoke only below 50% health; more of both up close.
-- Camera shake is small, only for big nearby blasts, and off in the spectator camera.
+- **Motion & physics hooks (whole game):** helicopters (`HeliAnimator`) spin motion-blurred dark rotor discs (`MainRotorDisc`/`TailRotorDisc`), bank into turns, flare nose-up (`+0.28 rad`) into hot-drop LZs, settle to low hover (`1.25 m`), pitch nose-down (`−0.24 rad`) on departure, and tumble on destruction (`RotorWashFx.spawn_crash`) with a black smoke trail and impact fireball. Armored vehicles (`EntityView`) pitch/roll on acceleration, braking, cornering, and main-gun recoil while kicking up throttled dust and dual track marks.
+- **In-world tactical UI (`TacticalNameplates` + `TacticalOverlay3D`):** mobile units render batched 2D smoke-piercing nameplates (3 draw passes: solid fills → borders/vector class icons → font labels; capped at `48` full plates + compact team bars beyond 48 for ≥60 fps at 200 units) with team-colored icon box, concise callsign, segmented HP bar, and status badge (`DROP`, `RTB`, `CARGO`, `PIN`, `JAM`, `REARM`, `IDLE`). Faint grey/white move lines, thin red targeting/LOS lines, glowing blue/red sector boundaries + vertical objective beacons, and selected-unit range circles all fade cleanly to `0` as `zoom_t → 0`.
+- **Battlefield persistence:** `WreckageFx` (`64` scorch craters + building rubble) + `BattlefieldMarks` (`112` vehicle tracks + `80` bouncing debris chunks, gravity `−19 m/s²`, restitution `0.38`, max 3 bounces, resting height `≤ 0.13 m`) = **256** total pooled marks.
+- Burning buildings (`DamageFire`): flames and smoke only below 50% health (`amount_ratio` `1.0 → 0.32`), plus close-only heat shimmer (`t < 0.55`).
+- Camera shake is small (`SHAKE_MAX_OFFSET = 0.85`, `SHAKE_RADIUS = 60 m`), only for big nearby blasts, and completely disabled in free spectator mode (`Mode.SPECTATOR`).
 
-### Lighting and post-processing
+### Lighting and post-processing (Desert & Temperate biomes)
 
-- Dynamic sun with shadows, SSAO, glow for fire and muzzle flashes, filmic tonemap and a desert grade.
-- Strategic (`t = 1`): clean and neutral, no DOF, light SSAO, little fog, shadows tuned for contrast.
-- Close (`t = 0`): stronger grade, DOF on the focus point, volumetric dust and smoke lit by fire,
-  fuller SSAO and contact shadows.
+Driven live by `WorldLook.apply_presentation(env, sun, t, battle_haze)` across selectable **Desert** (default) and **Temperate** (Eastern-European dark conifer & mottled earth, selectable in `StartMenu`) biomes:
+
+| Setting | Close (`t = 0`) | Strategic (`t = 1`) | Threshold / Curve |
+|---|---|---|---|
+| Tonemap | **ACES Filmic** (`exposure 1.00`, `white 5.5`) | **ACES Filmic** (`exposure 1.00`, `white 5.5`) | Constant |
+| Sun (Desert / Temperate) | Desert: `#fff2d6` `2.35` (`−44°`) / Temperate: late-afternoon overcast `#e8edf5` `1.75` (`−34°`, `angular_distance 2.4°` soft shadows) | Same per biome | Per biome (`WorldLook.set_biome`) |
+| SSAO (`ssil_enabled = false`) | `intensity 2.35`, `radius 1.85`, `power 1.75` | `intensity 1.15`, `radius 1.15`, `power 1.35` | Linear in `t` |
+| Color grade (contrast / sat / bright) | Desert: `1.14 / 0.96 / 0.97` · Temperate: `1.14 / 0.86 / 0.96` | Desert: `1.05 / 0.93 / 0.99` · Temperate: `1.05 / 0.84 / 0.98` | Linear in `t` (slightly desaturated military tones) |
+| Glow / HDR Bloom (intensity / bloom / HDR thresh) | Desert: `0.90 / 0.24 / 1.05` · Temperate: `0.95 / 0.28 / 1.02` | Desert: `0.70 / 0.16 / 1.14` · Temperate: `0.78 / 0.20 / 1.10` | Tuned so HDR emissives (>1.1: flares, tracers, blasts) bloom vividly without washing out terrain |
+| Distance fog (density / scatter / aerial) | Desert: `0.0038 / 0.42 / 0.76` · Temperate: `0.0052 / 0.36 / 0.80` | Desert: `0.0014 / 0.22 / 0.48` · Temperate: `0.0022 / 0.18 / 0.56` | Linear in `t` |
+| Volumetric dust/smoke fog | ON: `density 0.011 + 0.016·haze`, `length 48 m` | **OFF** | Smoothstep active `t < 0.55` |
+| Depth of field (`CameraAttributesPractical`) | ON: focus at zoom/orbit distance, `blur 0.09` (`0.085` spectator) | **OFF** (`camera.attributes = null`) | Smoothstep active `t < 0.65` |
+| Vignette (`BattleAtmosphere`) | `0.30` | `0.10` | Linear in `t` |
+| Sun shadows (`DirectionalLight3D`) | **4 splits** (`0.12 / 0.28 / 0.55`), `42 m`, blended splits, `bias 0.012`, `normal_bias 0.28` | **2 splits** (`0.35`), `92 m`, unblended splits, `bias 0.04`, `normal_bias 1.2` | Switches at `t < 0.45` |
+
 - Post-processing never hides ownership or health at the strategic camera.
 
 ### LOD strategy
 
-| Level | When | Budget |
+| Level | When (`VehicleMaterials` / `BuildingMaterials` / `TerrainView`) | Budget & Fade |
 |---|---|---|
-| LOD0 (hero) | Closer than about 30 m | Vehicles ≤ 40k triangles, soldiers ≤ 20k, 2K textures for hero units, 1K for others; full PBR (normal, roughness, metal, AO, weathering, per-unit variation) |
-| LOD1 | 30–120 m | 35–55% of LOD0; still has turret, gun and wheels as separate parts |
-| LOD2 / far | Beyond 120 m | Simple meshes; infantry as baked animation (VAT) in MultiMesh |
+| LOD0 (hero) | Vehicles `0–30.2 m` (`margin 4.4 m`, fully hidden past `30.2 m` so 40 m foreground at ~33 m renders LOD1 only); buildings `0–31.5 m` (`margin 3 m`); infantry `0–22 m` (`margin 3 m`, eyes/brows `0–15 m`) | Vehicles ≤ 40k tris, buildings ≤ 30k tris (priority bases 1.3k–12.2k), soldiers ≤ 25k (`7,772` tris anatomical head/eyes/brows + `13,498` tris body = `21,270` tris); 2K textures for hero tanks and infantry faces/gear, 1K–2K CC0 PBR + baked `COLOR_0` AO/wear/height; `VISIBILITY_RANGE_FADE_SELF` cross-fade at `28 m` (vehicles/helicopters), `30 m` (buildings), `19–22 m` (infantry) |
+| LOD1 | Vehicles & helicopters `25.8–260 m` (`begin 4.4 m`, `end 16 m`); buildings `28.5–280 m` (`begin 3 m`, `end 20 m`); infantry `19–220 m` (`begin 3 m`, `end 10 m`, `cast_shadow = OFF`) | 35–55% of LOD0 (priority vehicles/buildings); all 21 vehicle roles merge each node (`Hull`/`Turret`/`Gun`/`AaRadarBar`/`Wheel_*`) to **1 surface** sharing **1 palette-atlas `vehicle_lod1.gdshader` material per team** (`~3` tex reads vs `33` triplanar reads, keeping `vehicle_var` instance uniforms & aiming turrets) + compact `170–220` tri voxel `ShadowProxy`/`TurretShadowProxy` (`SHADOWS_ONLY`, visible LOD1 meshes `cast_shadow = OFF`); helicopters ship 1-surface LOD1 fuselages + `160` tri shadow proxies; infantry ≤ 4k tris (`2,800` tris, 1 mesh / 1 shared 1K baked atlas); `VISIBILITY_RANGE_FADE_SELF` |
+| Props / Debris / Far | `Rocks` `0–260 m` (`margin 18 m`), `Shrubs` `0–110 m` (`margin 14 m`), `BattlefieldMarks` debris `0–90 m` (`margin 12 m`) | MultiMesh props + `VISIBILITY_RANGE_FADE_SELF`; distant infantry VAT planned beyond 120 m |
 
-Transitions fade instead of popping. Props beyond about 120 m drop shadows. Every new model ships
-LOD0 and LOD1 and must look convincing at the close band, not only from above.
+- **Infantry heads, faces & skin (`InfantryMaterials` + `infantry_{skin,eye,gear}.gdshader`):**
+  US (`soldier_us`) and Russia (`soldier_ru`) riflemen share Grab3D's 24-bone cm-scaled Armature
+  and 6 two-handed rifle/death animations (`1` shared `AnimationLibrary` across 200+ soldiers).
+  **LOD0** (`0–22 m`, `3 m` `VISIBILITY_RANGE_FADE_SELF`, eyes/brows `0–15 m`) totals `21,270` tris
+  (`≤ 25k` budget): `7,772` tris for the fitted MakeHuman `hm08` anatomical head, wet clearcoat
+  eyeballs, and `eyebrow012` hair cards + `13,498` tris for the watertight Cycles-baked Grab3D
+  800k-tri tactical body/helmet/MOLLE gear. **LOD1** (`19–220 m`, `≤ 4k` budget) is `2,800` tris
+  with a simplified head and 1 shared 1K baked atlas (`cast_shadow = OFF`).
+  **Textures**: shared 2K (`2048×2048`) face albedo per faction, 2K face normal (Grab3D 800k-tri
+  bake + Mindfront dermal pores), 2K packed RGBA mask (`R` Cycles+geo cavity AO, `G` T-zone/cheek
+  roughness, `B` stubble follicle mask, `A` skin/SSS mask), 512px tiled skin-pore and ripstop
+  fabric-weave normals, 512px eye/eyebrow maps, and 2K LOD0 gear maps (`COLOR_0` AO/height/cloth
+  for boot-to-knee desert dust). **Shading & variation**: `infantry_skin.gdshader` enables Godot 4
+  `sss_mode_skin` (`SSS_STRENGTH`, `SSS_TRANSMITTANCE_*`, subtle `BACKLIGHT`), RNM macro+pore
+  normals, and oily T-zone / drier cheek roughness; 5 asymmetric MakeHuman shape keys per faction
+  (`BroadJaw`, `LongGaunt`, `HeavyBrow`, `WeatheredAge`, `BroadFeatures`) plus `instance uniform`
+  melanin, warmth, stubble/beard, combat dirt, sweat, eye color, and gear wear produce 6 distinct
+  soldiers per squad with zero material duplication (`tests/test_infantry_heads.gd`,
+  `tests/test_detail.gd`). **Sources & licences**: Grab3D High-Detail & Rigged Soldier (CC0 1.0),
+  MakeHuman/MPFB2 `hm08` base mesh, targets, eyes, eyebrows, and Mindfront/MakeHuman skins (CC0 1.0),
+  Quaternius SWAT Death animation (CC0 1.0); verified in `assets/CREDITS.txt`.
+
+- **Building materials & status (`BuildingMaterials` + `BuildingAnimator`):** all 11 priority structures
+  (`construction_yard`, `power_plant`, `refinery`, `barracks`, `war_factory`, `bunker`, `sam_site`,
+  `radar`, `airfield`, `helipad`, `tech_center`) use `building_pbr.gdshader` with CC0 ambientCG/Poly Haven
+  concrete, corrugated steel, painted metal, rust, structural steel, and asphalt textures, baked `COLOR_0`
+  AO/wear/height, panel seams, rain/rust streaks, and thin `Team_Trim` / `Team_Roof_Stripe` markings driven
+  by `Presentation.team_color_strength()` (never painting whole buildings). `EntityView.set_powered(bool)`
+  and `set_producing(bool)` drive animated sliding doors, gantry cranes, spinning radars/fans, refinery
+  flare flames, stack smoke, and powered/unpowered lighting readable from 40 m.
+
+Transitions use Godot `VISIBILITY_RANGE_FADE_SELF` instead of popping (`+0.05 ms` measured cost at
+40 m). Every new model ships LOD0 and LOD1 and must look convincing at the close band, not only from
+above.
 
 ### Performance targets
 
@@ -271,15 +329,48 @@ and pooled effects.
 
 | Goal | Gap |
 |---|---|
-| Camera | Default was 34 m and not written down; no rule for judging assets from it |
-| Scale and spacing | Fixed first: map was 64 × 64 cells with bases about 61 cells apart (diagonal); now 96 × 96, about 100 apart, with expansion fields. Unit and building visual scale not yet re-tuned |
-| Readability | Vehicles in desert camo look alike from above; team color only on the ground disc; IFV, AA and artillery silhouettes are close to tanks |
-| Density | Seeded props and ground cover add clutter near bases and lanes |
-| VFX | Black smoke from burning buildings blankets the view in big fights |
-| Feedback | Orders play a sound but have no ground marker |
-| Economy clarity | Unpowered buildings and idle tankers aren't shown on the unit; well fill level not shown |
+| Camera | Closed: default play camera is 40 m (`RtsCamera.DEFAULT_ZOOM`), 55° down, FOV 45°, with `Presentation` blend `t` (14–40 m) and repeatable 1080p capture tool `tools/readability_shots.gd` |
+| Scale and spacing | Closed: 96 × 96 map (~100 cells base-to-base, expansion fields); `ModelLibrary` tuned to scale table (`BUILDING_FILL = 0.84`, `INFANTRY_HEIGHT = 1.1`, vehicle/jet lengths) + `Presentation.unit_scale()` (1.0× close, 1.1× strategic, 1.2× overview); measured 1080p sizes exceed targets (Abrams 101 px, T-90M 123 px, soldier 24 px, 2×2 building 183 px) |
+| Readability | Closed: `vehicle_pbr.gdshader` + `TeamVisuals` paint team color on upper vehicle decks/bands, building surfaces, and infantry helmet covers (scaled by `t`); crisp ground rings/frames; terrain slightly desaturated; fixed LOD1 infantry skinning & 40–42 m vehicle LOD dead zone; distinct silhouettes for IFV, AA (`AaRadarBar` + pods), artillery and tanks |
+| Density | Closed: `MapProps` exclusions widened around bases (13), wells (4) and lanes (3); ambient grass/scrub/tactical props thinned and low-contrast on the 96 × 96 map |
+| VFX | Closed: burning building (4), explosion (3) and wreck (4) smoke capped (≤ 11 sources total), wreck smoke cut off at 6 s, smoke and ambient desert dust thinned at strategic zoom via `Presentation` |
+| Feedback | Closed: `OrderMarkers` flashes green ring on move, amber crosshair on attack-move, red target-lock on attack, gold on harvest; crisp green corner brackets + inner ring on selection |
+| Economy clarity | Closed: `StatusOverlay` draws pulsing unpowered lightning bolts on low-power buildings, production progress bars on active factories, working cargo vs pulsing `IDLE` badges on tankers, and oil well fill gauges (`DRY` when empty) |
 | Strategic space | One seeded generator; now 9 oil fields (2 safe + 2 expansions per side, 1 center) and 2 flank derricks. No hand-made maps yet |
-| Performance | Never measured with 200 units |
+| Performance | Closed for 1v1 200-unit target: `tools/perf_probe.gd` measured 202 mixed units fighting at 1080p over 20 s — after adding upgraded vehicles/infantry/nameplates/VFX, improved from **36.8 fps** (`27.16 ms` avg / `118.76 ms` worst, `5,435` draw calls, `7.04M` primitives) to **70.9 fps** (`14.10 ms` avg / `26.75 ms` worst, `1,727` draw calls `-68.2%`, `3.28M` primitives `-53.4%`) via tightened `28 m ± 2.2 m` vehicle LOD cutoffs, merged 1-surface vehicle LOD1 palette-atlas shader (`vehicle_lod1.gdshader`, 1 shared material/team across all 21 roles), `170–220` tri voxel shadow proxies, 1-surface helicopter LOD1 + cached aircraft/silhouette materials, LOD1 wrecks + MultiMesh building rubble + cached wreck particle materials, and 2-split unblended `92 m` strategic sun shadows (`tests/test_performance.gd`) |
+
+## Art review 2026-12-19 (user): the quality bar
+
+Verdict: systems and scale are progressing, but assets, materials and effects are early prototype /
+mid-alpha. They support neither clean strategic readability nor the cinematic close-up target yet.
+The pumpjack is the current quality reference for environment assets; everything else is below it.
+
+Must fix, in this order:
+1. **Infantry and 2–3 key vehicles at LOD0** (Abrams, T-90M, one more): real head topology and skin
+   shading with SSS; vehicles with panel detail, weathering, material variation and proper PBR.
+2. **Priority buildings** (construction yard, power plant, refinery, barracks, war factory, defenses):
+   surface detail, paneling, industrial and military materials, weathering. No featureless shapes
+   (the white cooling towers are the worst case).
+3. **Presentation blend verified with numbers and before/after shots:** strategic = strong but tasteful
+   team color on the models, restrained effects; closer = less team-color boost, denser particles,
+   better materials, post-processing.
+4. **Persistent battlefield response:** scorch, debris, impact marks, craters and lingering effects that
+   build up over a fight; impacts feel physical (debris, dust, scorch), not just orange bursts.
+5. **Selection and ownership UI:** small, thin, semi-transparent selection rings; thin building
+   ownership trim instead of thick outlines; larger, clearer health bars; power and production status
+   on buildings; infantry identifiable at 40 m.
+6. **Terrain:** ground variation (gravel, hardpan, tyre tracks, road and track decals, scrub patches),
+   atmospheric depth; the empty flat sand exposes the low-detail assets.
+
+**Sources for this pass: free only (decided 2026-12-19).** Vinish.Dev (vehicles, trucks, soldiers,
+CC BY 4.0), Grab3D CC0 soldiers (the high-detail ~800k-triangle / 4K version as the base for close-up
+faces), Sketchfab free kits (Military Landvehicle Kit and related kits by britdawgmasterfunk, CC BY 4.0)
+for panel detail, armor and stowage, the GitHub shooter-asset-library (CC0 props), and Poly Haven and
+ambientCG for every PBR texture. Kitbash and improve in Blender, weather, generate LODs, and credit
+every source here and in `assets/CREDITS.txt`. No paid packs or paid photo-to-3D services.
+
+Acceptance for every visual change: before/after shots at the default 40 m / 55° camera and at a
+tactical/close view of the same scene, judged against this list.
 
 ## Design pillars (what players value in great RTS games, adopted 2026-12-19)
 
@@ -313,18 +404,18 @@ goals; every system is judged against them.
 
 | Pillar | Now | Biggest gap |
 |---|---|---|
-| Core loop | Works end to end; AI-vs-AI games run 6–12 min | No human play notes yet; downtime and pacing unmeasured |
-| Several ways to win | Tiers 1–4, armor and penetration counters, strikes and superweapons | The AI plays one build; balance only measured by AI mirror matches |
-| Expansion tension | Wells run dry; 2 expansion fields per side and 2 derricks since the bigger map | Base oil may last too long; AI doesn't expand on purpose; no forward refinery play |
-| Readability and control | Ack sounds, health bars, ground discs; default camera defined | Team color only on discs; similar silhouettes; no order markers; heavy smoke |
-| Scale and pacing | Map 96 × 96, bases about 100 cells apart | Unit and building scale not re-tuned; early/mid/late compositions not designed |
-| Economy and base building | Tankers, pumpjacks, power, derricks | Power and production status not shown on buildings; idle tankers not flagged |
-| Distinct units and counters | 40+ units with weapon and armor stats | Several vehicles look alike from above |
+| Core loop | Works end to end with tiered oil, multi-factory macro scaling, forward refineries/MCV expansion, and early→mid→late shifts; 24-match personality sweep runs 6:26–13:27 with 0 stalemates | No human playtest session logged in the fun log yet |
+| Several ways to win | Tiers 1–4, armor/penetration counters, strikes/superweapons, and 4 viable AI strategies (`rush`, `boom`, `tech`, `turtle`) where every style wins across a 24-match pair sweep (`rush` 8/12, `boom` 8/12, `tech` 5/12, `turtle` 3/12; USA 14–10 Russia) | Tune Turtle/Tech matchups further from human play feedback |
+| Expansion tension | Base fields (85–105/well) dry up around minute 6–8; expansions (145–190) and center (210–260) hold much richer oil; derricks yield $900/min; forward refineries beside explored wells and $2000 MCVs make expanding practical; blind AIs scout, expand (48/48 in sweep), fortify and defend expansions | Hand-made maps with varied expansion chokepoints still planned |
+| Readability and control | Ack sounds, health bars, crisp ground rings & selection brackets, 3D order markers, team color on models scaled by `Presentation` `t`, distinct class silhouettes, capped/thinned smoke | Close-up camera band & zoom-driven post-processing in progress |
+| Scale and pacing | Map 96 × 96, bases ~100 cells apart; early (infantry + Scout/IFV) → mid (Radar + MBT + arty/drones) → late (air + Tech Center + Tier 4) composition shifts; unit & building scale tuned (67 fps at 200 units / 1080p) | Fine-tune early/mid/late timings from human play |
+| Economy and base building | Tankers, pumpjacks, power, derricks, forward refineries, multi-factory production speed bonus, unpowered/production/idle-tanker/well-fill status overlays | Economy pacing not yet tuned from human play |
+| Distinct units and counters | 40+ units with weapon/armor stats and distinct top-down vehicle silhouettes (MBT, IFV, AA, artillery, EW, trucks) | Bespoke 3D models still planned for stand-in slots (TOS-1A, M-SHORAD, Pantsir 8×8) |
 | Faction personality | Real names, unique units per side | No voice lines, music or faction UI identity |
 | Skirmish AI | Blind fog-honest AI with 4 distinct personalities (`rush`, `boom`, `tech`, `turtle`) selectable via seed (`auto`) or Start Menu; scouts & expands with forward refineries/MCVs, defends expansions, fans out in fog to finish games | Smarter tactical micro (focus fire, kiting, counter-picking enemy army comps) still future work |
 | Longevity | Seeded map generator | No hand-made maps; rules live in code, not data files |
 | Atmosphere | Kenney and OpenGameArt sounds, desert sky and haze | No music, voices or ambient battle sound |
-| Dual-scale presentation | Upgraded PBR vehicles with LOD1, split turrets, kitted soldiers, cinematic follow camera, wrecks and craters | Zoom stops at 22 m; no zoom-based pitch, post or VFX; no free camera; pumpjacks and some buildings are crude |
+| Dual-scale presentation | Camera bands 4–80 m with pitch curve (−60° to −15°) and anti-clipping, free spectator camera (`V`: pause, orbit, fly, slow-mo 0.25×, zero shake), `t`-driven post/DOF/volumetric haze/shadows, 5.74× close VFX density with heat shimmer & muzzle lights, 256-cap persistent tracks/craters/bouncing debris, and `VISIBILITY_RANGE_FADE_SELF` LOD cross-fades | Hero vehicle/building/infantry LOD0 art polish continuing in dedicated asset passes |
 
 ### Next steps, most important first
 
@@ -340,6 +431,56 @@ goals; every system is judged against them.
 5. **Longevity:** hand-made maps on top of the generator, then move unit stats from `Rules` code into
    data files for modding.
 
+## UI and HUD
+
+The command interface follows a dark industrial military aesthetic: high-contrast gunmetal slate
+panels, crisp 1 px borders with subtle bottom bevels, and team-color accents only (US steel blue /
+Russia crimson), keeping 85.6% of the 1920×1080 viewport open for the battlefield.
+
+### Theme and StyleBoxes (`assets/ui/aegis_theme.tres`, `scripts/ui/ui_theme.gd`)
+
+- **Theme resource:** `assets/ui/aegis_theme.tres` wired to reusable `StyleBoxFlat` resources under
+  `assets/ui/styles/` (`panel_shell.tres`, `panel_card.tres`, `panel_recessed.tres`,
+  `btn_normal.tres`, `btn_hover.tres`, `btn_pressed.tres`, `btn_disabled.tres`, `bar_bg.tres`,
+  `bar_fill.tres`, `tooltip_panel.tres`, `scroll_track.tres`, `scroll_grabber.tres`).
+- **Palette:** Shell `#11161d` (`96%` alpha, `2 px` left border + `3 px` top team accent), cards
+  `#19202a` (`1 px` border `#334559`), recessed wells `#0b0f15`, tiles `#1e2733` (hover `#283648`,
+  locked `#13181e`). Semantic colors: credits gold `#facc47`, healthy/ready green `#38db75`,
+  progress cyan `#47b8fa`, warning amber `#f5b82e`, alert/low-power red `#f2473d`.
+- **Runtime team tinting:** `UiTheme.for_team(team_color)` duplicates the base theme with
+  team-accented hover/focus/pressed borders and top shell trim (`UiTheme.make_shell`).
+- **Fonts:** Godot's built-in sans-serif (zero third-party font licensing risk). Sizes tuned for
+  1080p play at the 40 m camera: credits `24 px`, headers/titles `14–15 px`, tabs/stats/badges
+  `10–12 px`, HUD notifications `14 px`.
+
+### 3D Portrait Icon Pipeline (`tools/render_icons.gd` → `assets/ui/icons/`)
+
+- Every unit, building, and support strike icon is rendered directly from our own 3D models at
+  `192×192` transparent PNG (`MSAA 4×`, studio 3-point key/cool-rim/fill lighting, consistent 3/4
+  angles, LOD0 forced, automatic AABB framing) — zero third-party icon art.
+- Shared units whose models differ by faction (`rifleman`, `rocket_soldier`, `aa_soldier`,
+  `engineer`, `sniper`, `point_defense`) also ship `<def_id>_russia.png`; strikes ship
+  `strike_<power_id>.png`.
+- Regenerate anytime with `godot --path . -s res://tools/render_icons.gd`.
+
+### Sidebar, HUD and Feedback Layout Numbers (1920×1080)
+
+| Element | Dimensions / Behavior |
+|---|---|
+| Command sidebar (`Sidebar.WIDTH`) | `276 px` wide (`14.4%` of 1920 px; leaves `1644 px` battlefield), `8 px` inner margins (`260 px` content) |
+| Resource header | Faction header + match clock, `$` credits (`24 px`), `PWR OK / HIGH LOAD / LOW PWR` badge, `10 px` power bar, explicit `LOW POWER - 50% BUILD / RADAR OFF` alert strip |
+| Radar minimap bezel | `236×236 px` `Minimap` inside machined recessed frame with `ONLINE / OFFLINE / JAMMED` status |
+| Production tabs | 6 tabs in 3×2 grid (`Structures`, `Defense`, `Infantry`, `Vehicles`, `Aircraft`, `Strikes`, hotkeys `F2–F7`) with active-queue (`*`) and structure-ready (`!`) markers |
+| Active queue strip | Auto-hiding horizontal strip showing active queues across all categories with portrait, `%`/`RDY`, count `×N`, progress bar, and direct `x` / right-click cancel |
+| Build tiles (`ProductionButton`) | 2-column grid of `122×94 px` portrait tiles (`56 px` icon stage, `Q/W/E/T/Y/U/I/O/F/G` hotkeys, cost + power delta, `LOCK: <Prereq>` banner, progress fill + bar, `x` & right-click cancel) |
+| Progressive-disclosure briefing (`BuildDetailCard`) | Auto-hiding left-accented card below the build grid: hovering or clicking any build tile (including locked ones) or strike card displays its `Rules` description, cost/build time/power/HP, grants & unlocks (`+100 power`, `Unlocks: ...`), live `OK/MISSING` prerequisites, and `Strong vs / Weak vs` matchups; switching tabs clears it |
+| Selection intel (`SelectionPanel`) | Collapsible bottom card (`-`/`+`); compact idle strip when empty; single unit/building shows `56×56` portrait + veterancy, HP bar, status pills (`UNPOWERED`, `PRODUCING`, `PINNED`, `JAMMED`, `REPAIRING`, `EW ACTIVE`, `CARGO`, `IDLE`), context actions (`Deploy`/`Unload`/`Repair`/`Sell`), and stats/weapons; multi-unit shows clickable unit-type filter roster |
+| Spectate scoreboard (`SpectatePanel`) | Gold-striped `SPECTATING` clock header + team-striped faction cards with credits, power bar + `LOW` badge, army value (`u / b`), and live production readout |
+| HUD (`Hud`) | Top-left accented notification toasts (`4.5 s`, auto-cleared on match start), top-right superweapon countdown cards, bottom-left dark-backed controls strip, centered victory/defeat modal |
+| Zoom-adaptive dimming (`Hud.zoom_t_for`) | `zoom_t = smoothstep(14.0, 40.0, cam.zoom)` (`1.0` at tactical 40 m, `0.0` at ≤ 14 m close-up): dims controls strip (`1.0 → 0.25`), toast log (`1.0 → 0.75`), and order lines (`1.0 → 0.22`) while keeping the `96%`-alpha `#11161d` command sidebar and superweapon alerts legible over both brightest midday desert and darkest shaded/temperate terrain (`docs/PRESENTATION_STANDARD.md` Rule 5) |
+| Order & selection feedback (`OrderFeedback`) | Zero-lag tactical box selection with corner brackets and unit count; fading move/attack-move/attack/rally lines; active crimson attack lines; live dashed shift-queue path preview; cyan building rally line; ack sound on every accepted order |
+| Repeatable UI capture | `godot --path . -s res://tools/ui_shots.gd -- <out_dir> [prefix]` (6 deterministic 1080p shots) |
+
 ## Controls
 
 | Action | Input |
@@ -351,7 +492,8 @@ goals; every system is judged against them.
 | Stop / Deploy MCV | S / D |
 | Control groups | Ctrl+1–9 to save, 1–9 to recall |
 | Build | Click a sidebar button (right click cancels), place when READY |
-| Camera | Arrows, screen edge, middle-drag, wheel zoom, Space = home |
+| Camera | Arrows, screen edge, middle-drag, wheel zoom (4–80 m), Space = home |
+| Free spectator / cinematic | `V` = free spectator (`WASD`/`QE` fly, drag look, mid/Alt-drag orbit, `O` recenter, `P`/`Space` pause, `T` 0.25× slow-mo, `[`/`]` speed, `V`/`Esc` exit), `C` = cinematic follow |
 | Debug menu | F1 |
 
 ## Current state (2026-12-19)
@@ -374,12 +516,12 @@ desert look with a real sky. Blind AI vs AI matches on the 96x96 map end in 5:09
 
 ## Current priorities
 
+The ranked plan now lives in "Design pillars" → "Next steps"; the list below is the older roadmap.
+
 1. [x] Skirmish MVP: build → harvest → produce → fight → win.
 2. [x] Oil economy: pumpjack wells and fuel tankers.
 3. [x] Prototype winners promoted: airfield sorties (airstrike A) and midday desert (look A).
 4. [x] Real factions: United States vs Russia with real unit names.
-The ranked plan now lives in "Design pillars" → "Next steps"; the list below is the older roadmap.
-
 5. [x] **Fill out the roster** (table above): IFVs (Bradley / BMP-3), artillery (HIMARS /
    Msta-S / TOS-1A), attack helicopters (Apache / Ka-52), AA infantry, US M-SHORAD, Geran-2 swarm,
    Krasukha EW, and Tier-4 superweapons (Strategic Command B-2 / Iskander-M Site).
@@ -462,7 +604,12 @@ license and changes. License texts are in `assets/licenses/`.
 - Aircraft, SAM launchers, AA gun, howitzer, fuel tanker, aircraft shelter,
   drilling rig, gas flare: vinish.dev, CC BY 4.0. Missile: Jarlan Perez via
   poly.pizza, CC BY 3.0 (needs its own credit line).
-- Skies: Poly Haven HDRIs (CC0). Desert textures: ambientCG and Poly Haven (CC0).
+- Skies: Poly Haven HDRIs (CC0): `kloofendal_48d_partly_cloudy_puresky_2k.hdr` (desert) and
+  `farmland_overcast_2k.hdr` (temperate). Desert & temperate terrain PBR textures: ambientCG and
+  Poly Haven (CC0): `aerial_grass_rock` (`temperate_grass_*`), `aerial_mud_1` (`temperate_mud_*`),
+  `forrest_ground_01` (`temperate_forest_*`). Conifer trees (`conifer_spruce_01/02.glb`,
+  `conifer_pine_01.glb`, `467–563` tris each): built in Blender 5.3 (`tools/blender/build_conifers.py`)
+  using Poly Haven `pine_tree_01` bark and `fir_sapling_medium` needle sprigs (all CC0 1.0).
   Battle sounds: Kenney and OpenGameArt (CC0).
 - Starter asset expansion (2026-12-19, verified in `scenes/asset_showcase.tscn`):
   6 additional vinish.dev vehicles (6x6 APC, tracked APC, armored command post, covered cargo

@@ -19,6 +19,7 @@ enum Type {
 	SELL,
 	REPAIR,
 	STRIKE,
+	HOT_DROP,
 }
 
 var type: Type = Type.MOVE

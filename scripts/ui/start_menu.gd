@@ -2,7 +2,14 @@
 class_name StartMenu
 extends PanelContainer
 
-signal start_requested(faction: String, aggression: int, map_seed: int, spectate: bool)
+signal start_requested(
+	faction: String,
+	aggression: int,
+	map_seed: int,
+	spectate: bool,
+	personality: String,
+	biome: String
+)
 
 const CREDIT_LINE := (
 	"3D models by vinish.dev (vinish.dev/free-3d-models), CC BY 4.0. "
@@ -11,9 +18,12 @@ const CREDIT_LINE := (
 	+ "Full list: assets/CREDITS.txt"
 )
 const DIFFICULTY := [["Easy", 2], ["Normal", 5], ["Hard", 9]]
+const BIOMES := [["Desert", "desert"], ["Temperate (Eastern Europe)", "temperate"]]
 
 var _faction := OptionButton.new()
 var _difficulty := OptionButton.new()
+var _personality := OptionButton.new()
+var _biome := OptionButton.new()
 var _seed := SpinBox.new()
 var _spectate := CheckBox.new()
 
@@ -41,6 +51,14 @@ func _ready() -> void:
 		_difficulty.add_item(str(d[0]))
 	_difficulty.selected = 1
 	_row(rows, "Enemy AI", _difficulty)
+	for style: String in AiPersonality.MENU_OPTIONS:
+		_personality.add_item(AiPersonality.display_name(style))
+	_personality.selected = 0
+	_row(rows, "AI style", _personality)
+	for b_entry: Array in BIOMES:
+		_biome.add_item(str(b_entry[0]))
+	_biome.selected = 0
+	_row(rows, "Biome", _biome)
 	_seed.min_value = 1
 	_seed.max_value = 9999
 	_seed.value = 7
@@ -72,7 +90,24 @@ func _row(rows: VBoxContainer, text: String, control: Control) -> void:
 	rows.add_child(row)
 
 
+## Currently selected AI personality id ("auto", "rush", "boom", "tech", "turtle").
+func selected_personality() -> String:
+	return AiPersonality.MENU_OPTIONS[_personality.selected]
+
+
+## Currently selected map biome id ("desert" or "temperate").
+func selected_biome() -> String:
+	return str(BIOMES[_biome.selected][1])
+
+
 func _on_start() -> void:
 	var faction := Rules.FACTIONS[_faction.selected]
 	var aggression: int = DIFFICULTY[_difficulty.selected][1]
-	start_requested.emit(faction, aggression, int(_seed.value), _spectate.button_pressed)
+	start_requested.emit(
+		faction,
+		aggression,
+		int(_seed.value),
+		_spectate.button_pressed,
+		selected_personality(),
+		selected_biome()
+	)

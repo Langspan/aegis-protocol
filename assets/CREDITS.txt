@@ -1324,6 +1324,42 @@ Required credit line:
     Changes:      original low-poly MultiMesh desert props (parked pickup & sedan, street lamp
                   post, blasted concrete ruins with rebar & rubble) with baked COLOR_0 AO/wear.
 
+  assets/models/structures/construction_yard_hq.glb
+  assets/models/structures/construction_yard_lod1.glb
+  assets/models/structures/power_plant_hq.glb
+  assets/models/structures/power_plant_lod1.glb
+  assets/models/structures/refinery_hq.glb
+  assets/models/structures/refinery_lod1.glb
+  assets/models/structures/barracks_hq.glb
+  assets/models/structures/barracks_lod1.glb
+  assets/models/structures/war_factory_hq.glb
+  assets/models/structures/war_factory_lod1.glb
+  assets/models/structures/bunker_hq.glb
+  assets/models/structures/bunker_lod1.glb
+  assets/models/structures/sam_site_hq.glb
+  assets/models/structures/sam_site_lod1.glb
+  assets/models/structures/radar_hq.glb
+  assets/models/structures/radar_lod1.glb
+  assets/models/structures/airfield_hq.glb
+  assets/models/structures/airfield_lod1.glb
+  assets/models/structures/helipad_hq.glb
+  assets/models/structures/helipad_lod1.glb
+  assets/models/structures/tech_center_hq.glb
+  assets/models/structures/tech_center_lod1.glb
+    Author:       Aegis Protocol (original Blender 5.3.1 geometry via tools/blender/building_lib.py,
+                  build_priority_buildings.py, and build_secondary_buildings.py)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Created:      2026-12-19
+    Changes:      original military/industrial structures with beveled architectural detail,
+                  ladders, piping, vents, signage, animated subparts (Door_L/R, CraneBridge,
+                  RadarDish, Fan_*, FlareFlame, StackEmit_*, Turret/Gun/Muzzle), thin Team_Trim
+                  markings, BVH-baked COLOR_0 (AO/edge-wear/height), and material-delimited
+                  decimated LOD1 GLBs (~45% tris). Shaded at runtime via BuildingMaterials
+                  (building_pbr.gdshader) using existing CC0 ambientCG & Poly Haven PBR maps in
+                  assets/textures/materials/ (weathered_concrete, corrugated_steel, painted_metal,
+                  rust_metal, dark_steel_1k, track_iron_1k, canvas_1k, desert_grime_1k) and
+                  assets/textures/terrain/ (runway_asphalt).
+
 
 
 
@@ -1367,6 +1403,48 @@ Required credit line:
                   fused Grab3D 800k-tri face bake + Mindfront/MakeHuman CC0 skins into shared 2K
                   face albedo/normal/ORM+stubble+SSS maps. Raw source archives not committed.
 
+
+  assets/textures/terrain/temperate_grass_{albedo,normal,roughness}.jpg
+    "Aerial Grass Rock" by Rob Tuytel (Poly Haven), CC0 1.0
+    Source page:  https://polyhaven.com/a/aerial_grass_rock
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+    Changes:      1k JPG diffuse, OpenGL normal (nor_gl) and roughness downloaded via Poly Haven API, renamed.
+
+  assets/textures/terrain/temperate_mud_{albedo,normal,roughness}.jpg
+    "Aerial Mud 1" by Rob Tuytel (Poly Haven), CC0 1.0
+    Source page:  https://polyhaven.com/a/aerial_mud_1
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+    Changes:      1k JPG diffuse, OpenGL normal (nor_gl) and roughness downloaded via Poly Haven API, renamed.
+
+  assets/textures/terrain/temperate_forest_{albedo,normal,roughness}.jpg
+    "Forest Ground 01" by Rob Tuytel (Poly Haven), CC0 1.0
+    Source page:  https://polyhaven.com/a/forrest_ground_01
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+    Changes:      1k JPG diffuse, OpenGL normal (nor_gl) and roughness downloaded via Poly Haven API, renamed.
+
+  assets/textures/sky/farmland_overcast_2k.hdr
+    "Farmland Overcast" by Grzegorz Wronkowski (Poly Haven), CC0 1.0
+    Source page:  https://polyhaven.com/a/farmland_overcast
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-20
+    Changes:      2k Radiance HDR downloaded via Poly Haven API, renamed.
+
+  assets/models/props/conifer_spruce_01.glb
+  assets/models/props/conifer_spruce_02.glb
+  assets/models/props/conifer_pine_01.glb
+  assets/textures/props/conifer_needles_{albedo,normal}.png
+  assets/textures/props/conifer_bark_{albedo,normal}.jpg
+    Derived from Poly Haven CC0 1.0 assets:
+      - "Pine Tree 01" bark textures by Rob Tuytel & Rico Cilliers (https://polyhaven.com/a/pine_tree_01)
+      - "Fir Sapling Medium" needle sprig textures by Rob Tuytel & Rico Cilliers (https://polyhaven.com/a/fir_sapling_medium)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Created:      2026-12-20 (Blender 5.3.1 via tools/blender/build_conifers.py)
+    Changes:      Extracted alpha-masked fir needle sprigs into 512 px bough atlas darkened to dark
+                  conifer green; downscaled bark diffuse/normal to 512 px; built 3 game-ready
+                  MultiMesh conifer variants (467-563 tris each).
 
 ## Terrain3D (addon)
 - addons/terrain_3d/ : Terrain3D v1.1.0-stable by Cory Petkovsek, Roope Palmroos and contributors.
