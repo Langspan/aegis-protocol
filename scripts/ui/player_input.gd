@@ -48,6 +48,8 @@ func begin_strike(power_id: String) -> void:
 func select(ids: Array[int]) -> void:
 	selected = ids.duplicate()
 	world.set_selection(selected)
+	if selected.is_empty() and world != null and world.audio != null:
+		world.audio.unit_voice.clear_selection_memory()
 	if rts_camera != null:
 		rts_camera.set_follow_ids(selected)
 	selection_changed.emit(selected)
@@ -98,7 +100,7 @@ func _gui_input(event: InputEvent) -> void:
 		elif _dragging:
 			_left_released(button.shift_pressed)
 	elif button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
-		_right_pressed()
+		_right_pressed(button.shift_pressed)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -121,13 +123,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_D:
 			_issue_units(Command.Type.DEPLOY, Vector2i.ZERO)
 		KEY_R:
-			var repair_b := _single_own_building()
-			if repair_b != null:
-				game.issue(Command.make(Command.Type.REPAIR, 0, [repair_b.id]))
+			_issue_building(Command.Type.REPAIR)
 		KEY_X:
-			var sell_b := _single_own_building()
-			if sell_b != null:
-				game.issue(Command.make(Command.Type.SELL, 0, [sell_b.id]))
+			_issue_building(Command.Type.SELL)
 		KEY_C:
 			var cine := rts_camera.toggle_cinematic()
 			notice.emit("Cinematic camera (C to exit)" if cine else "RTS camera")
@@ -155,8 +153,7 @@ func _group_key(key: InputEventKey) -> void:
 		var ids: Array[int] = []
 		ids.assign(_groups[digit])
 		select(ids)
-		if not _own_units().is_empty():
-			world.audio.play_order_ack(game, "select")
+		world.audio.unit_voice.play_game_voice(game, "select", selected)
 
 
 func _left_pressed() -> void:
@@ -181,7 +178,8 @@ func _left_pressed() -> void:
 		if not units.is_empty():
 			game.issue(Command.make(Command.Type.ATTACK_MOVE, 0, units, cell))
 			world.order_markers.show_attack_move(WorldSpace.cell_center(cell))
-			world.audio.play_order_ack(game, "attack")
+			var shift := Input.is_key_pressed(KEY_SHIFT)
+			world.audio.unit_voice.play_game_voice(game, "attack", units, shift)
 		return
 	_dragging = true
 	_drag_from = _mouse
@@ -208,11 +206,10 @@ func _left_released(additive: bool) -> void:
 				ids.clear()
 			ids.append(id)
 	select(ids)
-	if not _own_units().is_empty():
-		world.audio.play_order_ack(game, "select")
+	world.audio.unit_voice.play_game_voice(game, "select", selected)
 
 
-func _right_pressed() -> void:
+func _right_pressed(shift_pressed: bool = false) -> void:
 	if placing != "" or targeting_power != "" or attack_move_armed:
 		placing = ""
 		targeting_power = ""
@@ -226,11 +223,12 @@ func _right_pressed() -> void:
 		var building := _single_own_building()
 		if building != null:
 			game.issue(Command.make(Command.Type.SET_RALLY, 0, [building.id], cell))
+			world.audio.unit_voice.play_game_voice(game, "order", [building.id], shift_pressed)
 			notice.emit("Rally point set")
 		return
 	if target != null and _try_board(units, target, cell):
 		world.order_markers.show_move(WorldSpace.to_world(target.pos))
-		world.audio.play_order_ack(game, "move")
+		world.audio.unit_voice.play_game_voice(game, "move", units, shift_pressed)
 		return
 	if target != null and _wants_attack(units, target):
 		var cmd := Command.make(Command.Type.ATTACK, 0, units)
@@ -239,15 +237,15 @@ func _right_pressed() -> void:
 		var tpos := WorldSpace.to_world(target.pos)
 		var trad := EntityView.entity_radius(target.def)
 		world.order_markers.show_attack_target(tpos, trad, target.id)
-		world.audio.play_order_ack(game, "attack")
+		world.audio.unit_voice.play_game_voice(game, "attack", units, shift_pressed)
 	elif game.sim.map.oil_at(cell) > 0 and _all_harvesters(units):
 		game.issue(Command.make(Command.Type.HARVEST, 0, units, cell))
 		world.order_markers.show_harvest(WorldSpace.cell_center(cell))
-		world.audio.play_order_ack(game, "move")
+		world.audio.unit_voice.play_game_voice(game, "move", units, shift_pressed)
 	else:
 		game.issue(Command.make(Command.Type.MOVE, 0, units, cell))
 		world.order_markers.show_move(rts_camera.ground_point(_mouse))
-		world.audio.play_order_ack(game, "move")
+		world.audio.unit_voice.play_game_voice(game, "move", units, shift_pressed)
 
 
 func _try_board(units: Array[int], target: Entity, cell: Vector2i) -> bool:
@@ -313,7 +311,14 @@ func _issue_units(type: Command.Type, cell: Vector2i) -> void:
 	var units := _own_units()
 	if not units.is_empty():
 		game.issue(Command.make(type, 0, units, cell))
-		world.audio.play_order_ack(game, "move")
+		world.audio.unit_voice.play_game_voice(game, "order", units)
+
+
+func _issue_building(type: Command.Type) -> void:
+	var b := _single_own_building()
+	if b != null:
+		game.issue(Command.make(type, 0, [b.id]))
+		world.audio.unit_voice.play_game_voice(game, "order", [b.id])
 
 
 func _mouse_cell() -> Vector2i:
@@ -371,8 +376,8 @@ func _draw() -> void:
 		if show_bar:
 			StatusOverlay.draw_health_bar(self, screen, e)
 		if show_vet:
-			var base_y := 38.0 if show_bar else 26.0
-			_draw_chevrons(screen - Vector2(0.0, base_y), e.vet_rank)
+			var vet_pos := screen - Vector2(0.0, 38.0 if show_bar else 26.0)
+			OrderFeedback.draw_chevrons(self, vet_pos, e.vet_rank)
 	if _dragging and _drag_from.distance_to(_mouse) > DRAG_MIN:
 		var box := Rect2(_drag_from, _mouse - _drag_from).abs()
 		draw_rect(box, Color(0.4, 1.0, 0.4, 0.12))
@@ -385,16 +390,3 @@ func _draw() -> void:
 		draw_circle(_mouse, 14.0, Color(1.0, 0.25, 0.2, 0.25))
 		draw_arc(_mouse, 14.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2), 2.0)
 		draw_string(get_theme_default_font(), _mouse + Vector2(18, 4), lbl)
-
-
-func _draw_chevrons(base: Vector2, rank: int) -> void:
-	var count := clampi(rank, 1, SimVeterancy.MAX_RANK)
-	var c := Color(0.95, 0.72, 0.25) if count == 1 else Color(1.0, 0.86, 0.3)
-	if count >= 3:
-		c = Color(1.0, 0.96, 0.35)
-	for i: int in count:
-		var cy := base.y - float(i) * 5.5
-		var p1 := Vector2(base.x - 6.5, cy)
-		var pts := PackedVector2Array([p1, Vector2(base.x, cy - 4.5), Vector2(base.x + 6.5, cy)])
-		draw_polyline(pts, Color(0.05, 0.05, 0.05, 0.92), 4.4, true)
-		draw_polyline(pts, c, 2.2, true)
