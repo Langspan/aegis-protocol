@@ -5,7 +5,7 @@ extends RefCounted
 
 const EW_LENGTH := 2.5
 const B2_SPAN := 7.8
-const GERAN_LENGTH := 1.85
+const GERAN_LENGTH := ModelRoles.DEFAULT_LOITERING_LENGTH
 
 
 static func handles(def: EntityDef) -> bool:
@@ -29,8 +29,9 @@ static func try_build(
 	if def.id == "b2":
 		return _imported_strike_air("stealth_bomber", "x", B2_SPAN, import_fn, scenes, b2_bomber)
 	if def.is_kamikaze:
+		var target_len := ModelRoles.length_for_def(def)
 		return _imported_strike_air(
-			"loitering_munition", "z", GERAN_LENGTH, import_fn, scenes, geran_drone
+			"loitering_munition", "z", target_len, import_fn, scenes, geran_drone
 		)
 	return null
 

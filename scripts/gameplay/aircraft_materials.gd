@@ -366,6 +366,15 @@ static func _air_paint_spec(role: String, mname: String) -> Array:
 			"Paint_DarkGrey": [Color(0.34, 0.36, 0.33), 0.72, 0.10, 0.26],
 			"Dark_Metal": [Color(0.16, 0.17, 0.18), 0.52, 0.48, 0.32],
 		},
+		"vtol_drone":
+		{
+			"Plastic_White": [Color(0.27, 0.30, 0.24), 0.72, 0.12, 0.26],
+			"Plastic_Orange": [Color(0.32, 0.35, 0.26), 0.70, 0.12, 0.26],
+			"Plastic_Dark": [Color(0.16, 0.18, 0.17), 0.68, 0.18, 0.28],
+			"Carbon": [Color(0.15, 0.16, 0.17), 0.58, 0.24, 0.30],
+			"Prop_Black": [Color(0.11, 0.12, 0.13), 0.65, 0.18, 0.28],
+			"Motor_Black": [Color(0.14, 0.15, 0.16), 0.54, 0.38, 0.32],
+		},
 		"attack_drone":
 		{
 			"Paint_Grey": [Color(0.56, 0.59, 0.62), 0.66, 0.14, 0.30],

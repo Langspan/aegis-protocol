@@ -82,7 +82,7 @@ static func sync_presentation() -> void:
 
 ## Lightweight single-LOD vehicle/aircraft husk for Wrecks (avoids loading full LOD0 mid-battle).
 static func build_wreck(def: EntityDef) -> Node3D:
-	var role: String = ModelLibrary.ROLE_BY_DEF.get(def.id, def.id)
+	var role: String = ModelLibrary.role_for_def(def.id, def.faction)
 	var manifest := ModelLibrary.manifest()
 	if not manifest.has(role):
 		role = ModelLibrary.FALLBACK_ROLE.get(role, role)
@@ -99,7 +99,7 @@ static func build_wreck(def: EntityDef) -> Node3D:
 	root.name = "Model"
 	var husk: Node3D = packed.instantiate()
 	var size: Array = entry.get("size_m", [1.0, 1.0, 1.0])
-	var target: float = ModelLibrary.VEHICLE_LENGTH.get(def.id, 2.0)
+	var target: float = ModelRoles.length_for_def(def)
 	husk.scale = Vector3.ONE * (target / maxf(float(size[2]), 0.01))
 	if str(entry.get("forward", "")) == "+z":
 		husk.rotation.y = PI

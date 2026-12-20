@@ -127,11 +127,14 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		root.add_child(_imported(b_role, "xz", span))
 	else:
 		var role := role_for_def(def.id, resolved)
-		var length: float = float(
-			VEHICLE_LENGTH.get(def.id, VEHICLE_LENGTH.get(def.base_def_id, 2.0))
-		)
+		var length := ModelRoles.length_for_def(def)
 		var veh := _imported(role, "z", length)
-		VehicleSilhouettes.tune(veh, def.base_def_id if def.base_def_id != "" else def.id)
+		var sil_id := (
+			def.id
+			if ROLE_BY_DEF.has(def.id)
+			else (def.base_def_id if def.base_def_id != "" else def.id)
+		)
+		VehicleSilhouettes.tune(veh, sil_id)
 		root.add_child(veh)
 	return root
 
@@ -219,7 +222,7 @@ static func _aircraft(def: EntityDef, faction: String = "") -> Node3D:
 	var role := role_for_def(def.id, faction)
 	if not manifest().has(role):
 		return _drone()
-	var length: float = float(VEHICLE_LENGTH.get(def.id, VEHICLE_LENGTH.get(def.base_def_id, 2.0)))
+	var length := ModelRoles.length_for_def(def)
 	var model := _imported(role, "z", length)
 	for side: String in ["L", "R"]:
 		var wing := model.find_child("Wing_Fold_" + side, true, false) as Node3D

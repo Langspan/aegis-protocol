@@ -1,0 +1,173 @@
+## Data-driven checks that every unit's model role matches its simulation class
+## (infantry/vehicle/heli/jet/drone/building), batch/loitering munitions are small,
+## and armed AA vehicles never fall back to unarmed utility trucks.
+extends TestCase
+
+const UNARMED_UTILITY_ROLES := {"light_utility": true, "cargo_truck": true}
+
+
+## Verifies every unit/building across all 13 nations resolves to a role of matching class.
+func test_every_unit_model_role_class_matches_data_class() -> void:
+	ModelLibrary.clear_cache()
+	var manifest := ModelLibrary.manifest()
+	var all_ids := Rules.all_ids()
+	check(all_ids.size() >= 150, "expected >= 150 defs in roster, got %d" % all_ids.size())
+	for did: String in all_ids:
+		var def := Rules.get_def(did)
+		check(def != null, "def '%s' exists" % did)
+		if def == null:
+			continue
+		var factions_to_check: Array[String] = ["usa", "russia", "iran"]
+		if def.faction != "":
+			factions_to_check = [def.faction]
+		var data_class := ModelRoles.unit_class_of(def)
+		for fac: String in factions_to_check:
+			var role := ModelLibrary.role_for_def(did, fac)
+			var role_class := ModelRoles.role_class_of(role)
+			check(
+				role_class != "",
+				(
+					"def '%s' (%s) resolved role '%s' missing from ModelRoles.ROLE_CLASS"
+					% [did, fac, role]
+				)
+			)
+			check(
+				ModelRoles.role_matches_unit_class(role, def),
+				(
+					"def '%s' (%s) data class '%s' mismatches role '%s' (class '%s')"
+					% [did, fac, data_class, role, role_class]
+				)
+			)
+			var resolved_manifest := str(ModelLibrary.FALLBACK_ROLE.get(role, role))
+			check(
+				manifest.has(resolved_manifest) or role == "b2",
+				"def '%s' (%s) role '%s' missing from manifest.json" % [did, fac, resolved_manifest]
+			)
+		var sample_fac := factions_to_check[0]
+		var built := ModelLibrary.build(def, sample_fac)
+		check(built != null and built.get_child_count() > 0, "def '%s' builds 3D model" % did)
+		if built != null:
+			var has_soldier := built.get_node_or_null("Soldier_0") != null
+			check_eq(
+				has_soldier,
+				data_class == "infantry",
+				(
+					"def '%s' (class '%s') Soldier_0 presence matches infantry class"
+					% [did, data_class]
+				)
+			)
+			built.free()
+	ModelLibrary.clear_cache()
+
+
+## Verifies every kamikaze / batch air munition uses a small loitering-drone role and scale.
+func test_loitering_and_batch_munitions_use_small_drone_models() -> void:
+	ModelLibrary.clear_cache()
+	var min_jet_len := 999.0
+	var checked_loitering := 0
+	for did: String in Rules.all_ids():
+		var def := Rules.get_def(did)
+		if def != null and def.is_jet():
+			min_jet_len = minf(min_jet_len, ModelRoles.length_for_def(def))
+	check(min_jet_len >= 3.0, "jets should be >= 3.0 m long (min=%.2f)" % min_jet_len)
+
+	for did: String in Rules.all_ids():
+		var def := Rules.get_def(did)
+		if def == null or not ModelRoles.is_loitering_munition(def):
+			continue
+		checked_loitering += 1
+		var fac := def.faction if def.faction != "" else "usa"
+		var role := ModelLibrary.role_for_def(did, fac)
+		check(
+			ModelRoles.LOITERING_ROLES.has(role),
+			"loitering/batch munition '%s' must use a loitering role, got '%s'" % [did, role]
+		)
+		var target_len := ModelRoles.length_for_def(def)
+		check(
+			target_len > 0.4 and target_len <= ModelRoles.MAX_LOITERING_LENGTH,
+			(
+				"loitering munition '%s' length %.2f m must be in (0.4, %.2f]"
+				% [did, target_len, ModelRoles.MAX_LOITERING_LENGTH]
+			)
+		)
+		check(
+			target_len < min_jet_len * 0.45,
+			(
+				"loitering munition '%s' (%.2f m) must be much smaller than jets (%.2f m)"
+				% [did, target_len, min_jet_len]
+			)
+		)
+		var built := ModelLibrary.build(def, fac)
+		var box := _measure_world_aabb(built)
+		built.free()
+		check(
+			box.size.z <= ModelRoles.MAX_LOITERING_LENGTH + 0.15,
+			(
+				"loitering munition '%s' built 3D Z-size %.2f m must stay small (<= %.2f m)"
+				% [did, box.size.z, ModelRoles.MAX_LOITERING_LENGTH + 0.15]
+			)
+		)
+	check(
+		checked_loitering >= 6,
+		"expected >= 6 loitering/batch munitions, got %d" % checked_loitering
+	)
+	ModelLibrary.clear_cache()
+
+
+## Verifies class scale bands and armed AA vehicles never fall back to unarmed utility trucks.
+func test_model_role_scales_and_combat_vehicle_classes() -> void:
+	ModelLibrary.clear_cache()
+	for did: String in Rules.all_ids():
+		var def := Rules.get_def(did)
+		if def == null or def.is_building() or def.category == EntityDef.Category.INFANTRY:
+			continue
+		var fac := def.faction if def.faction != "" else "usa"
+		var role := ModelLibrary.role_for_def(did, fac)
+		var length := ModelRoles.length_for_def(def)
+		if def.is_jet():
+			check(
+				length >= 3.0 and length <= 4.5, "jet '%s' len %.2f in [3.0, 4.5]" % [did, length]
+			)
+		elif def.is_heli():
+			check(
+				length >= 3.0 and length <= 5.0, "heli '%s' len %.2f in [3.0, 5.0]" % [did, length]
+			)
+		elif def.is_drone() and not ModelRoles.is_loitering_munition(def):
+			check(
+				length >= 1.1 and length <= 2.2, "UCAV '%s' len %.2f in [1.1, 2.2]" % [did, length]
+			)
+		elif def.category == EntityDef.Category.VEHICLE:
+			check(
+				length >= 1.5 and length <= 3.2,
+				"vehicle '%s' len %.2f in [1.5, 3.2]" % [did, length]
+			)
+			if def.hits_air and def.has_weapon():
+				check(
+					not UNARMED_UTILITY_ROLES.has(role),
+					"anti-air vehicle '%s' must not use unarmed utility role '%s'" % [did, role]
+				)
+	ModelLibrary.clear_cache()
+
+
+func _measure_world_aabb(root_node: Node3D) -> AABB:
+	var has_box := false
+	var world_box := AABB()
+	var stack: Array = [[root_node, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var pair: Array = stack.pop_back()
+		var node := pair[0] as Node
+		var xform: Transform3D = pair[1]
+		if node is Node3D:
+			xform = xform * (node as Node3D).transform
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh != null and not mi.name.begins_with("ShadowProxy"):
+				var lb := mi.mesh.get_aabb()
+				var wb := AABB(xform * lb.get_endpoint(0), Vector3.ZERO)
+				for i: int in range(1, 8):
+					wb = wb.expand(xform * lb.get_endpoint(i))
+				world_box = wb if not has_box else world_box.merge(wb)
+				has_box = true
+		for ch: Node in node.get_children():
+			stack.append([ch, xform])
+	return world_box

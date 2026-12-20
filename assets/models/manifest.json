@@ -1416,5 +1416,39 @@
     ],
     "forward": "-z",
     "notes": "Original CC0 abandoned military airfield ATC control tower landmark prop (Blender 5.3): ops bunker annex, ribbed concrete shaft with caged ladder, cantilevered catwalk, unlit panoramic glass cab, radar mast and antennas, baked COLOR_0 for BuildingMaterials PBR + LOD1. 1996 tris HQ / 704 tris LOD1."
+  },
+  "aa_tracked": {
+    "path": "res://assets/models/vehicles/aa_vehicle_hq.glb",
+    "lod1": "res://assets/models/vehicles/aa_tracked_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/aa_tracked.tscn",
+    "size_m": [
+      3.5,
+      3.777,
+      6.83
+    ],
+    "forward": "+z",
+    "notes": "Tracked SPAAG/SAM vehicle (vinish.dev anti_aircraft_tank.glb, CC BY 4.0, already in repo): tracked chassis with radar, twin autocannons and SAM pods, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxy. 33772 tris LOD0 / 12030 tris LOD1 (35.6%)."
+  },
+  "ifv_wheeled": {
+    "path": "res://assets/models/vehicles/ifv_8x8_hq.glb",
+    "lod1": "res://assets/models/vehicles/ifv_wheeled_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ifv_wheeled.tscn",
+    "size_m": [
+      2.88,
+      4.216,
+      8.005
+    ],
+    "forward": "+z",
+    "notes": "8x8 wheeled IFV with autocannon turret (vinish.dev apc_8x8.glb, CC BY 4.0, already in repo): separate Hull/Turret/Gun/Muzzle and 8 Wheel_* nodes, baked COLOR_0 for 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 19894 tris LOD0 / 7226 tris LOD1 (36.3%)."
+  },
+  "vtol_drone": {
+    "path": "res://assets/models/aircraft/vtol_fixed_wing_drone.glb",
+    "size_m": [
+      2.316,
+      0.505,
+      1.57
+    ],
+    "forward": "+z",
+    "notes": "VTOL quad-lift multi-rotor/fixed-wing drone (vinish.dev vtol_fixed_wing_drone.glb, CC BY 4.0, already in repo): 4 vertical lift rotors + rear pusher prop, used for multi-rotor heavy bomber drones (Baba Yaga). 6376 tris LOD0."
   }
 }
