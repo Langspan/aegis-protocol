@@ -40,24 +40,24 @@
     "lod1": "res://assets/models/vehicles/tank_heavy_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/tank_heavy.tscn",
     "size_m": [
-      3.9,
+      4.18,
       5.167,
-      11.052
+      11.453
     ],
     "forward": "+z",
-    "notes": "Single mesh node (turret not separate). Gun barrel extends to +z 7.2; ~36k tris, heaviest asset. Bounds min [-1.95, 0.0, -3.832] max [1.95, 5.167, 7.22]; 36505 tris; 2538 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+    "notes": "Upgraded T-90M Proryv (vinish.dev modern_main_battle_tank.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Russian olive CARC paint, Relikt ERA arrowhead turret cheeks & glacis/skirt ERA bricks, twin rear external fuel drums, wooden unditching log, rear slat cage, 125mm smoothbore gun, Kalina CITV sight, roof RCWS MG, Tucha smoke launchers, tow cables & pioneer tools. Cross-part COLOR_0 AO/wear baked for 2K vehicle_pbr. 37,360 tris LOD0 / 16,496 tris LOD1 (44.2%)."
   },
   "aa_vehicle": {
     "path": "res://assets/models/vehicles/aa_vehicle_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/aa_vehicle_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle.tscn",
     "size_m": [
-      3.5,
-      3.777,
-      6.83
+      3.65,
+      3.974,
+      6.833
     ],
     "forward": "+z",
-    "notes": "Tracked AA with twin autocannons + radar dish. Single mesh node. Bounds min [-1.76, 0.0, -3.403] max [1.74, 3.777, 3.428]; 33772 tris; 2353 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+    "notes": "Upgraded Pantsir-S1 mobile air defense (vinish.dev anti_aircraft_tank.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, Russian green paint, twin 6-tube 57E6 SAM missile pods (12 tubes), twin 30mm autocannons, spinning phased-array AaRadarBar, EO sensor ball, bolted side skirts, smoke launchers, rear stowage & tow cable. 28,456 tris LOD0 / 13,110 tris LOD1 (46.1%)."
   },
   "recon": {
     "path": "res://assets/models/vehicles/recon_turret_hq.glb",
@@ -466,12 +466,12 @@
     "lod1": "res://assets/models/vehicles/ifv_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/ifv.tscn",
     "size_m": [
-      3.33,
-      4.59,
-      6.88
+      3.59,
+      4.578,
+      7.54
     ],
     "forward": "+z",
-    "notes": "BMP/Bradley-style tracked IFV, small turret with autocannon; whip antenna makes Y ~4.6 m (hull ~2.3 m). Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.666,0,-3.36] max [1.666,4.587,3.52]; 34045 tris; 2296 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file tracked-ifv.glb."
+    "notes": "Upgraded M2 Bradley / BMP-3 hero IFV (vinish.dev ifv.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, upgraded 25mm Bushmaster autocannon, elevated twin-tube TOW/ATGM armored launcher pod, bolted appliqué/BRAT side skirts, detailed roof troop hatches, CIV optics ball, bustle stowage rack with packs/boxes/jerry cans/tarp roll, trim vane, smoke launchers, tow cables & pioneer tools. Cross-part COLOR_0 AO/wear baked for 2K vehicle_pbr. 31,489 tris LOD0 / 14,322 tris LOD1 (45.5%)."
   },
   "rocket_artillery": {
     "path": "res://assets/models/vehicles/rocket_artillery_turret_hq.glb",
@@ -502,12 +502,12 @@
     "lod1": "res://assets/models/vehicles/aa_vehicle_us_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle_us.tscn",
     "size_m": [
-      3.12,
-      4.95,
-      9.68
+      3.209,
+      4.216,
+      8.07
     ],
     "forward": "+z",
-    "notes": "8-wheeled armored vehicle with turret and long gun (Stryker MGS look, gun not missiles); STAND-IN for M-SHORAD; gun points +z so length 9.68 m includes barrel. Single mesh node, no separate turret/barrel/wheel nodes (cannot animate parts). Bounds min [-1.56,0,-3.96] max [1.56,4.948,5.72]; 15164 tris; 1013 KB. glTF Y-up; origin at ground (min y=0), centred in X. Forward +z (front faces +z; Godot forward is -Z so rotate 180 deg about Y). Original file fire-support-8x8.glb."
+    "notes": "Upgraded M-SHORAD Stryker 8x8 mobile air defense (vinish.dev military/apc-8x8.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle/AaRadarBar plus all 8 separate Wheel_* nodes in LOD0 & LOD1, US desert tan paint, RIwP turret with elevated quad Stinger pod + twin Hellfire pod + 30mm XM914 autocannon + EO ball, 4-corner MHR AESA radar panels, spinning AaRadarBar, side skirts, stowage packs/jerry cans & tow cable. 24,984 tris LOD0 / 10,734 tris LOD1 (43.0%)."
   },
   "ballistic_launcher": {
     "path": "res://assets/models/vehicles/ballistic_launcher_hq.glb",
@@ -829,12 +829,12 @@
     "lod1": "res://assets/models/vehicles/tank_urban_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/tank_urban.tscn",
     "size_m": [
-      4.07,
-      5.167,
-      11.19
+      4.096,
+      4.654,
+      10.542
     ],
     "forward": "+z",
-    "notes": "Urban Combat Tank (vinish.dev, CC BY 4.0). Up-armored modern MBT variant with urban kit. Bounds min [-2.035, 0.0, -3.97] max [2.035, 5.167, 7.22]; 40417 tris; 2925 KB. glTF Y-up, origin at ground, faces +Z."
+    "notes": "Upgraded M1A2 Abrams SEP v3 TUSK (vinish.dev military/battle-tank.glb CC BY 4.0 + Sketchfab Military Landvehicle Kit 1.2 & M2 .50cal CC BY 4.0 + Blender 5.3 kitbash): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, US desert tan CARC paint, 120mm M256 gun (bellows/sleeves/fume extractor/MRS/muzzle), M2 .50cal HMG on pintle post, CITV sight, TUSK reactive side skirts, packed bustle stowage rack (canvas bags/rolled camo tarp/ammo boxes/jerry cans), M250 smoke launchers, spare track links, tow cables & pioneer tools. Cross-part COLOR_0 AO/wear baked for 2K vehicle_pbr. 34,303 tris LOD0 / 14,031 tris LOD1 (40.9%)."
   },
   "desert_soldier": {
     "path": "res://assets/models/infantry/desert_soldier.glb",

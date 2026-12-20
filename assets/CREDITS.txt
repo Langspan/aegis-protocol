@@ -1213,23 +1213,85 @@ Required credit line:
                   Quaternius SWAT Death animation; exported LOD0 (~15.1k tris) and decimated
                   LOD1 (~5.2k tris). Raw source kit GLB not committed.
 
+  assets/models/vehicles/battle_tank.glb
+    "Main Battle Tank" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-vehicles
+    Download URL: https://vinish-models.pages.dev/military/battle-tank.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only (separate Hull/Turret/Gun base for tank_urban M1A2 Abrams)
+
+  assets/models/vehicles/apc_8x8.glb
+    "8x8 Armoured Carrier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+    Source page:  https://vinish.dev/free-3d-models/military-vehicles
+    Download URL: https://vinish-models.pages.dev/military/apc-8x8.glb
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Downloaded:   2026-12-19
+    Changes:      renamed only (separate Hull/Turret/Gun/8x Wheel_* base for aa_vehicle_us M-SHORAD)
+
+  assets/textures/materials/painted_armor_2k_{albedo,normal,roughness,metallic}.jpg
+    "Metal Plate" (2K) via Poly Haven (https://polyhaven.com/a/metal_plate)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted Diffuse/nor_gl/Rough/Metal 2K maps, renamed, JPEG quality 65 re-encode (2048x2048)
+
+  assets/textures/materials/rust_2k_{albedo,normal,roughness,metallic}.jpg
+    "Rusty Metal 04" (2K) via Poly Haven (https://polyhaven.com/a/rusty_metal_04)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted Diffuse/nor_gl/Rough/Metal 2K maps, renamed, JPEG quality 65 re-encode (2048x2048)
+
+  assets/textures/materials/mud_dust_2k_{albedo,normal,roughness}.jpg
+    "Brown Mud Dry" (2K) via Poly Haven (https://polyhaven.com/a/brown_mud_dry)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted Diffuse/nor_gl/Rough 2K maps, renamed, JPEG quality 65 re-encode (2048x2048)
+
+  assets/textures/materials/rubber_2k_{albedo,normal,roughness}.jpg
+    "Rubber004" (2K) by Lennart Demes, ambientCG (https://ambientcg.com/view?id=Rubber004)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted Color/NormalGL/Roughness 2K maps, renamed, JPEG quality 65 re-encode (2048x2048)
+
+  assets/textures/materials/canvas_2k_{albedo,normal,roughness}.jpg
+    "Fabric030" (2K) by Lennart Demes, ambientCG (https://ambientcg.com/view?id=Fabric030)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Downloaded:   2026-12-19
+    Changes:      extracted Color/NormalGL/Roughness 2K maps, renamed, JPEG quality 65 re-encode (2048x2048)
+
   assets/models/vehicles/tank_urban_turret_hq.glb
   assets/models/vehicles/tank_urban_turret_lod1.glb
   assets/models/vehicles/tank_heavy_turret_hq.glb
   assets/models/vehicles/tank_heavy_turret_lod1.glb
+  assets/models/vehicles/ifv_turret_hq.glb
+  assets/models/vehicles/ifv_turret_lod1.glb
+  assets/models/vehicles/aa_vehicle_turret_hq.glb
+  assets/models/vehicles/aa_vehicle_turret_lod1.glb
+  assets/models/vehicles/aa_vehicle_us_turret_hq.glb
+  assets/models/vehicles/aa_vehicle_us_turret_lod1.glb
     Derived from:
-      - "Urban Combat Tank" and "Modern Main Battle Tank" by vinish.dev (CC BY 4.0, sections 1 & 10A)
+      - vinish.dev CC BY 4.0 base vehicles: "Main Battle Tank" (battle_tank.glb -> tank_urban),
+        "Modern Main Battle Tank" (modern_main_battle_tank.glb -> tank_heavy),
+        "Tracked Infantry Fighting Vehicle" (ifv.glb -> ifv),
+        "Anti-Aircraft Tank" (anti_aircraft_tank.glb -> aa_vehicle), and
+        "8x8 Armoured Carrier" (apc_8x8.glb -> aa_vehicle_us)
       - "Military Landvehicle Kit 1.2" by britdawgmasterfunk (Sketchfab), CC BY 4.0
         Source page: https://sketchfab.com/3d-models/military-landvehicle-kit-12-cc0-91f495435f624d8b97a768f692aa6ce9
+      - "M2 .50cal machinegun (CC0)" by britdawgmasterfunk (Sketchfab), CC BY 4.0
+        Source page: https://sketchfab.com/3d-models/m2-50cal-machinegun-cc0-cbd897c1e1554fae9a5302a79ed59640
+      - Original Blender 5.3 hard-surface details (tools/blender/vehicle_detail_lib.py, CC0)
     License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
     Created:      2026-12-19 (Blender 5.3.1 headless via tools/blender/kitbash_tank_guns.py)
-    Changes:      replaced thin Gun barrels in the split-turret GLBs with decimated kit 120mm
-                  gun (bellows, thermal sleeves, fume extractor, MRS mirror shroud, muzzle) on
-                  tank_urban (Abrams) and kit 120mm smoothbore gun on tank_heavy (T-90M); added
-                  kit CITV commander's sight, front tow hooks, pioneer shovel/axe, and bolted
-                  side-skirt armor plates (tank_heavy); preserved Hull/Turret/Gun/Muzzle
-                  hierarchy, assigned VehicleMaterials slots, baked COLOR_0 AO/wear/height, and
-                  exported matching HQ and LOD1 GLBs. Raw source kit GLB not committed.
+    Changes:      kitbashed hero LOD0 (<=40k tris) and LOD1 (41-46% tris) with separate Hull/
+                  Turret/Gun/Muzzle (plus 8 separate Wheel_* on aa_vehicle_us and spinning
+                  AaRadarBar on aa_vehicle/aa_vehicle_us): 120mm M256 + M2 .50cal + CITV + TUSK
+                  skirts + bustle stowage (Abrams); 125mm smoothbore + Relikt ERA arrowhead
+                  cheeks/glacis/skirts + twin rear fuel drums + slat cage + RCWS MG (T-90M);
+                  25mm Bushmaster + elevated twin-tube TOW pod + BRAT skirts + troop hatches +
+                  bustle stowage (IFV); twin 6-tube 57E6 SAM pods + EO ball + radar (Pantsir);
+                  RIwP quad-Stinger + twin-Hellfire + 30mm gun + 4-corner MHR radars (M-SHORAD).
+                  Cross-part world-space COLOR_0 AO/wear/height baked for vehicle_pbr.gdshader.
+                  Raw Sketchfab source GLBs not committed.
 
   assets/models/structures/guard_turret_hq.glb
   assets/models/structures/guard_turret_lod1.glb
