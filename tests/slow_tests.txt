@@ -1,0 +1,9 @@
+# Whole AI-vs-AI matches: ~8 of the suite's ~10 minutes (timed 2026-12-20).
+# Skipped only when AEGIS_QUICK=1 (the pre-commit hook). `langspan land` runs tools/check.sh
+# without it, so these still gate everything that reaches main.
+test_oil.gd::test_tankers_never_get_stuck_across_many_maps
+test_maps.gd::test_ai_vs_ai_finishes_within_20_min_on_each_handmade_map
+test_balance.gd::test_ai_matches_end_before_fifteen_minutes
+test_real_maps.gd::test_ai_vs_ai_finishes_within_20_min_on_real_place_maps
+test_air.gd::test_ai_builds_an_airfield_and_strikes
+test_newplayer.gd::test_difficulty_gates_normal_and_easy_attacks_and_strikes_while_hard_keeps_pressure

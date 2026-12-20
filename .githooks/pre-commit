@@ -27,4 +27,7 @@ if [ -d "$root/.godot" ]; then
     rm -f "$snapshot/.godot/imported/$(basename "$path")"-*
   done
 fi
+# WHY: whole AI-vs-AI matches (tests/slow_tests.txt) would push a commit past LangSpan's 10-minute
+# commit timeout; `langspan land` runs the full suite on exactly what reaches main.
+export AEGIS_QUICK=1
 cd "$snapshot" && exec tools/check.sh
