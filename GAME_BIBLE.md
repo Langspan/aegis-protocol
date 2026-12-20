@@ -212,10 +212,11 @@ drone swarms, logistics/supply, Steam release (Windows first).
   from 279k → 12.5k tris, 13.2 → 2.08 MB while preserving rig, walk/run and 1k PBR maps;
   vinish.dev soldiers are 16k–17.7k tris). Distant squads should bake Idle/Walk/Run to Vertex
   Animation Textures (VAT) + `MultiMeshInstance3D` (`docs/ASSETS.md`).
-- Terrain3D v1.1.0-stable (MIT) was evaluated on Godot 4.8 and blocked: cold headless `--import`
-  crashes with SIGABRT (-6) on macOS and headless instantiation logs an `ERROR:` without an active
-  camera. We use a native heightmap `ArrayMesh` + PBR splat shader + `MultiMeshInstance3D`
-  grass/scrub fallback instead (`scenes/asset_showcase.tscn`).
+- Terrain3D v1.1.0-stable (MIT) is installed in `addons/terrain_3d` (Windows/Linux/macOS binaries,
+  editor plugin enabled), re-tested 2026-12-19 on Godot 4.8: cold and warm headless import are clean.
+  Give a Terrain3D node its camera (`set_camera`) before it enters the tree, or it logs an `ERROR:`
+  headless. Guarded by `tests/test_terrain3d.gd`. The match map still uses `TerrainView`'s heightmap
+  mesh; moving the map onto Terrain3D (clipmap LOD, painted texture layers, sculpted ridges) is next.
 - Sim cost is tiny: a 9-minute AI-vs-AI match simulates headless in about 1.5 s.
 
 ## Studio rules (apply to every game)

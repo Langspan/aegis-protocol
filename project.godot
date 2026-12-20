@@ -35,3 +35,7 @@ gdscript/warnings/standalone_expression=2
 gdscript/warnings/shadowed_variable=2
 gdscript/warnings/integer_division=2
 gdscript/warnings/narrowing_conversion=2
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")
