@@ -1040,5 +1040,16 @@
     ],
     "forward": "+z",
     "notes": "Original CC0 ruined desert concrete structures (Blender 5.3): 2 MultiMesh-ready variants with jagged broken walls, window gaps, protruding rusted rebar and interior rubble piles (540 tris combined)."
+  },
+  "pumpjack": {
+    "path": "res://assets/models/props/pumpjack_hq.glb",
+    "lod1": "res://assets/models/props/pumpjack_lod1.glb",
+    "size_m": [
+      1.82,
+      3.116,
+      5.395
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 Lufkin-style desert oilfield pumpjack (Blender 5.3): BaseFrame (skid, concrete pad, wellhead stuffing box & valve, 4-leg Samson Post with bracing and ladder, ribbed gearbox, finned electric motor, V-belt guard), animated WalkingBeam with curved horse head and bridle cables, and rotating CrankArm counterweights. COLOR_0 baked for vehicle_pbr.gdshader. 3636 tris HQ / 1662 tris LOD1."
   }
 }

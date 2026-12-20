@@ -252,6 +252,7 @@ static func _pbr_recipes() -> Dictionary:
 		"Paint_GreyGreen": _paint(Color(0.26, 0.30, 0.24), Color(0.35, 0.36, 0.34), 0.62, 0.46),
 		"Paint_Drab": _paint(Color(0.32, 0.31, 0.22), Color(0.36, 0.35, 0.31), 0.58, 0.46),
 		"Paint_Grey": _paint(Color(0.32, 0.34, 0.35), Color(0.42, 0.43, 0.44), 0.58, 0.46),
+		"Paint_Yellow": _paint(Color(0.68, 0.50, 0.14), Color(0.32, 0.31, 0.28), 0.62, 0.44),
 		"Paint_Block": _paint(Color(0.24, 0.27, 0.22), Color(0.38, 0.39, 0.36), 0.64, 0.48),
 		"Radar": _paint(Color(0.44, 0.45, 0.43), Color(0.30, 0.31, 0.30), 0.30, 0.15, 0.20),
 		"Jerrycan": _paint(Color(0.27, 0.30, 0.20), Color(0.34, 0.34, 0.32), 0.48, 0.30, 0.16),
