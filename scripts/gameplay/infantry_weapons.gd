@@ -7,13 +7,14 @@ const WEAPON_LOD0_MARGIN := 3.0
 
 const WEAPON_PROP_BY_DEF := {
 	"rifleman": "weapon_m4a1",
-	"rocket_soldier": "weapon_m4a1",
+	"rocket_soldier": "weapon_javelin",
 	"aa_soldier": "weapon_stinger",
 	"sniper": "weapon_m110",
 	"delta": "weapon_m4a1",
 	"spetsnaz": "weapon_ak12",
 }
 const SHOULDER_WEAPONS := {
+	"weapon_javelin": true,
 	"weapon_kornet": true,
 	"weapon_stinger": true,
 	"weapon_igla": true,
@@ -48,7 +49,7 @@ static func role_for(def_id: String, faction: String, soldier_idx: int, squad_si
 			else:
 				role = "weapon_m4a1"
 		"rocket_soldier":
-			role = "weapon_kornet" if is_ru else "weapon_m4a1"
+			role = "weapon_kornet" if is_ru else "weapon_javelin"
 		"aa_soldier":
 			role = "weapon_igla" if is_ru else "weapon_stinger"
 		"sniper":
@@ -102,11 +103,15 @@ static func build_holder(prop: Node3D, prop_role: String, entry: Dictionary) -> 
 	muzzle.name = "Muzzle"
 	if SHOULDER_WEAPONS.has(prop_role):
 		# WHY: shoulder-fired AT/AA launchers rest over the right shoulder with grip in hand.
-		var is_at := prop_role == "weapon_kornet"
+		var is_at := prop_role == "weapon_kornet" or prop_role == "weapon_javelin"
 		var s := 0.76 if is_at else 0.86
 		prop.basis = prop.basis.scaled(Vector3.ONE * s)
-		prop.position = Vector3(-0.14, 0.04, -0.02) if is_at else Vector3(-0.10, 0.04, -0.03)
-		muzzle.position = Vector3(-0.14, 0.64, -0.02) if is_at else Vector3(-0.10, 0.72, -0.03)
+		if prop_role == "weapon_javelin":
+			prop.position = Vector3(0.06, 0.06, -0.10)
+			muzzle.position = Vector3(0.06, 0.58, -0.10)
+		else:
+			prop.position = Vector3(-0.14, 0.04, -0.02) if is_at else Vector3(-0.10, 0.04, -0.03)
+			muzzle.position = Vector3(-0.14, 0.64, -0.02) if is_at else Vector3(-0.10, 0.72, -0.03)
 	elif MG_WEAPONS.has(prop_role):
 		prop.basis = prop.basis.scaled(Vector3.ONE * 0.92)
 		prop.position = Vector3(0.02, 0.04, 0.01)

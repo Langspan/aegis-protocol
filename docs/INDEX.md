@@ -114,7 +114,7 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
 |---|---|---|---|---|---|---|---|---|
 | `rifleman` | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | 1 | Cheap screen, anti-infantry | ✅ | `soldier_us` / `soldier_ru` + `weapon_m4a1`/`weapon_m249`/`weapon_ak12`/`weapon_ak74m`/`weapon_pkm` | ✅ | `test_ai_beats_a_passive_player`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
-| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `soldier_us` / `soldier_ru` + `weapon_m4a1`/`weapon_kornet` | ✅ | `test_armor_matters`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
+| `rocket_soldier` | Javelin Team | Kornet Team | 1 | Anti-tank | ✅ | `soldier_us` / `soldier_ru` + `weapon_javelin`/`weapon_kornet` | ✅ | `test_armor_matters`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
 | `aa_soldier` | Stinger Team | Igla Team | 1 | Anti-air | ✅ | `soldier_us` / `soldier_ru` + `weapon_stinger`/`weapon_igla` | ✅ | `test_aa_team_shoots_aircraft_but_not_tanks`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
 | `engineer` | Combat Engineer | Sapper | 1 | Capture and repair | ✅ | `soldier_us` / `soldier_ru` | ✅ | `test_engineer_captures_enemy_building` |
 | `sniper` | Sniper Team (M2010) | Sniper Team (SV-98) | 2 | Long-range anti-infantry marksmen | ✅ | `soldier_us` / `soldier_ru` + `weapon_m110`/`weapon_svd` | ✅ | `test_sniper_kills_rifle_squad_before_it_can_get_in_range`, `test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone` |
@@ -128,21 +128,21 @@ for one faction only. Iran (third faction) comes after the US and Russia are com
 | `mcv` | MCV | MCV | 2 | Deploys a new Construction Yard | ✅ | `mcv` | ✅ | `test_mcv_deploys_into_construction_yard` |
 | `tanker` | Fuel Tanker | Fuel Tanker | 1 | Pumps and hauls oil | ✅ | `fuel_tanker` | ✅ | `test_tankers_never_get_stuck_across_many_maps` |
 | `scout_car` | JLTV | Tigr-M | 2 | Fast scout, machine gun | ✅ | `recon` / `recon_ru` | ✅ | `test_scout_car_beats_infantry_but_loses_to_a_tank`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
-| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle; carries one squad | ✅ | `ifv` (both, BMP-3 model pending) | ✅ | `test_ifv_beats_infantry_and_loses_to_tank`, `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
+| `ifv` | M2 Bradley | BMP-3 | 2 | Fast autocannon vehicle; carries one squad | ✅ | `ifv` / `ifv_ru` | ✅ | `test_ifv_beats_infantry_and_loses_to_tank`, `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `abrams` | M1A2 Abrams | — | 2 | US main battle tank | ✅ | `tank_urban` | ✅ | `test_tanks_destroy_a_building_and_the_owner_loses` |
 | `t90m` | — | T-90M Proryv | 2 | Russian main battle tank | ✅ | `tank_heavy` | ✅ | `test_ai_beats_a_passive_player` |
 | `mshorad` | M-SHORAD Stryker | — | 2 | US mobile air defense | ✅ | `aa_vehicle_us` | ✅ | `test_mshorad_shoots_su34` |
 | `pantsir` | — | Pantsir-S1 | 2 | Russian mobile air defense | ✅ | `aa_vehicle` | ✅ | `test_stealth_halves_air_defense_range`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `rocket_artillery` | M142 HIMARS | — | 3 | US long-range precision rockets | ✅ | `rocket_artillery` | ✅ | `test_artillery_hits_long_range_and_respects_min_range`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `howitzer` | — | 2S19 Msta-S | 3 | Russian self-propelled artillery | ✅ | `howitzer_sp` | ✅ | `test_howitzer_bombards_at_long_range_with_splash` |
-| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ✅ | `thermobaric_launcher` (HIMARS stand-in) | ✅ | `test_tos1_flattens_infantry_with_huge_splash`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
+| `tos1` | — | TOS-1A Solntsepyok (unique) | 3 | Thermobaric rockets that flatten infantry and bases | ✅ | `tos1a` | ✅ | `test_tos1_flattens_infantry_with_huge_splash`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |
 | `ew_truck` | — | Krasukha EW (unique) | 3 | Jams drones and radar nearby | ✅ | `command_vehicle` | 🟡 armored comms + EW dish | `test_ew_truck_jams_reaper_drones_and_blinds_enemy_radar` |
 
 ### Aircraft
 
 | ID | United States | Russia | Tier | Role | Status | Model role | Model | Test |
 |---|---|---|---|---|---|---|---|---|
-| `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player` |
+| `reaper` | MQ-9 Reaper (unique) | — | 2 | Armed recon drone | ✅ | `attack_drone` | ✅ | `test_ai_beats_a_passive_player`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `geran` | — | Geran-2 swarm (unique) | 2 | Cheap one-way attack drones, launched in fives | ✅ | `loitering_munition` | ✅ | `test_geran_launches_in_fives_explodes_on_impact_and_aa_counters_it`, `test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies` |
 | `attack_heli` | AH-64 Apache | Ka-52 Alligator | 3 | Tank hunter, hovers, rearms at the Helipad | ✅ | `attack_helicopter` | ✅ | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_aa_team_and_pantsir_shoot_helis` |
 | `transport_heli` | UH-60 Black Hawk | Mi-8 | 3 | Carries a squad anywhere | ✅ | `transport_helicopter` / `transport_heli_ru` | ✅ | `test_transport_heli_flies_squad_over_ridge`, `test_faction_specific_model_roles_map_distinct_us_and_russia_assets` |

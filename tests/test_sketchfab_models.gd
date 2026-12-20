@@ -5,9 +5,12 @@
 extends TestCase
 
 const MAX_VEHICLE_LOD0_TRIS := 40000
+const MAX_MQ9_LOD0_TRIS := 25000
 const MAX_WEAPON_LOD0_TRIS := 4000
 const VEHICLE_ROLES: Array[String] = [
 	"ifv",
+	"ifv_ru",
+	"tos1a",
 	"rocket_artillery",
 	"ballistic_launcher",
 	"sam_launcher",
@@ -16,6 +19,8 @@ const VEHICLE_ROLES: Array[String] = [
 ]
 const TURRETED_ROLES: Array[String] = [
 	"ifv",
+	"ifv_ru",
+	"tos1a",
 	"rocket_artillery",
 	"sam_launcher",
 	"aa_vehicle",
@@ -30,6 +35,7 @@ const WHEELED_COUNTS := {
 const AIRCRAFT_ROLES: Array[String] = [
 	"transport_helicopter",
 	"transport_heli_ru",
+	"attack_drone",
 	"loitering_munition",
 	"tomahawk",
 ]
@@ -37,6 +43,7 @@ const WEAPON_NAMES: Array[String] = [
 	"m4a1",
 	"ak74m",
 	"ak12",
+	"javelin",
 	"kornet",
 	"stinger",
 	"igla",
@@ -96,9 +103,10 @@ func test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies() ->
 		check(ResourceLoader.exists(path), "%s GLB missing: %s" % [role, path])
 		var info := _inspect_scene(path)
 		var tris := int(info["tris"])
+		var max_tris := MAX_MQ9_LOD0_TRIS if role == "attack_drone" else MAX_VEHICLE_LOD0_TRIS
 		check(
-			tris > 500 and tris <= MAX_VEHICLE_LOD0_TRIS,
-			"%s LOD0 tris %d must be <= %d" % [role, tris, MAX_VEHICLE_LOD0_TRIS]
+			tris > 500 and tris <= max_tris,
+			"%s LOD0 tris %d must be <= %d" % [role, tris, max_tris]
 		)
 		if role == "transport_helicopter" or role == "transport_heli_ru":
 			check(
@@ -107,6 +115,15 @@ func test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies() ->
 			)
 			var lod1_p := str(entry.get("lod1", ""))
 			check(ResourceLoader.exists(lod1_p), "%s LOD1 missing: %s" % [role, lod1_p])
+		if role == "attack_drone":
+			check(bool(info["has_prop"]), "MQ-9 Reaper must expose spinning rear Prop node")
+			var lod1_d := str(entry.get("lod1", ""))
+			check(ResourceLoader.exists(lod1_d), "MQ-9 Reaper LOD1 missing: %s" % lod1_d)
+			var lod1_d_info := _inspect_scene(lod1_d)
+			check(
+				bool(lod1_d_info["has_shadow_proxy"]),
+				"MQ-9 Reaper LOD1 must expose a ShadowProxy mesh"
+			)
 		if role == "loitering_munition":
 			check(bool(info["has_pusher_prop"]), "Geran-2 must expose PusherProp node")
 	ModelLibrary.clear_cache()
@@ -115,7 +132,7 @@ func test_sketchfab_vehicles_and_aircraft_meet_budgets_and_node_hierarchies() ->
 func test_faction_specific_model_roles_map_distinct_us_and_russia_assets() -> void:
 	ModelLibrary.clear_cache()
 	check_eq(ModelLibrary.role_for_def("ifv", "usa"), "ifv", "US IFV uses Bradley")
-	check_eq(ModelLibrary.role_for_def("ifv", "russia"), "ifv", "Russia IFV shares the IFV model")
+	check_eq(ModelLibrary.role_for_def("ifv", "russia"), "ifv_ru", "Russia IFV uses BMP-3")
 	check_eq(ModelLibrary.role_for_def("scout_car", "usa"), "recon", "US scout uses JLTV")
 	check_eq(ModelLibrary.role_for_def("scout_car", "russia"), "recon_ru", "Russia scout uses Tigr")
 	check_eq(
@@ -129,13 +146,13 @@ func test_faction_specific_model_roles_map_distinct_us_and_russia_assets() -> vo
 		"Russia transport heli uses Mi-8"
 	)
 	check_eq(
-		ModelLibrary.role_for_def("tos1", "russia"), "thermobaric_launcher", "TOS-1A stand-in role"
+		ModelLibrary.role_for_def("tos1", "russia"), "tos1a", "TOS-1A uses dedicated tracked model"
 	)
 	check_eq(ModelLibrary.role_for_def("sam_site", "usa"), "sam_launcher", "US SAM uses Patriot")
 	check_eq(ModelLibrary.role_for_def("sam_site", "russia"), "sam_site", "Russia SAM keeps S-400")
 
 	var sim := SimHelpers.new_match(7, [false, false])
-	for def_id: String in ["scout_car", "transport_heli"]:
+	for def_id: String in ["ifv", "scout_car", "transport_heli"]:
 		var us_u := sim.spawn_unit(def_id, 0, Vector2i(20, 20))
 		var ru_u := sim.spawn_unit(def_id, 1, Vector2i(24, 20))
 		var us_v := EntityView.new()
@@ -156,6 +173,18 @@ func test_faction_specific_model_roles_map_distinct_us_and_russia_assets() -> vo
 
 	var b2_m := ModelLibrary.build(Rules.get_def("b2"), "usa")
 	var geran_m := ModelLibrary.build(Rules.get_def("geran"), "russia")
+	var reaper_u := sim.spawn_unit("reaper", 0, Vector2i(22, 22))
+	var reaper_v := EntityView.new()
+	reaper_v.setup(reaper_u, null, "usa")
+	var reaper_prop := reaper_v.model.find_child("Prop", true, false) as Node3D
+	check(reaper_prop != null, "MQ-9 Reaper view should expose rear Prop node")
+	var prop_z0 := reaper_prop.rotation.z if reaper_prop != null else 0.0
+	reaper_v.update_from(reaper_u, 1.0, 0.1, sim)
+	check(
+		reaper_prop != null and not is_equal_approx(reaper_prop.rotation.z, prop_z0),
+		"MQ-9 Reaper Prop node should spin on EntityView.update_from"
+	)
+	reaper_v.free()
 	check(
 		b2_m.find_child("B2Spirit", true, false) != null,
 		"B-2 superweapon should build the procedural B-2 Spirit model"
@@ -197,7 +226,9 @@ func test_infantry_weapons_meet_budget_share_1k_atlas_and_attach_to_hand_bone() 
 	check_eq(SquadAnimator.weapon_role_for("rifleman", "russia", 2, 6), "weapon_ak74m", "RU AK-74M")
 	check_eq(SquadAnimator.weapon_role_for("rifleman", "russia", 3, 6), "weapon_pkm", "RU MG PKM")
 	check_eq(
-		SquadAnimator.weapon_role_for("rocket_soldier", "usa", 0, 3), "weapon_m4a1", "US AT M4A1"
+		SquadAnimator.weapon_role_for("rocket_soldier", "usa", 0, 3),
+		"weapon_javelin",
+		"US AT Javelin"
 	)
 	check_eq(
 		SquadAnimator.weapon_role_for("rocket_soldier", "russia", 0, 3),
@@ -287,6 +318,8 @@ func _inspect_scene(path: String) -> Dictionary:
 		"has_aa_radar": inst.find_child("AaRadarBar", true, false) != null,
 		"has_rotors": main_r != null and tail_r != null,
 		"has_pusher_prop": inst.find_child("PusherProp", true, false) != null,
+		"has_prop": inst.find_child("Prop", true, false) != null,
+		"has_shadow_proxy": inst.find_child("ShadowProxy", true, false) != null,
 	}
 	inst.free()
 	return out

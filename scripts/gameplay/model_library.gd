@@ -24,7 +24,7 @@ const ROLE_BY_DEF := {
 	"mshorad": "aa_vehicle_us",
 	"rocket_artillery": "rocket_artillery",
 	"howitzer": "howitzer_sp",
-	"tos1": "thermobaric_launcher",
+	"tos1": "tos1a",
 	"wall": "wall_barrier",
 	"sam_site": "sam_site",
 	"guard_turret": "guard_turret",
@@ -41,6 +41,7 @@ const ROLE_BY_DEF := {
 }
 ## Faction-specific manifest role overrides for shared unit/structure defs.
 const FACTION_ROLE_BY_DEF := {
+	"ifv": {"usa": "ifv", "russia": "ifv_ru"},
 	"scout_car": {"usa": "recon", "russia": "recon_ru"},
 	"transport_heli": {"usa": "transport_helicopter", "russia": "transport_heli_ru"},
 	"point_defense": {"usa": "point_defense_us", "russia": "point_defense_ru"},

@@ -350,14 +350,15 @@
     "lod1": "res://assets/models/aircraft/utility_helicopter_lod1.glb"
   },
   "attack_drone": {
-    "path": "res://assets/models/aircraft/vtol_fixed_wing_drone.glb",
+    "path": "res://assets/models/aircraft/mq9_reaper_hq.glb",
+    "lod1": "res://assets/models/aircraft/mq9_reaper_lod1.glb",
     "size_m": [
-      2.316,
-      0.505,
-      1.57
+      20.1,
+      2.496,
+      8.739
     ],
     "forward": "+z",
-    "notes": "VTOL Fixed-Wing Drone (vinish.dev): white quadplane, twin booms, 4 lift rotors + pusher prop, twin tails, nose camera. REAL SIZE ONLY 2.3 m span: scale up ~5-8x to read as an MQ-9/Orion-class UAV at RTS zoom. Nodes Rotor_FL/FR/RL/RR (spin about Y) and Rotor_Pusher (at -z, spins about Z). Nose at +z. Has orange tips; recolour for military look if wanted. Bounds min [-1.158, 0.0, -1.02] max [1.158, 0.505, 0.55]; 8140 tris; 198 KB. glTF Y-up; origin at ground (min y=0). Faces +Z (headlights/face at +z); Godot forward is -Z so rotate 180 deg about Y."
+    "notes": "US MQ-9 Reaper armed UAV (Tyler V Howell / TVHowell on Sketchfab, CC BY 4.0): high-aspect-ratio wings with 4 AGM-114 Hellfire missiles and 2 GBU-12 bombs, EO/IR sensor ball, V-tail, separate spinning rear Prop node, USAF low-vis ghost grey PBR, single-surface LOD1 + ShadowProxy. 18772 tris LOD0 / 7634 tris LOD1."
   },
   "sam_launcher": {
     "path": "res://assets/models/vehicles/sam_launcher_hq.glb",
@@ -510,6 +511,30 @@
     ],
     "forward": "+z",
     "notes": "US M2/M3 Bradley tracked IFV (mansoorsajidp on Sketchfab, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, US desert tan CARC paint, 25mm Bushmaster & TOW pod, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 29955 tris LOD0 / 10879 tris LOD1 (36.3%)."
+  },
+  "ifv_ru": {
+    "path": "res://assets/models/vehicles/ifv_ru_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/ifv_ru_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ifv_ru.tscn",
+    "size_m": [
+      3.113,
+      2.55,
+      7.141
+    ],
+    "forward": "+z",
+    "notes": "Russian BMP-3 tracked IFV (Lampi / lampilamp on Sketchfab, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Russian olive-green CARC paint, 100mm 2A70 + 30mm 2A72 coax barrels, side unditching log, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 34392 tris LOD0 / 16026 tris LOD1 (46.6%)."
+  },
+  "tos1a": {
+    "path": "res://assets/models/vehicles/tos1a_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/tos1a_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/tos1a.tscn",
+    "size_m": [
+      3.892,
+      3.446,
+      7.24
+    ],
+    "forward": "+z",
+    "notes": "Russian TOS-1A Solntsepyok tracked thermobaric rocket launcher (Prisma3dModel / Prisma3dModel4 on Sketchfab, CC BY 4.0): T-72 tracked chassis with separate Hull/Turret/Gun/Muzzle (rotating rocket launcher box), Russian olive CARC + Track/Rubber/Steel_Dark/Bore VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 2204 tris LOD0 / 976 tris LOD1 (44.3%)."
   },
   "rocket_artillery": {
     "path": "res://assets/models/vehicles/rocket_artillery_turret_hq.glb",
@@ -1196,6 +1221,16 @@
     ],
     "forward": "+x",
     "notes": "Infantry weapon ak12 (Sketchfab CC BY 4.0, decimated <=4k tris, 3299 tris, grip origin, +X forward, shared 1K weapon atlas, LOD0-only <=22m)."
+  },
+  "weapon_javelin": {
+    "path": "res://assets/models/weapons/javelin.glb",
+    "size_m": [
+      1.2,
+      0.531,
+      0.535
+    ],
+    "forward": "+x",
+    "notes": "US FGM-148 Javelin ATGM launcher (GoldbergR on Sketchfab, CC BY 4.0): leveled horizontal +X forward, 3298 tris LOD0, shoulder grip origin, shared 1K weapon atlas, LOD0-only <=22m."
   },
   "weapon_kornet": {
     "path": "res://assets/models/weapons/kornet.glb",
