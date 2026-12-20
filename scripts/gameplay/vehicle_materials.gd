@@ -19,6 +19,7 @@ const HERO_ROLES := {
 	"tank_light": true,
 	"tank_heavy": true,
 	"tank_urban": true,
+	"t14_armata": true,
 	"ifv": true,
 	"ifv_ru": true,
 }

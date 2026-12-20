@@ -758,6 +758,17 @@ license and changes. License texts are in `assets/licenses/`.
   `ak74m` FJH, `ak12` rwroclav, `javelin` GoldbergR, `kornet` XEPCOH_552, `stinger`/`igla`
   xFORTUNAx, `svd` WillyG99, `m110` DU1701, `pkm`/`m249` TastyTony; verified in
   `tests/test_sketchfab_models.gd`). The B-2 uses the procedural `StrikeModels.b2_bomber`.
+- Sketchfab vetted real-models pass 1 (2026-12-20, 7 CC BY 4.0 + 1 CC0 1.0, full URLs and exact
+  `"Changes:"` in `assets/CREDITS.txt` Section 20): `t14_armata` T-14 Armata (ScurvyWoof, CC BY 4.0,
+  2K hero PBR), `bmpt` BMPT Terminator 2 (SanderWolf_, CC BY 4.0), `tor_m2` 9K332 Tor-M2 with
+  spinning `AaRadarBar` (Chenzoss, CC BY 4.0), `m109a7` M109A7 Paladin (Txy2u, CC BY 4.0, also
+  mapped as tracked 155 mm SPH stand-in for `raad2`/`as90`/`firtina`/`k9_vajra`/`krab`/`pzh2000`),
+  `su57` Sukhoi Su-57 Felon with Russian pixel camo (mgg8, CC0 1.0), `f15ex` Boeing F-15EX Eagle II
+  (xFORTUNAx, CC BY 4.0), `attack_heli_ru` Kamov Ka-52 Alligator with counter-rotating coaxial twin
+  `Main_Rotor`/`Main_Rotor_Upper` + dual `HeliAnimator` rotor discs for Russia & Russian-kit
+  variants (maddex88, CC BY 4.0; US keeps Apache), and `tb2_bayraktar` Bayraktar TB2 twin-boom UCAV
+  with `PusherProp` (Kellot, CC BY 4.0, also mapped for `mohajer6`/`ababil3`); verified in
+  `tests/test_vehicle_models.gd` and `tests/test_model_roles.gd`.
 - **Provenance rule (decided 2026-12-20):** a CC BY label on Sketchfab is not enough. Before using a
   model, read its description, its uploader's other uploads, and the internal material, node and
   texture names. Game-engine names (`ussr_*`, `vehicle_generic_smallspecmap`, `SK_*_LOD0`,

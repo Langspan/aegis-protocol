@@ -19,8 +19,10 @@ static var _disc_mat: StandardMaterial3D
 static var _disc_mesh: ArrayMesh
 
 var _main_rotor: Node3D
+var _main_rotor_upper: Node3D
 var _tail_rotor: Node3D
 var _main_disc: MeshInstance3D
+var _main_disc_upper: MeshInstance3D
 var _tail_disc: MeshInstance3D
 var _altitude := 0.0
 var _bob_phase := 0.0
@@ -41,6 +43,9 @@ func setup(entity: Entity, model: Node3D) -> void:
 	_main_rotor = model.find_child("Main_Rotor", true, false) as Node3D
 	if _main_rotor == null:
 		_main_rotor = model.find_child("MainRotor", true, false) as Node3D
+	_main_rotor_upper = model.find_child("Main_Rotor_Upper", true, false) as Node3D
+	if _main_rotor_upper == null:
+		_main_rotor_upper = model.find_child("MainRotorUpper", true, false) as Node3D
 	_tail_rotor = model.find_child("Tail_Rotor", true, false) as Node3D
 	if _tail_rotor == null:
 		_tail_rotor = model.find_child("TailRotor", true, false) as Node3D
@@ -92,6 +97,11 @@ func update(
 		_main_rotor.rotate_y(delta * main_speed)
 	if _main_disc != null:
 		_main_disc.rotate_y(delta * main_speed)
+	if _main_rotor_upper != null:
+		# WHY: coaxial twin rotors (Ka-52) counter-rotate around the shared vertical mast.
+		_main_rotor_upper.rotate_y(-delta * main_speed)
+	if _main_disc_upper != null:
+		_main_disc_upper.rotate_y(-delta * main_speed)
 	if _tail_rotor != null:
 		_tail_rotor.rotate_x(delta * tail_speed)
 	if _tail_disc != null:
@@ -142,6 +152,19 @@ func _attach_blur_discs() -> void:
 			disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			p.add_child(disc)
 			_main_disc = disc
+	if _main_rotor_upper != null and _main_rotor_upper.get_parent() != null:
+		var up := _main_rotor_upper.get_parent()
+		if up.get_node_or_null("MainRotorDiscUpper") == null:
+			var ur := _rotor_radius(_main_rotor_upper, 7.2)
+			var udisc := MeshInstance3D.new()
+			udisc.name = "MainRotorDiscUpper"
+			udisc.mesh = _disc_mesh
+			udisc.material_override = _disc_mat
+			udisc.scale = Vector3(ur, 1.0, ur)
+			udisc.position = _main_rotor_upper.position + Vector3(0.0, 0.08, 0.0)
+			udisc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			up.add_child(udisc)
+			_main_disc_upper = udisc
 	if _tail_rotor != null and _tail_rotor.get_parent() != null:
 		var tp := _tail_rotor.get_parent()
 		if tp.get_node_or_null("TailRotorDisc") == null:
@@ -165,6 +188,10 @@ func _sync_blur_discs() -> void:
 		# WHY: hide rigid static blades at full RPM so the translucent motion-blurred disc reads cleanly.
 		if _main_rotor != null:
 			_main_rotor.visible = not at_speed
+	if _main_disc_upper != null:
+		_main_disc_upper.visible = at_speed
+		if _main_rotor_upper != null:
+			_main_rotor_upper.visible = not at_speed
 	if _tail_disc != null:
 		_tail_disc.visible = at_speed
 		if _tail_rotor != null:

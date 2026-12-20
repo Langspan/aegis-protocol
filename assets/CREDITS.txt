@@ -2124,3 +2124,114 @@ Files:
   assets/models/props/terminal_pier_hq.glb      (3176 tris) + terminal_pier_lod1.glb (1220 tris)
   assets/models/props/airbase_shelter_hq.glb    (1272 tris) + airbase_shelter_lod1.glb (560 tris)
   assets/models/props/airbase_tower_hq.glb      (1996 tris) + airbase_tower_lod1.glb (704 tris)
+
+------------------------------------------------------------------------------
+20. SKETCHFAB REAL MODELS PASS 1 - VEHICLES & AIRCRAFT (CC BY 4.0 / CC0 1.0)
+------------------------------------------------------------------------------
+Licenses:    Creative Commons Attribution 4.0 International (CC BY 4.0)
+               https://creativecommons.org/licenses/by/4.0/
+               Full text: assets/licenses/CC-BY-4.0-legalcode.txt
+             Creative Commons CC0 1.0 Universal (Su-57 only)
+               https://creativecommons.org/publicdomain/zero/1.0/
+               Full text: assets/licenses/CC0-1.0-legalcode.txt
+Note:        Raw Sketchfab downloads are never committed. Only processed game-ready
+             LOD0/LOD1 GLBs, prefabs, and extracted camo albedo textures are committed.
+
+  assets/models/vehicles/t14_armata_turret_hq.glb
+  assets/models/vehicles/t14_armata_turret_lod1.glb
+  assets/models/vehicles/prefabs/t14_armata.tscn
+    "T-14 Armata (low-poly)" by ScurvyWoof on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/1297ecea4be840dab4c1eccffa79e6f3
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_vehicles.py)
+    Changes:      Normalized to 10.8 m (+Z forward, ground origin), split Hull/Turret/Gun/Muzzle
+                  (125 mm barrel + bore), fixed outward normals, assigned 2K hero VehicleMaterials
+                  PBR slots, baked COLOR_0 AO/wear/height, built 14.4k (41.5%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies (34.8k LOD0).
+
+  assets/models/vehicles/bmpt_turret_hq.glb
+  assets/models/vehicles/bmpt_turret_lod1.glb
+  assets/models/vehicles/prefabs/bmpt.tscn
+    "BMPT Terminator 2" by SanderWolf_ on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/8d023ae2bccb473ca0af973397b58e6d
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_vehicles.py)
+    Changes:      Normalized to 7.2 m (+Z forward, ground origin), trimmed whip antenna above
+                  3.45 m, recalculated outward face normals via BVH raycast (190 inverted faces
+                  flipped), split Hull/Turret/Gun/Muzzle (twin 30 mm barrels + quad Ataka pods),
+                  assigned VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 12.4k
+                  (42.3%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies (29.4k LOD0).
+
+  assets/models/vehicles/tor_m2_turret_hq.glb
+  assets/models/vehicles/tor_m2_turret_lod1.glb
+  assets/models/vehicles/prefabs/tor_m2.tscn
+    "Tor-M2 (SAM-15)" by Chenzoss on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/f7df8c790fd14a3cba9e8b863715abcf
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_vehicles.py)
+    Changes:      Rotated 180 deg to +Z forward, scaled to 7.5 m, decimated 120.0k -> 33.9k LOD0
+                  (tracks reduced aggressively while keeping turret & radars crisp), split
+                  Hull/Turret/Gun/Muzzle (VLS bay + front phased-array radar) and spinning top
+                  parabolic search radar AaRadarBar, assigned VehicleMaterials PBR slots, baked
+                  COLOR_0 AO/wear/height, built 14.2k (42.0%) 1-surface LOD1 + shadow proxies.
+
+  assets/models/vehicles/m109a7_turret_hq.glb
+  assets/models/vehicles/m109a7_turret_lod1.glb
+  assets/models/vehicles/prefabs/m109a7.tscn
+    "M109A6 Paladin" by Txy2u on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/9c64279e743f4c14acf19000edba3ae2
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_vehicles.py)
+    Changes:      Rotated 180 deg to +Z forward, scaled to 9.1 m, decimated dense tracks/roadwheels
+                  & hull 173.7k -> 32.0k LOD0, split Hull/Turret/Gun/Muzzle (155 mm M284 cannon +
+                  muzzle brake), assigned US desert-tan VehicleMaterials PBR slots, baked COLOR_0
+                  AO/wear/height, built 13.1k (40.9%) 1-surface LOD1 + voxel shadow proxies.
+
+  assets/models/aircraft/su57_hq.glb
+  assets/models/aircraft/su57_lod1.glb
+  assets/models/aircraft/su57_hq_Image_*.jpg
+  assets/models/aircraft/su57_hq_Image_9.png
+    "Sukhoi Su-57 — 054" by mgg8 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/3b5c6ecdbc54480384411551457217a6
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_aircraft.py)
+    Changes:      Scaled to 20.1 m (+Z forward), separated retractable Wheel_Nose/Wheel_L/Wheel_R,
+                  decimated 84.6k -> 31.9k LOD0 preserving Russian digital pixel-camo textures
+                  (single UV0, JPEG-packed <= 1024 px), added Team_Stripe wing bands, built 12.8k
+                  1-surface vertex-colored LOD1 + voxel ShadowProxy.
+
+  assets/models/aircraft/f15ex_hq.glb
+  assets/models/aircraft/f15ex_lod1.glb
+  assets/models/aircraft/f15ex_hq_Image_0.jpg
+  assets/models/aircraft/f15ex_hq_Image_2.jpg
+    "F-15EX Eagle II - Game-Ready Jet" by xFORTUNAx on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/ff701d5bbc1f483dbd6d46db3008c12f
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_aircraft.py)
+    Changes:      Rotated 180 deg to +Z forward (19.43 m), removed hidden cockpit interior & deep
+                  intake fan geometry, separated & decimated retractable Wheel_Nose/Wheel_L/Wheel_R,
+                  decimated 183.6k -> 28.8k LOD0 preserving USAF camo albedo (single UV0, <= 1024 px),
+                  added Team_Stripe wing bands, built 11.7k 1-surface vertex-colored LOD1 + ShadowProxy.
+
+  assets/models/aircraft/ka52_hq.glb
+  assets/models/aircraft/ka52_lod1.glb
+    "Ka-52" by maddex88 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/a7f227659c1a42ec92ea7329ab1d90d6
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_aircraft.py)
+    Changes:      Scaled to 16.0 m (+Z forward), separated coaxial twin Main_Rotor and
+                  Main_Rotor_Upper nodes leveled horizontally for flat counter-rotation in
+                  HeliAnimator, decimated rotor hubs & gear 85.6k -> 30.9k LOD0, assigned VKS
+                  dark-grey AircraftMaterials vehicle_pbr slots, baked COLOR_0 AO/wear, built
+                  7.3k single-surface LOD1 fuselage + voxel ShadowProxy.
+
+  assets/models/aircraft/tb2_bayraktar_hq.glb
+  assets/models/aircraft/tb2_bayraktar_lod1.glb
+    "Bayraktar TB2" by Kellot on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/097dbe6815c24f31957c111cd922a7cd
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-20 (Blender 5.3.1 via tools/blender/process_realmodels1_aircraft.py)
+    Changes:      Scaled to 12.0 m wingspan (+Z forward), separated spinning rear PusherProp node,
+                  fixed outward normals, decimated 30.6k -> 15.8k LOD0, assigned tactical grey
+                  AircraftMaterials PBR + Team_Stripe wing bands, baked COLOR_0, built 6.3k
+                  1-surface LOD1 + voxel ShadowProxy.

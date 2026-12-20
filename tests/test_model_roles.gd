@@ -149,6 +149,56 @@ func test_model_role_scales_and_combat_vehicle_classes() -> void:
 	ModelLibrary.clear_cache()
 
 
+## Verifies unit-to-role mappings for the 8 realmodels1 vehicles and aircraft.
+func test_realmodels1_unit_to_role_mappings() -> void:
+	ModelLibrary.clear_cache()
+	check_eq(ModelLibrary.role_for_def("t14_armata", "russia"), "t14_armata", "T-14 Armata")
+	check_eq(ModelLibrary.role_for_def("bmpt", "russia"), "bmpt", "BMPT Terminator")
+	check_eq(ModelLibrary.role_for_def("tor_m2", "russia"), "tor_m2", "Tor-M2")
+	check_eq(ModelLibrary.role_for_def("m109a7", "usa"), "m109a7", "M109A7 Paladin")
+	for sph_id: String in ["raad2", "as90", "firtina", "k9_vajra", "krab", "pzh2000"]:
+		var def := Rules.get_def(sph_id)
+		check(def != null, "tracked SPH def '%s' exists" % sph_id)
+		if def != null:
+			check_eq(
+				ModelLibrary.role_for_def(sph_id, def.faction),
+				"m109a7",
+				"tracked 155 mm SPH '%s' uses m109a7 model" % sph_id
+			)
+	check_eq(
+		ModelLibrary.role_for_def("caesar_sph", "france"),
+		"howitzer_sp",
+		"wheeled CAESAR SPH keeps howitzer_sp"
+	)
+	check_eq(ModelLibrary.role_for_def("su57", "russia"), "su57", "Su-57 Felon")
+	check_eq(ModelLibrary.role_for_def("f15ex", "usa"), "f15ex", "F-15EX Eagle II")
+	check_eq(ModelLibrary.role_for_def("tb2_bayraktar", "turkey"), "tb2_bayraktar", "Bayraktar TB2")
+	check_eq(ModelLibrary.role_for_def("mohajer6", "iran"), "tb2_bayraktar", "Mohajer-6 UCAV")
+	check_eq(ModelLibrary.role_for_def("ababil3", "iran"), "tb2_bayraktar", "Ababil-3 Drone")
+	check_eq(
+		ModelLibrary.role_for_def("attack_heli", "russia"),
+		"attack_heli_ru",
+		"Russia attack_heli uses Ka-52"
+	)
+	check_eq(
+		ModelLibrary.role_for_def("attack_heli", "belarus"),
+		"attack_heli_ru",
+		"Belarus Russian-kit attack_heli inherits Ka-52"
+	)
+	check_eq(
+		ModelLibrary.role_for_def("attack_heli", "north_korea"),
+		"attack_heli_ru",
+		"North Korea Russian-kit attack_heli inherits Ka-52"
+	)
+	for apache_fac: String in ["usa", "iran", "china", "india", "uk", "poland", "turkey"]:
+		check_eq(
+			ModelLibrary.role_for_def("attack_heli", apache_fac),
+			"attack_helicopter",
+			"%s attack_heli keeps Apache/single-rotor model" % apache_fac
+		)
+	ModelLibrary.clear_cache()
+
+
 func _measure_world_aabb(root_node: Node3D) -> AABB:
 	var has_box := false
 	var world_box := AABB()

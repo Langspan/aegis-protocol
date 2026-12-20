@@ -184,6 +184,89 @@ func test_priority_vehicles_have_2k_textures_fade_lods_hierarchy_and_variation()
 	ModelLibrary.clear_cache()
 
 
+func test_realmodels1_vehicles_and_aircraft_meet_budgets_and_hierarchies() -> void:
+	ModelLibrary.clear_cache()
+	var manifest := ModelLibrary.manifest()
+	for role: String in ["t14_armata", "bmpt", "tor_m2", "m109a7"]:
+		var entry: Dictionary = manifest.get(role, {})
+		var hq_p := str(entry.get("path", ""))
+		var l1_p := str(entry.get("lod1", ""))
+		var sz: Array = entry.get("size_m", [1.0, 1.0, 1.0])
+		var exp_v := Vector3(float(sz[0]), float(sz[1]), float(sz[2]))
+		check(ResourceLoader.exists(hq_p) and ResourceLoader.exists(l1_p), "%s GLBs exist" % role)
+		check(ResourceLoader.exists(str(entry.get("prefab", ""))), "%s prefab exists" % role)
+		var hq_t := int(_inspect_glb(role, hq_p, exp_v)["tris"])
+		var l1_t := int(_inspect_glb(role + ":lod1", l1_p, exp_v)["tris"])
+		var ratio := float(l1_t) / maxf(float(hq_t), 1.0)
+		check(hq_t > 1000 and hq_t <= MAX_LOD0_TRIS, "%s HQ tris %d <= 40k" % [role, hq_t])
+		check(ratio >= 0.35 and ratio <= 0.55, "%s LOD1 %.1f%% in 35-55%%" % [role, ratio * 100.0])
+		for key: String in ["path", "lod1"]:
+			var inst := (load(str(entry.get(key, ""))) as PackedScene).instantiate()
+			var turret := inst.find_child("Turret", true, false) as MeshInstance3D
+			var gun := turret.get_node_or_null("Gun") as MeshInstance3D if turret != null else null
+			var ok_chain := (
+				inst.find_child("Hull", true, false) != null
+				and turret != null
+				and gun != null
+				and gun.get_node_or_null("Muzzle") != null
+			)
+			check(ok_chain, "%s[%s] exposes Hull/Turret/Gun/Muzzle" % [role, key])
+			if role == "tor_m2":
+				check(inst.find_child("AaRadarBar", true, false) != null, "tor_m2 has AaRadarBar")
+			inst.free()
+	check(VehicleMaterials.HERO_ROLES.has("t14_armata"), "t14_armata uses 2K hero PBR")
+	for role: String in ["su57", "f15ex", "attack_heli_ru", "tb2_bayraktar"]:
+		var entry: Dictionary = manifest.get(role, {})
+		var hq_p := str(entry.get("path", ""))
+		var l1_p := str(entry.get("lod1", ""))
+		var sz: Array = entry.get("size_m", [1.0, 1.0, 1.0])
+		var exp_v := Vector3(float(sz[0]), float(sz[1]), float(sz[2]))
+		check(ResourceLoader.exists(hq_p) and ResourceLoader.exists(l1_p), "%s GLBs exist" % role)
+		var hq_t := int(_inspect_glb(role, hq_p, exp_v)["tris"])
+		var max_t := 25000 if role == "tb2_bayraktar" else MAX_LOD0_TRIS
+		check(hq_t > 1000 and hq_t <= max_t, "%s HQ tris %d <= %d" % [role, hq_t, max_t])
+		var linst := (load(l1_p) as PackedScene).instantiate()
+		check(linst.find_child("ShadowProxy", true, false) != null, "%s LOD1 ShadowProxy" % role)
+		linst.free()
+		var hinst := (load(hq_p) as PackedScene).instantiate()
+		if role == "attack_heli_ru":
+			var has_coax := (
+				hinst.find_child("Main_Rotor", true, false) != null
+				and hinst.find_child("Main_Rotor_Upper", true, false) != null
+			)
+			check(has_coax, "Ka-52 exposes coaxial Main_Rotor and Main_Rotor_Upper")
+		elif role == "tb2_bayraktar":
+			check(hinst.find_child("PusherProp", true, false) != null, "TB2 exposes PusherProp")
+		else:
+			for wn: String in ["Wheel_Nose", "Wheel_L", "Wheel_R"]:
+				check(hinst.find_child(wn, true, false) != null, "%s exposes %s" % [role, wn])
+		hinst.free()
+	var sim := SimHelpers.new_match(7, [false, false])
+	var ka52 := sim.spawn_unit("attack_heli", 1, Vector2i(22, 22))
+	ka52.air_state = Entity.AirState.OUTBOUND
+	var ka52_v := EntityView.new()
+	ka52_v.setup(ka52, null, "russia")
+	var r_lo := ka52_v.model.find_child("Main_Rotor", true, false) as Node3D
+	var r_hi := ka52_v.model.find_child("Main_Rotor_Upper", true, false) as Node3D
+	check(
+		(
+			ka52_v.model.find_child("MainRotorDisc", true, false) != null
+			and ka52_v.model.find_child("MainRotorDiscUpper", true, false) != null
+		),
+		"Ka-52 HeliAnimator attaches dual coaxial rotor discs"
+	)
+	if r_lo != null and r_hi != null:
+		var y0_lo := r_lo.rotation.y
+		var y0_hi := r_hi.rotation.y
+		ka52_v.update_from(ka52, 1.0, 0.05, sim)
+		check(
+			r_lo.rotation.y > y0_lo and r_hi.rotation.y < y0_hi,
+			"Ka-52 coaxial rotors counter-rotate"
+		)
+	ka52_v.free()
+	ModelLibrary.clear_cache()
+
+
 func test_vehicle_showcase_scene_loads_and_populates_pairs() -> void:
 	var path := "res://scenes/vehicle_showcase.tscn"
 	check(ResourceLoader.exists(path), "scenes/vehicle_showcase.tscn should exist")

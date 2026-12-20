@@ -1450,5 +1450,97 @@
     ],
     "forward": "+z",
     "notes": "VTOL quad-lift multi-rotor/fixed-wing drone (vinish.dev vtol_fixed_wing_drone.glb, CC BY 4.0, already in repo): 4 vertical lift rotors + rear pusher prop, used for multi-rotor heavy bomber drones (Baba Yaga). 6376 tris LOD0."
+  },
+  "t14_armata": {
+    "path": "res://assets/models/vehicles/t14_armata_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/t14_armata_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/t14_armata.tscn",
+    "size_m": [
+      3.847,
+      3.189,
+      10.8
+    ],
+    "forward": "+z",
+    "notes": "Russian T-14 Armata heavy MBT (ScurvyWoof on Sketchfab, CC BY 4.0): 7-roadwheel hull, rear slat cages, angular unmanned turret with RCWS, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 34,770 tris LOD0 / 14,419 tris LOD1 (41.5%)."
+  },
+  "bmpt": {
+    "path": "res://assets/models/vehicles/bmpt_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/bmpt_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/bmpt.tscn",
+    "size_m": [
+      3.483,
+      3.309,
+      7.2
+    ],
+    "forward": "+z",
+    "notes": "Russian BMPT Terminator 2 tank-chassis fire-support vehicle (SanderWolf_ on Sketchfab, CC BY 4.0): T-72/T-90 ERA hull, combat module with quad Ataka pods and twin 30mm 2A42 barrels, outward normals fixed, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 29,416 tris LOD0 / 12,441 tris LOD1 (42.3%)."
+  },
+  "tor_m2": {
+    "path": "res://assets/models/vehicles/tor_m2_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/tor_m2_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/tor_m2.tscn",
+    "size_m": [
+      3.258,
+      5.098,
+      7.5
+    ],
+    "forward": "+z",
+    "notes": "Russian 9K332 Tor-M2 tracked vertical-launch SAM vehicle (Chenzoss on Sketchfab, CC BY 4.0): GM-5955 tracked chassis, boxy VLS turret, front phased-array engagement radar Gun/Muzzle and spinning top parabolic search radar AaRadarBar, decimated 120k -> 33.9k LOD0, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 33,898 tris LOD0 / 14,231 tris LOD1 (42.0%)."
+  },
+  "m109a7": {
+    "path": "res://assets/models/vehicles/m109a7_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/m109a7_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/m109a7.tscn",
+    "size_m": [
+      3.674,
+      3.076,
+      9.1
+    ],
+    "forward": "+z",
+    "notes": "US M109A7 Paladin tracked 155mm self-propelled howitzer (Txy2u on Sketchfab, CC BY 4.0): desert-tan tracked hull, large rear bustle turret, elevated 155mm M284 cannon with muzzle brake, decimated 174k -> 32.0k LOD0, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 31,955 tris LOD0 / 13,084 tris LOD1 (40.9%)."
+  },
+  "su57": {
+    "path": "res://assets/models/aircraft/su57_hq.glb",
+    "lod1": "res://assets/models/aircraft/su57_lod1.glb",
+    "size_m": [
+      14.292,
+      4.489,
+      20.1
+    ],
+    "forward": "+z",
+    "notes": "Russian Sukhoi Su-57 Felon 5th-gen stealth strike fighter (mgg8 on Sketchfab, CC0 1.0): Russian digital pixel-camo albedo preserved, retractable Wheel_Nose/Wheel_L/Wheel_R, Team_Stripe wing bands, decimated 84.6k -> 31.9k LOD0, single-surface vertex-colored LOD1 + ShadowProxy. 31,870 tris LOD0 / 12,817 tris LOD1."
+  },
+  "f15ex": {
+    "path": "res://assets/models/aircraft/f15ex_hq.glb",
+    "lod1": "res://assets/models/aircraft/f15ex_lod1.glb",
+    "size_m": [
+      13.05,
+      5.621,
+      19.435
+    ],
+    "forward": "+z",
+    "notes": "US Boeing F-15EX Eagle II twin-tail heavy strike fighter (xFORTUNAx on Sketchfab, CC BY 4.0): USAF tactical blue-grey camo albedo preserved, hidden cockpit interior removed, retractable Wheel_Nose/Wheel_L/Wheel_R, Team_Stripe wing bands, decimated 184k -> 28.8k LOD0, single-surface vertex-colored LOD1 + ShadowProxy. 28,808 tris LOD0 / 11,672 tris LOD1."
+  },
+  "attack_heli_ru": {
+    "path": "res://assets/models/aircraft/ka52_hq.glb",
+    "lod1": "res://assets/models/aircraft/ka52_lod1.glb",
+    "size_m": [
+      14.373,
+      5.913,
+      15.958
+    ],
+    "forward": "+z",
+    "notes": "Russian Kamov Ka-52 Alligator coaxial attack helicopter (maddex88 on Sketchfab, CC BY 4.0): side-by-side cockpit, stub wings with rocket/ATGM pods, counter-rotating coaxial Main_Rotor and Main_Rotor_Upper nodes leveled for flat spin with dual HeliAnimator rotor discs, VKS dark slate-grey AircraftMaterials vehicle_pbr + single-surface LOD1 + ShadowProxy. 30,888 tris LOD0 / 7,289 tris LOD1."
+  },
+  "tb2_bayraktar": {
+    "path": "res://assets/models/aircraft/tb2_bayraktar_hq.glb",
+    "lod1": "res://assets/models/aircraft/tb2_bayraktar_lod1.glb",
+    "size_m": [
+      12.0,
+      2.259,
+      5.503
+    ],
+    "forward": "+z",
+    "notes": "Turkish Bayraktar TB2 twin-boom inverted-V-tail UCAV (Kellot on Sketchfab, CC BY 4.0): high-aspect wings with 4 MAM-L munitions, nose EO/IR ball, fixed tricycle gear, separate spinning PusherProp node, tactical grey AircraftMaterials + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 15,785 tris LOD0 / 6,314 tris LOD1."
   }
 }
