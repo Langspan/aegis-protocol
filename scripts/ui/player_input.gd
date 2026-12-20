@@ -56,8 +56,10 @@ func _process(_delta: float) -> void:
 	if game == null or not game.is_running():
 		return
 	var alive: Array[int] = []
+	var viewer := game.fog_viewer()
 	for id in selected:
-		if game.sim.get_entity(id) != null:
+		var e := game.sim.get_entity(id)
+		if e != null and (viewer < 0 or game.sim.fog.is_entity_visible(viewer, e, game.sim)):
 			alive.append(id)
 	if alive.size() != selected.size():
 		select(alive)
@@ -314,13 +316,29 @@ func _draw() -> void:
 	if game == null or not game.is_running():
 		return
 	for e: Entity in game.sim.entities.values():
-		if e.dead or (not selected.has(e.id) and e.hp >= e.def.max_hp):
+		if e.dead:
 			continue
-		var top := _screen_pos(e) - Vector2(BAR_WIDTH / 2.0, 28.0)
-		var frac := float(e.hp) / e.def.max_hp
-		draw_rect(Rect2(top, Vector2(BAR_WIDTH, 5)), Color(0, 0, 0, 0.6))
-		var color := Color.GREEN if frac > 0.5 else (Color.YELLOW if frac > 0.25 else Color.RED)
-		draw_rect(Rect2(top, Vector2(BAR_WIDTH * frac, 5)), color)
+		var viewer := game.fog_viewer()
+		if viewer >= 0 and not game.sim.fog.is_entity_visible(viewer, e, game.sim):
+			continue
+		var show_bar := selected.has(e.id) or e.hp < e.def.max_hp
+		var show_vet := e.vet_rank > 0
+		if not show_bar and not show_vet:
+			continue
+		var at := WorldSpace.lerp_world(e.prev_pos, e.pos, game.alpha)
+		at.y = ModelLibrary.height_of(e)
+		if rts_camera.camera.is_position_behind(at):
+			continue
+		var screen := rts_camera.camera.unproject_position(at)
+		if show_bar:
+			var top := screen - Vector2(BAR_WIDTH / 2.0, 28.0)
+			var frac := float(e.hp) / e.def.max_hp
+			draw_rect(Rect2(top, Vector2(BAR_WIDTH, 5)), Color(0, 0, 0, 0.6))
+			var color := Color.GREEN if frac > 0.5 else (Color.YELLOW if frac > 0.25 else Color.RED)
+			draw_rect(Rect2(top, Vector2(BAR_WIDTH * frac, 5)), color)
+		if show_vet:
+			var base_y := 34.0 if show_bar else 26.0
+			_draw_chevrons(screen - Vector2(0.0, base_y), e.vet_rank)
 	if _dragging and _drag_from.distance_to(_mouse) > DRAG_MIN:
 		var box := Rect2(_drag_from, _mouse - _drag_from).abs()
 		draw_rect(box, Color(0.4, 1.0, 0.4, 0.12))
@@ -333,3 +351,20 @@ func _draw() -> void:
 		draw_circle(_mouse, 14.0, Color(1.0, 0.25, 0.2, 0.25))
 		draw_arc(_mouse, 14.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2), 2.0)
 		draw_string(get_theme_default_font(), _mouse + Vector2(18, 4), label)
+
+
+func _draw_chevrons(base: Vector2, rank: int) -> void:
+	var count := clampi(rank, 1, SimVeterancy.MAX_RANK)
+	var col := Color(0.95, 0.72, 0.25)
+	if count == 2:
+		col = Color(1.0, 0.86, 0.3)
+	elif count >= 3:
+		col = Color(1.0, 0.96, 0.35)
+	var outline := Color(0.05, 0.05, 0.05, 0.92)
+	for i: int in count:
+		var cy := base.y - float(i) * 5.5
+		var pts := PackedVector2Array(
+			[Vector2(base.x - 6.5, cy), Vector2(base.x, cy - 4.5), Vector2(base.x + 6.5, cy)]
+		)
+		draw_polyline(pts, outline, 4.4, true)
+		draw_polyline(pts, col, 2.2, true)

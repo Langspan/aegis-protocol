@@ -186,6 +186,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 			"unit_jammed":
 				if mine:
 					say("Drone jammed - signal lost!")
+			"promoted":
+				if mine:
+					var rname := SimVeterancy.rank_name(int(ev.get("rank", 1)))
+					say("Unit promoted to %s!" % rname)
 
 
 func _on_match_over(winner: int) -> void:

@@ -53,11 +53,11 @@ needs buildings from the tier before it, and every step costs oil money.
 | Helicopters | ✅ | Hover, free movement, land at a Helipad to rearm | `test_attack_heli_kills_tank_and_returns_to_rearm_when_empty`, `test_helipad_parks_one_heli_only` |
 | Artillery | ✅ | Long range, minimum range, splash damage, slow arcing shells (needs radar) | `test_artillery_hits_long_range_and_respects_min_range` |
 | Infantry transport | ✅ | IFVs and transport helicopters carry a squad | `test_squad_boards_ifv_rides_and_unloads_elsewhere`, `test_passengers_die_with_carrier`, `test_transport_heli_flies_squad_over_ridge` |
-| Fog of war / shroud | ⬜ | Per-player sight; the AI respects it too | ⬜ |
+| Fog of war / shroud | ✅ | Deterministic per-player sight grid (unseen black shroud, seen grey fog with last-known building ghosts, hidden enemy units); AI respects fog and scouts; fog-aware minimap, Krasukha EW downlink/radar jamming, and spectate/F1 debug toggle | `test_fog_of_war_shroud_seen_ghosts_and_lockstep_hash`, `test_ai_respects_fog_of_war_and_scouts_to_find_enemy`, `test_fog_view_minimap_and_debug_toggle` |
 | Neutral oil derricks | ✅ | Mirrored neutral `oil_derrick` structures captured with an engineer for steady passive income; AI captures them too | `test_neutral_oil_derricks_mirror_yield_income_and_ai_captures_them` |
 | Support powers | ✅ | Recharging strikes (Tomahawk / Kinzhal) unlocked by Radar Station | `test_support_powers_recharge_with_radar_and_strike_target` |
 | Superweapons | ✅ | Tier 4, long cooldown, warning, countdown and minimap ping to the enemy | `test_superweapons_require_tech_center_warn_enemy_and_fire`, `test_b2_carpet_bombs_target_line_and_only_close_aa_hits_it` |
-| Veterancy | ⬜ | Units that score kills get tougher and more accurate | ⬜ |
+| Veterancy | ✅ | Units earn XP from kills (by victim cost) across 3 ranks (Veteran, Hardened, Elite) with chevrons over the unit and in the stats panel, modest damage/armor/rate bonuses, and slow Elite self-heal | `test_veterancy_xp_ranks_bonuses_elite_heal_and_ui` |
 | Wreckage and craters | ✅ | Destroyed vehicles leave darkened charred wrecks with askew turrets that smoke and fade; big explosions leave normal-mapped crater decals | `test_destroyed_vehicles_leave_smoking_wreckage_and_blast_craters` |
 
 ### Detail level (target: the Systemic War comp, see `docs/COMP_SYSTEMIC_WAR.md`)

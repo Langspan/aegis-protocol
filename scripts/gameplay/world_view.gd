@@ -8,12 +8,14 @@ const PICK_PADDING := 0.4
 
 var game: Game
 var terrain := TerrainView.new()
+var fog_view := FogView.new()
 var effects := Effects.new()
 var strike_fx := StrikeFx.new()
 var _vfx := VfxAssets.new()
 var _atmosphere := BattleAtmosphere.new()
 var _units := Node3D.new()
 var _views: Dictionary[int, EntityView] = {}
+var _ghost_views: Dictionary[int, EntityView] = {}
 var _selected: Dictionary[int, bool] = {}
 var _ghost: MeshInstance3D
 var _ghost_ok := ModelLibrary.flat(Color(0.3, 1.0, 0.4, 0.45))
@@ -23,6 +25,7 @@ var _frame := 0
 
 func _ready() -> void:
 	terrain.name = "Terrain"
+	fog_view.name = "Fog"
 	effects.name = "Effects"
 	strike_fx.name = "Strikes"
 	_units.name = "Entities"
@@ -32,6 +35,7 @@ func _ready() -> void:
 	add_child(effects)
 	add_child(strike_fx)
 	add_child(_atmosphere)
+	add_child(fog_view)
 	effects.setup(_vfx)
 	strike_fx.setup(_vfx)
 	_atmosphere.setup(_vfx)
@@ -49,6 +53,10 @@ func bind(game_node: Game) -> void:
 
 func view_of(id: int) -> EntityView:
 	return _views.get(id)
+
+
+func ghost_view_of(id: int) -> EntityView:
+	return _ghost_views.get(id)
 
 
 func set_selection(ids: Array[int]) -> void:
@@ -89,8 +97,11 @@ func entity_at(point: Vector3) -> int:
 	var best := -1
 	var best_d := INF
 	var cell := WorldSpace.to_cell(point)
+	var viewer := game.fog_viewer()
 	for e: Entity in game.sim.entities.values():
 		if e.dead:
+			continue
+		if viewer >= 0 and not game.sim.fog.is_entity_visible(viewer, e, game.sim):
 			continue
 		if e.is_building():
 			if best == -1 and Rect2i(e.cell, e.def.footprint).has_point(cell):
@@ -108,16 +119,19 @@ func _on_match_started() -> void:
 	for view: EntityView in _views.values():
 		view.queue_free()
 	_views.clear()
+	_clear_ghosts()
 	_selected.clear()
 	effects.clear_all()
 	strike_fx.clear_all()
 	terrain.build(game.sim.map)
+	fog_view.setup(game.sim.map)
 
 
 func _process(delta: float) -> void:
 	if game == null or not game.is_running():
 		return
 	var sim := game.sim
+	var viewer := game.fog_viewer()
 	for id: int in _views.keys():
 		if sim.get_entity(id) == null:
 			_views[id].queue_free()
@@ -128,11 +142,66 @@ func _process(delta: float) -> void:
 		var view: EntityView = _views.get(e.id)
 		if view == null:
 			view = _create_view(e)
+		var shown := viewer < 0 or sim.fog.is_entity_visible(viewer, e, sim)
+		view.visible = shown
+		if not shown:
+			continue
 		view.update_from(e, game.alpha, delta, sim)
 	strike_fx.update_from(sim, game.alpha, delta)
 	_frame += 1
 	if _frame % WELL_REFRESH_FRAMES == 0:
 		terrain.refresh_wells()
+	_sync_ghosts(sim, viewer)
+	fog_view.update_from(sim, viewer, delta)
+
+
+func _clear_ghosts() -> void:
+	for ghost: EntityView in _ghost_views.values():
+		ghost.queue_free()
+	_ghost_views.clear()
+
+
+func _sync_ghosts(sim: Sim, viewer: int) -> void:
+	if viewer < 0:
+		if not _ghost_views.is_empty():
+			_clear_ghosts()
+		return
+	var known := sim.fog.known_for(viewer)
+	for id: int in _ghost_views.keys():
+		if not known.has(id):
+			_ghost_views[id].queue_free()
+			_ghost_views.erase(id)
+			continue
+		var entry: Dictionary = known[id]
+		var def := Rules.get_def(str(entry["def"]))
+		var fp := def.footprint if def != null else Vector2i.ONE
+		if sim.fog.is_building_pos_visible(viewer, entry["cell"], fp):
+			_ghost_views[id].queue_free()
+			_ghost_views.erase(id)
+	for id_val: Variant in known.keys():
+		var bid := int(id_val)
+		if _ghost_views.has(bid):
+			continue
+		var entry: Dictionary = known[bid]
+		var def := Rules.get_def(str(entry["def"]))
+		if def == null or sim.fog.is_building_pos_visible(viewer, entry["cell"], def.footprint):
+			continue
+		var ghost_ent := Entity.new()
+		ghost_ent.id = bid
+		ghost_ent.def = def
+		ghost_ent.owner = int(entry["owner"])
+		ghost_ent.cell = entry["cell"]
+		ghost_ent.pos = entry["pos"]
+		ghost_ent.prev_pos = ghost_ent.pos
+		ghost_ent.hp = def.max_hp
+		var faction := ""
+		if ghost_ent.owner >= 0 and ghost_ent.owner < sim.players.size():
+			faction = sim.players[ghost_ent.owner].faction
+		var gv := EntityView.new()
+		gv.setup(ghost_ent, null, faction)
+		gv.position = WorldSpace.to_world(ghost_ent.pos)
+		_units.add_child(gv)
+		_ghost_views[bid] = gv
 
 
 func _create_view(e: Entity) -> EntityView:
@@ -150,9 +219,15 @@ func _create_view(e: Entity) -> EntityView:
 
 func _on_sim_events(events: Array[Dictionary]) -> void:
 	var local := game.local_player
+	var viewer := game.fog_viewer()
 	for ev in events:
 		match ev["type"]:
 			"shot":
+				if viewer >= 0:
+					var f_vis := game.sim.fog.is_visible(viewer, Fx.to_cell(ev["from_pos"]))
+					var t_vis := game.sim.fog.is_visible(viewer, Fx.to_cell(ev["to_pos"]))
+					if not f_vis and not t_vis:
+						continue
 				var from_w := WorldSpace.to_world(ev["from_pos"])
 				var to_w := WorldSpace.to_world(ev["to_pos"])
 				var shooter_id := int(ev.get("from", -1))
@@ -185,11 +260,15 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 						from_w, to_w, to_h, warhead, muzzle, from_h + 0.65, muzzle_world
 					)
 			"bomb":
+				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					continue
 				effects.bomb(WorldSpace.to_world(ev["pos"]))
 			"strike_impact":
 				var spos := WorldSpace.to_world(ev["pos"])
 				effects.strike_impact(spos, bool(ev.get("superweapon", false)))
 			"geran_impact":
+				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					continue
 				var gpos := WorldSpace.to_world(ev["pos"])
 				effects.blast(gpos, true, 0.36)
 				effects.scorch(gpos, 3.6)
@@ -203,6 +282,8 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 			"launch":
 				effects.play_sound("jet")
 			"destroyed":
+				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
+					continue
 				var def := Rules.get_def(str(ev["def"]))
 				var at := WorldSpace.to_world(ev["pos"], ModelLibrary.flight_height(def))
 				var old_view: EntityView = _views.get(int(ev.get("id", -1)))
@@ -224,5 +305,8 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 				if int(ev["player"]) == local:
 					effects.play_sound("place")
 			"ready":
+				if int(ev["player"]) == local:
+					effects.play_sound("complete")
+			"promoted":
 				if int(ev["player"]) == local:
 					effects.play_sound("complete")

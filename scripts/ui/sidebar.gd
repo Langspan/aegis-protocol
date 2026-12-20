@@ -226,6 +226,9 @@ static func format_unit_stats(e: Entity, owner_faction: String) -> String:
 	var owner_name: String = Rules.FACTION_NAMES.get(owner_faction, "")
 	var lines: Array[String] = []
 	lines.append("%s (%s)" % [def.name_for(owner_faction), owner_name])
+	var rank_line := SimVeterancy.format_rank_line(e)
+	if rank_line != "":
+		lines.append(rank_line)
 	var hp_line := "HP %d / %d" % [e.hp, def.max_hp]
 	if e.is_suppressed():
 		hp_line += " | PINNED (%d%%)" % e.suppression_percent()
@@ -233,7 +236,7 @@ static func format_unit_stats(e: Entity, owner_faction: String) -> String:
 		hp_line += " | Supp %d%%" % e.suppression_percent()
 	lines.append(hp_line)
 	var armor_label: String = ARMOR_NAMES.get(def.armor, "None")
-	lines.append("Cost $%d | Armor %d (%s)" % [def.cost, def.armor_value, armor_label])
+	lines.append(SimVeterancy.format_armor_line(e, armor_label))
 	var spd := Fx.div(def.speed, 2) if e.is_suppressed() else def.speed
 	lines.append("Sight %d | Speed %d" % [def.sight, spd])
 	if def.max_ammo > 0:
@@ -255,9 +258,11 @@ static func format_unit_stats(e: Entity, owner_faction: String) -> String:
 	if not def.weapons.is_empty():
 		lines.append("Weapons:")
 		for w: WeaponDef in def.weapons:
-			var dmg_text := "%dx%d" % [w.damage, w.burst] if w.burst > 1 else "%d" % w.damage
+			var eff_dmg := SimVeterancy.weapon_damage_for(e, w)
+			var dmg_text := "%dx%d" % [eff_dmg, w.burst] if w.burst > 1 else "%d" % eff_dmg
 			var rng_cells := float(w.weapon_range) / float(Fx.ONE)
-			var rate := float(w.burst * Rules.TICKS_PER_SECOND) / float(w.cycle_ticks())
+			var cycle := SimVeterancy.weapon_cycle_for(e, w)
+			var rate := float(w.burst * Rules.TICKS_PER_SECOND) / float(cycle)
 			lines.append("- %s" % w.name_for(owner_faction))
 			lines.append(
 				"  Dmg %s | Pen %d | Rng %.1f | %.1f/s" % [dmg_text, w.penetration, rng_cells, rate]

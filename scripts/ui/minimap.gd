@@ -9,6 +9,10 @@ const PING_LIFE := 6.0
 var game: Game
 var rts_camera: RtsCamera
 var _terrain: ImageTexture
+var _fog_img: Image
+var _fog_tex: ImageTexture
+var _fog_rev: int = -1
+var _fog_viewer: int = -99
 var _pings: Array[Dictionary] = []
 
 
@@ -42,6 +46,11 @@ func _bake() -> void:
 					color = Color(0.12, 0.32, 0.38)
 			img.set_pixel(x, y, color)
 	_terrain = ImageTexture.create_from_image(img)
+	_fog_img = Image.create(map.width, map.height, false, Image.FORMAT_RGBA8)
+	_fog_img.fill(Color(0.03, 0.04, 0.05, 1.0))
+	_fog_tex = ImageTexture.create_from_image(_fog_img)
+	_fog_rev = -1
+	_fog_viewer = -99
 
 
 func _process(delta: float) -> void:
@@ -92,19 +101,32 @@ func _draw() -> void:
 		return
 	var map := game.sim.map
 	var px := SIZE / map.width
+	var viewer := game.fog_viewer()
 	draw_texture_rect(_terrain, Rect2(Vector2.ZERO, Vector2(SIZE, SIZE)), false)
 	for i in map.oil.size():
 		if map.oil_max[i] > 0:
-			var cell := Vector2(i % map.width, Fx.div(i, map.width))
+			var cell_i := Vector2i(i % map.width, Fx.div(i, map.width))
+			if viewer >= 0 and not game.sim.fog.is_explored(viewer, cell_i):
+				continue
+			var cell := Vector2(cell_i)
 			var color := Color(0.05, 0.05, 0.05) if map.oil[i] > 0 else Color(0.55, 0.45, 0.32)
 			draw_rect(Rect2(cell * px - Vector2.ONE, Vector2(px + 2, px + 2)), color)
-	var viewer := -1 if game.spectating else game.local_player
+	if viewer >= 0 and _fog_tex != null:
+		_refresh_fog_texture(viewer)
+		draw_texture_rect(_fog_tex, Rect2(Vector2.ZERO, Vector2(SIZE, SIZE)), false)
+		for entry: Dictionary in game.sim.fog.known_for(viewer).values():
+			var def := Rules.get_def(str(entry["def"]))
+			if def == null:
+				continue
+			var cell_b: Vector2i = entry["cell"]
+			if game.sim.fog.is_building_pos_visible(viewer, cell_b, def.footprint):
+				continue
+			if SimEw.is_blinded_for(game.sim, viewer, entry["pos"]):
+				continue
+			var gcol := WorldSpace.player_color(int(entry["owner"])).darkened(0.38)
+			draw_rect(Rect2(Vector2(cell_b) * px, Vector2(def.footprint) * px), gcol)
 	for e: Entity in game.sim.entities.values():
-		if (
-			viewer >= 0
-			and game.sim.are_enemies(viewer, e.owner)
-			and SimEw.is_blinded_for(game.sim, viewer, e.pos)
-		):
+		if _is_hidden_enemy(viewer, e):
 			continue
 		var color := WorldSpace.player_color(e.owner)
 		var at := Vector2(e.pos) / Fx.ONE * px
@@ -119,15 +141,51 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(cam.x, cam.z) - view / 2.0, view), Color.WHITE, false, 1.0)
 
 
+func _refresh_fog_texture(viewer: int) -> void:
+	var fog := game.sim.fog
+	if fog.revision == _fog_rev and viewer == _fog_viewer:
+		return
+	if viewer < 0 or viewer >= fog.grids.size():
+		return
+	_fog_rev = fog.revision
+	_fog_viewer = viewer
+	var grid: PackedByteArray = fog.grids[viewer]
+	for y: int in fog.height:
+		var row := y * fog.width
+		for x: int in fog.width:
+			var s := grid[row + x]
+			if s == SimFog.VISIBLE:
+				_fog_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+			elif s == SimFog.SEEN:
+				_fog_img.set_pixel(x, y, Color(0.04, 0.05, 0.06, 0.52))
+			else:
+				_fog_img.set_pixel(x, y, Color(0.02, 0.03, 0.04, 1.0))
+	_fog_tex.update(_fog_img)
+
+
+func _is_hidden_enemy(viewer: int, e: Entity) -> bool:
+	if viewer < 0:
+		return false
+	if e.owner < 0:
+		return not game.sim.fog.is_explored(viewer, e.center_cell())
+	if not game.sim.are_enemies(viewer, e.owner):
+		return false
+	if not game.sim.fog.is_entity_visible(viewer, e, game.sim):
+		return true
+	return SimEw.is_blinded_for(game.sim, viewer, e.pos)
+
+
 func _draw_ew_zones(px: float, viewer: int) -> void:
 	for e: Entity in game.sim.entities.values():
 		if e.dead or not e.deployed or e.def.ew_radius <= 0:
 			continue
+		var is_foe := viewer >= 0 and e.owner >= 0 and game.sim.are_enemies(viewer, e.owner)
+		if is_foe and not game.sim.fog.is_explored(viewer, e.center_cell()):
+			continue
 		var at := Vector2(e.pos) / Fx.ONE * px
 		var rad := float(e.def.ew_radius) / Fx.ONE * px
-		var enemy := viewer >= 0 and game.sim.are_enemies(viewer, e.owner)
-		var fill := Color(0.18, 0.08, 0.25, 0.55) if enemy else Color(0.2, 0.85, 1.0, 0.14)
-		var rim := Color(0.85, 0.35, 1.0, 0.8) if enemy else Color(0.25, 0.9, 1.0, 0.6)
+		var fill := Color(0.18, 0.08, 0.25, 0.55) if is_foe else Color(0.2, 0.85, 1.0, 0.14)
+		var rim := Color(0.85, 0.35, 1.0, 0.8) if is_foe else Color(0.25, 0.9, 1.0, 0.6)
 		draw_circle(at, rad, fill)
 		draw_arc(at, rad, 0.0, TAU, 28, rim, 1.5)
 

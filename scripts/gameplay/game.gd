@@ -15,6 +15,7 @@ var sim: Sim
 var tuning := SimTuning.new()
 var local_player: int = 0
 var spectating := false
+var fog_enabled := true
 var paused := false
 var speed := 1.0
 var alpha := 0.0
@@ -25,6 +26,7 @@ func start_match(map_seed: int, faction: String, spectate := false) -> void:
 	sim = Sim.new()
 	sim.tuning = tuning
 	spectating = spectate
+	fog_enabled = not spectate
 	var factions: Array[String] = [faction, OTHER_FACTION.get(faction, "russia")]
 	sim.setup(map_seed, factions, [spectate, true])
 	_accumulator = 0.0
@@ -38,6 +40,13 @@ func is_running() -> bool:
 
 func local_state() -> PlayerState:
 	return sim.players[local_player]
+
+
+## Player id whose fog of war is rendered, or -1 when fog is disabled (spectate/debug).
+func fog_viewer() -> int:
+	if not is_running() or not fog_enabled:
+		return -1
+	return local_player
 
 
 func issue(cmd: Command) -> void:

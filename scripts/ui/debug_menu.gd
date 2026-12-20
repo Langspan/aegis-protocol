@@ -9,6 +9,7 @@ const CHEAT_CREDITS := 5000
 var game: Game
 var _rows := VBoxContainer.new()
 var _values: Dictionary[String, Label] = {}
+var _fog_toggle := CheckButton.new()
 
 
 ## Names of every SimTuning field that has a slider range.
@@ -44,6 +45,12 @@ func setup(game_node: Game) -> void:
 	for property in tunable_names(game.tuning):
 		_add_slider(property, range_of(game.tuning, property))
 	_add_speed_slider()
+	_fog_toggle.text = "Fog of war"
+	_fog_toggle.focus_mode = Control.FOCUS_NONE
+	_fog_toggle.button_pressed = game.fog_enabled
+	_fog_toggle.toggled.connect(_on_fog_toggled)
+	_rows.add_child(_fog_toggle)
+	game.match_started.connect(_sync_fog_toggle)
 	_add_button("+%d credits" % CHEAT_CREDITS, give_credits)
 	_add_button("Destroy enemy Construction Yard", destroy_enemy_yard)
 
@@ -118,3 +125,16 @@ func _on_tuning_changed(value: float, property: String) -> void:
 func _on_speed_changed(value: float) -> void:
 	game.speed = value
 	_values["game_speed"].text = "%.2fx" % value
+
+
+func set_fog_enabled(enabled: bool) -> void:
+	game.fog_enabled = enabled
+	_fog_toggle.set_pressed_no_signal(enabled)
+
+
+func _on_fog_toggled(enabled: bool) -> void:
+	game.fog_enabled = enabled
+
+
+func _sync_fog_toggle() -> void:
+	_fog_toggle.set_pressed_no_signal(game.fog_enabled)
