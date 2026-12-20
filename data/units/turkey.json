@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "faction": "turkey",
+  "faction_info": {
+    "id": "turkey",
+    "name": "Turkey",
+    "base_faction": "usa",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "tr_rifles",
+      "scout_car": "kirpi",
+      "ifv": "tulpar_ifv",
+      "abrams": "altay",
+      "mshorad": "korkut_aa",
+      "m109a7": "firtina",
+      "reaper": "tb2_bayraktar",
+      "sam_site": "hisar_o"
+    }
+  },
+  "shared_names": {
+    "rocket_soldier": "OMTAS ATGM Team",
+    "aa_soldier": "Sungur MANPADS Team",
+    "sniper": "Bora-12 Sniper Team",
+    "engineer": "Turkish Istihkam",
+    "bunker": "OMTAS Bunker",
+    "point_defense": "Gokdeniz CIWS",
+    "attack_heli": "T129 ATAK",
+    "transport_heli": "T70 Black Hawk"
+  },
+  "units": [
+    {
+      "id": "tr_rifles",
+      "extends": "rifleman",
+      "display_name": "Turkish Infantry Squad (MPT-76)",
+      "description": "Turkish Land Forces rifle squad armed with hard-hitting 7.62 mm MPT-76 battle rifles.",
+      "cost": 105,
+      "max_hp": 54,
+      "weapons": [
+        {
+          "name": "MPT-76 7.62 mm",
+          "damage": 5,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4700,
+          "reload_ticks": 13,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 50
+        },
+        {
+          "name": "PMT-76 7.62 mm MG",
+          "damage": 3,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4900,
+          "reload_ticks": 17,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "kirpi",
+      "extends": "scout_car",
+      "display_name": "BMC Kirpi II MRAP",
+      "description": "Heavily protected Turkish 4x4 mine-resistant scout truck with remote 12.7 mm weapon station.",
+      "cost": 420,
+      "max_hp": 265,
+      "armor_value": 34,
+      "speed": 152,
+      "weapons": [
+        {
+          "name": "SARP 12.7 mm RCWS",
+          "damage": 7,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 105
+        }
+      ]
+    },
+    {
+      "id": "tulpar_ifv",
+      "extends": "ifv",
+      "display_name": "Otokar Tulpar IFV",
+      "description": "Heavy tracked Turkish IFV with 30 mm Mizrak turret and OMTAS anti-tank missiles. Carries one squad.",
+      "cost": 580,
+      "max_hp": 330,
+      "armor_value": 50,
+      "speed": 135,
+      "weapons": [
+        {
+          "name": "30 mm Mizrak Autocannon",
+          "damage": 10,
+          "penetration": 58,
+          "warhead": "high_explosive",
+          "range": 5100,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 120
+        },
+        {
+          "name": "PMT-76 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "OMTAS ATGM",
+          "damage": 60,
+          "penetration": 140,
+          "warhead": "missile",
+          "range": 5700,
+          "reload_ticks": 82,
+          "aim_ticks": 11,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "altay",
+      "extends": "abrams",
+      "display_name": "Altay MBT",
+      "description": "Modern Turkish main battle tank with Akkor protection and 120 mm L/55 smoothbore cannon.",
+      "cost": 860,
+      "build_seconds": 11,
+      "max_hp": 530,
+      "armor_value": 108,
+      "speed": 110,
+      "weapons": [
+        {
+          "name": "120 mm MKE L/55",
+          "damage": 68,
+          "penetration": 138,
+          "warhead": "armor_piercing",
+          "range": 5200,
+          "reload_ticks": 21,
+          "aim_ticks": 4,
+          "suppression": 95
+        },
+        {
+          "name": "SARP 12.7 mm RCWS",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "korkut_aa",
+      "extends": "mshorad",
+      "display_name": "ASELSAN Korkut SPAAG",
+      "description": "Tracked Turkish twin-35 mm airburst anti-aircraft vehicle designed to shred drone swarms and low flyers.",
+      "cost": 650,
+      "max_hp": 335,
+      "armor_value": 44,
+      "speed": 115,
+      "weapons": [
+        {
+          "name": "Twin 35 mm ATOM Airburst",
+          "damage": 10,
+          "penetration": 50,
+          "warhead": "high_explosive",
+          "range": 7400,
+          "reload_ticks": 9,
+          "burst": 4,
+          "burst_ticks": 1,
+          "aim_ticks": 2,
+          "hits_air": true,
+          "suppression": 115
+        }
+      ]
+    },
+    {
+      "id": "firtina",
+      "extends": "m109a7",
+      "display_name": "T-155 Firtina SPH",
+      "description": "Tracked Turkish 155 mm self-propelled howitzer with rapid digital fire control.",
+      "cost": 1140,
+      "max_hp": 340,
+      "speed": 84,
+      "weapons": [
+        {
+          "name": "155 mm MKE L/52",
+          "damage": 140,
+          "penetration": 85,
+          "warhead": "high_explosive",
+          "range": 15800,
+          "min_range": 4000,
+          "reload_ticks": 72,
+          "aim_ticks": 10,
+          "splash": 1950,
+          "suppression": 420
+        }
+      ]
+    },
+    {
+      "id": "tb2_bayraktar",
+      "extends": "reaper",
+      "display_name": "Bayraktar TB2 UCAV",
+      "description": "Affordable, battle-proven Turkish armed reconnaissance drone firing MAM-L laser-guided micro-munitions.",
+      "cost": 480,
+      "build_seconds": 6,
+      "max_hp": 118,
+      "speed": 182,
+      "sight": 10,
+      "weapons": [
+        {
+          "name": "MAM-L Precision Munition",
+          "damage": 24,
+          "penetration": 125,
+          "warhead": "missile",
+          "range": 4200,
+          "reload_ticks": 17,
+          "aim_ticks": 4,
+          "suppression": 75
+        }
+      ]
+    },
+    {
+      "id": "akinci_ucav",
+      "extends": "reaper",
+      "display_name": "Bayraktar Akinci UCAV",
+      "description": "Heavy high-altitude Turkish combat drone carrying MAM-T heavy standoff precision bombs.",
+      "cost": 760,
+      "build_seconds": 10,
+      "max_hp": 190,
+      "armor_value": 10,
+      "speed": 195,
+      "sight": 11,
+      "requires": ["war_factory", "tech_center"],
+      "weapons": [
+        {
+          "name": "MAM-T Heavy Munition",
+          "damage": 38,
+          "penetration": 140,
+          "warhead": "missile",
+          "range": 4800,
+          "reload_ticks": 18,
+          "aim_ticks": 4,
+          "splash": 700,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "hisar_o",
+      "extends": "sam_site",
+      "display_name": "HISAR-O+ SAM Battery",
+      "description": "Indigenous Turkish medium-to-long-range air defense battery with 360-degree vertical launch coverage.",
+      "cost": 1150,
+      "max_hp": 635,
+      "weapons": [
+        {
+          "name": "HISAR-O+ RF SAM",
+          "damage": 110,
+          "penetration": 142,
+          "warhead": "missile",
+          "range": 14500,
+          "reload_ticks": 26,
+          "aim_ticks": 5,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    }
+  ]
+}

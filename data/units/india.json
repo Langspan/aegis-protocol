@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "faction": "india",
+  "faction_info": {
+    "id": "india",
+    "name": "India",
+    "base_faction": "russia",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "in_rifles",
+      "scout_car": "kalyani_m4",
+      "ifv": "abhay_ifv",
+      "t90m": "arjun_mk1a",
+      "howitzer": "k9_vajra",
+      "tos1": "pinaka_mlrs",
+      "tor_m2": "akash_sam",
+      "attack_heli": "prachand_heli",
+      "su34": "tejas_mk1a"
+    }
+  },
+  "shared_names": {
+    "rocket_soldier": "Nag ATGM Team",
+    "aa_soldier": "Igla-S MANPADS Team",
+    "sniper": "Vidhwansak AMR Team",
+    "engineer": "Indian Sapper",
+    "bunker": "Nag ATGM Bunker",
+    "sam_site": "S-400 Sudarshan",
+    "point_defense": "QRSAM CIWS",
+    "transport_heli": "HAL Dhruv ALH",
+    "strategic_ru": "Agni-P Missile Site"
+  },
+  "units": [
+    {
+      "id": "in_rifles",
+      "extends": "rifleman",
+      "display_name": "Indian Army Squad (SIG-716)",
+      "description": "Indian Army infantry armed with long-range 7.62 mm SIG-716 battle rifles and Negev LMGs.",
+      "cost": 105,
+      "max_hp": 54,
+      "weapons": [
+        {
+          "name": "SIG-716i 7.62 mm",
+          "damage": 5,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4800,
+          "reload_ticks": 13,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 48
+        },
+        {
+          "name": "Negev NG-7 7.62 mm",
+          "damage": 3,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4900,
+          "reload_ticks": 17,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "kalyani_m4",
+      "extends": "scout_car",
+      "display_name": "Kalyani M4 Armored Scout",
+      "description": "High-altitude protected 4x4 Indian reconnaissance vehicle with heavy machine gun.",
+      "cost": 415,
+      "max_hp": 255,
+      "armor_value": 32,
+      "speed": 158,
+      "weapons": [
+        {
+          "name": "NSV 12.7 mm HMG",
+          "damage": 7,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "abhay_ifv",
+      "extends": "ifv",
+      "display_name": "BMP-2 Sarath IFV",
+      "description": "Indian licensed BMP-2 infantry carrier with 30 mm autocannon and Konkurs-M ATGM. Carries one squad.",
+      "cost": 540,
+      "max_hp": 295,
+      "armor_value": 44,
+      "speed": 138,
+      "weapons": [
+        {
+          "name": "30 mm 2A42 Autocannon",
+          "damage": 9,
+          "penetration": 55,
+          "warhead": "high_explosive",
+          "range": 5000,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 115
+        },
+        {
+          "name": "PKT 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "Konkurs-M ATGM",
+          "damage": 58,
+          "penetration": 138,
+          "warhead": "missile",
+          "range": 5600,
+          "reload_ticks": 84,
+          "aim_ticks": 11,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "arjun_mk1a",
+      "extends": "t90m",
+      "display_name": "Arjun Mk-1A MBT",
+      "description": "Heavy Indian main battle tank protected by Kanchan composite armor and armed with a 120 mm rifled gun.",
+      "cost": 980,
+      "build_seconds": 12,
+      "max_hp": 615,
+      "armor_value": 118,
+      "speed": 86,
+      "weapons": [
+        {
+          "name": "120 mm Kanchan Rifled Gun",
+          "damage": 80,
+          "penetration": 138,
+          "warhead": "armor_piercing",
+          "range": 5200,
+          "reload_ticks": 27,
+          "aim_ticks": 4,
+          "suppression": 105
+        },
+        {
+          "name": "NSVT 12.7 mm RCWS",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "k9_vajra",
+      "extends": "howitzer",
+      "display_name": "K9 Vajra-T 155 mm",
+      "description": "Desert-adapted Indian tracked 155 mm self-propelled howitzer with rapid fire control.",
+      "cost": 1180,
+      "max_hp": 350,
+      "speed": 84,
+      "weapons": [
+        {
+          "name": "155 mm L/52 Vajra Gun",
+          "damage": 144,
+          "penetration": 85,
+          "warhead": "high_explosive",
+          "range": 16000,
+          "min_range": 4000,
+          "reload_ticks": 72,
+          "aim_ticks": 10,
+          "splash": 1950,
+          "suppression": 420
+        }
+      ]
+    },
+    {
+      "id": "pinaka_mlrs",
+      "extends": "tos1",
+      "display_name": "Pinaka Mk-II MLRS",
+      "description": "Indian 214 mm multi-barrel precision rocket system with long range and heavy area saturation.",
+      "cost": 1240,
+      "build_seconds": 14,
+      "max_hp": 265,
+      "armor": "light",
+      "armor_value": 20,
+      "speed": 102,
+      "requires": ["war_factory", "radar"],
+      "weapons": [
+        {
+          "name": "214 mm Guided Pinaka",
+          "damage": 145,
+          "penetration": 88,
+          "warhead": "high_explosive",
+          "range": 16500,
+          "min_range": 4000,
+          "reload_ticks": 78,
+          "aim_ticks": 10,
+          "splash": 2200,
+          "suppression": 460
+        }
+      ]
+    },
+    {
+      "id": "akash_sam",
+      "extends": "tor_m2",
+      "display_name": "Akash Mobile SAM",
+      "description": "Indigenous Indian mobile ramjet SAM launcher providing medium-range coverage against jets and drones.",
+      "cost": 740,
+      "max_hp": 340,
+      "speed": 96,
+      "weapons": [
+        {
+          "name": "Akash-NG Ramjet SAM",
+          "damage": 76,
+          "penetration": 122,
+          "warhead": "missile",
+          "range": 9400,
+          "reload_ticks": 28,
+          "aim_ticks": 5,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "prachand_heli",
+      "extends": "attack_heli",
+      "display_name": "HAL LCH Prachand",
+      "description": "Agile high-altitude Indian light combat helicopter with Dhruvastra ATGMs and 20 mm nose turret.",
+      "cost": 1020,
+      "build_seconds": 11,
+      "max_hp": 230,
+      "speed": 185,
+      "max_ammo": 6,
+      "weapons": [
+        {
+          "name": "Dhruvastra ATGM",
+          "damage": 90,
+          "penetration": 148,
+          "warhead": "missile",
+          "range": 5100,
+          "reload_ticks": 17,
+          "aim_ticks": 4,
+          "suppression": 75,
+          "uses_ammo": true
+        },
+        {
+          "name": "20 mm M621 Turret",
+          "damage": 7,
+          "penetration": 34,
+          "warhead": "high_explosive",
+          "range": 4500,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 1,
+          "aim_ticks": 2,
+          "suppression": 95
+        }
+      ]
+    },
+    {
+      "id": "tejas_mk1a",
+      "extends": "su34",
+      "display_name": "HAL Tejas Mk-1A",
+      "description": "Nimble indigenous Indian delta-wing strike fighter carrying two precision guided bombs per sortie.",
+      "cost": 1420,
+      "build_seconds": 12,
+      "max_hp": 275,
+      "armor_value": 12,
+      "speed": 415,
+      "max_ammo": 2,
+      "weapons": [
+        {
+          "name": "Sudarshan LGB",
+          "damage": 195,
+          "penetration": 118,
+          "warhead": "bomb",
+          "range": 1000,
+          "reload_ticks": 1,
+          "splash": 1450,
+          "suppression": 440,
+          "uses_ammo": true
+        }
+      ]
+    }
+  ]
+}

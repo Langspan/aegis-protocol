@@ -264,7 +264,7 @@ func test_iran_roster_loads_plays_and_builds_all_models() -> void:
 ## Verifies Poland, Ukraine and China data-only variants, unit totals, and campaign battle rosters.
 func test_national_variants_poland_ukraine_china_and_campaign_rosters() -> void:
 	var total := Rules.all_ids().size()
-	check(total >= 70 and total <= 95, "Step 1 total unit/building count in 70-95 (got %d)" % total)
+	check(total >= 70, "Total unit/building count >= 70 (got %d)" % total)
 
 	var variant_checks := {
 		"poland":

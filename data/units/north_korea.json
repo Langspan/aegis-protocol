@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "faction": "north_korea",
+  "faction_info": {
+    "id": "north_korea",
+    "name": "North Korea",
+    "base_faction": "russia",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "kpa_infantry",
+      "rocket_soldier": "bulsae_team",
+      "ifv": "chonma_ifv",
+      "t90m": "m2020_mbt",
+      "malka": "koksan",
+      "tos1": "kn25_mlrs",
+      "sam_site": "pongae5"
+    }
+  },
+  "shared_names": {
+    "aa_soldier": "HT-16PGJ MANPADS",
+    "sniper": "KPA Marksman Team",
+    "engineer": "KPA Combat Engineer",
+    "scout_car": "KPA Recon Truck",
+    "bunker": "Bulsae Bunker",
+    "point_defense": "M1992 SPAAG",
+    "attack_heli": "Mi-24D Hind (KPA)",
+    "transport_heli": "Mi-8T (KPA)",
+    "strategic_ru": "Hwasong-11 Missile Site"
+  },
+  "units": [
+    {
+      "id": "kpa_infantry",
+      "extends": "rifleman",
+      "display_name": "KPA Infantry Squad (Type 88)",
+      "description": "Cheap mass-mobilized Korean People's Army rifle squad with helical-magazine Type 88 rifles.",
+      "cost": 85,
+      "build_seconds": 3,
+      "max_hp": 46,
+      "speed": 60,
+      "weapons": [
+        {
+          "name": "Type 88 5.45 mm",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4400,
+          "reload_ticks": 12,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 40
+        },
+        {
+          "name": "Type 73 7.62 mm LMG",
+          "damage": 3,
+          "penetration": 14,
+          "warhead": "bullet",
+          "range": 4700,
+          "reload_ticks": 18,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 80
+        }
+      ]
+    },
+    {
+      "id": "bulsae_team",
+      "extends": "rocket_soldier",
+      "display_name": "Bulsae-4 ATGM Team",
+      "description": "Long-range North Korean anti-tank missile team with electro-optical top-attack guidance.",
+      "cost": 290,
+      "weapons": [
+        {
+          "name": "Bulsae-4 NLOS ATGM",
+          "damage": 62,
+          "penetration": 148,
+          "warhead": "missile",
+          "range": 6200,
+          "reload_ticks": 32,
+          "aim_ticks": 6,
+          "hits_air": true,
+          "suppression": 55
+        },
+        {
+          "name": "Type 88 Carbine",
+          "damage": 3,
+          "penetration": 10,
+          "warhead": "bullet",
+          "range": 3400,
+          "reload_ticks": 16,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 20
+        }
+      ]
+    },
+    {
+      "id": "chonma_ifv",
+      "extends": "ifv",
+      "display_name": "M-2010 Chunma-D APC",
+      "description": "Affordable North Korean 8x8 armored carrier with 14.5 mm heavy MG and Bulsae ATGM. Carries one squad.",
+      "cost": 480,
+      "build_seconds": 6,
+      "max_hp": 265,
+      "armor_value": 36,
+      "speed": 142,
+      "weapons": [
+        {
+          "name": "Twin 14.5 mm KPVT",
+          "damage": 8,
+          "penetration": 42,
+          "warhead": "bullet",
+          "range": 4900,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 110
+        },
+        {
+          "name": "Bulsae-3 ATGM",
+          "damage": 56,
+          "penetration": 135,
+          "warhead": "missile",
+          "range": 5600,
+          "reload_ticks": 86,
+          "aim_ticks": 11,
+          "suppression": 40
+        }
+      ]
+    },
+    {
+      "id": "m2020_mbt",
+      "extends": "t90m",
+      "display_name": "M2020 Cheonma-2 MBT",
+      "description": "Modernized North Korean main battle tank combining a 125 mm gun with twin side-mounted Bulsae ATGMs.",
+      "cost": 920,
+      "build_seconds": 11,
+      "max_hp": 560,
+      "armor_value": 106,
+      "speed": 90,
+      "weapons": [
+        {
+          "name": "125 mm Smoothbore",
+          "damage": 76,
+          "penetration": 132,
+          "warhead": "armor_piercing",
+          "range": 5000,
+          "reload_ticks": 28,
+          "aim_ticks": 5,
+          "suppression": 100
+        },
+        {
+          "name": "Twin Bulsae-3 Pod",
+          "damage": 62,
+          "penetration": 140,
+          "warhead": "missile",
+          "range": 5700,
+          "reload_ticks": 80,
+          "aim_ticks": 10,
+          "suppression": 50
+        }
+      ]
+    },
+    {
+      "id": "koksan",
+      "extends": "malka",
+      "display_name": "M-1989 Koksan 170 mm",
+      "description": "Extreme-range North Korean 170 mm self-propelled siege artillery built to shell distant bases.",
+      "cost": 1320,
+      "build_seconds": 15,
+      "max_hp": 280,
+      "speed": 68,
+      "weapons": [
+        {
+          "name": "170 mm Long-Range Cannon",
+          "damage": 185,
+          "penetration": 95,
+          "warhead": "high_explosive",
+          "range": 18000,
+          "min_range": 4500,
+          "reload_ticks": 100,
+          "aim_ticks": 13,
+          "splash": 2250,
+          "suppression": 500
+        }
+      ]
+    },
+    {
+      "id": "kn25_mlrs",
+      "extends": "tos1",
+      "display_name": "KN-25 600 mm Super-MLRS",
+      "description": "Super-large-caliber 600 mm tactical rocket launcher blurring the line with short-range ballistic missiles.",
+      "cost": 1420,
+      "build_seconds": 16,
+      "max_hp": 320,
+      "armor": "light",
+      "armor_value": 25,
+      "speed": 80,
+      "weapons": [
+        {
+          "name": "600 mm KN-25 Guided Rocket",
+          "damage": 235,
+          "penetration": 120,
+          "warhead": "high_explosive",
+          "range": 17000,
+          "min_range": 4500,
+          "reload_ticks": 115,
+          "aim_ticks": 14,
+          "splash": 2600,
+          "suppression": 600
+        }
+      ]
+    },
+    {
+      "id": "pongae5",
+      "extends": "sam_site",
+      "display_name": "Pongae-5 (KN-06) SAM",
+      "description": "North Korean long-range surface-to-air missile battery derived from S-300 architecture.",
+      "cost": 1120,
+      "max_hp": 610,
+      "weapons": [
+        {
+          "name": "KN-06 Long-Range SAM",
+          "damage": 108,
+          "penetration": 138,
+          "warhead": "missile",
+          "range": 14200,
+          "reload_ticks": 30,
+          "aim_ticks": 6,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "saetbyol9",
+      "extends": "reaper",
+      "display_name": "Saetbyol-9 UCAV",
+      "description": "North Korean armed reconnaissance drone carrying precision anti-armor missiles.",
+      "cost": 560,
+      "max_hp": 130,
+      "speed": 175,
+      "weapons": [
+        {
+          "name": "Guided Air-to-Ground ATGM",
+          "damage": 22,
+          "penetration": 125,
+          "warhead": "missile",
+          "range": 4000,
+          "reload_ticks": 19,
+          "aim_ticks": 4,
+          "suppression": 70
+        }
+      ]
+    }
+  ]
+}

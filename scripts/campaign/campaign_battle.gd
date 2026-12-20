@@ -33,6 +33,9 @@ const MECHANIZED_UNITS: Array[String] = [
 	"zu23_technical",
 	"boragh_ifv",
 	"ababil3",
+	"stryker_dragoon",
+	"avenger",
+	"toufan_mrap",
 ]
 const ARMORED_UNITS: Array[String] = [
 	"abrams",
@@ -50,6 +53,19 @@ const ARMORED_UNITS: Array[String] = [
 	"fateh110",
 	"shahed136",
 	"mohajer6",
+	"m10_booker",
+	"m109a7",
+	"switchblade600",
+	"t14_armata",
+	"bmpt",
+	"malka",
+	"tor_m2",
+	"lancet3",
+	"arash2",
+	"kowsar_mlrs",
+	"sayyad_sam",
+	"raad2",
+	"shahed129",
 ]
 const AIR_ASSAULT_UNITS: Array[String] = [
 	"airfield",
@@ -68,6 +84,11 @@ const AIR_ASSAULT_UNITS: Array[String] = [
 	"bavar373",
 	"quds_commando",
 	"strategic_ir",
+	"ah1z",
+	"f15ex",
+	"mi28nm",
+	"su57",
+	"su22_ir",
 ]
 const AIR_DEFENSE_UNITS: Array[String] = [
 	"sam_site",
@@ -78,6 +99,9 @@ const AIR_DEFENSE_UNITS: Array[String] = [
 	"tech_center",
 	"bavar373",
 	"zu23_technical",
+	"avenger",
+	"tor_m2",
+	"sayyad_sam",
 ]
 const ARTILLERY_UNITS: Array[String] = [
 	"rocket_artillery",
@@ -86,6 +110,10 @@ const ARTILLERY_UNITS: Array[String] = [
 	"tech_center",
 	"fajr5",
 	"fateh110",
+	"m109a7",
+	"malka",
+	"raad2",
+	"kowsar_mlrs",
 ]
 const NATION_PERSONALITIES := {
 	"russia": "boom",
@@ -94,6 +122,13 @@ const NATION_PERSONALITIES := {
 	"usa": "boom",
 	"poland": "turtle",
 	"ukraine": "rush",
+	"uk": "turtle",
+	"france": "rush",
+	"germany": "boom",
+	"turkey": "tech",
+	"india": "boom",
+	"north_korea": "rush",
+	"belarus": "turtle",
 }
 
 
@@ -113,6 +148,8 @@ static func build_setup(sim: CampaignSim, front_id: String, attacker_team: int =
 
 	var atk_divs := sim.divisions_in(atk_rid)
 	var def_divs := sim.divisions_in(def_rid)
+	player_faction = _battle_faction_for_side(sim, atk_reg, atk_divs, player_faction)
+	enemy_faction = _battle_faction_for_side(sim, def_reg, def_divs, enemy_faction)
 	var atk_str := sim.strength_in(atk_rid)
 	var def_str := sim.strength_in(def_rid)
 	var atk_sup := sim.region_supply_pct(atk_rid)
@@ -138,7 +175,7 @@ static func build_setup(sim: CampaignSim, front_id: String, attacker_team: int =
 		"map_seed": map_seed,
 		"difficulty": str(diff_data["difficulty"]),
 		"aggression": int(diff_data["aggression"]),
-		"personality": str(NATION_PERSONALITIES.get(str(def_reg["owner"]), "auto")),
+		"personality": str(NATION_PERSONALITIES.get(enemy_faction, "auto")),
 		"player_credits": player_credits,
 		"enemy_credits": enemy_credits,
 		"player_allowed_defs": allowed_defs_for_divisions(player_faction, atk_divs),
@@ -220,6 +257,37 @@ static func apply_result(campaign: CampaignSim, result: Dictionary) -> Dictionar
 		int(result.get("superweapons_used", 0))
 	)
 	return campaign.issue(cmd)
+
+
+static func _battle_faction_for_side(
+	sim: CampaignSim, reg: Dictionary, divs: Array[Dictionary], fallback: String
+) -> String:
+	var owner_id := str(reg["owner"])
+	var ally_best := ""
+	var ally_str := -1
+	for d: Dictionary in divs:
+		var d_owner := str(d.get("owner", ""))
+		if d_owner == "" or d_owner == owner_id or not sim.nations.has(d_owner):
+			continue
+		var dn: Dictionary = sim.nations[d_owner]
+		var bf := str(dn.get("battle_faction", ""))
+		if bool(dn.get("is_neutral_actor", false)) and bf == d_owner:
+			if Rules.all_factions().has(bf) and int(d.get("strength", 0)) > ally_str:
+				ally_best = bf
+				ally_str = int(d.get("strength", 0))
+	if ally_best != "":
+		return ally_best
+	var best_own := ""
+	var best_str := -1
+	for d: Dictionary in divs:
+		var d_owner := str(d.get("owner", ""))
+		if not sim.nations.has(d_owner):
+			continue
+		var bf := str((sim.nations[d_owner] as Dictionary).get("battle_faction", ""))
+		if bf != "" and Rules.all_factions().has(bf) and int(d.get("strength", 0)) > best_str:
+			best_own = bf
+			best_str = int(d.get("strength", 0))
+	return best_own if best_own != "" else fallback
 
 
 static func _add_all(pool: Dictionary, ids: Array[String]) -> void:

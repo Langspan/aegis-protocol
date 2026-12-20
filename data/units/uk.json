@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "faction": "uk",
+  "faction_info": {
+    "id": "uk",
+    "name": "United Kingdom",
+    "base_faction": "usa",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "uk_rifles",
+      "aa_soldier": "starstreak_team",
+      "scout_car": "jackal",
+      "ifv": "ajax_ifv",
+      "abrams": "challenger3",
+      "m109a7": "as90",
+      "mshorad": "stormer_hvm",
+      "f15ex": "typhoon_uk"
+    }
+  },
+  "shared_names": {
+    "rocket_soldier": "NLAW / Javelin Team",
+    "sniper": "L115A3 Sniper Team",
+    "engineer": "Royal Engineer",
+    "bunker": "NLAW Bunker",
+    "sam_site": "Sky Sabre SAM",
+    "point_defense": "Phalanx CIWS",
+    "attack_heli": "Apache AH-64E (UK)",
+    "transport_heli": "Merlin HC4"
+  },
+  "units": [
+    {
+      "id": "uk_rifles",
+      "extends": "rifleman",
+      "display_name": "British Rifle Section (SA80A3)",
+      "description": "Professional British Army rifle section armed with L85A3 carbines and L7A2 GPMG support.",
+      "cost": 110,
+      "max_hp": 55,
+      "weapons": [
+        {
+          "name": "L85A3 5.56 mm",
+          "damage": 4,
+          "penetration": 13,
+          "warhead": "bullet",
+          "range": 4700,
+          "reload_ticks": 12,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 45
+        },
+        {
+          "name": "L7A2 7.62 mm GPMG",
+          "damage": 3,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 5000,
+          "reload_ticks": 17,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 90
+        }
+      ]
+    },
+    {
+      "id": "starstreak_team",
+      "extends": "aa_soldier",
+      "display_name": "Starstreak HVM Team",
+      "description": "Laser-beam-riding British high-velocity missile team. Unjammable rapid intercept against jets and helis.",
+      "cost": 430,
+      "sight": 8,
+      "weapons": [
+        {
+          "name": "Starstreak HVM Darts",
+          "damage": 84,
+          "penetration": 100,
+          "warhead": "missile",
+          "range": 7600,
+          "reload_ticks": 36,
+          "aim_ticks": 4,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "jackal",
+      "extends": "scout_car",
+      "display_name": "Jackal 2 MWMIK",
+      "description": "High-speed British desert reconnaissance vehicle with .50 cal HMG and long-range optics.",
+      "cost": 390,
+      "max_hp": 205,
+      "armor_value": 22,
+      "speed": 175,
+      "sight": 10,
+      "weapons": [
+        {
+          "name": "L111A1 .50 cal HMG",
+          "damage": 8,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4700,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 2,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "ajax_ifv",
+      "extends": "ifv",
+      "display_name": "Ajax Armored Recon IFV",
+      "description": "Heavy British tracked IFV with 40 mm cased-telescoped cannon and tough armor. Carries one squad.",
+      "cost": 610,
+      "max_hp": 345,
+      "armor_value": 55,
+      "speed": 132,
+      "sight": 8,
+      "weapons": [
+        {
+          "name": "40 mm CT40 Autocannon",
+          "damage": 13,
+          "penetration": 72,
+          "warhead": "high_explosive",
+          "range": 5300,
+          "reload_ticks": 13,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 130
+        },
+        {
+          "name": "L94A1 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "challenger3",
+      "extends": "abrams",
+      "display_name": "Challenger 3 MBT",
+      "description": "Heavily protected British main battle tank with Farnham composite armor and 120 mm L55A1 smoothbore gun.",
+      "cost": 960,
+      "build_seconds": 12,
+      "max_hp": 585,
+      "armor_value": 118,
+      "speed": 96,
+      "weapons": [
+        {
+          "name": "120 mm L55A1 Smoothbore",
+          "damage": 74,
+          "penetration": 140,
+          "warhead": "armor_piercing",
+          "range": 5400,
+          "reload_ticks": 24,
+          "aim_ticks": 4,
+          "suppression": 100
+        },
+        {
+          "name": "L37A2 7.62 mm GPMG",
+          "damage": 6,
+          "penetration": 18,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 95
+        }
+      ]
+    },
+    {
+      "id": "as90",
+      "extends": "m109a7",
+      "display_name": "AS-90 155 mm SPH",
+      "description": "British tracked 155 mm self-propelled howitzer capable of rapid burst-fire bombardments.",
+      "cost": 1160,
+      "max_hp": 345,
+      "speed": 75,
+      "weapons": [
+        {
+          "name": "155 mm L31 Howitzer",
+          "damage": 140,
+          "penetration": 84,
+          "warhead": "high_explosive",
+          "range": 15600,
+          "min_range": 4000,
+          "reload_ticks": 72,
+          "aim_ticks": 10,
+          "splash": 1950,
+          "suppression": 420
+        }
+      ]
+    },
+    {
+      "id": "stormer_hvm",
+      "extends": "mshorad",
+      "display_name": "Stormer HVM",
+      "description": "Fast tracked British air defense vehicle firing high-velocity Starstreak darts at aircraft and drones.",
+      "cost": 640,
+      "max_hp": 300,
+      "speed": 128,
+      "weapons": [
+        {
+          "name": "Starstreak 8-Tube Launcher",
+          "damage": 64,
+          "penetration": 105,
+          "warhead": "missile",
+          "range": 8400,
+          "reload_ticks": 26,
+          "aim_ticks": 4,
+          "hits_ground": false,
+          "hits_air": true
+        },
+        {
+          "name": "L37A2 7.62 mm Pintle",
+          "damage": 5,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4400,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 2,
+          "hits_air": true,
+          "suppression": 75
+        }
+      ]
+    },
+    {
+      "id": "typhoon_uk",
+      "extends": "f15ex",
+      "display_name": "Eurofighter Typhoon FGR4",
+      "description": "Agile RAF multirole strike fighter carrying three Paveway IV precision bombs per sortie.",
+      "cost": 1620,
+      "build_seconds": 14,
+      "max_hp": 325,
+      "speed": 430,
+      "max_ammo": 3,
+      "weapons": [
+        {
+          "name": "Paveway IV LGB",
+          "damage": 180,
+          "penetration": 118,
+          "warhead": "bomb",
+          "range": 1000,
+          "reload_ticks": 1,
+          "splash": 1450,
+          "suppression": 460,
+          "uses_ammo": true
+        }
+      ]
+    }
+  ]
+}

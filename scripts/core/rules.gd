@@ -13,6 +13,13 @@ const FACTION_NAMES := {
 	"poland": "Poland",
 	"ukraine": "Ukraine",
 	"china": "China",
+	"uk": "United Kingdom",
+	"france": "France",
+	"germany": "Germany",
+	"turkey": "Turkey",
+	"india": "India",
+	"north_korea": "North Korea",
+	"belarus": "Belarus",
 }
 const OIL_BARREL_VALUE := 35
 const HARVESTER_CAPACITY := 20

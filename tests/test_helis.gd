@@ -128,7 +128,7 @@ func test_ai_builds_helipad_and_sends_helis_at_vehicles() -> void:
 		for ev in sim.events:
 			if ev["type"] == "shot" and int(ev.get("to", -1)) == enemy_tank.id:
 				var shooter := sim.get_entity(int(ev.get("from", -1)))
-				if shooter != null and shooter.def.id == "attack_heli":
+				if shooter != null and shooter.def.is_heli() and shooter.def.has_weapon():
 					heli_hit_tank = true
 		if built_pad and heli_hit_tank:
 			break

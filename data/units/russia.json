@@ -290,6 +290,262 @@
           "suppression": 200
         }
       ]
+    },
+    {
+      "id": "t14_armata",
+      "display_name": "T-14 Armata",
+      "description": "Next-generation Russian heavy MBT with unmanned turret, heavy composite armor, and high-velocity 125 mm cannon.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "russia",
+      "cost": 1350,
+      "build_seconds": 15,
+      "max_hp": 740,
+      "armor": "heavy",
+      "armor_value": 125,
+      "speed": 98,
+      "sight": 6,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "tech_center"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "125 mm 2A82-1M",
+          "damage": 94,
+          "penetration": 145,
+          "warhead": "armor_piercing",
+          "range": 5400,
+          "reload_ticks": 28,
+          "aim_ticks": 4,
+          "suppression": 120
+        },
+        {
+          "name": "Kord 12.7 mm RCWS",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 105
+        }
+      ]
+    },
+    {
+      "id": "bmpt",
+      "display_name": "BMPT Terminator",
+      "description": "Tank-chassis fire-support vehicle with twin 30 mm autocannons and Ataka ATGMs. Shreds infantry and IFVs under heavy fire.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "russia",
+      "cost": 920,
+      "build_seconds": 11,
+      "max_hp": 560,
+      "armor": "heavy",
+      "armor_value": 105,
+      "speed": 92,
+      "sight": 6,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "tech_center"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "Twin 30 mm 2A42",
+          "damage": 11,
+          "penetration": 58,
+          "warhead": "high_explosive",
+          "range": 5200,
+          "reload_ticks": 11,
+          "burst": 4,
+          "burst_ticks": 1,
+          "aim_ticks": 3,
+          "suppression": 145
+        },
+        {
+          "name": "9M120 Ataka-T ATGM",
+          "damage": 64,
+          "penetration": 138,
+          "warhead": "missile",
+          "range": 5800,
+          "reload_ticks": 72,
+          "aim_ticks": 9,
+          "suppression": 50
+        }
+      ]
+    },
+    {
+      "id": "malka",
+      "display_name": "2S7M Malka",
+      "description": "Heavy 203 mm self-propelled siege cannon. Extreme range and devastating blast against fortifications; slow and lightly armored.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "russia",
+      "cost": 1400,
+      "build_seconds": 16,
+      "max_hp": 300,
+      "armor": "light",
+      "armor_value": 20,
+      "speed": 64,
+      "sight": 7,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "tech_center"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "203 mm 2A44 Siege Gun",
+          "damage": 210,
+          "penetration": 105,
+          "warhead": "high_explosive",
+          "range": 17500,
+          "min_range": 4500,
+          "reload_ticks": 110,
+          "aim_ticks": 14,
+          "splash": 2400,
+          "suppression": 550
+        }
+      ]
+    },
+    {
+      "id": "tor_m2",
+      "display_name": "Tor-M2",
+      "description": "Tracked all-weather short-range SAM vehicle with rapid vertical-launch missiles. Dedicated jet and drone killer; cannot hit ground.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "russia",
+      "cost": 720,
+      "build_seconds": 9,
+      "max_hp": 360,
+      "armor": "light",
+      "armor_value": 40,
+      "speed": 98,
+      "sight": 9,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "radar"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "9M338 Vertical SAM",
+          "damage": 68,
+          "penetration": 115,
+          "warhead": "missile",
+          "range": 8800,
+          "reload_ticks": 24,
+          "aim_ticks": 4,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "lancet3",
+      "display_name": "Lancet-3 Swarm",
+      "description": "Four fast Russian loitering munitions with shaped-charge warheads for hunting enemy armor and artillery.",
+      "kind": "unit",
+      "category": "aircraft",
+      "faction": "russia",
+      "cost": 520,
+      "build_seconds": 9,
+      "max_hp": 26,
+      "armor": "air",
+      "speed": 145,
+      "sight": 8,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "radar"],
+      "radius": 240,
+      "is_kamikaze": true,
+      "batch_size": 4,
+      "weapons": [
+        {
+          "name": "KZ-6 Shaped Charge",
+          "damage": 100,
+          "penetration": 138,
+          "warhead": "missile",
+          "range": 650,
+          "reload_ticks": 15,
+          "splash": 800,
+          "suppression": 140
+        }
+      ]
+    },
+    {
+      "id": "mi28nm",
+      "display_name": "Mi-28NM Havoc",
+      "description": "Heavily armored Russian night-hunter gunship with LMUR anti-armor missiles and 30 mm cannon. Slower and tougher than Ka-52.",
+      "kind": "unit",
+      "category": "aircraft",
+      "faction": "russia",
+      "cost": 1250,
+      "build_seconds": 13,
+      "max_hp": 320,
+      "armor": "air",
+      "armor_value": 30,
+      "speed": 155,
+      "sight": 8,
+      "produced_by": "helipad",
+      "requires": ["helipad", "tech_center"],
+      "radius": 450,
+      "hovers": true,
+      "max_ammo": 6,
+      "weapons": [
+        {
+          "name": "LMUR Izdeliye-305 ATGM",
+          "damage": 110,
+          "penetration": 155,
+          "warhead": "missile",
+          "range": 5500,
+          "reload_ticks": 20,
+          "aim_ticks": 4,
+          "suppression": 90,
+          "uses_ammo": true
+        },
+        {
+          "name": "30 mm 2A42 Autocannon",
+          "damage": 9,
+          "penetration": 42,
+          "warhead": "high_explosive",
+          "range": 4600,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 105
+        }
+      ]
+    },
+    {
+      "id": "su57",
+      "display_name": "Su-57 Felon",
+      "description": "Russian fifth-generation stealth strike fighter. Air defense must get twice as close to lock on; drops two heavy glide bombs.",
+      "kind": "unit",
+      "category": "aircraft",
+      "faction": "russia",
+      "cost": 1750,
+      "build_seconds": 15,
+      "max_hp": 300,
+      "armor": "air",
+      "armor_value": 15,
+      "speed": 415,
+      "sight": 8,
+      "produced_by": "airfield",
+      "requires": ["airfield", "tech_center"],
+      "radius": 450,
+      "stealth": true,
+      "max_ammo": 2,
+      "weapons": [
+        {
+          "name": "KAB-500S Glide Bomb",
+          "damage": 215,
+          "penetration": 120,
+          "warhead": "bomb",
+          "range": 1000,
+          "reload_ticks": 1,
+          "splash": 1550,
+          "suppression": 500,
+          "uses_ammo": true
+        }
+      ]
     }
   ]
 }

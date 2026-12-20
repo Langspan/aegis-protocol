@@ -176,7 +176,8 @@ static func join_coalition(
 		return
 	var n_target: Dictionary = sim.nations[target]
 	n_target["team"] = target_team
-	n_target["battle_faction"] = "usa" if target_team == 0 else "russia"
+	if str(n_target.get("battle_faction", "")) == "":
+		n_target["battle_faction"] = "usa" if target_team == 0 else "russia"
 	for other: String in CampaignWorldData.ALL_NATION_ORDER:
 		if other == target or not sim.nations.has(other):
 			continue

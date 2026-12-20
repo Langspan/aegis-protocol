@@ -9,6 +9,8 @@ const GERAN_LENGTH := 1.85
 
 
 static func handles(def: EntityDef) -> bool:
+	if def.is_kamikaze or def.ew_radius > 0:
+		return true
 	return (
 		def.id
 		in ["strategic_ru", "strategic_ir", "ew_truck", "b2", "geran", "shahed136", "fpv_swarm"]
@@ -21,11 +23,12 @@ static func try_build(
 	if def.id == "strategic_ru" or def.id == "strategic_ir":
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
 		return strategic_ru_pad(def, import_fn.call(def.id, "xz", span * 0.80))
-	if def.id == "ew_truck":
-		return attach_ew_array(import_fn.call(def.id, "z", EW_LENGTH))
+	if def.ew_radius > 0:
+		var role := ModelLibrary.role_for_def(def.id, def.faction)
+		return attach_ew_array(import_fn.call(role, "z", EW_LENGTH))
 	if def.id == "b2":
 		return _imported_strike_air("stealth_bomber", "x", B2_SPAN, import_fn, scenes, b2_bomber)
-	if def.id == "geran" or def.id == "shahed136" or def.id == "fpv_swarm":
+	if def.is_kamikaze:
 		return _imported_strike_air(
 			"loitering_munition", "z", GERAN_LENGTH, import_fn, scenes, geran_drone
 		)

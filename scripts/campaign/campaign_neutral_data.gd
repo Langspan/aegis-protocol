@@ -7,6 +7,7 @@ const NEUTRAL_SPECS := {
 	"turkey":
 	{
 		"name": "Turkey",
+		"battle_faction": "turkey",
 		"cash": 300,
 		"gdp": 180,
 		"imports": 110,
@@ -39,6 +40,7 @@ const NEUTRAL_SPECS := {
 	"india":
 	{
 		"name": "India",
+		"battle_faction": "india",
 		"cash": 340,
 		"gdp": 240,
 		"imports": 130,
@@ -87,7 +89,7 @@ static func populate_neutrals(out: Dictionary) -> void:
 			nid,
 			str(s["name"]),
 			-1,
-			"",
+			str(s.get("battle_faction", "")),
 			[210, 175, 92],
 			int(s["cash"]),
 			int(s["gdp"]),

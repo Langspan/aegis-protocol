@@ -12,6 +12,13 @@ const ROSTER_FILES: Array[String] = [
 	"poland.json",
 	"ukraine.json",
 	"china.json",
+	"uk.json",
+	"france.json",
+	"germany.json",
+	"turkey.json",
+	"india.json",
+	"north_korea.json",
+	"belarus.json",
 ]
 
 const KIND_MAP := {"unit": EntityDef.Kind.UNIT, "building": EntityDef.Kind.BUILDING}
@@ -36,18 +43,10 @@ const WARHEAD_MAP := {
 	"missile": EntityDef.Warhead.MISSILE,
 	"bomb": EntityDef.Warhead.BOMB,
 }
-const BOOL_FLAGS: Array[String] = [
-	"is_harvester",
-	"is_engineer",
-	"is_demolition",
-	"is_infiltrator",
-	"gives_radar",
-	"hovers",
-	"stealth",
-	"is_repair_depot",
-	"is_kamikaze",
-	"is_super_bomber",
-]
+const BOOL_FLAGS_CSV := (
+	"is_harvester,is_engineer,is_demolition,is_infiltrator,gives_radar,"
+	+ "hovers,stealth,is_repair_depot,is_kamikaze,is_super_bomber"
+)
 const INT_PROPS: Array[Array] = [
 	["cost", 0],
 	["max_hp", 1],
@@ -287,7 +286,7 @@ static func _apply_fields(
 		var key := str(spec[0])
 		if d.has(key):
 			def.set(key, _parse_int(d, key, int(def.get(key)), int(spec[1]), ctx, errs))
-	for flag: String in BOOL_FLAGS:
+	for flag: String in BOOL_FLAGS_CSV.split(","):
 		if d.has(flag):
 			def.set(flag, bool(d[flag]))
 	if d.has("footprint"):

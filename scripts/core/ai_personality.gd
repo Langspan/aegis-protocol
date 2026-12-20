@@ -228,22 +228,24 @@ static func pick_vehicle(
 	enemy_air: bool
 ) -> String:
 	var base := Rules.base_faction_of(faction)
-	var aa := "mshorad" if base == "usa" else ("zu23_technical" if base == "iran" else "pantsir")
-	aa = Rules.resolve_def_id(faction, aa)
+	var aa_pool := _aa_options(faction, base, options)
 	var main_tank := "abrams" if base == "usa" else ("karrar" if base == "iran" else "t90m")
 	if base == "iran" and not options.has("karrar"):
 		main_tank = "zulfiqar"
 	main_tank = Rules.resolve_def_id(faction, main_tank)
+	var heavy_alt := "t14_armata" if base == "russia" else ""
 	var drone := "reaper" if base == "usa" else ("mohajer6" if base == "iran" else "")
-	if base == "iran" and not options.has("mohajer6"):
+	if base == "iran" and options.has("shahed129") and sim.rng.randi_range(0, 1) == 0:
+		drone = "shahed129"
+	elif base == "iran" and not options.has("mohajer6"):
 		drone = "ababil3"
 	if drone != "":
 		drone = Rules.resolve_def_id(faction, drone)
 	var ifv_id := Rules.resolve_def_id(faction, "ifv")
 	var norm := normalize(style)
 	var aa_chance := 2 if norm == TURTLE else 3
-	if enemy_air and options.has(aa) and sim.rng.randi_range(0, aa_chance) == 0:
-		return aa
+	if enemy_air and not aa_pool.is_empty() and sim.rng.randi_range(0, aa_chance) == 0:
+		return aa_pool[sim.rng.randi_range(0, aa_pool.size() - 1)]
 	var arty_denom := 2 if (norm == TECH or norm == TURTLE) else (6 if norm == RUSH else 4)
 	if not artillery.is_empty() and sim.rng.randi_range(0, arty_denom) == 0:
 		return artillery[sim.rng.randi_range(0, artillery.size() - 1)]
@@ -258,6 +260,33 @@ static func pick_vehicle(
 			choice = ifv_id
 	elif roll < 3 and options.has(main_tank):
 		choice = main_tank
+		if heavy_alt != "" and options.has(heavy_alt) and roll == 0:
+			choice = heavy_alt
 	elif (norm == RUSH or roll == 3) and options.has(ifv_id):
 		choice = ifv_id
 	return choice
+
+
+## Picks an eligible strike jet from the player's airfield roster.
+static func pick_jet(sim: Sim, p: PlayerState) -> String:
+	var jets: Array[String] = []
+	for def: EntityDef in Rules.buildable_for(p.faction, "airfield"):
+		if def.is_jet() and p.meets_requirements(def):
+			jets.append(def.id)
+	if jets.is_empty():
+		return ""
+	return jets[0] if jets.size() == 1 else jets[sim.rng.randi_range(0, jets.size() - 1)]
+
+
+static func _aa_options(faction: String, base: String, options: Array[String]) -> Array[String]:
+	var candidates: Array[String] = ["pantsir", "tor_m2"]
+	if base == "usa":
+		candidates = ["mshorad", "avenger"]
+	elif base == "iran":
+		candidates = ["zu23_technical", "sayyad_sam"]
+	var out: Array[String] = []
+	for raw: String in candidates:
+		var resolved := Rules.resolve_def_id(faction, raw)
+		if options.has(resolved) and not out.has(resolved):
+			out.append(resolved)
+	return out

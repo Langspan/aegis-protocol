@@ -46,14 +46,16 @@ static func next_structure(sim: Sim, player_id: int, p: PlayerState, style: Stri
 
 static func pick_vehicle(sim: Sim, player_id: int, p: PlayerState) -> String:
 	var base := Rules.base_faction_of(p.faction)
+	var extra := _pick_extra_special(sim, player_id, p, base)
+	if extra != "":
+		return extra
 	if base == "iran":
-		if (
+		var want_sh := (
 			int(p.owned.get("radar", 0)) > 0
 			and _count_def(sim, player_id, p, "shahed136") < 6
 			and sim.rng.randi_range(0, 3) == 0
-		):
-			return "shahed136"
-		return ""
+		)
+		return "shahed136" if want_sh else ""
 	if base != "russia":
 		return ""
 	if (
@@ -63,7 +65,7 @@ static func pick_vehicle(sim: Sim, player_id: int, p: PlayerState) -> String:
 		and _wants_ew(sim, player_id)
 		and sim.rng.randi_range(0, 3) == 0
 	):
-		return "ew_truck"
+		return Rules.resolve_def_id(p.faction, "ew_truck")
 	if (
 		int(p.owned.get("radar", 0)) > 0
 		and _count_def(sim, player_id, p, "geran") < 5
@@ -212,3 +214,18 @@ static func _enemy_has_drones_or_super(sim: Sim, player_id: int) -> bool:
 		if e.def.is_drone() or e.def.id == "strategic_us":
 			return true
 	return false
+
+
+static func _pick_extra_special(sim: Sim, player_id: int, p: PlayerState, base: String) -> String:
+	if int(p.owned.get("tech_center", 0)) == 0:
+		return ""
+	if base == "usa":
+		if _count_def(sim, player_id, p, "switchblade600") < 4 and sim.rng.randi_range(0, 4) == 0:
+			return "switchblade600"
+	elif base == "iran":
+		if _count_def(sim, player_id, p, "arash2") < 3 and sim.rng.randi_range(0, 4) == 0:
+			return "arash2"
+	elif base == "russia":
+		if _count_def(sim, player_id, p, "lancet3") < 4 and sim.rng.randi_range(0, 4) == 0:
+			return "lancet3"
+	return ""

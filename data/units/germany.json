@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "faction": "germany",
+  "faction_info": {
+    "id": "germany",
+    "name": "Germany",
+    "base_faction": "usa",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "de_rifles",
+      "scout_car": "fennek",
+      "ifv": "puma_ifv",
+      "stryker_dragoon": "boxer_crv",
+      "abrams": "leopard_2a8",
+      "mshorad": "gepard",
+      "m109a7": "pzh2000",
+      "sam_site": "iris_t_slm"
+    }
+  },
+  "shared_names": {
+    "rocket_soldier": "MELLS Spike Team",
+    "aa_soldier": "Fliegerfaust Stinger",
+    "sniper": "G29 Sniper Team",
+    "engineer": "Pionier Squad",
+    "bunker": "MELLS Bunker",
+    "point_defense": "MANTIS Skyshield",
+    "attack_heli": "Tiger UHT",
+    "transport_heli": "NH90 TTH"
+  },
+  "units": [
+    {
+      "id": "de_rifles",
+      "extends": "rifleman",
+      "display_name": "Panzergrenadier Squad (G36)",
+      "description": "Mechanized German infantry armed with G36A3 rifles and rapid-firing MG5 machine guns.",
+      "cost": 110,
+      "max_hp": 55,
+      "weapons": [
+        {
+          "name": "HK G36A3 5.56 mm",
+          "damage": 4,
+          "penetration": 13,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 12,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 45
+        },
+        {
+          "name": "HK MG5 7.62 mm",
+          "damage": 3,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 5000,
+          "reload_ticks": 16,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 95
+        }
+      ]
+    },
+    {
+      "id": "fennek",
+      "extends": "scout_car",
+      "display_name": "Fennek Recon Vehicle",
+      "description": "Low-profile German 4x4 scout car with mast-mounted optics and extraordinary sight range.",
+      "cost": 410,
+      "max_hp": 215,
+      "armor_value": 24,
+      "speed": 165,
+      "sight": 12,
+      "weapons": [
+        {
+          "name": "40 mm GMG / MG3",
+          "damage": 8,
+          "penetration": 32,
+          "warhead": "high_explosive",
+          "range": 4600,
+          "reload_ticks": 11,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 110
+        }
+      ]
+    },
+    {
+      "id": "puma_ifv",
+      "extends": "ifv",
+      "display_name": "SPz Puma IFV",
+      "description": "Heavily armored German tracked IFV with 30 mm MK30-2 airburst cannon and MELLS Spike-LR missiles. Carries one squad.",
+      "cost": 630,
+      "max_hp": 360,
+      "armor_value": 58,
+      "speed": 134,
+      "weapons": [
+        {
+          "name": "30 mm MK30-2/ABM",
+          "damage": 10,
+          "penetration": 60,
+          "warhead": "high_explosive",
+          "range": 5200,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 130
+        },
+        {
+          "name": "MG4 5.56 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "MELLS Spike-LR",
+          "damage": 62,
+          "penetration": 142,
+          "warhead": "missile",
+          "range": 5800,
+          "reload_ticks": 80,
+          "aim_ticks": 10,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "boxer_crv",
+      "extends": "stryker_dragoon",
+      "display_name": "GTK Boxer CRV",
+      "description": "Heavily protected modular 8x8 German wheeled combat vehicle with 30 mm Lance turret. Carries one squad.",
+      "cost": 530,
+      "max_hp": 305,
+      "armor_value": 46,
+      "speed": 148,
+      "weapons": [
+        {
+          "name": "30 mm MK30-2 Lance",
+          "damage": 10,
+          "penetration": 56,
+          "warhead": "high_explosive",
+          "range": 5200,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 120
+        },
+        {
+          "name": "MG5 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 14,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "leopard_2a8",
+      "extends": "abrams",
+      "display_name": "Leopard 2A8 MBT",
+      "description": "Flagship German main battle tank with Trophy active protection and long-barreled 120 mm L/55A1 gun.",
+      "cost": 940,
+      "build_seconds": 11,
+      "max_hp": 565,
+      "armor_value": 114,
+      "speed": 112,
+      "weapons": [
+        {
+          "name": "120 mm Rh-120 L/55A1",
+          "damage": 72,
+          "penetration": 142,
+          "warhead": "armor_piercing",
+          "range": 5400,
+          "reload_ticks": 21,
+          "aim_ticks": 4,
+          "suppression": 100
+        },
+        {
+          "name": "MG3A1 7.62 mm",
+          "damage": 6,
+          "penetration": 18,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 13,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "gepard",
+      "extends": "mshorad",
+      "display_name": "Flakpanzer Gepard",
+      "description": "Armored tracked radar SPAAG with twin 35 mm Oerlikon cannons. Devastating against drones, helicopters and infantry.",
+      "cost": 660,
+      "max_hp": 360,
+      "armor_value": 52,
+      "speed": 110,
+      "weapons": [
+        {
+          "name": "Twin 35 mm Oerlikon KDA",
+          "damage": 11,
+          "penetration": 54,
+          "warhead": "high_explosive",
+          "range": 7400,
+          "reload_ticks": 9,
+          "burst": 4,
+          "burst_ticks": 1,
+          "aim_ticks": 2,
+          "hits_air": true,
+          "suppression": 120
+        }
+      ]
+    },
+    {
+      "id": "pzh2000",
+      "extends": "m109a7",
+      "display_name": "PzH 2000 155 mm",
+      "description": "High-rate-of-fire armored German 155 mm howitzer with autoloader and extreme precision.",
+      "cost": 1240,
+      "max_hp": 370,
+      "armor_value": 38,
+      "speed": 84,
+      "weapons": [
+        {
+          "name": "155 mm L/52 Autoloader",
+          "damage": 148,
+          "penetration": 88,
+          "warhead": "high_explosive",
+          "range": 16400,
+          "min_range": 4000,
+          "reload_ticks": 64,
+          "aim_ticks": 9,
+          "splash": 2000,
+          "suppression": 440
+        }
+      ]
+    },
+    {
+      "id": "iris_t_slm",
+      "extends": "sam_site",
+      "display_name": "IRIS-T SLM Battery",
+      "description": "Modern German medium-range infrared/radar SAM battery with rapid salvo rate against jets and drones.",
+      "cost": 1160,
+      "max_hp": 640,
+      "weapons": [
+        {
+          "name": "IRIS-T SL Missile",
+          "damage": 105,
+          "penetration": 142,
+          "warhead": "missile",
+          "range": 14500,
+          "reload_ticks": 23,
+          "aim_ticks": 5,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "faction": "france",
+  "faction_info": {
+    "id": "france",
+    "name": "France",
+    "base_faction": "usa",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "fr_rifles",
+      "rocket_soldier": "mmp_team",
+      "m10_booker": "ebrc_jaguar",
+      "ifv": "vbci",
+      "abrams": "leclerc_xlr",
+      "m109a7": "caesar_sph",
+      "attack_heli": "tiger_had",
+      "f15ex": "rafale"
+    }
+  },
+  "shared_names": {
+    "aa_soldier": "Mistral MANPADS Team",
+    "sniper": "PGM Hecate II Team",
+    "engineer": "Sapeur du Genie",
+    "scout_car": "VBL Panhard",
+    "bunker": "Akeron Bunker",
+    "sam_site": "SAMP/T Mamba",
+    "point_defense": "Crotale NG CIWS",
+    "transport_heli": "NH90 Caiman"
+  },
+  "units": [
+    {
+      "id": "fr_rifles",
+      "extends": "rifleman",
+      "display_name": "French Infantry Squad (HK416F)",
+      "description": "Mobile French Army rifle squad equipped with HK416F rifles and Minimi light machine guns.",
+      "cost": 105,
+      "max_hp": 52,
+      "speed": 58,
+      "weapons": [
+        {
+          "name": "HK416F 5.56 mm",
+          "damage": 4,
+          "penetration": 13,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 12,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 45
+        },
+        {
+          "name": "FN Minimi 5.56 mm",
+          "damage": 3,
+          "penetration": 14,
+          "warhead": "bullet",
+          "range": 4800,
+          "reload_ticks": 16,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "mmp_team",
+      "extends": "rocket_soldier",
+      "display_name": "Akeron MP ATGM Team",
+      "description": "Fifth-generation French fire-and-forget anti-tank missile team with high top-attack penetration.",
+      "cost": 320,
+      "weapons": [
+        {
+          "name": "Akeron MP ATGM",
+          "damage": 64,
+          "penetration": 152,
+          "warhead": "missile",
+          "range": 6000,
+          "reload_ticks": 30,
+          "aim_ticks": 5,
+          "hits_air": true,
+          "suppression": 55
+        },
+        {
+          "name": "HK416F Carbine",
+          "damage": 3,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 3600,
+          "reload_ticks": 15,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 25
+        }
+      ]
+    },
+    {
+      "id": "ebrc_jaguar",
+      "extends": "m10_booker",
+      "display_name": "EBRC Jaguar",
+      "description": "Fast French 6x6 armored reconnaissance and combat vehicle armed with a 40 mm CTAS gun and Akeron ATGMs.",
+      "cost": 690,
+      "max_hp": 330,
+      "armor_value": 52,
+      "speed": 154,
+      "sight": 9,
+      "weapons": [
+        {
+          "name": "40 mm CT40 Cannon",
+          "damage": 14,
+          "penetration": 75,
+          "warhead": "high_explosive",
+          "range": 5400,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 125
+        },
+        {
+          "name": "Akeron MP Dual Pod",
+          "damage": 66,
+          "penetration": 148,
+          "warhead": "missile",
+          "range": 6000,
+          "reload_ticks": 68,
+          "aim_ticks": 8,
+          "suppression": 50
+        }
+      ]
+    },
+    {
+      "id": "vbci",
+      "extends": "ifv",
+      "display_name": "VBCI 8x8 IFV",
+      "description": "Fast wheeled French 8x8 infantry fighting vehicle with 25 mm Dragar turret. Carries one squad.",
+      "cost": 540,
+      "max_hp": 295,
+      "armor_value": 42,
+      "speed": 152,
+      "weapons": [
+        {
+          "name": "25 mm M811 Autocannon",
+          "damage": 9,
+          "penetration": 52,
+          "warhead": "high_explosive",
+          "range": 5000,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 115
+        },
+        {
+          "name": "ANF1 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "leclerc_xlr",
+      "extends": "abrams",
+      "display_name": "Leclerc XLR MBT",
+      "description": "Agile autoloaded French main battle tank combining rapid fire rate with strong mobility.",
+      "cost": 850,
+      "max_hp": 495,
+      "armor_value": 102,
+      "speed": 124,
+      "weapons": [
+        {
+          "name": "120 mm CN120-26 L/52",
+          "damage": 65,
+          "penetration": 136,
+          "warhead": "armor_piercing",
+          "range": 5200,
+          "reload_ticks": 18,
+          "aim_ticks": 3,
+          "suppression": 95
+        },
+        {
+          "name": "M2HB 12.7 mm Coax",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "caesar_sph",
+      "extends": "m109a7",
+      "display_name": "CAESAR 155 mm SPH",
+      "description": "Ultra-mobile French 6x6 truck-mounted 155 mm howitzer built for rapid shoot-and-scoot fire.",
+      "cost": 1080,
+      "build_seconds": 12,
+      "max_hp": 250,
+      "armor_value": 15,
+      "speed": 120,
+      "weapons": [
+        {
+          "name": "155 mm TRF1 L/52",
+          "damage": 135,
+          "penetration": 85,
+          "warhead": "high_explosive",
+          "range": 16200,
+          "min_range": 4000,
+          "reload_ticks": 68,
+          "aim_ticks": 9,
+          "splash": 1850,
+          "suppression": 410
+        }
+      ]
+    },
+    {
+      "id": "tiger_had",
+      "extends": "attack_heli",
+      "display_name": "Eurocopter Tiger HAD",
+      "description": "Nimble French attack helicopter with 30 mm chin turret and Hellfire/Mistral munitions.",
+      "cost": 1040,
+      "build_seconds": 11,
+      "max_hp": 235,
+      "speed": 182,
+      "max_ammo": 6,
+      "weapons": [
+        {
+          "name": "AGM-114K Hellfire",
+          "damage": 92,
+          "penetration": 150,
+          "warhead": "missile",
+          "range": 5100,
+          "reload_ticks": 17,
+          "aim_ticks": 4,
+          "suppression": 80,
+          "uses_ammo": true
+        },
+        {
+          "name": "30 mm GIAT 30M781",
+          "damage": 8,
+          "penetration": 40,
+          "warhead": "high_explosive",
+          "range": 4600,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 95
+        }
+      ]
+    },
+    {
+      "id": "rafale",
+      "extends": "f15ex",
+      "display_name": "Dassault Rafale",
+      "description": "French omnirole delta strike jet carrying three AASM Hammer guided bombs per sortie.",
+      "cost": 1640,
+      "build_seconds": 14,
+      "max_hp": 335,
+      "speed": 420,
+      "max_ammo": 3,
+      "weapons": [
+        {
+          "name": "AASM Hammer LGB",
+          "damage": 185,
+          "penetration": 120,
+          "warhead": "bomb",
+          "range": 1000,
+          "reload_ticks": 1,
+          "splash": 1500,
+          "suppression": 470,
+          "uses_ammo": true
+        }
+      ]
+    }
+  ]
+}

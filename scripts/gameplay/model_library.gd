@@ -4,97 +4,12 @@ class_name ModelLibrary
 extends RefCounted
 
 const MANIFEST := "res://assets/models/manifest.json"
-const ROLE_BY_DEF := {
-	"abrams": "tank_urban",
-	"t90m": "tank_heavy",
-	"pantsir": "aa_vehicle",
-	"tanker": "fuel_tanker",
-	"f35": "stealth_fighter",
-	"su34": "fighter_alt",
-	"helipad": "helipad",
-	"attack_heli": "attack_helicopter",
-	"transport_heli": "transport_helicopter",
-	"repair_depot": "repair_depot",
-	"reaper": "attack_drone",
-	"scout_car": "recon",
-	"rifleman": "soldier_us",
-	"rocket_soldier": "soldier_us",
-	"aa_soldier": "soldier_us",
-	"ifv": "ifv",
-	"mshorad": "aa_vehicle_us",
-	"rocket_artillery": "rocket_artillery",
-	"howitzer": "howitzer_sp",
-	"tos1": "tos1a",
-	"wall": "wall_barrier",
-	"sam_site": "sam_site",
-	"guard_turret": "guard_turret",
-	"point_defense": "point_defense_us",
-	"oil_derrick": "oil_derrick",
-	"tech_center": "tech_center",
-	"sniper": "sniper",
-	"delta": "special_forces",
-	"spetsnaz": "special_forces",
-	"strategic_us": "command_center",
-	"strategic_ru": "ballistic_launcher",
-	"strategic_ir": "ballistic_launcher",
-	"ew_truck": "command_vehicle",
-	"geran": "loitering_munition",
-	"shahed136": "loitering_munition",
-	"basij_militia": "soldier_ru",
-	"irgc_infantry": "soldier_ru",
-	"toophan_team": "soldier_ru",
-	"quds_commando": "special_forces",
-	"zu23_technical": "recon_ru",
-	"boragh_ifv": "apc_tracked",
-	"zulfiqar": "tank_light",
-	"karrar": "tank_heavy",
-	"fajr5": "rocket_artillery",
-	"fateh110": "ballistic_launcher",
-	"mohajer6": "attack_drone",
-	"ababil3": "attack_drone",
-	"kowsar": "fighter_alt",
-	"bavar373": "sam_site",
-}
+const ROLE_BY_DEF := ModelRoles.ROLE_BY_DEF
 ## Faction-specific manifest role overrides for shared unit/structure defs.
-const FACTION_ROLE_BY_DEF := {
-	"ifv": {"usa": "ifv", "russia": "ifv_ru", "iran": "apc_tracked"},
-	"scout_car": {"usa": "recon", "russia": "recon_ru", "iran": "recon_ru"},
-	"transport_heli":
-	{"usa": "transport_helicopter", "russia": "transport_heli_ru", "iran": "transport_helicopter"},
-	"point_defense":
-	{"usa": "point_defense_us", "russia": "point_defense_ru", "iran": "point_defense_ru"},
-	"sam_site": {"usa": "sam_launcher", "russia": "sam_site", "iran": "sam_site"},
-}
+const FACTION_ROLE_BY_DEF := ModelRoles.FACTION_ROLE_BY_DEF
 ## When a role has no model yet, use this one instead.
 const FALLBACK_ROLE := {"fuel_tanker": "harvester"}
-const VEHICLE_LENGTH := {
-	"mcv": 2.7,
-	"tanker": 2.4,
-	"abrams": 2.6,
-	"t90m": 2.6,
-	"pantsir": 2.2,
-	"f35": 3.6,
-	"su34": 3.7,
-	"reaper": 1.9,
-	"scout_car": 1.8,
-	"ifv": 2.1,
-	"mshorad": 2.2,
-	"rocket_artillery": 2.6,
-	"howitzer": 2.8,
-	"tos1": 2.7,
-	"ew_truck": 2.5,
-	"attack_heli": 3.5,
-	"transport_heli": 4.4,
-	"zu23_technical": 1.8,
-	"boragh_ifv": 2.0,
-	"zulfiqar": 2.4,
-	"karrar": 2.6,
-	"fajr5": 2.6,
-	"fateh110": 2.8,
-	"mohajer6": 1.8,
-	"ababil3": 1.5,
-	"kowsar": 3.4,
-}
+const VEHICLE_LENGTH := ModelRoles.VEHICLE_LENGTH
 const INFANTRY_HEIGHT := 1.1
 const BUILDING_FILL := 0.84
 const DRONE_HEIGHT := 2.5

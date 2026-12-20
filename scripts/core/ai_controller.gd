@@ -294,10 +294,9 @@ func _train_jet(sim: Sim, p: PlayerState, cmds: Array[Command]) -> void:
 	var queued := SimEconomy.queued_for(p.queue(EntityDef.Category.AIRCRAFT), "airfield")
 	if p.owned.get("airfield", 0) == 0 or SimAir.free_docks(sim, player_id, queued) <= 0:
 		return
-	for def in Rules.buildable_for(p.faction, "airfield"):
-		if def.is_jet():
-			cmds.append(_queue(def.id))
-			return
+	var jet_id := AiPersonality.pick_jet(sim, p)
+	if jet_id != "":
+		cmds.append(_queue(jet_id))
 
 
 ## Ready jets strike the enemy's power, then its economy, then anything.

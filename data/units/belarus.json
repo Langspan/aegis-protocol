@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "faction": "belarus",
+  "faction_info": {
+    "id": "belarus",
+    "name": "Belarus",
+    "base_faction": "russia",
+    "skirmish": false,
+    "replaces": {
+      "rifleman": "by_rifles",
+      "scout_car": "cayman_scout",
+      "ifv": "volat_v2",
+      "t90m": "t72b3m_by",
+      "tos1": "polonez_m",
+      "tor_m2": "buk_mb3k",
+      "ew_truck": "groza_ew"
+    }
+  },
+  "shared_names": {
+    "rocket_soldier": "Shershen ATGM Team",
+    "aa_soldier": "Igla-S Team",
+    "sniper": "SVD-M Marksmen",
+    "engineer": "Belarusian Sapper",
+    "bunker": "Shershen Bunker",
+    "sam_site": "S-400 Triumf (BY)",
+    "point_defense": "Tor-M2K CIWS",
+    "attack_heli": "Mi-35M (BY)",
+    "transport_heli": "Mi-8MTV-5"
+  },
+  "units": [
+    {
+      "id": "by_rifles",
+      "extends": "rifleman",
+      "display_name": "Belarusian Rifle Squad",
+      "description": "Mechanized Belarusian infantry equipped with AK-74M rifles and PKM machine guns.",
+      "cost": 100,
+      "max_hp": 52,
+      "weapons": [
+        {
+          "name": "AK-74M 5.45 mm",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 12,
+          "burst": 2,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "hits_air": true,
+          "suppression": 42
+        },
+        {
+          "name": "PKM 7.62 mm",
+          "damage": 3,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4900,
+          "reload_ticks": 17,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 4,
+          "suppression": 85
+        }
+      ]
+    },
+    {
+      "id": "cayman_scout",
+      "extends": "scout_car",
+      "display_name": "Caiman 4x4 Recon",
+      "description": "Fast Belarusian armored reconnaissance vehicle with roof-mounted NSVT heavy machine gun.",
+      "cost": 400,
+      "max_hp": 230,
+      "armor_value": 28,
+      "speed": 165,
+      "sight": 10,
+      "weapons": [
+        {
+          "name": "NSVT 12.7 mm HMG",
+          "damage": 7,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4600,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "volat_v2",
+      "extends": "ifv",
+      "display_name": "MZKT Volat V2 IFV",
+      "description": "Modern Belarusian 8x8 wheeled IFV armed with an Adunok-BM 30 mm turret and Konkurs ATGM. Carries one squad.",
+      "cost": 560,
+      "max_hp": 310,
+      "armor_value": 46,
+      "speed": 146,
+      "weapons": [
+        {
+          "name": "30 mm 2A42 Adunok",
+          "damage": 9,
+          "penetration": 55,
+          "warhead": "high_explosive",
+          "range": 5100,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 115
+        },
+        {
+          "name": "PKT 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 85
+        },
+        {
+          "name": "Konkurs-RB ATGM",
+          "damage": 58,
+          "penetration": 138,
+          "warhead": "missile",
+          "range": 5600,
+          "reload_ticks": 84,
+          "aim_ticks": 11,
+          "suppression": 45
+        }
+      ]
+    },
+    {
+      "id": "t72b3m_by",
+      "extends": "t90m",
+      "display_name": "T-72BM2 Slingshot",
+      "description": "Modernized Belarusian main battle tank with domestic Peleng thermal optics, ERA and 125 mm cannon.",
+      "cost": 900,
+      "build_seconds": 11,
+      "max_hp": 575,
+      "armor_value": 108,
+      "speed": 88,
+      "weapons": [
+        {
+          "name": "125 mm 2A46M-5",
+          "damage": 78,
+          "penetration": 132,
+          "warhead": "armor_piercing",
+          "range": 5100,
+          "reload_ticks": 28,
+          "aim_ticks": 5,
+          "suppression": 105
+        },
+        {
+          "name": "NSVT 12.7 mm",
+          "damage": 6,
+          "penetration": 28,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 15,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "polonez_m",
+      "extends": "tos1",
+      "display_name": "Polonez-M 301 mm MLRS",
+      "description": "Heavy Belarusian 8x8 MZKT chassis firing long-range precision 301 mm guided rockets.",
+      "cost": 1340,
+      "build_seconds": 15,
+      "max_hp": 290,
+      "armor": "light",
+      "armor_value": 20,
+      "speed": 96,
+      "weapons": [
+        {
+          "name": "301 mm A300 Guided Rocket",
+          "damage": 175,
+          "penetration": 98,
+          "warhead": "high_explosive",
+          "range": 17200,
+          "min_range": 4000,
+          "reload_ticks": 88,
+          "aim_ticks": 11,
+          "splash": 2400,
+          "suppression": 510
+        }
+      ]
+    },
+    {
+      "id": "buk_mb3k",
+      "extends": "tor_m2",
+      "display_name": "Buk-MB3K SAM",
+      "description": "Wheeled 8x8 Belarusian medium-range SAM launcher capable of engaging high-flying jets and drones.",
+      "cost": 780,
+      "max_hp": 350,
+      "speed": 104,
+      "weapons": [
+        {
+          "name": "9M318 Active SAM",
+          "damage": 82,
+          "penetration": 125,
+          "warhead": "missile",
+          "range": 9600,
+          "reload_ticks": 30,
+          "aim_ticks": 5,
+          "hits_ground": false,
+          "hits_air": true
+        }
+      ]
+    },
+    {
+      "id": "groza_ew",
+      "extends": "ew_truck",
+      "display_name": "Groza-S EW Truck",
+      "description": "Mobile Belarusian counter-drone electronic warfare station. Press D to deploy and jam nearby enemy drones and radar.",
+      "cost": 1020,
+      "max_hp": 300,
+      "speed": 108,
+      "ew_radius": 13000
+    }
+  ]
+}

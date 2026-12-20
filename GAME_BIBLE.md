@@ -40,33 +40,41 @@ battlefield: drones, air defense, sensors and, later, electronic warfare.
 | Strike jet | **F-35A Lightning II**: stealth, 2 bombs, $1650 | **Su-34 Fullback**: tough (400 HP), 3 bombs, $1550 | **HESA Kowsar**: light, cheap ($1150), 2 guided bombs |
 | Signature | **MQ-9 Reaper** UCAV & **B-2 Spirit** | **Pantsir-S1**, **TOS-1A** & **Krasukha EW** | **Shahed-136** (×6 swarm), **Fateh-110 TEL**, **Bavar-373 SAM** |
 
-All unit and building definitions live in deterministic JSON data files under `data/units/` (`shared.json`, `usa.json`, `russia.json`, `iran.json`, `poland.json`, `ukraine.json`, `china.json`), loaded into integer `Rules` structures by `RulesLoader`. National campaign rosters extend a base faction via `extends` + `replaces` purely in data (**84 total units/buildings** in Step 1 toward the 150+ goal).
+All unit and building definitions live in deterministic JSON data files under `data/units/` (`shared.json`, `usa.json`, `russia.json`, `iran.json`, `poland.json`, `ukraine.json`, `china.json`, `uk.json`, `france.json`, `germany.json`, `turkey.json`, `india.json`, `north_korea.json`, `belarus.json`), loaded into integer `Rules` structures by `RulesLoader`. National campaign rosters extend a base faction via `extends` + `replaces` purely in data (**162 total units/buildings across 13 nations**, surpassing the 150+ goal).
 
-### Full roster (84 units/buildings across 6 nations)
+### Full roster (162 units/buildings across 13 nations)
 
 | Role | United States | Russia | Iran | Status |
 |---|---|---|---|---|
 | Rifle infantry | Rifle Squad (M4) | Motor Rifle Squad (AK-12) | IRGC Ground Force / Basij Militia | ✅ |
 | Anti-tank infantry | Javelin Team | Kornet Team | Toophan ATGM Team | ✅ |
-| Anti-air infantry | Stinger Team | Igla Team | Misagh-3 Team | ✅ |
+| Anti-air infantry | Stinger Team | Igla Team | Misagh-2 Team | ✅ |
 | Specialist infantry | Delta Operators | Spetsnaz | Quds Force Saboteur | ✅ |
-| Scout / gun truck | JLTV | Tigr-M | ZU-23 Technical | ✅ |
-| IFV | M2 Bradley | BMP-3 | Boragh IFV | ✅ |
-| Main battle tank | M1A2 Abrams | T-90M Proryv | Zulfiqar-3 / Karrar MBT | ✅ |
-| Air defense vehicle | M-SHORAD Stryker | Pantsir-S1 | ZU-23 Technical (AA/ground) | ✅ |
-| Artillery / TEL | M142 HIMARS | 2S19 Msta-S / TOS-1A | Fajr-5 MLRS / Fateh-110 TEL | ✅ |
-| Drones | MQ-9 Reaper | Geran-2 (×5 swarm) | Shahed-136 (×6), Mohajer-6, Ababil-3 | ✅ |
+| Scout / MRAP / gun truck | JLTV | Tigr-M | ZU-23 Technical / Toofan MRAP | ✅ |
+| IFV / wheeled carrier | M2 Bradley / Stryker Dragoon | BMP-3 / BMPT Terminator | Boragh IFV | ✅ |
+| Light / fire-support armor | M10 Booker | — | Zulfiqar-3 Tank | ✅ |
+| Main battle tank | M1A2 Abrams | T-90M Proryv / T-14 Armata | Zulfiqar-3 / Karrar MBT | ✅ |
+| Air defense vehicle | M-SHORAD Stryker / AN/TWQ-1 Avenger | Pantsir-S1 / Tor-M2 | ZU-23 Technical / Sayyad Tactical SAM | ✅ |
+| Artillery / TEL | M142 HIMARS / M109A7 Paladin | 2S19 Msta-S / TOS-1A / 2S7M Malka | Kowsar MLRS / Fajr-5 / Raad-2 / Fateh-110 TEL | ✅ |
+| Drones & loitering | MQ-9 Reaper / Switchblade 600 (×4) | Geran-2 (×5) / Lancet-3 (×4) | Ababil-3 / Mohajer-6 / Shahed-129 / Shahed-136 (×6) / Arash-2 (×3) | ✅ |
 | Electronic warfare | — | Krasukha EW | — | ✅ |
-| Attack helicopter | AH-64 Apache | Ka-52 Alligator | Toufan II | ✅ |
-| Strike jet | F-35A Lightning II | Su-34 Fullback | HESA Kowsar | ✅ |
+| Attack helicopter | AH-64 Apache / AH-1Z Viper | Ka-52 Alligator / Mi-28NM Havoc | AH-1J Toufan | ✅ |
+| Strike jet | F-35A Lightning II / F-15EX Eagle II | Su-34 Fullback / Su-57 Felon | HESA Kowsar / Su-22 Fitter (IRGC) | ✅ |
 | Long-range SAM | Patriot Battery | S-400 Triumf | Bavar-373 SAM | ✅ |
 | Support power | Tomahawk Strike | Kinzhal Strike | Qiam-1 Strike | ✅ |
 | Superweapon (Tier 4) | Strategic Command (B-2 Spirit) | Iskander-M Site | Missile City Silo (Shahab-3) | ✅ |
 
-**National campaign variants (pure JSON data in `data/units/`):**
+**National campaign variants (pure JSON data in `data/units/`, 81 variants across 10 nations):**
 - **Poland (`poland.json`, base `usa`, 8 variants):** Grot Rifle Squad, Piorun MANPADS, KTO Rosomak, BWP Borsuk IFV, K2PL Black Panther, Leopard 2PL, AHS Krab 155 mm, Homar-K MLRS.
 - **Ukraine (`ukraine.json`, base `usa`, 7 variants):** Stugna-P ATGM, Kozak-2M MRAP, BTR-4 Bucephalus, BM Oplot-M, 2S22 Bohdana 155 mm, Heavy Bomber Drone (Baba Yaga), FPV Drone Swarm.
 - **China (`china.json`, base `russia`, 9 variants):** Dongfeng Mengshi, ZBD-04A IFV, Type 99A MBT, PGZ-09 SPAAG, PCL-181 155 mm SPH, PHL-16 MLRS, Wing Loong II UCAV, J-20 Mighty Dragon, HQ-9B SAM Battery.
+- **United Kingdom (`uk.json`, base `usa`, 8 variants):** British Rifle Section (SA80A3), Starstreak HVM Team, Jackal 2 MWMIK, Ajax Armored Recon IFV, Challenger 3 MBT, AS-90 155 mm SPH, Stormer HVM, Eurofighter Typhoon FGR4.
+- **France (`france.json`, base `usa`, 8 variants):** French Infantry Squad (HK416F), Akeron MP ATGM Team, EBRC Jaguar, VBCI 8×8 IFV, Leclerc XLR MBT, CAESAR 155 mm SPH, Eurocopter Tiger HAD, Dassault Rafale.
+- **Germany (`germany.json`, base `usa`, 8 variants):** Panzergrenadier Squad (G36), Fennek Recon Vehicle, SPz Puma IFV, GTK Boxer CRV, Leopard 2A8 MBT, Flakpanzer Gepard, PzH 2000 155 mm, IRIS-T SLM Battery.
+- **Turkey (`turkey.json`, base `usa`, 9 variants, wired into campaign neutral reinforcements):** Turkish Infantry Squad (MPT-76), BMC Kirpi II MRAP, Otokar Tulpar IFV, Altay MBT, ASELSAN Korkut SPAAG, T-155 Firtina SPH, Bayraktar TB2 UCAV, Bayraktar Akinci UCAV, HISAR-O+ SAM Battery.
+- **India (`india.json`, base `russia`, 9 variants, wired into campaign neutral reinforcements):** Indian Army Squad (SIG-716), Kalyani M4 Armored Scout, BMP-2 Sarath IFV, Arjun Mk-1A MBT, K9 Vajra-T 155 mm, Pinaka Mk-II MLRS, Akash Mobile SAM, HAL LCH Prachand, HAL Tejas Mk-1A.
+- **North Korea (`north_korea.json`, base `russia`, 8 variants):** KPA Infantry Squad (Type 88), Bulsae-4 ATGM Team, M-2010 Chunma-D APC, M2020 Cheonma-2 MBT, M-1989 Koksan 170 mm, KN-25 600 mm Super-MLRS, Pongae-5 (KN-06) SAM, Saetbyol-9 UCAV.
+- **Belarus (`belarus.json`, base `russia`, 7 variants):** Belarusian Rifle Squad, Caiman 4×4 Recon, MZKT Volat V2 IFV, T-72BM2 Slingshot, Polonez-M 301 mm MLRS, Buk-MB3K SAM, Groza-S EW Truck.
 
 ## Resource system
 

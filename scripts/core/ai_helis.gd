@@ -25,12 +25,16 @@ static func needs_heli(sim: Sim, player_id: int, p: PlayerState) -> bool:
 static func train(sim: Sim, player_id: int, p: PlayerState, cmds: Array[Command]) -> void:
 	if not needs_heli(sim, player_id, p):
 		return
-	for def in Rules.buildable_for(p.faction, "helipad"):
-		if def.is_heli() and def.has_weapon():
-			var cmd := Command.make(Command.Type.QUEUE, player_id)
-			cmd.def_id = def.id
-			cmds.append(cmd)
-			return
+	var helis: Array[String] = []
+	for def: EntityDef in Rules.buildable_for(p.faction, "helipad"):
+		if def.is_heli() and def.has_weapon() and p.meets_requirements(def):
+			helis.append(def.id)
+	if helis.is_empty():
+		return
+	var chosen := helis[0] if helis.size() == 1 else helis[sim.rng.randi_range(0, helis.size() - 1)]
+	var cmd := Command.make(Command.Type.QUEUE, player_id)
+	cmd.def_id = chosen
+	cmds.append(cmd)
 
 
 ## Ready helicopters hunt enemy vehicles, falling back to ground targets if none exist.

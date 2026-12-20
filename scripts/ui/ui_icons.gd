@@ -1,0 +1,45 @@
+## Portrait icon fallback mappings for faction-unique units and strikes in UiTheme.
+class_name UiIcons
+extends RefCounted
+
+const FALLBACK_DEF := {
+	"basij_militia": "rifleman",
+	"irgc_infantry": "rifleman",
+	"toophan_team": "rocket_soldier",
+	"quds_commando": "spetsnaz",
+	"zu23_technical": "scout_car",
+	"boragh_ifv": "ifv",
+	"zulfiqar": "t90m",
+	"karrar": "t90m",
+	"fajr5": "rocket_artillery",
+	"fateh110": "strategic_ru",
+	"shahed136": "geran",
+	"mohajer6": "reaper",
+	"ababil3": "reaper",
+	"kowsar": "su34",
+	"bavar373": "sam_site",
+	"strategic_ir": "strategic_ru",
+	"m10_booker": "abrams",
+	"stryker_dragoon": "ifv",
+	"m109a7": "howitzer",
+	"avenger": "mshorad",
+	"switchblade600": "geran",
+	"ah1z": "attack_heli",
+	"f15ex": "f35",
+	"t14_armata": "t90m",
+	"bmpt": "ifv",
+	"malka": "howitzer",
+	"tor_m2": "pantsir",
+	"lancet3": "geran",
+	"mi28nm": "attack_heli",
+	"su57": "su34",
+	"arash2": "geran",
+	"kowsar_mlrs": "rocket_artillery",
+	"sayyad_sam": "pantsir",
+	"raad2": "howitzer",
+	"toufan_mrap": "scout_car",
+	"shahed129": "reaper",
+	"su22_ir": "su34",
+}
+
+const FALLBACK_STRIKE := {"qiam_strike": "kinzhal", "shahab3": "iskander"}

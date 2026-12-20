@@ -271,6 +271,277 @@
           "uses_ammo": true
         }
       ]
+    },
+    {
+      "id": "m10_booker",
+      "display_name": "M10 Booker",
+      "description": "Fast US armored combat vehicle with a 105 mm gun. Outruns MBTs and shreds light armor and infantry; vulnerable to heavy tanks.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "usa",
+      "cost": 680,
+      "build_seconds": 8,
+      "max_hp": 370,
+      "armor": "light",
+      "armor_value": 65,
+      "speed": 132,
+      "sight": 6,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "radar"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "105 mm M35 Gun",
+          "damage": 48,
+          "penetration": 110,
+          "warhead": "armor_piercing",
+          "range": 5200,
+          "reload_ticks": 18,
+          "aim_ticks": 3,
+          "suppression": 95
+        },
+        {
+          "name": "M240C 7.62 mm Coax",
+          "damage": 5,
+          "penetration": 15,
+          "warhead": "bullet",
+          "range": 4500,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 90
+        }
+      ]
+    },
+    {
+      "id": "stryker_dragoon",
+      "display_name": "Stryker Dragoon",
+      "description": "Fast 8x8 wheeled infantry carrier armed with a 30 mm autocannon. Carries one squad; faster and cheaper than Bradley without TOW.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "usa",
+      "cost": 480,
+      "build_seconds": 6,
+      "max_hp": 265,
+      "armor": "light",
+      "armor_value": 38,
+      "speed": 152,
+      "sight": 7,
+      "produced_by": "war_factory",
+      "requires": ["war_factory"],
+      "radius": 450,
+      "carry_capacity": 1,
+      "weapons": [
+        {
+          "name": "30 mm XM813 Bushmaster",
+          "damage": 9,
+          "penetration": 52,
+          "warhead": "high_explosive",
+          "range": 5100,
+          "reload_ticks": 11,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 115
+        },
+        {
+          "name": "M240 7.62 mm Coax",
+          "damage": 4,
+          "penetration": 12,
+          "warhead": "bullet",
+          "range": 4400,
+          "reload_ticks": 14,
+          "burst": 3,
+          "burst_ticks": 2,
+          "aim_ticks": 3,
+          "suppression": 80
+        }
+      ]
+    },
+    {
+      "id": "m109a7",
+      "display_name": "M109A7 Paladin",
+      "description": "Tracked 155 mm self-propelled howitzer. Tougher than HIMARS with wider HE splash; minimum range.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "usa",
+      "cost": 1150,
+      "build_seconds": 14,
+      "max_hp": 335,
+      "armor": "light",
+      "armor_value": 30,
+      "speed": 78,
+      "sight": 7,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "radar"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "155 mm M284 Howitzer",
+          "damage": 135,
+          "penetration": 82,
+          "warhead": "high_explosive",
+          "range": 15500,
+          "min_range": 4000,
+          "reload_ticks": 76,
+          "aim_ticks": 11,
+          "splash": 1950,
+          "suppression": 420
+        }
+      ]
+    },
+    {
+      "id": "avenger",
+      "display_name": "AN/TWQ-1 Avenger",
+      "description": "Fast wheeled short-range air defense truck with 8 Stinger missiles and .50 cal MG. Fragile against armor.",
+      "kind": "unit",
+      "category": "vehicle",
+      "faction": "usa",
+      "cost": 520,
+      "build_seconds": 6,
+      "max_hp": 210,
+      "armor": "light",
+      "armor_value": 20,
+      "speed": 155,
+      "sight": 9,
+      "produced_by": "war_factory",
+      "requires": ["war_factory"],
+      "radius": 450,
+      "weapons": [
+        {
+          "name": "FIM-92 Stinger Turret",
+          "damage": 55,
+          "penetration": 95,
+          "warhead": "missile",
+          "range": 8500,
+          "reload_ticks": 28,
+          "aim_ticks": 4,
+          "hits_ground": false,
+          "hits_air": true
+        },
+        {
+          "name": "M3P .50 cal HMG",
+          "damage": 6,
+          "penetration": 26,
+          "warhead": "bullet",
+          "range": 4800,
+          "reload_ticks": 12,
+          "burst": 3,
+          "burst_ticks": 1,
+          "aim_ticks": 2,
+          "hits_air": true,
+          "suppression": 75
+        }
+      ]
+    },
+    {
+      "id": "switchblade600",
+      "display_name": "Switchblade 600",
+      "description": "Four fast precision anti-armor loitering munitions with Javelin-class warheads. Countered by AA and rifles.",
+      "kind": "unit",
+      "category": "aircraft",
+      "faction": "usa",
+      "cost": 560,
+      "build_seconds": 9,
+      "max_hp": 26,
+      "armor": "air",
+      "speed": 150,
+      "sight": 8,
+      "produced_by": "war_factory",
+      "requires": ["war_factory", "radar"],
+      "radius": 240,
+      "is_kamikaze": true,
+      "batch_size": 4,
+      "weapons": [
+        {
+          "name": "Javelin AT Warhead",
+          "damage": 115,
+          "penetration": 140,
+          "warhead": "missile",
+          "range": 650,
+          "reload_ticks": 15,
+          "splash": 850,
+          "suppression": 150
+        }
+      ]
+    },
+    {
+      "id": "ah1z",
+      "display_name": "AH-1Z Viper",
+      "description": "Agile USMC attack helicopter with 6 Hellfires and a 20 mm rotary cannon. Faster and cheaper than Apache; rearms at Helipad.",
+      "kind": "unit",
+      "category": "aircraft",
+      "faction": "usa",
+      "cost": 980,
+      "build_seconds": 10,
+      "max_hp": 220,
+      "armor": "air",
+      "armor_value": 15,
+      "speed": 185,
+      "sight": 8,
+      "produced_by": "helipad",
+      "requires": ["helipad"],
+      "radius": 450,
+      "hovers": true,
+      "max_ammo": 6,
+      "weapons": [
+        {
+          "name": "AGM-114 Hellfire",
+          "damage": 88,
+          "penetration": 148,
+          "warhead": "missile",
+          "range": 5000,
+          "reload_ticks": 16,
+          "aim_ticks": 3,
+          "suppression": 75,
+          "uses_ammo": true
+        },
+        {
+          "name": "20 mm M197 Rotary",
+          "damage": 7,
+          "penetration": 34,
+          "warhead": "high_explosive",
+          "range": 4500,
+          "reload_ticks": 10,
+          "burst": 3,
+          "burst_ticks": 1,
+          "aim_ticks": 2,
+          "suppression": 100
+        }
+      ]
+    },
+    {
+      "id": "f15ex",
+      "display_name": "F-15EX Eagle II",
+      "description": "Heavy non-stealth US strike fighter carrying four JDAM bombs per sortie. Tougher payload than F-35A, but lacks stealth.",
+      "kind": "unit",
+      "category": "aircraft",
+      "faction": "usa",
+      "cost": 1750,
+      "build_seconds": 15,
+      "max_hp": 380,
+      "armor": "air",
+      "armor_value": 20,
+      "speed": 400,
+      "sight": 8,
+      "produced_by": "airfield",
+      "requires": ["airfield", "tech_center"],
+      "radius": 450,
+      "max_ammo": 4,
+      "weapons": [
+        {
+          "name": "GBU-38 JDAM Rack",
+          "damage": 165,
+          "penetration": 115,
+          "warhead": "bomb",
+          "range": 1000,
+          "reload_ticks": 1,
+          "splash": 1500,
+          "suppression": 460,
+          "uses_ammo": true
+        }
+      ]
     }
   ]
 }
