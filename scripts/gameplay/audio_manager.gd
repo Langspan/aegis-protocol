@@ -19,6 +19,7 @@ const FILTER_CUTOFF_CLOSE := 9500.0
 const FILTER_CUTOFF_STRATEGIC := 4800.0
 const FILTER_DB_3D := -14.0
 
+var unit_voice := UnitVoice.new()
 var _atmosphere := AudioAtmosphere.new()
 var _players_3d: Array[AudioStreamPlayer3D] = []
 var _players_2d: Array[AudioStreamPlayer] = []
@@ -50,6 +51,9 @@ func _ready() -> void:
 	_atmosphere.name = "AudioAtmosphere"
 	add_child(_atmosphere)
 	_atmosphere.setup(_stream_for, _headless)
+	unit_voice.name = "UnitVoice"
+	add_child(unit_voice)
+	unit_voice.setup(_headless)
 
 
 func _exit_tree() -> void:
@@ -77,6 +81,7 @@ func step(delta: float) -> void:
 	_clock += dt
 	_combat_budget = minf(_combat_budget + dt * MAX_COMBAT_SOUNDS_PER_SEC, COMBAT_BURST_CAP)
 	_atmosphere.step(dt)
+	unit_voice.step(dt)
 
 
 ## Resets match-scoped combat state when a new match begins.
@@ -84,6 +89,7 @@ func reset_match(biome: String = "desert") -> void:
 	_last_played.clear()
 	_combat_budget = COMBAT_BURST_CAP
 	_atmosphere.reset_match(biome)
+	unit_voice.reset_match()
 
 
 ## Switches between menu music and in-match adaptive calm/combat music.
@@ -135,6 +141,7 @@ func play_sfx_3d(
 		p.play()
 	if bus == AudioCatalog.BUS_EXPLOSIONS:
 		trigger_duck(0.55 if key == "bomb" else 0.40)
+		unit_voice.trigger_explosion_duck(0.65 if key == "bomb" else 0.45)
 	return true
 
 
@@ -161,6 +168,7 @@ func play_sfx_2d(key: String, pitch_jitter: float = 0.0) -> bool:
 		p.play()
 	if bus == AudioCatalog.BUS_EXPLOSIONS:
 		trigger_duck(0.55 if key == "bomb" else 0.40)
+		unit_voice.trigger_explosion_duck(0.65 if key == "bomb" else 0.45)
 	elif bus == AudioCatalog.BUS_RADIO:
 		trigger_duck(0.45)
 	return true

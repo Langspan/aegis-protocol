@@ -211,10 +211,43 @@ hard-coded elsewhere, so that rename touches one file.
   close fights use pooled `AudioStreamPlayer3D` voices tuned for the 4–80 m camera
   (`unit_size = 18 m`, `max_distance = 135 m`, close-up richness boost, per-sound cooldowns,
   rate budget and 18-voice cap < 1 ms in 200-unit battles).
-- **Faction radio personality (no voices):** throttled radio-filtered squelch/tone patterns on
-  select, move and attack — US uses clean NATO two-tone chirps, Russia uses harsher saturated
-  single-tone VHF + static — plus distinct Radio-bus warning tones for base under attack,
-  construction complete and superweapon alerts.
+- **Faction radio alerts & tones:** priority Radio-bus warning tones for base under attack,
+  construction complete and superweapon alerts, plus legacy US/Russia non-voice radio chirp assets.
+
+### Unit Audio Feedback
+
+Spoken military radio acknowledgments (`UnitVoice`, `data/audio/unit_voice.json`, `tools/voice/build_voice_lines.py`) give every local unit and building crisp selection and order feedback without ever touching the deterministic `Sim` (lockstep hash unchanged).
+
+- **Classes & faction voices (219 mono OGG clips, 0.26–1.42 s, strictly < 1.5 s):**
+  Every `EntityDef` maps deterministically in the view layer to one of four classes: `infantry` (human voice + field radio bandpass + PTT click/squelch), `vehicle` (heavier armored-hull intercom filter + subtle diesel/intercom bed + toggle click), `air` (helicopters, jets & drones: tighter urgent UHF headset filter + subtle CC0 rotor/turbine bed), and `building` (base-ops intercom voice + clean relay click). National campaign variants inherit their base faction's voice via `Rules.base_faction_of`.
+
+| Faction | Language | Infantry (sel / mov / atk / ord) | Vehicle (sel / mov / atk / ord) | Air (sel / mov / atk / ord) | Building (sel / ord) | Total |
+|---|---|---|---|---|---|---|
+| United States (`usa`) | English | 6 / 5 / 5 / 5 (21) | 6 / 5 / 5 / 5 (21) | 6 / 5 / 5 / 5 (21) | 5 / 5 (10) | 73 |
+| Russia (`russia`) | Russian | 6 / 5 / 5 / 5 (21) | 6 / 5 / 5 / 5 (21) | 6 / 5 / 5 / 5 (21) | 5 / 5 (10) | 73 |
+| Iran (`iran`) | Persian | 6 / 5 / 5 / 5 (21) | 6 / 5 / 5 / 5 (21) | 6 / 5 / 5 / 5 (21) | 5 / 5 (10) | 73 |
+
+- **Trigger rules, variation & throttles:**
+  - **Local player only:** enemy units and spectator mode never speak.
+  - **Selection vs order:** selection plays a `select` line; move/harvest/board play `move`; attack/attack-move/capture play `attack`; stop/deploy/unload/repair/sell/rally play `order`; queuing production in the sidebar plays a `building` `order` line.
+  - **No back-to-back repeats:** each `(faction, class, kind)` draws from an independent shuffle bag that guards against repeating the tail across bag refills.
+  - **Group rule:** selecting or ordering a mixed group plays **exactly one** line for the most numerous unit class (ties broken `air > vehicle > infantry > building`).
+  - **Micro-adjustment suppression:** re-clicking the identical selection within `1.0 s` is silent (switching to a different unit speaks immediately); rapid repeated orders within `0.7 s` play only one line; Shift-queued waypoint chains play at most one line across the chain (`2.5 s` window).
+- **Mix, bus & controls:**
+  - Dedicated `UnitVoice` bus routed under `Radio` (`UnitVoice` → `Radio` bandpass + compressor → `Master` limiter). Clips are normalized to `-16 dB RMS / -1.5 dBTP` before the bus and played at `-4.5 dB` base gain so they match existing radio alerts without covering weapons or explosions.
+  - Single active `AudioStreamPlayer`: a new voice line immediately cuts the previous one. Big explosions and bombs smoothly duck the voice player by `-7.5 dB` (without altering the player's `UnitVoice` bus slider or ducking `Explosions`/`Weapons`).
+  - Controlled live via the **"Unit voices"** dB slider and on/off toggle in the **F1 DebugMenu** mixer, plus a synced **"Unit voices"** toggle on **StartMenu** (in-memory only; tests never touch real user saves).
+- **Asset sources & licenses (audited 2026-12-20; full list in `assets/CREDITS.txt` and `assets/licenses/`):**
+  - **Kenney "Voiceover Pack #1"** (`https://opengameart.org/content/voiceover-pack-40-lines`, **CC0 1.0**, Male: Jeffrey M. Smith, Female: Giselle) — 10 real human recordings used for fitting US tactical lines (`Ready`, `Go, go, go`, `Target engaged`, `Suppressing fire`, `Fire in the hole`, `Hold`).
+  - **Piper TTS** (`https://github.com/rhasspy/piper`, **MIT**) with 10 verified CC0 / Public Domain models from `https://huggingface.co/rhasspy/piper-voices`:
+    - US (`en_US`): `en_US-joe-medium` (OHF-Voice, **CC0**), `en_US-mike-medium` (OHF-Voice, **CC0**), `en_US-norman-medium` (LibriVox, **Public Domain**), `en_US-john-medium` (LibriVox, **Public Domain**), `en_US-kristin-medium` (LibriVox, **Public Domain**).
+    - Russia (`ru_RU`): `ru_RU-denis-medium` (OHF-Voice, **CC0**), `ru_RU-dmitri-medium` (OHF-Voice **CC0** dataset; finetuned from NVIDIA Hi-Fi TTS `en_US-hifi_tts_92-medium` **CC BY 4.0** / LibriVox PD audio).
+    - Iran (`fa_IR`): `fa_IR-amir-medium` (Datacula, **CC0**), `fa_IR-ganji-medium` (Datacula, **CC0**), `fa_IR-reza_ibrahim-medium` (Hedayatfar Persian Audio Dataset, **CC0**).
+  - **Ambient rotor layer:** existing CC0 `assets/sounds/rotor_loop.wav` by `aquinn` (OpenGameArt, **CC0 1.0**).
+- **Known gaps where free recorded audio was insufficient:**
+  - Free CC0 human-recorded military voice packs covered only 10 fitting US English lines and zero Russian or Persian lines; the remaining 209 clips rely on CC0/PD Piper neural TTS models.
+  - Among audited `ru_RU` Piper voices, only 2 speakers had clean CC0 datasets (`denis`, `dmitri`; `ruslan` is CC BY-NC-SA and `irina` has an unknown license and were rejected), giving Russia 2 distinct speakers vs 5 for US and 3 for Iran.
+  - National campaign variants (Poland, Ukraine, China, UK, France, Germany, Turkey, India, North Korea, Belarus) inherit their base faction's voice pack rather than shipping separate per-nation languages.
 
 ## Readability, scale and camera (decided 2026-12-19, standing goals)
 
@@ -469,7 +502,7 @@ goals; every system is judged against them.
 | Faction personality | Real names, unique units per side, distinct US (clean two-tone NATO chirp) vs Russia (harsher single-tone VHF + static) radio acknowledgements | No voice lines or faction UI chrome variants yet |
 | Skirmish AI | Blind fog-honest AI with 4 distinct personalities (`rush`, `boom`, `tech`, `turtle`) and 3 deterministic difficulty levels (`Easy`, `Normal` default, `Hard`) in `StartMenu` & `AiDifficulty`; Easy/Normal gate early attacks (~6:00+) and support strikes (~8:00+) so new players can build a base; Hard keeps full pressure; scouts & expands with forward refineries/MCVs, defends expansions, fans out in fog to finish games | Smarter tactical micro (focus fire, kiting, counter-picking enemy army comps) still future work |
 | Longevity | Seeded `"Random"` map generator, deterministic JSON hand-made maps (`maps/*.json`), and data-driven JSON unit rosters (`data/units/*.json`, `RulesLoader`) powering 84 units across 6 nations | Expand nations toward 150+ units; add custom map/mod browser |
-| Atmosphere | Bus graph with F1 dB mixer and ~6 dB explosion/radio ducking; 3-track adaptive cross-fading music (menu/calm/combat); biome wind/birds + fight-scaled distant artillery & small-arms bed; 4–80 m positional 3D combat SFX with cooldowns & voice caps; faction radio tones & priority warning alerts (`test_audio.gd`); desert & temperate skies/haze | Spoken unit voice lines (if ever recorded with CC0/CC-BY actors) and map-specific foley |
+| Atmosphere | Bus graph with F1 dB mixer and ~6 dB music ducking + `-7.5 dB` explosion-under-voice ducking; 3-track adaptive cross-fading music (menu/calm/combat); biome wind/birds + fight-scaled distant artillery & small-arms bed; 4–80 m positional 3D combat SFX with cooldowns & voice caps; 219 spoken faction/class unit voice acknowledgments in English, Russian & Persian (`UnitVoice`, `test_unit_voice.gd`) plus priority radio alerts (`test_audio.gd`); desert & temperate skies/haze | Live-recorded actor voice packs for Russian/Persian and map-specific foley |
 | Dual-scale presentation | Camera bands 4–80 m with pitch curve (−60° to −15°) and anti-clipping, free spectator camera (`V`: pause, orbit, fly, slow-mo 0.25×, zero shake), `t`-driven post/DOF/volumetric haze/shadows, 5.74× close VFX density with heat shimmer & muzzle lights, 256-cap persistent tracks/craters/bouncing debris, and `VISIBILITY_RANGE_FADE_SELF` LOD cross-fades | Hero vehicle/building/infantry LOD0 art polish continuing in dedicated asset passes |
 
 ### Next steps, most important first

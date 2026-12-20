@@ -309,6 +309,7 @@ func _on_build_clicked(def_id: String) -> void:
 		var cmd := Command.make(Command.Type.QUEUE, 0)
 		cmd.def_id = def_id
 		game.issue(cmd)
+		input.world.audio.unit_voice.play_game_voice(game, "production")
 	input.world.effects.play_sound("click")
 	_refresh = 0.0
 
@@ -353,6 +354,7 @@ func _on_filter_def_clicked(def_id: String) -> void:
 			filtered.append(id)
 	if not filtered.is_empty():
 		input.select(filtered)
+		input.world.audio.unit_voice.play_game_voice(game, "select", filtered)
 
 
 func _refresh_selection(ids: Array[int]) -> void:
@@ -375,7 +377,7 @@ func _issue_single_building(cmd_type: Command.Type) -> void:
 		var b := game.sim.get_entity(input.selected[0])
 		if b != null and b.is_building() and b.owner == game.local_player:
 			game.issue(Command.make(cmd_type, 0, [b.id]))
-			input.world.effects.play_sound("ack")
+			input.world.audio.unit_voice.play_game_voice(game, "order", [b.id])
 
 
 func _issue_filtered(cmd_type: Command.Type, check_ew: bool) -> void:
@@ -390,4 +392,4 @@ func _issue_filtered(cmd_type: Command.Type, check_ew: bool) -> void:
 			out.append(id)
 	if not out.is_empty():
 		game.issue(Command.make(cmd_type, 0, out))
-		input.world.effects.play_sound("ack")
+		input.world.audio.unit_voice.play_game_voice(game, "order", out)

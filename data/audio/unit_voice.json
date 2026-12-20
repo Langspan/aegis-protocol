@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "throttle_select_sec": 1.0,
+  "throttle_order_sec": 0.7,
+  "factions": {
+    "usa": {
+      "infantry": {
+        "select": [
+          "res://assets/sounds/voice/usa/infantry/select_01.ogg",
+          "res://assets/sounds/voice/usa/infantry/select_02.ogg",
+          "res://assets/sounds/voice/usa/infantry/select_03.ogg",
+          "res://assets/sounds/voice/usa/infantry/select_04.ogg",
+          "res://assets/sounds/voice/usa/infantry/select_05.ogg",
+          "res://assets/sounds/voice/usa/infantry/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/usa/infantry/move_01.ogg",
+          "res://assets/sounds/voice/usa/infantry/move_02.ogg",
+          "res://assets/sounds/voice/usa/infantry/move_03.ogg",
+          "res://assets/sounds/voice/usa/infantry/move_04.ogg",
+          "res://assets/sounds/voice/usa/infantry/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/usa/infantry/attack_01.ogg",
+          "res://assets/sounds/voice/usa/infantry/attack_02.ogg",
+          "res://assets/sounds/voice/usa/infantry/attack_03.ogg",
+          "res://assets/sounds/voice/usa/infantry/attack_04.ogg",
+          "res://assets/sounds/voice/usa/infantry/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/usa/infantry/order_01.ogg",
+          "res://assets/sounds/voice/usa/infantry/order_02.ogg",
+          "res://assets/sounds/voice/usa/infantry/order_03.ogg",
+          "res://assets/sounds/voice/usa/infantry/order_04.ogg",
+          "res://assets/sounds/voice/usa/infantry/order_05.ogg"
+        ]
+      },
+      "vehicle": {
+        "select": [
+          "res://assets/sounds/voice/usa/vehicle/select_01.ogg",
+          "res://assets/sounds/voice/usa/vehicle/select_02.ogg",
+          "res://assets/sounds/voice/usa/vehicle/select_03.ogg",
+          "res://assets/sounds/voice/usa/vehicle/select_04.ogg",
+          "res://assets/sounds/voice/usa/vehicle/select_05.ogg",
+          "res://assets/sounds/voice/usa/vehicle/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/usa/vehicle/move_01.ogg",
+          "res://assets/sounds/voice/usa/vehicle/move_02.ogg",
+          "res://assets/sounds/voice/usa/vehicle/move_03.ogg",
+          "res://assets/sounds/voice/usa/vehicle/move_04.ogg",
+          "res://assets/sounds/voice/usa/vehicle/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/usa/vehicle/attack_01.ogg",
+          "res://assets/sounds/voice/usa/vehicle/attack_02.ogg",
+          "res://assets/sounds/voice/usa/vehicle/attack_03.ogg",
+          "res://assets/sounds/voice/usa/vehicle/attack_04.ogg",
+          "res://assets/sounds/voice/usa/vehicle/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/usa/vehicle/order_01.ogg",
+          "res://assets/sounds/voice/usa/vehicle/order_02.ogg",
+          "res://assets/sounds/voice/usa/vehicle/order_03.ogg",
+          "res://assets/sounds/voice/usa/vehicle/order_04.ogg",
+          "res://assets/sounds/voice/usa/vehicle/order_05.ogg"
+        ]
+      },
+      "air": {
+        "select": [
+          "res://assets/sounds/voice/usa/air/select_01.ogg",
+          "res://assets/sounds/voice/usa/air/select_02.ogg",
+          "res://assets/sounds/voice/usa/air/select_03.ogg",
+          "res://assets/sounds/voice/usa/air/select_04.ogg",
+          "res://assets/sounds/voice/usa/air/select_05.ogg",
+          "res://assets/sounds/voice/usa/air/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/usa/air/move_01.ogg",
+          "res://assets/sounds/voice/usa/air/move_02.ogg",
+          "res://assets/sounds/voice/usa/air/move_03.ogg",
+          "res://assets/sounds/voice/usa/air/move_04.ogg",
+          "res://assets/sounds/voice/usa/air/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/usa/air/attack_01.ogg",
+          "res://assets/sounds/voice/usa/air/attack_02.ogg",
+          "res://assets/sounds/voice/usa/air/attack_03.ogg",
+          "res://assets/sounds/voice/usa/air/attack_04.ogg",
+          "res://assets/sounds/voice/usa/air/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/usa/air/order_01.ogg",
+          "res://assets/sounds/voice/usa/air/order_02.ogg",
+          "res://assets/sounds/voice/usa/air/order_03.ogg",
+          "res://assets/sounds/voice/usa/air/order_04.ogg",
+          "res://assets/sounds/voice/usa/air/order_05.ogg"
+        ]
+      },
+      "building": {
+        "select": [
+          "res://assets/sounds/voice/usa/building/select_01.ogg",
+          "res://assets/sounds/voice/usa/building/select_02.ogg",
+          "res://assets/sounds/voice/usa/building/select_03.ogg",
+          "res://assets/sounds/voice/usa/building/select_04.ogg",
+          "res://assets/sounds/voice/usa/building/select_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/usa/building/order_01.ogg",
+          "res://assets/sounds/voice/usa/building/order_02.ogg",
+          "res://assets/sounds/voice/usa/building/order_03.ogg",
+          "res://assets/sounds/voice/usa/building/order_04.ogg",
+          "res://assets/sounds/voice/usa/building/order_05.ogg"
+        ]
+      }
+    },
+    "russia": {
+      "infantry": {
+        "select": [
+          "res://assets/sounds/voice/russia/infantry/select_01.ogg",
+          "res://assets/sounds/voice/russia/infantry/select_02.ogg",
+          "res://assets/sounds/voice/russia/infantry/select_03.ogg",
+          "res://assets/sounds/voice/russia/infantry/select_04.ogg",
+          "res://assets/sounds/voice/russia/infantry/select_05.ogg",
+          "res://assets/sounds/voice/russia/infantry/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/russia/infantry/move_01.ogg",
+          "res://assets/sounds/voice/russia/infantry/move_02.ogg",
+          "res://assets/sounds/voice/russia/infantry/move_03.ogg",
+          "res://assets/sounds/voice/russia/infantry/move_04.ogg",
+          "res://assets/sounds/voice/russia/infantry/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/russia/infantry/attack_01.ogg",
+          "res://assets/sounds/voice/russia/infantry/attack_02.ogg",
+          "res://assets/sounds/voice/russia/infantry/attack_03.ogg",
+          "res://assets/sounds/voice/russia/infantry/attack_04.ogg",
+          "res://assets/sounds/voice/russia/infantry/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/russia/infantry/order_01.ogg",
+          "res://assets/sounds/voice/russia/infantry/order_02.ogg",
+          "res://assets/sounds/voice/russia/infantry/order_03.ogg",
+          "res://assets/sounds/voice/russia/infantry/order_04.ogg",
+          "res://assets/sounds/voice/russia/infantry/order_05.ogg"
+        ]
+      },
+      "vehicle": {
+        "select": [
+          "res://assets/sounds/voice/russia/vehicle/select_01.ogg",
+          "res://assets/sounds/voice/russia/vehicle/select_02.ogg",
+          "res://assets/sounds/voice/russia/vehicle/select_03.ogg",
+          "res://assets/sounds/voice/russia/vehicle/select_04.ogg",
+          "res://assets/sounds/voice/russia/vehicle/select_05.ogg",
+          "res://assets/sounds/voice/russia/vehicle/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/russia/vehicle/move_01.ogg",
+          "res://assets/sounds/voice/russia/vehicle/move_02.ogg",
+          "res://assets/sounds/voice/russia/vehicle/move_03.ogg",
+          "res://assets/sounds/voice/russia/vehicle/move_04.ogg",
+          "res://assets/sounds/voice/russia/vehicle/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/russia/vehicle/attack_01.ogg",
+          "res://assets/sounds/voice/russia/vehicle/attack_02.ogg",
+          "res://assets/sounds/voice/russia/vehicle/attack_03.ogg",
+          "res://assets/sounds/voice/russia/vehicle/attack_04.ogg",
+          "res://assets/sounds/voice/russia/vehicle/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/russia/vehicle/order_01.ogg",
+          "res://assets/sounds/voice/russia/vehicle/order_02.ogg",
+          "res://assets/sounds/voice/russia/vehicle/order_03.ogg",
+          "res://assets/sounds/voice/russia/vehicle/order_04.ogg",
+          "res://assets/sounds/voice/russia/vehicle/order_05.ogg"
+        ]
+      },
+      "air": {
+        "select": [
+          "res://assets/sounds/voice/russia/air/select_01.ogg",
+          "res://assets/sounds/voice/russia/air/select_02.ogg",
+          "res://assets/sounds/voice/russia/air/select_03.ogg",
+          "res://assets/sounds/voice/russia/air/select_04.ogg",
+          "res://assets/sounds/voice/russia/air/select_05.ogg",
+          "res://assets/sounds/voice/russia/air/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/russia/air/move_01.ogg",
+          "res://assets/sounds/voice/russia/air/move_02.ogg",
+          "res://assets/sounds/voice/russia/air/move_03.ogg",
+          "res://assets/sounds/voice/russia/air/move_04.ogg",
+          "res://assets/sounds/voice/russia/air/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/russia/air/attack_01.ogg",
+          "res://assets/sounds/voice/russia/air/attack_02.ogg",
+          "res://assets/sounds/voice/russia/air/attack_03.ogg",
+          "res://assets/sounds/voice/russia/air/attack_04.ogg",
+          "res://assets/sounds/voice/russia/air/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/russia/air/order_01.ogg",
+          "res://assets/sounds/voice/russia/air/order_02.ogg",
+          "res://assets/sounds/voice/russia/air/order_03.ogg",
+          "res://assets/sounds/voice/russia/air/order_04.ogg",
+          "res://assets/sounds/voice/russia/air/order_05.ogg"
+        ]
+      },
+      "building": {
+        "select": [
+          "res://assets/sounds/voice/russia/building/select_01.ogg",
+          "res://assets/sounds/voice/russia/building/select_02.ogg",
+          "res://assets/sounds/voice/russia/building/select_03.ogg",
+          "res://assets/sounds/voice/russia/building/select_04.ogg",
+          "res://assets/sounds/voice/russia/building/select_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/russia/building/order_01.ogg",
+          "res://assets/sounds/voice/russia/building/order_02.ogg",
+          "res://assets/sounds/voice/russia/building/order_03.ogg",
+          "res://assets/sounds/voice/russia/building/order_04.ogg",
+          "res://assets/sounds/voice/russia/building/order_05.ogg"
+        ]
+      }
+    },
+    "iran": {
+      "infantry": {
+        "select": [
+          "res://assets/sounds/voice/iran/infantry/select_01.ogg",
+          "res://assets/sounds/voice/iran/infantry/select_02.ogg",
+          "res://assets/sounds/voice/iran/infantry/select_03.ogg",
+          "res://assets/sounds/voice/iran/infantry/select_04.ogg",
+          "res://assets/sounds/voice/iran/infantry/select_05.ogg",
+          "res://assets/sounds/voice/iran/infantry/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/iran/infantry/move_01.ogg",
+          "res://assets/sounds/voice/iran/infantry/move_02.ogg",
+          "res://assets/sounds/voice/iran/infantry/move_03.ogg",
+          "res://assets/sounds/voice/iran/infantry/move_04.ogg",
+          "res://assets/sounds/voice/iran/infantry/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/iran/infantry/attack_01.ogg",
+          "res://assets/sounds/voice/iran/infantry/attack_02.ogg",
+          "res://assets/sounds/voice/iran/infantry/attack_03.ogg",
+          "res://assets/sounds/voice/iran/infantry/attack_04.ogg",
+          "res://assets/sounds/voice/iran/infantry/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/iran/infantry/order_01.ogg",
+          "res://assets/sounds/voice/iran/infantry/order_02.ogg",
+          "res://assets/sounds/voice/iran/infantry/order_03.ogg",
+          "res://assets/sounds/voice/iran/infantry/order_04.ogg",
+          "res://assets/sounds/voice/iran/infantry/order_05.ogg"
+        ]
+      },
+      "vehicle": {
+        "select": [
+          "res://assets/sounds/voice/iran/vehicle/select_01.ogg",
+          "res://assets/sounds/voice/iran/vehicle/select_02.ogg",
+          "res://assets/sounds/voice/iran/vehicle/select_03.ogg",
+          "res://assets/sounds/voice/iran/vehicle/select_04.ogg",
+          "res://assets/sounds/voice/iran/vehicle/select_05.ogg",
+          "res://assets/sounds/voice/iran/vehicle/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/iran/vehicle/move_01.ogg",
+          "res://assets/sounds/voice/iran/vehicle/move_02.ogg",
+          "res://assets/sounds/voice/iran/vehicle/move_03.ogg",
+          "res://assets/sounds/voice/iran/vehicle/move_04.ogg",
+          "res://assets/sounds/voice/iran/vehicle/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/iran/vehicle/attack_01.ogg",
+          "res://assets/sounds/voice/iran/vehicle/attack_02.ogg",
+          "res://assets/sounds/voice/iran/vehicle/attack_03.ogg",
+          "res://assets/sounds/voice/iran/vehicle/attack_04.ogg",
+          "res://assets/sounds/voice/iran/vehicle/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/iran/vehicle/order_01.ogg",
+          "res://assets/sounds/voice/iran/vehicle/order_02.ogg",
+          "res://assets/sounds/voice/iran/vehicle/order_03.ogg",
+          "res://assets/sounds/voice/iran/vehicle/order_04.ogg",
+          "res://assets/sounds/voice/iran/vehicle/order_05.ogg"
+        ]
+      },
+      "air": {
+        "select": [
+          "res://assets/sounds/voice/iran/air/select_01.ogg",
+          "res://assets/sounds/voice/iran/air/select_02.ogg",
+          "res://assets/sounds/voice/iran/air/select_03.ogg",
+          "res://assets/sounds/voice/iran/air/select_04.ogg",
+          "res://assets/sounds/voice/iran/air/select_05.ogg",
+          "res://assets/sounds/voice/iran/air/select_06.ogg"
+        ],
+        "move": [
+          "res://assets/sounds/voice/iran/air/move_01.ogg",
+          "res://assets/sounds/voice/iran/air/move_02.ogg",
+          "res://assets/sounds/voice/iran/air/move_03.ogg",
+          "res://assets/sounds/voice/iran/air/move_04.ogg",
+          "res://assets/sounds/voice/iran/air/move_05.ogg"
+        ],
+        "attack": [
+          "res://assets/sounds/voice/iran/air/attack_01.ogg",
+          "res://assets/sounds/voice/iran/air/attack_02.ogg",
+          "res://assets/sounds/voice/iran/air/attack_03.ogg",
+          "res://assets/sounds/voice/iran/air/attack_04.ogg",
+          "res://assets/sounds/voice/iran/air/attack_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/iran/air/order_01.ogg",
+          "res://assets/sounds/voice/iran/air/order_02.ogg",
+          "res://assets/sounds/voice/iran/air/order_03.ogg",
+          "res://assets/sounds/voice/iran/air/order_04.ogg",
+          "res://assets/sounds/voice/iran/air/order_05.ogg"
+        ]
+      },
+      "building": {
+        "select": [
+          "res://assets/sounds/voice/iran/building/select_01.ogg",
+          "res://assets/sounds/voice/iran/building/select_02.ogg",
+          "res://assets/sounds/voice/iran/building/select_03.ogg",
+          "res://assets/sounds/voice/iran/building/select_04.ogg",
+          "res://assets/sounds/voice/iran/building/select_05.ogg"
+        ],
+        "order": [
+          "res://assets/sounds/voice/iran/building/order_01.ogg",
+          "res://assets/sounds/voice/iran/building/order_02.ogg",
+          "res://assets/sounds/voice/iran/building/order_03.ogg",
+          "res://assets/sounds/voice/iran/building/order_04.ogg",
+          "res://assets/sounds/voice/iran/building/order_05.ogg"
+        ]
+      }
+    }
+  }
+}

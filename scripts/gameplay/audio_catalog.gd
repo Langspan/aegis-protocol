@@ -11,6 +11,7 @@ const BUS_EXPLOSIONS := &"Explosions"
 const BUS_AMBIENCE := &"Ambience"
 const BUS_UI := &"UI"
 const BUS_RADIO := &"Radio"
+const BUS_UNIT_VOICE := &"UnitVoice"
 
 const MIN_SLIDER_DB := -40.0
 const MAX_SLIDER_DB := 0.0
@@ -24,6 +25,7 @@ const SLIDER_BUSES: Array[StringName] = [
 	BUS_AMBIENCE,
 	BUS_UI,
 	BUS_RADIO,
+	BUS_UNIT_VOICE,
 ]
 
 const REQUIRED_BUSES: Array[StringName] = [
@@ -36,6 +38,7 @@ const REQUIRED_BUSES: Array[StringName] = [
 	BUS_AMBIENCE,
 	BUS_UI,
 	BUS_RADIO,
+	BUS_UNIT_VOICE,
 ]
 
 const SOUNDS: Dictionary[String, String] = {
@@ -210,6 +213,13 @@ static func weapon_key_for(warhead: EntityDef.Warhead, is_heavy: bool = false) -
 			return "shot_mg" if is_heavy else "shot_rifle"
 		_:
 			return "shot"
+
+
+## Returns a human-friendly slider label for an audio bus name.
+static func bus_display_name(bus_name: StringName) -> String:
+	if bus_name == BUS_UNIT_VOICE:
+		return "Unit voices"
+	return str(bus_name)
 
 
 ## Sets an audio bus volume in dB, muting cleanly at or below MIN_SLIDER_DB.

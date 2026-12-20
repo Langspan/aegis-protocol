@@ -1837,6 +1837,274 @@ Faction radio tones and radio warning alerts (96 kbps mono Ogg Vorbis; no voices
                 band-passed ScatterNoise1.mp3 squelches and encoded to mono 96 kbps OGG.
 
 ------------------------------------------------------------------------------
+UNIT SELECTION & ORDER CONFIRMATION VOICES (CC0 / PUBLIC DOMAIN, 2026-12-20)
+------------------------------------------------------------------------------
+License texts: assets/licenses/kenney-voiceover-pack-LICENSE.txt,
+               assets/licenses/piper-voices-LICENSE.txt,
+               assets/licenses/CC0-1.0-legalcode.txt,
+               assets/licenses/CC-BY-4.0-legalcode.txt.
+Generator:     tools/voice/build_voice_lines.py (original radio brevity lines,
+               bandpass/intercom EQ, class beds using CC0 rotor_loop.wav by aquinn,
+               PTT click/squelch, normalized to -16 dB RMS / -1.5 dBTP, mono OGG).
+
+Sources:
+  A. Kenney "Voiceover Pack #1" (CC0 1.0 Universal)
+     Author:       Kenney Vleugels (www.kenney.nl); Male: Jeffrey M. Smith, Female: Giselle
+     Source page:  https://opengameart.org/content/voiceover-pack-40-lines
+     Download URL: https://opengameart.org/sites/default/files/Voiceover%20Pack.zip
+     License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+     Downloaded:   2026-12-20
+     Changes:      trimmed silence, radio bandpass/intercom EQ + PTT click/squelch,
+                   loudness normalized (-16 dB RMS / -1.5 dBTP), mono OGG.
+
+  B. Piper TTS (https://github.com/rhasspy/piper, MIT) + Verified CC0/PD Voice Models
+     Models repository: https://huggingface.co/rhasspy/piper-voices (downloaded 2026-12-20)
+     - en_US-joe-medium           | CC0 1.0                  | Dataset: OHF-Voice/voice-datasets
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/joe/medium
+     - en_US-mike-medium          | CC0 1.0                  | Dataset: OHF-Voice/voice-datasets
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/mike/medium
+     - en_US-norman-medium        | Public Domain            | Dataset: LibriVox.org
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/norman/medium
+     - en_US-john-medium          | Public Domain            | Dataset: LibriVox.org
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/john/medium
+     - en_US-kristin-medium       | Public Domain            | Dataset: LibriVox.org
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/kristin/medium
+     - ru_RU-denis-medium         | CC0 1.0                  | Dataset: OHF-Voice/voice-datasets
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/denis/medium
+     - ru_RU-dmitri-medium        | CC0 1.0 / CC BY 4.0 base | Dataset: OHF-Voice/voice-datasets (CC0); base Hi-Fi TTS (CC BY 4.0)
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/dmitri/medium
+     - fa_IR-amir-medium          | CC0 1.0                  | Dataset: Datacula TTS Databases
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/fa/fa_IR/amir/medium
+     - fa_IR-ganji-medium         | CC0 1.0                  | Dataset: Datacula TTS Databases
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/fa/fa_IR/ganji/medium
+     - fa_IR-reza_ibrahim-medium  | CC0 1.0                  | Dataset: Hedayatfar Persian Audio Dataset
+       URL: https://huggingface.co/rhasspy/piper-voices/tree/main/fa/fa_IR/reza_ibrahim/medium
+     Note on ru_RU-dmitri-medium base model: finetuned from en_US-hifi_tts_92-medium
+     (NVIDIA Hi-Fi Multi-Speaker English TTS Dataset, OpenSLR 109, CC BY 4.0,
+      Bakhturina et al., Interspeech 2021, built from Cori Samuel LibriVox PD audio).
+
+Per-file credits (219 files under assets/sounds/voice/<faction>/<class>/):
+  assets/sounds/voice/usa/infantry/select_01.ogg        Kenney Voiceover Pack #1 (Male/ready.ogg, CC0 1.0)  ["Ready"]
+  assets/sounds/voice/usa/infantry/select_02.ogg        Piper en_US-joe-medium (CC0 1.0)  ["Standing by"]
+  assets/sounds/voice/usa/infantry/select_03.ogg        Piper en_US-mike-medium (CC0 1.0)  ["Go ahead"]
+  assets/sounds/voice/usa/infantry/select_04.ogg        Piper en_US-john-medium (Public Domain)  ["Squad ready"]
+  assets/sounds/voice/usa/infantry/select_05.ogg        Piper en_US-joe-medium (CC0 1.0)  ["Listening"]
+  assets/sounds/voice/usa/infantry/select_06.ogg        Piper en_US-norman-medium (Public Domain)  ["Reporting in"]
+  assets/sounds/voice/usa/infantry/move_01.ogg          Kenney Voiceover Pack #1 (Male/war_go_go_go.ogg, CC0 1.0)  ["Go, go, go"]
+  assets/sounds/voice/usa/infantry/move_02.ogg          Piper en_US-joe-medium (CC0 1.0)  ["Moving out"]
+  assets/sounds/voice/usa/infantry/move_03.ogg          Piper en_US-mike-medium (CC0 1.0)  ["On the move"]
+  assets/sounds/voice/usa/infantry/move_04.ogg          Piper en_US-john-medium (Public Domain)  ["Double time"]
+  assets/sounds/voice/usa/infantry/move_05.ogg          Piper en_US-norman-medium (Public Domain)  ["Advancing"]
+  assets/sounds/voice/usa/infantry/attack_01.ogg        Kenney Voiceover Pack #1 (Male/war_target_engaged.ogg, CC0 1.0)  ["Target engaged"]
+  assets/sounds/voice/usa/infantry/attack_02.ogg        Kenney Voiceover Pack #1 (Male/war_suppressing_fire.ogg, CC0 1.0)  ["Suppressing fire"]
+  assets/sounds/voice/usa/infantry/attack_03.ogg        Piper en_US-joe-medium (CC0 1.0)  ["Engaging target"]
+  assets/sounds/voice/usa/infantry/attack_04.ogg        Piper en_US-mike-medium (CC0 1.0)  ["Opening fire"]
+  assets/sounds/voice/usa/infantry/attack_05.ogg        Piper en_US-john-medium (Public Domain)  ["Weapons hot"]
+  assets/sounds/voice/usa/infantry/order_01.ogg         Kenney Voiceover Pack #1 (Male/hold.ogg, CC0 1.0)  ["Hold"]
+  assets/sounds/voice/usa/infantry/order_02.ogg         Piper en_US-joe-medium (CC0 1.0)  ["Copy that"]
+  assets/sounds/voice/usa/infantry/order_03.ogg         Piper en_US-mike-medium (CC0 1.0)  ["Roger"]
+  assets/sounds/voice/usa/infantry/order_04.ogg         Piper en_US-john-medium (Public Domain)  ["On it"]
+  assets/sounds/voice/usa/infantry/order_05.ogg         Piper en_US-norman-medium (Public Domain)  ["Understood"]
+  assets/sounds/voice/usa/vehicle/select_01.ogg         Piper en_US-mike-medium (CC0 1.0)  ["Armor ready"]
+  assets/sounds/voice/usa/vehicle/select_02.ogg         Piper en_US-joe-medium (CC0 1.0)  ["Engine hot"]
+  assets/sounds/voice/usa/vehicle/select_03.ogg         Piper en_US-norman-medium (Public Domain)  ["Crew standing by"]
+  assets/sounds/voice/usa/vehicle/select_04.ogg         Piper en_US-john-medium (Public Domain)  ["Ready to roll"]
+  assets/sounds/voice/usa/vehicle/select_05.ogg         Piper en_US-mike-medium (CC0 1.0)  ["Awaiting orders"]
+  assets/sounds/voice/usa/vehicle/select_06.ogg         Piper en_US-joe-medium (CC0 1.0)  ["Systems green"]
+  assets/sounds/voice/usa/vehicle/move_01.ogg           Kenney Voiceover Pack #1 (Female/war_go_go_go.ogg, CC0 1.0)  ["Go, go, go"]
+  assets/sounds/voice/usa/vehicle/move_02.ogg           Piper en_US-mike-medium (CC0 1.0)  ["Rolling out"]
+  assets/sounds/voice/usa/vehicle/move_03.ogg           Piper en_US-joe-medium (CC0 1.0)  ["Moving up"]
+  assets/sounds/voice/usa/vehicle/move_04.ogg           Piper en_US-norman-medium (Public Domain)  ["Full throttle"]
+  assets/sounds/voice/usa/vehicle/move_05.ogg           Piper en_US-john-medium (Public Domain)  ["On the way"]
+  assets/sounds/voice/usa/vehicle/attack_01.ogg         Kenney Voiceover Pack #1 (Male/war_fire_in_the_hole.ogg, CC0 1.0)  ["Fire in the hole"]
+  assets/sounds/voice/usa/vehicle/attack_02.ogg         Piper en_US-mike-medium (CC0 1.0)  ["Firing"]
+  assets/sounds/voice/usa/vehicle/attack_03.ogg         Piper en_US-joe-medium (CC0 1.0)  ["Target locked"]
+  assets/sounds/voice/usa/vehicle/attack_04.ogg         Piper en_US-norman-medium (Public Domain)  ["Engaging armor"]
+  assets/sounds/voice/usa/vehicle/attack_05.ogg         Piper en_US-john-medium (Public Domain)  ["On target"]
+  assets/sounds/voice/usa/vehicle/order_01.ogg          Kenney Voiceover Pack #1 (Female/war_hold.ogg, CC0 1.0)  ["Hold"]
+  assets/sounds/voice/usa/vehicle/order_02.ogg          Piper en_US-mike-medium (CC0 1.0)  ["Affirmative"]
+  assets/sounds/voice/usa/vehicle/order_03.ogg          Piper en_US-joe-medium (CC0 1.0)  ["Copy, holding"]
+  assets/sounds/voice/usa/vehicle/order_04.ogg          Piper en_US-norman-medium (Public Domain)  ["Deploying now"]
+  assets/sounds/voice/usa/vehicle/order_05.ogg          Piper en_US-john-medium (Public Domain)  ["Roger that"]
+  assets/sounds/voice/usa/air/select_01.ogg             Kenney Voiceover Pack #1 (Female/ready.ogg, CC0 1.0)  ["Ready"]
+  assets/sounds/voice/usa/air/select_02.ogg             Piper en_US-kristin-medium (Public Domain)  ["On station"]
+  assets/sounds/voice/usa/air/select_03.ogg             Piper en_US-norman-medium (Public Domain)  ["Airborne, go ahead"]
+  assets/sounds/voice/usa/air/select_04.ogg             Piper en_US-joe-medium (CC0 1.0)  ["Standing by"]
+  assets/sounds/voice/usa/air/select_05.ogg             Piper en_US-kristin-medium (Public Domain)  ["Flight ready"]
+  assets/sounds/voice/usa/air/select_06.ogg             Piper en_US-mike-medium (CC0 1.0)  ["Cleared hot"]
+  assets/sounds/voice/usa/air/move_01.ogg               Piper en_US-kristin-medium (Public Domain)  ["Inbound"]
+  assets/sounds/voice/usa/air/move_02.ogg               Piper en_US-norman-medium (Public Domain)  ["Changing vector"]
+  assets/sounds/voice/usa/air/move_03.ogg               Piper en_US-joe-medium (CC0 1.0)  ["En route"]
+  assets/sounds/voice/usa/air/move_04.ogg               Piper en_US-kristin-medium (Public Domain)  ["Heading out"]
+  assets/sounds/voice/usa/air/move_05.ogg               Piper en_US-mike-medium (CC0 1.0)  ["Vector locked"]
+  assets/sounds/voice/usa/air/attack_01.ogg             Kenney Voiceover Pack #1 (Female/war_target_engaged.ogg, CC0 1.0)  ["Target engaged"]
+  assets/sounds/voice/usa/air/attack_02.ogg             Piper en_US-kristin-medium (Public Domain)  ["Engaging now"]
+  assets/sounds/voice/usa/air/attack_03.ogg             Piper en_US-norman-medium (Public Domain)  ["Weapons free"]
+  assets/sounds/voice/usa/air/attack_04.ogg             Piper en_US-joe-medium (CC0 1.0)  ["Running in"]
+  assets/sounds/voice/usa/air/attack_05.ogg             Piper en_US-kristin-medium (Public Domain)  ["Strike inbound"]
+  assets/sounds/voice/usa/air/order_01.ogg              Piper en_US-kristin-medium (Public Domain)  ["Copy"]
+  assets/sounds/voice/usa/air/order_02.ogg              Piper en_US-norman-medium (Public Domain)  ["Holding pattern"]
+  assets/sounds/voice/usa/air/order_03.ogg              Piper en_US-joe-medium (CC0 1.0)  ["Wilco"]
+  assets/sounds/voice/usa/air/order_04.ogg              Piper en_US-kristin-medium (Public Domain)  ["Roger, standing by"]
+  assets/sounds/voice/usa/air/order_05.ogg              Piper en_US-mike-medium (CC0 1.0)  ["Acknowledged"]
+  assets/sounds/voice/usa/building/select_01.ogg        Piper en_US-john-medium (Public Domain)  ["Facility online"]
+  assets/sounds/voice/usa/building/select_02.ogg        Piper en_US-kristin-medium (Public Domain)  ["Operations ready"]
+  assets/sounds/voice/usa/building/select_03.ogg        Piper en_US-joe-medium (CC0 1.0)  ["Command ready"]
+  assets/sounds/voice/usa/building/select_04.ogg        Piper en_US-john-medium (Public Domain)  ["Base online"]
+  assets/sounds/voice/usa/building/select_05.ogg        Piper en_US-kristin-medium (Public Domain)  ["Ready for orders"]
+  assets/sounds/voice/usa/building/order_01.ogg         Piper en_US-john-medium (Public Domain)  ["Order queued"]
+  assets/sounds/voice/usa/building/order_02.ogg         Piper en_US-kristin-medium (Public Domain)  ["Production started"]
+  assets/sounds/voice/usa/building/order_03.ogg         Piper en_US-joe-medium (CC0 1.0)  ["Rally updated"]
+  assets/sounds/voice/usa/building/order_04.ogg         Piper en_US-john-medium (Public Domain)  ["Confirmed"]
+  assets/sounds/voice/usa/building/order_05.ogg         Piper en_US-kristin-medium (Public Domain)  ["Underway"]
+  assets/sounds/voice/russia/infantry/select_01.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Ready"]
+  assets/sounds/voice/russia/infantry/select_02.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["On comms"]
+  assets/sounds/voice/russia/infantry/select_03.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Listening"]
+  assets/sounds/voice/russia/infantry/select_04.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Awaiting orders"]
+  assets/sounds/voice/russia/infantry/select_05.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Squad ready"]
+  assets/sounds/voice/russia/infantry/select_06.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["In position"]
+  assets/sounds/voice/russia/infantry/move_01.ogg       Piper ru_RU-denis-medium (CC0 1.0)  ["Moving out"]
+  assets/sounds/voice/russia/infantry/move_02.ogg       Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Forward"]
+  assets/sounds/voice/russia/infantry/move_03.ogg       Piper ru_RU-denis-medium (CC0 1.0)  ["Moving"]
+  assets/sounds/voice/russia/infantry/move_04.ogg       Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["To position"]
+  assets/sounds/voice/russia/infantry/move_05.ogg       Piper ru_RU-denis-medium (CC0 1.0)  ["March"]
+  assets/sounds/voice/russia/infantry/attack_01.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Fire"]
+  assets/sounds/voice/russia/infantry/attack_02.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Target spotted"]
+  assets/sounds/voice/russia/infantry/attack_03.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Attacking"]
+  assets/sounds/voice/russia/infantry/attack_04.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["On target"]
+  assets/sounds/voice/russia/infantry/attack_05.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Into combat"]
+  assets/sounds/voice/russia/infantry/order_01.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Affirmative"]
+  assets/sounds/voice/russia/infantry/order_02.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Copy"]
+  assets/sounds/voice/russia/infantry/order_03.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Understood"]
+  assets/sounds/voice/russia/infantry/order_04.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Holding position"]
+  assets/sounds/voice/russia/infantry/order_05.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Executing"]
+  assets/sounds/voice/russia/vehicle/select_01.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Crew ready"]
+  assets/sounds/voice/russia/vehicle/select_02.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Armor on comms"]
+  assets/sounds/voice/russia/vehicle/select_03.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Engine ready"]
+  assets/sounds/voice/russia/vehicle/select_04.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Awaiting command"]
+  assets/sounds/voice/russia/vehicle/select_05.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Combat ready"]
+  assets/sounds/voice/russia/vehicle/select_06.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Receiving"]
+  assets/sounds/voice/russia/vehicle/move_01.ogg        Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Full ahead"]
+  assets/sounds/voice/russia/vehicle/move_02.ogg        Piper ru_RU-denis-medium (CC0 1.0)  ["Rolling out"]
+  assets/sounds/voice/russia/vehicle/move_03.ogg        Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["To waypoint"]
+  assets/sounds/voice/russia/vehicle/move_04.ogg        Piper ru_RU-denis-medium (CC0 1.0)  ["Moving"]
+  assets/sounds/voice/russia/vehicle/move_05.ogg        Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["On the march"]
+  assets/sounds/voice/russia/vehicle/attack_01.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Salvo"]
+  assets/sounds/voice/russia/vehicle/attack_02.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Engaging target"]
+  assets/sounds/voice/russia/vehicle/attack_03.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Fire"]
+  assets/sounds/voice/russia/vehicle/attack_04.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Target locked"]
+  assets/sounds/voice/russia/vehicle/attack_05.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Engaging"]
+  assets/sounds/voice/russia/vehicle/order_01.ogg       Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Acknowledged"]
+  assets/sounds/voice/russia/vehicle/order_02.ogg       Piper ru_RU-denis-medium (CC0 1.0)  ["Halt"]
+  assets/sounds/voice/russia/vehicle/order_03.ogg       Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Deploying"]
+  assets/sounds/voice/russia/vehicle/order_04.ogg       Piper ru_RU-denis-medium (CC0 1.0)  ["Understood"]
+  assets/sounds/voice/russia/vehicle/order_05.ogg       Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Affirmative"]
+  assets/sounds/voice/russia/air/select_01.ogg          Piper ru_RU-denis-medium (CC0 1.0)  ["Aircraft ready"]
+  assets/sounds/voice/russia/air/select_02.ogg          Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Airborne"]
+  assets/sounds/voice/russia/air/select_03.ogg          Piper ru_RU-denis-medium (CC0 1.0)  ["On course"]
+  assets/sounds/voice/russia/air/select_04.ogg          Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Comms clear"]
+  assets/sounds/voice/russia/air/select_05.ogg          Piper ru_RU-denis-medium (CC0 1.0)  ["Ready for sortie"]
+  assets/sounds/voice/russia/air/select_06.ogg          Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Listening"]
+  assets/sounds/voice/russia/air/move_01.ogg            Piper ru_RU-denis-medium (CC0 1.0)  ["Changing vector"]
+  assets/sounds/voice/russia/air/move_02.ogg            Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Heading to point"]
+  assets/sounds/voice/russia/air/move_03.ogg            Piper ru_RU-denis-medium (CC0 1.0)  ["Intercepting"]
+  assets/sounds/voice/russia/air/move_04.ogg            Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Course set"]
+  assets/sounds/voice/russia/air/move_05.ogg            Piper ru_RU-denis-medium (CC0 1.0)  ["Inbound"]
+  assets/sounds/voice/russia/air/attack_01.ogg          Piper ru_RU-denis-medium (CC0 1.0)  ["Launch"]
+  assets/sounds/voice/russia/air/attack_02.ogg          Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Running in"]
+  assets/sounds/voice/russia/air/attack_03.ogg          Piper ru_RU-denis-medium (CC0 1.0)  ["Strike"]
+  assets/sounds/voice/russia/air/attack_04.ogg          Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Target locked"]
+  assets/sounds/voice/russia/air/attack_05.ogg          Piper ru_RU-denis-medium (CC0 1.0)  ["Attacking"]
+  assets/sounds/voice/russia/air/order_01.ogg           Piper ru_RU-denis-medium (CC0 1.0)  ["Copy"]
+  assets/sounds/voice/russia/air/order_02.ogg           Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Holding"]
+  assets/sounds/voice/russia/air/order_03.ogg           Piper ru_RU-denis-medium (CC0 1.0)  ["Roger"]
+  assets/sounds/voice/russia/air/order_04.ogg           Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Holding course"]
+  assets/sounds/voice/russia/air/order_05.ogg           Piper ru_RU-denis-medium (CC0 1.0)  ["Executing"]
+  assets/sounds/voice/russia/building/select_01.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Facility ready"]
+  assets/sounds/voice/russia/building/select_02.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["Base online"]
+  assets/sounds/voice/russia/building/select_03.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Center listening"]
+  assets/sounds/voice/russia/building/select_04.ogg     Piper ru_RU-denis-medium (CC0 1.0)  ["HQ ready"]
+  assets/sounds/voice/russia/building/select_05.ogg     Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Systems nominal"]
+  assets/sounds/voice/russia/building/order_01.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Order received"]
+  assets/sounds/voice/russia/building/order_02.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Production started"]
+  assets/sounds/voice/russia/building/order_03.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Rally updated"]
+  assets/sounds/voice/russia/building/order_04.ogg      Piper ru_RU-denis-medium (CC0 1.0)  ["Confirmed"]
+  assets/sounds/voice/russia/building/order_05.ogg      Piper ru_RU-dmitri-medium (CC0 1.0 / CC BY 4.0 base)  ["Underway"]
+  assets/sounds/voice/iran/infantry/select_01.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["Ready"]
+  assets/sounds/voice/iran/infantry/select_02.ogg       Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Standing by"]
+  assets/sounds/voice/iran/infantry/select_03.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["On the line"]
+  assets/sounds/voice/iran/infantry/select_04.ogg       Piper fa_IR-ganji-medium (CC0 1.0)  ["Go ahead"]
+  assets/sounds/voice/iran/infantry/select_05.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["Unit ready"]
+  assets/sounds/voice/iran/infantry/select_06.ogg       Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Awaiting orders"]
+  assets/sounds/voice/iran/infantry/move_01.ogg         Piper fa_IR-amir-medium (CC0 1.0)  ["Move"]
+  assets/sounds/voice/iran/infantry/move_02.ogg         Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Advance"]
+  assets/sounds/voice/iran/infantry/move_03.ogg         Piper fa_IR-amir-medium (CC0 1.0)  ["Moving"]
+  assets/sounds/voice/iran/infantry/move_04.ogg         Piper fa_IR-ganji-medium (CC0 1.0)  ["Toward point"]
+  assets/sounds/voice/iran/infantry/move_05.ogg         Piper fa_IR-amir-medium (CC0 1.0)  ["Double time"]
+  assets/sounds/voice/iran/infantry/attack_01.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["Fire"]
+  assets/sounds/voice/iran/infantry/attack_02.ogg       Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Engaging"]
+  assets/sounds/voice/iran/infantry/attack_03.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["Attack"]
+  assets/sounds/voice/iran/infantry/attack_04.ogg       Piper fa_IR-ganji-medium (CC0 1.0)  ["Firing"]
+  assets/sounds/voice/iran/infantry/attack_05.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["Target locked"]
+  assets/sounds/voice/iran/infantry/order_01.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["Affirmative"]
+  assets/sounds/voice/iran/infantry/order_02.ogg        Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Copy"]
+  assets/sounds/voice/iran/infantry/order_03.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["On it"]
+  assets/sounds/voice/iran/infantry/order_04.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Hold"]
+  assets/sounds/voice/iran/infantry/order_05.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["Confirmed"]
+  assets/sounds/voice/iran/vehicle/select_01.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Armor ready"]
+  assets/sounds/voice/iran/vehicle/select_02.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["Crew ready"]
+  assets/sounds/voice/iran/vehicle/select_03.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Engine hot"]
+  assets/sounds/voice/iran/vehicle/select_04.ogg        Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["In position"]
+  assets/sounds/voice/iran/vehicle/select_05.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Systems active"]
+  assets/sounds/voice/iran/vehicle/select_06.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["Ready to roll"]
+  assets/sounds/voice/iran/vehicle/move_01.ogg          Piper fa_IR-ganji-medium (CC0 1.0)  ["Rolling out"]
+  assets/sounds/voice/iran/vehicle/move_02.ogg          Piper fa_IR-amir-medium (CC0 1.0)  ["Forward"]
+  assets/sounds/voice/iran/vehicle/move_03.ogg          Piper fa_IR-ganji-medium (CC0 1.0)  ["Route confirmed"]
+  assets/sounds/voice/iran/vehicle/move_04.ogg          Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Moving out"]
+  assets/sounds/voice/iran/vehicle/move_05.ogg          Piper fa_IR-ganji-medium (CC0 1.0)  ["On the way"]
+  assets/sounds/voice/iran/vehicle/attack_01.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Full fire"]
+  assets/sounds/voice/iran/vehicle/attack_02.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["Direct fire"]
+  assets/sounds/voice/iran/vehicle/attack_03.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["In range"]
+  assets/sounds/voice/iran/vehicle/attack_04.ogg        Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Engaging target"]
+  assets/sounds/voice/iran/vehicle/attack_05.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Weapons free"]
+  assets/sounds/voice/iran/vehicle/order_01.ogg         Piper fa_IR-ganji-medium (CC0 1.0)  ["Copy"]
+  assets/sounds/voice/iran/vehicle/order_02.ogg         Piper fa_IR-amir-medium (CC0 1.0)  ["Full stop"]
+  assets/sounds/voice/iran/vehicle/order_03.ogg         Piper fa_IR-ganji-medium (CC0 1.0)  ["Deploying"]
+  assets/sounds/voice/iran/vehicle/order_04.ogg         Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Roger"]
+  assets/sounds/voice/iran/vehicle/order_05.ogg         Piper fa_IR-ganji-medium (CC0 1.0)  ["Executing"]
+  assets/sounds/voice/iran/air/select_01.ogg            Piper fa_IR-amir-medium (CC0 1.0)  ["Flight ready"]
+  assets/sounds/voice/iran/air/select_02.ogg            Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Airborne"]
+  assets/sounds/voice/iran/air/select_03.ogg            Piper fa_IR-amir-medium (CC0 1.0)  ["Comms clear"]
+  assets/sounds/voice/iran/air/select_04.ogg            Piper fa_IR-ganji-medium (CC0 1.0)  ["Ready for sortie"]
+  assets/sounds/voice/iran/air/select_05.ogg            Piper fa_IR-amir-medium (CC0 1.0)  ["Go ahead"]
+  assets/sounds/voice/iran/air/select_06.ogg            Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Clear"]
+  assets/sounds/voice/iran/air/move_01.ogg              Piper fa_IR-amir-medium (CC0 1.0)  ["Changing vector"]
+  assets/sounds/voice/iran/air/move_02.ogg              Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Heading to point"]
+  assets/sounds/voice/iran/air/move_03.ogg              Piper fa_IR-amir-medium (CC0 1.0)  ["En route"]
+  assets/sounds/voice/iran/air/move_04.ogg              Piper fa_IR-ganji-medium (CC0 1.0)  ["Inbound"]
+  assets/sounds/voice/iran/air/move_05.ogg              Piper fa_IR-amir-medium (CC0 1.0)  ["Approaching"]
+  assets/sounds/voice/iran/air/attack_01.ogg            Piper fa_IR-amir-medium (CC0 1.0)  ["Weapons hot"]
+  assets/sounds/voice/iran/air/attack_02.ogg            Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Air strike"]
+  assets/sounds/voice/iran/air/attack_03.ogg            Piper fa_IR-amir-medium (CC0 1.0)  ["Radar lock"]
+  assets/sounds/voice/iran/air/attack_04.ogg            Piper fa_IR-ganji-medium (CC0 1.0)  ["Air fire"]
+  assets/sounds/voice/iran/air/attack_05.ogg            Piper fa_IR-amir-medium (CC0 1.0)  ["Attacking"]
+  assets/sounds/voice/iran/air/order_01.ogg             Piper fa_IR-amir-medium (CC0 1.0)  ["Copy"]
+  assets/sounds/voice/iran/air/order_02.ogg             Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Holding"]
+  assets/sounds/voice/iran/air/order_03.ogg             Piper fa_IR-amir-medium (CC0 1.0)  ["Confirmed"]
+  assets/sounds/voice/iran/air/order_04.ogg             Piper fa_IR-ganji-medium (CC0 1.0)  ["Standing by"]
+  assets/sounds/voice/iran/air/order_05.ogg             Piper fa_IR-amir-medium (CC0 1.0)  ["Wilco"]
+  assets/sounds/voice/iran/building/select_01.ogg       Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Base active"]
+  assets/sounds/voice/iran/building/select_02.ogg       Piper fa_IR-ganji-medium (CC0 1.0)  ["Center ready"]
+  assets/sounds/voice/iran/building/select_03.ogg       Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Facility online"]
+  assets/sounds/voice/iran/building/select_04.ogg       Piper fa_IR-amir-medium (CC0 1.0)  ["Command"]
+  assets/sounds/voice/iran/building/select_05.ogg       Piper fa_IR-ganji-medium (CC0 1.0)  ["Standing by"]
+  assets/sounds/voice/iran/building/order_01.ogg        Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Order queued"]
+  assets/sounds/voice/iran/building/order_02.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Production started"]
+  assets/sounds/voice/iran/building/order_03.ogg        Piper fa_IR-reza_ibrahim-medium (CC0 1.0)  ["Rally updated"]
+  assets/sounds/voice/iran/building/order_04.ogg        Piper fa_IR-amir-medium (CC0 1.0)  ["Confirmed"]
+  assets/sounds/voice/iran/building/order_05.ogg        Piper fa_IR-ganji-medium (CC0 1.0)  ["Underway"]
+
+------------------------------------------------------------------------------
 18. ORIGINAL BLENDER ENVIRONMENT ASSETS - BRIDGE & REAL-PLACE MAP PROPS (CC0)
 ------------------------------------------------------------------------------
 Author:      Aegis Protocol contributors (built procedurally in Blender 5.3 via

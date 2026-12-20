@@ -18,7 +18,8 @@ signal continue_campaign_requested
 const CREDIT_LINE := (
 	"3D models by vinish.dev (vinish.dev/free-3d-models), CC BY 4.0. "
 	+ "Missile by Jarlan Perez (CC BY 3.0). "
-	+ "Sounds: Kenney, OpenGameArt (CC0). Textures and skies: ambientCG, Poly Haven (CC0). "
+	+ "Sounds: Kenney, OpenGameArt (CC0). Voices: Kenney, Piper (CC0/PD). "
+	+ "Textures and skies: ambientCG, Poly Haven (CC0). "
 	+ "Full list: assets/CREDITS.txt"
 )
 const DIFFICULTY := [
@@ -35,6 +36,7 @@ var _biome := OptionButton.new()
 var _map := OptionButton.new()
 var _seed := SpinBox.new()
 var _spectate := CheckBox.new()
+var _unit_voices := CheckBox.new()
 var _new_campaign := Button.new()
 var _continue_campaign := Button.new()
 
@@ -78,8 +80,15 @@ func _ready() -> void:
 	_seed.max_value = 9999
 	_seed.value = 7
 	_row(rows, "Map number", _seed)
+	var opts_row := HBoxContainer.new()
+	opts_row.add_theme_constant_override("separation", 18)
 	_spectate.text = "Watch AI vs AI"
-	rows.add_child(_spectate)
+	opts_row.add_child(_spectate)
+	_unit_voices.text = "Unit voices"
+	_unit_voices.button_pressed = UnitVoice.is_enabled()
+	_unit_voices.toggled.connect(func(on: bool) -> void: UnitVoice.set_enabled(on))
+	opts_row.add_child(_unit_voices)
+	rows.add_child(opts_row)
 	var start := Button.new()
 	start.text = "Start skirmish"
 	start.add_theme_font_size_override("font_size", 24)
@@ -161,9 +170,15 @@ func select_map(map_id: String) -> void:
 			return
 
 
+## Returns the StartMenu Unit voices toggle checkbox.
+func unit_voices_toggle() -> CheckBox:
+	return _unit_voices
+
+
 ## Updates Continue Campaign button enabled state from SaveStore.
 func refresh_campaign_buttons() -> void:
 	_continue_campaign.disabled = not CampaignSerializer.has_saved_campaign()
+	_unit_voices.set_pressed_no_signal(UnitVoice.is_enabled())
 
 
 func _on_start() -> void:

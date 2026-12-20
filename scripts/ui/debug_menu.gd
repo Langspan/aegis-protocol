@@ -12,6 +12,7 @@ var _rows := VBoxContainer.new()
 var _values: Dictionary[String, Label] = {}
 var _audio_sliders: Dictionary[StringName, HSlider] = {}
 var _fog_toggle := CheckButton.new()
+var _unit_voices_toggle := CheckButton.new()
 
 
 ## Names of every SimTuning field that has a slider range.
@@ -60,11 +61,17 @@ func setup(game_node: Game) -> void:
 	_add_button("+%d credits" % CHEAT_CREDITS, give_credits)
 	_add_button("Destroy enemy Construction Yard", destroy_enemy_yard)
 	_add_audio_mixer()
+	visibility_changed.connect(_sync_audio_controls)
 
 
 ## Returns the dB volume slider for `bus_name`, or null if none.
 func audio_slider(bus_name: StringName) -> HSlider:
 	return _audio_sliders.get(bus_name)
+
+
+## Returns the Unit voices on/off toggle in the F1 mixer.
+func unit_voices_toggle() -> CheckButton:
+	return _unit_voices_toggle
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -161,16 +168,31 @@ func _add_audio_mixer() -> void:
 	header.text = "Audio Mixer (dB)"
 	header.add_theme_font_size_override("font_size", 16)
 	_rows.add_child(header)
+	_unit_voices_toggle.text = "Unit voices"
+	_unit_voices_toggle.focus_mode = Control.FOCUS_NONE
+	_unit_voices_toggle.button_pressed = UnitVoice.is_enabled()
+	_unit_voices_toggle.toggled.connect(_on_unit_voices_toggled)
+	_rows.add_child(_unit_voices_toggle)
 	for bus_name: StringName in AudioCatalog.SLIDER_BUSES:
 		var key := "audio_%s" % str(bus_name)
+		var label := AudioCatalog.bus_display_name(bus_name)
 		var slider := _slider_row(
-			str(bus_name), AudioCatalog.MIN_SLIDER_DB, AudioCatalog.MAX_SLIDER_DB, 1.0, key
+			label, AudioCatalog.MIN_SLIDER_DB, AudioCatalog.MAX_SLIDER_DB, 1.0, key
 		)
 		var db := AudioCatalog.get_bus_db(bus_name)
 		slider.value = db
 		_values[key].text = _format_db(db)
 		slider.value_changed.connect(_on_bus_db_changed.bind(bus_name, key))
 		_audio_sliders[bus_name] = slider
+
+
+func _on_unit_voices_toggled(enabled: bool) -> void:
+	UnitVoice.set_enabled(enabled)
+
+
+func _sync_audio_controls() -> void:
+	if visible:
+		_unit_voices_toggle.set_pressed_no_signal(UnitVoice.is_enabled())
 
 
 func _on_bus_db_changed(db: float, bus_name: StringName, key: String) -> void:
