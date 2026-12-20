@@ -2,7 +2,8 @@
 ## and upgraded Abrams/T-90M 120mm tank guns (hierarchy, tris, VehicleMaterials shader pipeline).
 extends TestCase
 
-const MAX_SOLDIER_LOD0_TRIS := 20000
+# WHY: GAME_BIBLE.md soldier LOD0 budget (<= 25k total including 6-10k anatomical hero head).
+const MAX_SOLDIER_LOD0_TRIS := 25000
 const MAX_SOLDIER_LOD1_TRIS := 6000
 const REQUIRED_ANIMS: Array[String] = [
 	"Idle_Gun",

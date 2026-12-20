@@ -28,9 +28,13 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 INFANTRY_DIR = ROOT / "assets" / "models" / "infantry"
+INFANTRY_TEX_DIR = ROOT / "assets" / "textures" / "infantry"
 GRAB3D_GLB = INFANTRY_DIR / "grab3d_soldier.glb"
 QUAT_GLB = INFANTRY_DIR / "special_forces.glb"
 RIFLE_GLB = ROOT / "assets" / "models" / "props" / "lowpoly_assault_rifle.glb"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import infantry_head_builder as head_builder
 
 ATLAS_GRID = 4
 TILE_SIZE = 512
@@ -1631,15 +1635,491 @@ def render_pose_previews(arm, soldier_mesh, acts, faction, out_dir):
         bpy.data.objects.remove(o, do_unlink=True)
 
 
+def _strip_tile0_faces(obj):
+    """Removes old tile-0 (sphere head/gaiter/goggles) faces from an existing kitbashed soldier."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv_layer = bm.loops.layers.uv.active
+    drop_faces = []
+    for f in bm.faces:
+        u = sum(loop[uv_layer].uv[0] for loop in f.loops) / len(f.loops)
+        v = sum(loop[uv_layer].uv[1] for loop in f.loops) / len(f.loops)
+        col = min(3, max(0, int(u * 4.0)))
+        row = min(3, max(0, int(v * 4.0)))
+        if row * 4 + col == 0:
+            drop_faces.append(f)
+    if drop_faces:
+        bmesh.ops.delete(bm, geom=drop_faces, context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
+def _make_gear_material(name, alb_arr, orm_arr, nrm_arr):
+    """Packs upgraded 2K albedo/ORM/normal arrays into a glTF-exportable Blender Principled material."""
+    size = alb_arr.shape[0]
+
+    def mk(img_name, arr, cs):
+        img = bpy.data.images.new(img_name, width=size, height=size, alpha=False)
+        img.colorspace_settings.name = cs
+        img.pixels.foreach_set(np.clip(arr, 0.0, 1.0).astype(np.float32).ravel())
+        img.pack()
+        return img
+
+    alb_img = mk(f"{name}_albedo", alb_arr, "sRGB")
+    orm_img = mk(f"{name}_orm", orm_arr, "Non-Color")
+    nrm_img = mk(f"{name}_normal", nrm_arr, "Non-Color")
+
+    mat = bpy.data.materials.new(name=name)
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    t_alb = nt.nodes.new("ShaderNodeTexImage")
+    t_alb.image = alb_img
+    nt.links.new(t_alb.outputs["Color"], bsdf.inputs["Base Color"])
+
+    t_orm = nt.nodes.new("ShaderNodeTexImage")
+    t_orm.image = orm_img
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(t_orm.outputs["Color"], sep.inputs["Color"])
+    nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
+    nt.links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
+
+    t_nrm = nt.nodes.new("ShaderNodeTexImage")
+    t_nrm.image = nrm_img
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nmap.inputs["Strength"].default_value = 0.90
+    nt.links.new(t_nrm.outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def upgrade_faction_from_existing(faction, existing_dir, mh_src, preview_dir=None):
+    """Upgrades an existing kitbashed soldier GLB with MakeHuman CC0 head/eyes/eyebrows,
+    5 asymmetric facial shape keys, upgraded combat-shirt/gear atlas, and simplified LOD1."""
+    assert faction in ("us", "ru")
+    clear_scene()
+
+    src_glb = Path(existing_dir) / f"soldier_{faction}_hq.glb"
+    bpy.ops.import_scene.gltf(filepath=str(src_glb))
+    arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    body_obj = next(o for o in bpy.context.scene.objects if o.type == "MESH")
+    arm.data.pose_position = "REST"
+    bpy.context.view_layer.update()
+
+    # Extract existing 2K gear atlas images before replacing the material.
+    orig_mat = body_obj.material_slots[0].material if body_obj.material_slots else None
+    alb_img, orm_img, nrm_img = get_material_images(orig_mat)
+    alb_arr = image_to_rgba_tile(alb_img, ATLAS_SIZE, (0.4, 0.4, 0.35, 1.0))
+    orm_arr = image_to_rgba_tile(orm_img, ATLAS_SIZE, (1.0, 0.85, 0.0, 1.0))
+    nrm_arr = image_to_rgba_tile(nrm_img, ATLAS_SIZE, (0.5, 0.5, 1.0, 1.0))
+
+    alb_arr, orm_arr, nrm_arr = head_builder.enhance_gear_atlas_images(
+        alb_arr, orm_arr, nrm_arr, faction, INFANTRY_TEX_DIR / f"soldier_face_albedo_{faction}.jpg"
+    )
+    gear_mat = _make_gear_material(f"Soldier_{faction.upper()}_Gear", alb_arr, orm_arr, nrm_arr)
+
+    # Strip old tile-0 UV-sphere head, add refined neck collar + ballistic goggles.
+    _strip_tile0_faces(body_obj)
+    collar_goggles = head_builder.build_tactical_collar_and_goggles(arm, faction)
+    remap_uvs_to_tile(collar_goggles.data, 0)
+
+    for o in (body_obj, collar_goggles):
+        o.data.materials.clear()
+        o.data.materials.append(gear_mat)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    body_obj.select_set(True)
+    collar_goggles.select_set(True)
+    bpy.context.view_layer.objects.active = body_obj
+    bpy.ops.object.join()
+    body_obj = bpy.context.view_layer.objects.active
+    body_obj.name = f"Soldier_{faction.upper()}_Body"
+    body_obj.data.name = f"Soldier_{faction.upper()}_Body_Mesh"
+    body_obj.data.validate(verbose=False)
+    head_builder.bake_body_vertex_attributes(body_obj, arm)
+
+    # Build MakeHuman CC0 Hero Head + High-Poly Eyes + Eyebrows + simplified LOD1 head.
+    head_obj, eyes_obj, brows_obj, lod_head = head_builder.build_makehuman_head_assembly(
+        arm, faction, Path(mh_src), INFANTRY_TEX_DIR
+    )
+
+    arm.data.pose_position = "POSE"
+    bpy.context.view_layer.update()
+
+    # Keep all 6 animations active on NLA tracks.
+    keep_acts = [a for a in bpy.data.actions if a.name in ("Idle_Gun", "Idle_Gun_Pointing", "Idle_Gun_Shoot", "Run", "Walk", "Death")]
+    arm.animation_data_create()
+    arm.animation_data.action = None
+    for tr in list(arm.animation_data.nla_tracks):
+        arm.animation_data.nla_tracks.remove(tr)
+    for a in keep_acts:
+        tr = arm.animation_data.nla_tracks.new()
+        tr.name = a.name
+        strip = tr.strips.new(a.name, int(a.frame_range[0]), a)
+        strip.name = a.name
+        tr.mute = False
+    idle_act = next((a for a in keep_acts if a.name == "Idle_Gun"), None)
+    if idle_act:
+        arm.animation_data.action = idle_act
+
+    body_tris = count_tris(body_obj)
+    head_tris = count_tris(head_obj) + count_tris(eyes_obj) + count_tris(brows_obj)
+    hq_tris = body_tris + head_tris
+    assert 6000 <= head_tris <= 10000, f"{faction} head+face tris {head_tris} out of [6000, 10000]!"
+    assert hq_tris <= 25000, f"{faction} HQ tris {hq_tris} exceeds 25,000 budget!"
+
+    copyright_text = (
+        "Kitbashed for Aegis Protocol from Grab3D Rigged Soldier (CC0 1.0), "
+        "MakeHuman / MPFB2 hm08 base head, targets, high-poly eyes, eyebrows and Mindfront/MakeHuman "
+        "male skins (CC0 1.0), Military_Character_Kit_Textured by britdawgmasterfunk "
+        "(Sketchfab, CC BY 4.0), and Quaternius SWAT Death animation (CC0 1.0)."
+    )
+
+    def export_glb(mesh_objs, out_path):
+        bpy.ops.object.select_all(action="DESELECT")
+        arm.select_set(True)
+        for mo in mesh_objs:
+            mo.select_set(True)
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.export_scene.gltf(
+            filepath=str(out_path),
+            export_format="GLB",
+            use_selection=True,
+            export_animations=True,
+            export_nla_strips=True,
+            export_skins=True,
+            export_morph=True,
+            export_morph_normal=True,
+            export_attributes=True,
+            export_vertex_color="ACTIVE",
+            export_materials="EXPORT",
+            export_image_format="JPEG",
+            export_image_quality=88,
+            export_texcoords=True,
+            export_normals=True,
+            export_yup=True,
+            export_copyright=copyright_text,
+        )
+
+    hq_path = INFANTRY_DIR / f"soldier_{faction}_hq.glb"
+    export_glb([body_obj, head_obj, eyes_obj, brows_obj], hq_path)
+
+    if preview_dir is not None:
+        _render_head_sanity_preview(arm, [body_obj, head_obj, eyes_obj, brows_obj], faction, Path(preview_dir))
+
+    # --- Build single-mesh LOD1 (<= 6k tris) with simplified MakeHuman head mapped into tile 0 ---
+    lod_body = body_obj.copy()
+    lod_body.data = body_obj.data.copy()
+    lod_body.name = f"Soldier_{faction.upper()}_LOD1"
+    bpy.context.collection.objects.link(lod_body)
+    lod_body.parent = arm
+    lod_body.matrix_parent_inverse = Matrix.Identity(4)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    lod_body.select_set(True)
+    bpy.context.view_layer.objects.active = lod_body
+    dec = lod_body.modifiers.new(name="LodDecimate", type="DECIMATE")
+    dec.decimate_type = "COLLAPSE"
+    dec.ratio = min(0.95, 4500.0 / max(float(body_tris), 1.0))
+    dec.use_collapse_triangulate = True
+    bpy.ops.object.modifier_move_to_index(modifier=dec.name, index=0)
+    bpy.ops.object.modifier_apply(modifier=dec.name)
+
+    # Remap simplified LOD1 head UVs into tile 0 face area (u in [0..0.25], v in [0..0.175]).
+    uv_h = lod_head.data.uv_layers.active
+    pad = ATLAS_PAD / float(ATLAS_SIZE)
+    u_span = (1.0 / ATLAS_GRID) - 2.0 * pad
+    v_span = (0.70 / ATLAS_GRID) - 2.0 * pad
+    for d in uv_h.data:
+        d.uv[0] = pad + max(0.0, min(1.0, d.uv[0])) * u_span
+        d.uv[1] = pad + max(0.0, min(1.0, d.uv[1])) * v_span
+
+    # Build lightweight 1K combined atlas for LOD1 (cheap distant material, zero SSS).
+    alb_1k = head_builder.resize_bilinear(alb_arr, 1024, 1024)
+    orm_1k = head_builder.resize_bilinear(orm_arr, 1024, 1024)
+    nrm_1k = head_builder.resize_bilinear(nrm_arr, 1024, 1024)
+    lod1_mat = _make_gear_material(f"Soldier_{faction.upper()}_LOD1_Atlas", alb_1k, orm_1k, nrm_1k)
+
+    for o in (lod_body, lod_head):
+        o.data.materials.clear()
+        o.data.materials.append(lod1_mat)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    lod_body.select_set(True)
+    lod_head.select_set(True)
+    bpy.context.view_layer.objects.active = lod_body
+    bpy.ops.object.join()
+    lod_mesh = bpy.context.view_layer.objects.active
+    lod_mesh.name = f"Soldier_{faction.upper()}_LOD1"
+    lod_mesh.data.name = f"Soldier_{faction.upper()}_LOD1_Mesh"
+    lod_mesh.data.validate(verbose=False)
+
+    lod_tris = count_tris(lod_mesh)
+    assert lod_tris <= 6000, f"{faction} LOD1 tris {lod_tris} exceeds 6,000 budget!"
+    lod_path = INFANTRY_DIR / f"soldier_{faction}_lod1.glb"
+    export_glb([lod_mesh], lod_path)
+
+    print(
+        f"OK soldier_{faction} | HQ={hq_tris} tris (body={body_tris}, head+eyes+brows={head_tris}) "
+        f"({hq_path.stat().st_size // 1024} KB) | LOD1={lod_tris} tris ({lod_path.stat().st_size // 1024} KB)"
+    )
+
+
+def build_from_grab3d_hd(grab3d_hd_glb, mh_src, anim_src_dir, only=("us", "ru"), preview_dir=None):
+    """Builds upgraded US & Russia soldier LOD0 + LOD1 GLBs by Cycles-baking Grab3D's 800k-tri / 4K
+    CC0 soldier onto clean LOD0 body (~14k tris) + LOD1 (~4.9k tris) + MakeHuman CC0 anatomical
+    head/eyes/eyebrows (~8.7k tris, 5 asymmetric shape keys), rigged to Grab3D's 24-bone Armature
+    with all 6 two-handed rifle animations preserved."""
+    grab3d_hd_glb = Path(grab3d_hd_glb)
+    mh_src = Path(mh_src)
+    anim_src_dir = Path(anim_src_dir)
+
+    # 1. Bake shared 2K face textures (Grab3D 800k-tri face -> MakeHuman UV + Mindfront normal/spec).
+    head_builder.build_shared_infantry_textures(mh_src, grab3d_hd_glb, INFANTRY_TEX_DIR)
+
+    # 2. Decimate & Cycles-bake Grab3D 800k-tri HD body (LOD0 ~14.2k) and full LOD1 (~4.95k) once!
+    body_lo, (b_alb, b_orm, b_nrm), lod1_lo, (l_alb, l_orm, l_nrm) = (
+        head_builder.build_baked_grab3d_body_and_lod1(grab3d_hd_glb)
+    )
+    # Save intermediate baked geometry to a temp .blend so both US and RU reuse the exact bake!
+    tmp_blend = INFANTRY_TEX_DIR / "_tmp_grab3d_baked.blend"
+    for o in list(bpy.data.objects):
+        if o not in (body_lo, lod1_lo):
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(tmp_blend))
+
+    # Detect skin pixels on LOD1 baked albedo so faction retint preserves the LOD1 soldier's face skin!
+    lr, lg, lb = l_alb[:, :, 0], l_alb[:, :, 1], l_alb[:, :, 2]
+    lod1_skin_mask = (lr > lg + 0.030) & (lr > lb + 0.045) & (lr > 0.18)
+
+    for faction in only:
+        clear_scene()
+        # Import Grab3D 24-bone Armature + 6 two-handed animations from existing kitbashed soldier.
+        bpy.ops.import_scene.gltf(filepath=str(anim_src_dir / f"soldier_{faction}_hq.glb"))
+        arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+        old_meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        for o in old_meshes:
+            bpy.data.objects.remove(o, do_unlink=True)
+        arm.data.pose_position = "REST"
+        bpy.context.view_layer.update()
+
+        # Import Grab3D base mesh + its Armature in REST pose as 1:1 metre-aligned weight-transfer source!
+        before_g = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(GRAB3D_GLB))
+        new_g = [o for o in bpy.data.objects if o not in before_g]
+        weight_ref = next(o for o in new_g if o.type == "MESH")
+        for o in new_g:
+            if o.type == "ARMATURE":
+                o.data.pose_position = "REST"
+        bpy.context.view_layer.update()
+
+        # Append baked Grab3D HD body & LOD1 meshes from temp .blend and bake their world transform to identity.
+        with bpy.data.libraries.load(str(tmp_blend), link=False) as (data_from, data_to):
+            data_to.objects = ["Grab3D_Body_LOD0", "Grab3D_Full_LOD1"]
+        body_obj = bpy.data.objects["Grab3D_Body_LOD0"]
+        lod1_obj = bpy.data.objects["Grab3D_Full_LOD1"]
+        bpy.context.collection.objects.link(body_obj)
+        bpy.context.collection.objects.link(lod1_obj)
+
+        for mo in (body_obj, lod1_obj):
+            mo.data.transform(mo.matrix_world)
+            mo.matrix_world = Matrix.Identity(4)
+            mo.data.update()
+
+        body_obj.name = f"Soldier_{faction.upper()}_Body"
+        body_obj.data.name = f"Soldier_{faction.upper()}_Body_Mesh"
+        lod1_obj.name = f"Soldier_{faction.upper()}_LOD1"
+        lod1_obj.data.name = f"Soldier_{faction.upper()}_LOD1_Mesh"
+
+        # Verify 1:1 world-space overlap between baked HD body and Grab3D rigged weight source.
+        w_mn, w_mx = world_bbox(weight_ref)
+        b_mn, b_mx = world_bbox(body_obj)
+        assert abs(w_mx.z - b_mx.z) < 0.05, f"Weight ref z={w_mx.z:.3f} vs body z={b_mx.z:.3f}"
+
+        # Bake COLOR_0 (AO, height, cloth mask) in world space BEFORE skin_transfer moves to arm local!
+        head_builder.bake_body_vertex_attributes(body_obj)
+        skin_transfer_from_body(body_obj, weight_ref, arm)
+        skin_transfer_from_body(lod1_obj, weight_ref, arm)
+        # Ensure helmet/chinstrap vertices above z=1.56 are 100% rigid on Head so helmet tracks face exactly!
+        inv_arm = arm.matrix_world.inverted()
+        for mo in (body_obj, lod1_obj):
+            vg_h = mo.vertex_groups.get("Head") or mo.vertex_groups.new(name="Head")
+            for v in mo.data.vertices:
+                wz = (arm.matrix_world @ v.co).z
+                if wz >= 1.565:
+                    for vg in mo.vertex_groups:
+                        vg.remove([v.index])
+                    vg_h.add([v.index], 1.0, "REPLACE")
+        for o in new_g:
+            if o.name in bpy.data.objects:
+                bpy.data.objects.remove(o, do_unlink=True)
+
+        # Build faction-retinted 2K LOD0 gear material & 1K LOD1 material.
+        fac_b_alb = head_builder._retint_grab3d_body_for_faction(b_alb, faction)
+        fac_l_alb = head_builder._retint_grab3d_body_for_faction(l_alb, faction, lod1_skin_mask)
+        gear_mat = _make_gear_material(f"Soldier_{faction.upper()}_Gear", fac_b_alb, b_orm, b_nrm)
+        lod1_mat = _make_gear_material(f"Soldier_{faction.upper()}_LOD1_Atlas", fac_l_alb, l_orm, l_nrm)
+
+        body_obj.data.materials.clear()
+        body_obj.data.materials.append(gear_mat)
+        lod1_obj.data.materials.clear()
+        lod1_obj.data.materials.append(lod1_mat)
+
+        # Build MakeHuman CC0 Hero Head + High-Poly Eyes + Eyebrows (5 asymmetric shape keys, value=0).
+        head_obj, eyes_obj, brows_obj = head_builder.build_makehuman_head_assembly(
+            arm, faction, mh_src, INFANTRY_TEX_DIR
+        )
+
+        # Keep all 6 animations cleanly on NLA tracks.
+        keep_acts = [
+            a
+            for a in bpy.data.actions
+            if a.name in ("Idle_Gun", "Idle_Gun_Pointing", "Idle_Gun_Shoot", "Run", "Walk", "Death")
+        ]
+        arm.animation_data_create()
+        arm.animation_data.action = None
+        for tr in list(arm.animation_data.nla_tracks):
+            arm.animation_data.nla_tracks.remove(tr)
+        for a in keep_acts:
+            tr = arm.animation_data.nla_tracks.new()
+            tr.name = a.name
+            strip = tr.strips.new(a.name, int(a.frame_range[0]), a)
+            strip.name = a.name
+            tr.mute = False
+        idle_act = next((a for a in keep_acts if a.name == "Idle_Gun"), None)
+        if idle_act:
+            arm.animation_data.action = idle_act
+
+        # Export in POSE mode so Blender evaluates all 6 NLA animation tracks (bind pose comes from edit_bones).
+        arm.data.pose_position = "POSE"
+        bpy.context.view_layer.update()
+
+        body_tris = count_tris(body_obj)
+        head_tris = count_tris(head_obj) + count_tris(eyes_obj) + count_tris(brows_obj)
+        hq_tris = body_tris + head_tris
+        lod_tris = count_tris(lod1_obj)
+        assert 6000 <= head_tris <= 10000, f"{faction} head+face tris {head_tris} out of [6000, 10000]!"
+        assert hq_tris <= 25000, f"{faction} HQ tris {hq_tris} exceeds 25,000 budget!"
+        assert lod_tris <= 6000, f"{faction} LOD1 tris {lod_tris} exceeds 6,000 budget!"
+
+        copyright_text = (
+            "Created for Aegis Protocol from Grab3D High-Detail & Rigged Soldier (CC0 1.0, grab3d.com), "
+            "MakeHuman / MPFB2 hm08 base head, morph/asymmetry targets, high-poly eyes, eyebrows and "
+            "Mindfront/MakeHuman male skins (CC0 1.0), and Quaternius SWAT Death animation (CC0 1.0)."
+        )
+
+        def export_glb(mesh_objs, out_path):
+            bpy.ops.object.select_all(action="DESELECT")
+            arm.select_set(True)
+            for mo in mesh_objs:
+                mo.select_set(True)
+            bpy.context.view_layer.objects.active = arm
+            bpy.ops.export_scene.gltf(
+                filepath=str(out_path),
+                export_format="GLB",
+                use_selection=True,
+                export_animations=True,
+                export_nla_strips=True,
+                export_skins=True,
+                export_morph=True,
+                export_morph_normal=True,
+                export_attributes=True,
+                export_vertex_color="ACTIVE",
+                export_materials="EXPORT",
+                export_image_format="JPEG",
+                export_image_quality=88,
+                export_texcoords=True,
+                export_normals=True,
+                export_yup=True,
+                export_copyright=copyright_text,
+            )
+
+        hq_path = INFANTRY_DIR / f"soldier_{faction}_hq.glb"
+        export_glb([body_obj, head_obj, eyes_obj, brows_obj], hq_path)
+
+        if preview_dir is not None:
+            lod1_obj.hide_render = True
+            _render_head_sanity_preview(arm, [body_obj, head_obj, eyes_obj, brows_obj], faction, Path(preview_dir))
+            lod1_obj.hide_render = False
+
+        lod_path = INFANTRY_DIR / f"soldier_{faction}_lod1.glb"
+        export_glb([lod1_obj], lod_path)
+
+        print(
+            f"OK soldier_{faction} | HQ={hq_tris} tris (body={body_tris}, head+eyes+brows={head_tris}) "
+            f"({hq_path.stat().st_size // 1024} KB) | LOD1={lod_tris} tris ({lod_path.stat().st_size // 1024} KB)"
+        )
+
+    if tmp_blend.exists():
+        tmp_blend.unlink()
+
+
+def _render_head_sanity_preview(arm, meshes, faction, out_dir):
+    """Renders quick Eevee close-up portrait of the head/helmet/eyes fit for visual verification."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cam_data = bpy.data.cameras.new("HeadCam")
+    cam_data.lens = 75
+    cam = bpy.data.objects.new("HeadCam", cam_data)
+    bpy.context.scene.collection.objects.link(cam)
+    bpy.context.scene.camera = cam
+
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+    sun.rotation_euler = (math.radians(66), math.radians(12), math.radians(-22))
+    sun.data.energy = 3.2
+    bpy.context.scene.collection.objects.link(sun)
+
+    fill = bpy.data.objects.new("Fill", bpy.data.lights.new("Fill", "SUN"))
+    fill.rotation_euler = (math.radians(72), math.radians(-18), math.radians(150))
+    fill.data.energy = 1.6
+    bpy.context.scene.collection.objects.link(fill)
+
+    w = bpy.data.worlds.new("HeadWorld")
+    w.color = (0.48, 0.45, 0.40)
+    bpy.context.scene.world = w
+
+    s = bpy.context.scene
+    s.render.engine = "BLENDER_EEVEE"
+    s.render.resolution_x = 800
+    s.render.resolution_y = 800
+
+    arm.data.pose_position = "REST"
+    bpy.context.view_layer.update()
+
+    for label, pos in [("front", (0.10, -0.78, 1.63)), ("side34", (-0.40, -0.68, 1.63))]:
+        cam.location = Vector(pos)
+        cam.rotation_euler = (Vector((0.0, -0.04, 1.62)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        s.render.filepath = str(out_dir / f"blender_head_{faction}_{label}.png")
+        bpy.ops.render.render(write_still=True)
+
+    for o in [cam, sun, fill]:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     kit_path = None
+    from_existing = None
+    mh_src = None
+    grab3d_hd = None
     only = ["us", "ru"]
     preview_dir = None
     i = 0
     while i < len(argv):
         if argv[i] == "--kit" and i + 1 < len(argv):
             kit_path = Path(argv[i + 1])
+            i += 2
+        elif argv[i] == "--from-existing" and i + 1 < len(argv):
+            from_existing = Path(argv[i + 1])
+            i += 2
+        elif argv[i] == "--mh-src" and i + 1 < len(argv):
+            mh_src = Path(argv[i + 1])
+            i += 2
+        elif argv[i] == "--grab3d-hd" and i + 1 < len(argv):
+            grab3d_hd = Path(argv[i + 1])
             i += 2
         elif argv[i] == "--only" and i + 1 < len(argv):
             only = argv[i + 1].split(",")
@@ -1649,8 +2129,24 @@ def main():
             i += 2
         else:
             i += 1
+
+    if grab3d_hd is not None:
+        if mh_src is None or from_existing is None:
+            raise SystemExit("ERROR: pass --grab3d-hd <hd.glb> --mh-src <dir> --from-existing <anim_dir>")
+        build_from_grab3d_hd(grab3d_hd, mh_src, from_existing, only, preview_dir)
+        return
+
+    if from_existing is not None:
+        if mh_src is None or not mh_src.exists():
+            raise SystemExit("ERROR: pass --mh-src /path/to/makehuman_cc0_src")
+        clear_scene()
+        head_builder.build_shared_infantry_textures(mh_src, grab3d_hd, INFANTRY_TEX_DIR)
+        for faction in only:
+            upgrade_faction_from_existing(faction, from_existing, mh_src, preview_dir)
+        return
+
     if kit_path is None or not kit_path.exists():
-        raise SystemExit("ERROR: pass --kit /path/to/char_kit/model.glb")
+        raise SystemExit("ERROR: pass --grab3d-hd <hd.glb> --mh-src <dir> --from-existing <dir>")
 
     for faction in only:
         build_faction(faction, kit_path, preview_dir)

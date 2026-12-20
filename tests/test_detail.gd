@@ -185,8 +185,9 @@ func test_two_hundred_soldiers_share_animation_library_and_materials() -> void:
 		lib_ids.size() == 1,
 		"all 200+ riflemen should share 1 AnimationLibrary, got %d" % lib_ids.size()
 	)
+	# WHY: 10 O(1) shared materials (SSS skin, eye, brow, gear, LOD1, rifle, team), 0 duplicates.
 	check(
-		mat_ids.size() <= 8,
+		mat_ids.size() <= 12,
 		(
 			"200+ riflemen should share base materials (no per-soldier duplicates), got %d"
 			% mat_ids.size()

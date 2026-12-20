@@ -139,6 +139,7 @@ static func _build_weapon_holder(prop: Node3D, prop_role: String, entry: Diction
 ## Releases cached library state (for test cleanup).
 static func clear_cache() -> void:
 	_configured_libs.clear()
+	InfantryMaterials.clear_cache()
 
 
 ## Number of standing soldiers for the given HP out of `max_hp` (1 soldier drops per 1/N HP).
@@ -154,21 +155,23 @@ func setup(entity: Entity, model: Node3D, vfx_assets: VfxAssets = null) -> void:
 	_shoot_timer = 0.0
 	_shot_cursor = 0
 	var idx := 0
+	var fac := entity.def.faction
+	if fac == "":
+		fac = "russia" if entity.owner == 1 else "usa"
 	for child: Node in model.get_children():
 		var soldier := child as Node3D
 		if soldier == null:
 			continue
+		InfantryMaterials.apply_to_soldier(soldier, fac, entity.id * 13 + idx)
 		var ap := soldier.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		var anims := _resolve_anims(ap)
 		var muzzle := soldier.find_child("Muzzle", true, false) as Node3D
-		var flash := _attach_flash(soldier, muzzle, vfx_assets)
 		var entry := {
 			"node": soldier,
 			"base_y": soldier.position.y,
 			"player": ap,
-			"anims": anims,
+			"anims": _resolve_anims(ap),
 			"muzzle": muzzle,
-			"flash": flash,
+			"flash": _attach_flash(soldier, muzzle, vfx_assets),
 			"flash_timer": 0.0,
 			"alive": true,
 			"death_age": 0.0,
@@ -312,19 +315,8 @@ func _set_state(entry: Dictionary, state: AnimState, restart: bool) -> void:
 	if ap == null:
 		return
 	var anims: Dictionary = entry["anims"]
-	var key := "idle"
-	match state:
-		AnimState.RUN:
-			key = "run"
-		AnimState.SHOOT:
-			key = "shoot"
-		AnimState.SUPPRESSED:
-			key = "aim"
-		AnimState.DEAD:
-			key = "death"
-		_:
-			key = "idle"
-	var anim_name := str(anims.get(key, ""))
+	var keys := ["idle", "idle", "run", "shoot", "aim", "death"]
+	var anim_name := str(anims.get(keys[clampi(int(state), 0, keys.size() - 1)], ""))
 	if anim_name == "":
 		anim_name = str(anims.get("idle", ""))
 	if anim_name == "":
