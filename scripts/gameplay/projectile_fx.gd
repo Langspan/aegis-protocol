@@ -28,7 +28,7 @@ func setup(assets: VfxAssets) -> void:
 		m.material_override = assets.muzzle_mat
 		m.visible = false
 		add_child(m)
-		_muzzles.append({"node": m, "age": 1.0, "life": 0.08, "base_scale": 1.0})
+		_muzzles.append({"node": m, "age": 1.0, "life": 0.08, "base_scale": 1.0, "frames": 0})
 	for i in TRACER_POOL:
 		var t := MeshInstance3D.new()
 		t.mesh = assets.tracer_mesh
@@ -44,6 +44,7 @@ func setup(assets: VfxAssets) -> void:
 			"duration": 0.12,
 			"width": 1.0,
 			"bolt_len": 2.0,
+			"on_hit": Callable(),
 		}
 		_tracers.append(tracer_entry)
 	for i in MISSILE_POOL:
@@ -87,9 +88,11 @@ func clear_all() -> void:
 	for entry in _muzzles:
 		(entry["node"] as MeshInstance3D).visible = false
 		entry["age"] = 1.0
+		entry["frames"] = 0
 	for entry in _tracers:
 		(entry["node"] as MeshInstance3D).visible = false
 		entry["active"] = false
+		entry["on_hit"] = Callable()
 	for entry in _missiles:
 		(entry["root"] as Node3D).visible = false
 		(entry["ribbon"] as ImmediateMesh).clear_surfaces()
@@ -132,7 +135,8 @@ func spawn_shot(
 	end: Vector3,
 	warhead: EntityDef.Warhead,
 	muzzle_offset: float,
-	owner_id: int = 0
+	owner_id: int = 0,
+	on_hit: Callable = Callable()
 ) -> void:
 	if _assets == null:
 		return
@@ -144,13 +148,13 @@ func spawn_shot(
 	var muzzle := start + dir * minf(muzzle_offset, dist * 0.4)
 	if warhead == EntityDef.Warhead.MISSILE:
 		_spawn_muzzle(muzzle, 1.1, 0.11)
-		_spawn_missile(muzzle, end, dist, clampf(dist * 0.14, 0.45, 2.8), Callable())
+		_spawn_missile(muzzle, end, dist, clampf(dist * 0.14, 0.45, 2.8), on_hit)
 		return
 	var is_ap := warhead == EntityDef.Warhead.ARMOR_PIERCING
 	var is_he := warhead == EntityDef.Warhead.HIGH_EXPLOSIVE
 	var flash_scale := 1.75 if is_ap else (1.25 if is_he else 0.62)
 	_spawn_muzzle(muzzle, flash_scale, 0.12 if is_ap else 0.08)
-	_spawn_tracer(muzzle, end, dist, warhead, owner_id)
+	_spawn_tracer(muzzle, end, dist, warhead, owner_id, on_hit)
 
 
 ## High parabolic smoking rocket/shell arc for artillery, calling `on_hit` on impact.
@@ -174,12 +178,18 @@ func _spawn_muzzle(at: Vector3, base_scale: float, life: float) -> void:
 	node.scale = Vector3.ONE * base_scale
 	node.visible = true
 	entry["age"] = 0.0
-	entry["life"] = life
+	entry["life"] = maxf(life, ImpactFx.CORE_MIN_LIFE)
 	entry["base_scale"] = base_scale
+	entry["frames"] = 0
 
 
 func _spawn_tracer(
-	start: Vector3, end: Vector3, dist: float, warhead: EntityDef.Warhead, owner_id: int = 0
+	start: Vector3,
+	end: Vector3,
+	dist: float,
+	warhead: EntityDef.Warhead,
+	owner_id: int = 0,
+	on_hit: Callable = Callable()
 ) -> void:
 	var entry := _tracers[_tracer_cursor]
 	_tracer_cursor = (_tracer_cursor + 1) % _tracers.size()
@@ -208,6 +218,7 @@ func _spawn_tracer(
 	entry["duration"] = clampf(dist / speed, 0.09, 0.34)
 	entry["width"] = width
 	entry["bolt_len"] = minf(bolt_len, dist * 0.88)
+	entry["on_hit"] = on_hit
 	node.visible = true
 	_position_tracer(entry)
 
@@ -259,13 +270,15 @@ func _step_muzzles(delta: float) -> void:
 		var node: MeshInstance3D = entry["node"]
 		if not node.visible:
 			continue
+		var frames := int(entry["frames"]) + 1
+		entry["frames"] = frames
 		var age: float = float(entry["age"]) + delta
 		var life: float = float(entry["life"])
 		entry["age"] = age
-		if age >= life:
+		if age >= life and frames >= ImpactFx.CORE_MIN_FRAMES:
 			node.visible = false
 			continue
-		var t := age / life
+		var t := clampf(age / maxf(life, 0.001), 0.0, 1.0)
 		var s: float = float(entry["base_scale"]) * lerpf(1.25, 0.2, t)
 		node.scale = Vector3.ONE * s
 
@@ -279,7 +292,11 @@ func _step_tracers(delta: float) -> void:
 		if t >= 1.0:
 			entry["active"] = false
 			(entry["node"] as MeshInstance3D).visible = false
-			_spawn_muzzle(entry["end"], float(entry["width"]) * 0.55, 0.06)
+			var cb: Callable = entry["on_hit"]
+			if cb.is_valid():
+				cb.call()
+			else:
+				_spawn_muzzle(entry["end"], float(entry["width"]) * 0.55, 0.07)
 			continue
 		_position_tracer(entry)
 

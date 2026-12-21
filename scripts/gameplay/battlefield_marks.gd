@@ -18,6 +18,7 @@ var _track_total := 0
 var _track_tex: ImageTexture
 var _last_vehicle_pos: Dictionary[int, Vector3] = {}
 
+var _assets: VfxAssets
 var _debris: Array[Dictionary] = []
 var _debris_cursor := 0
 var _debris_total := 0
@@ -26,6 +27,7 @@ var _debris_mat: StandardMaterial3D
 
 
 func setup(assets: VfxAssets) -> void:
+	_assets = assets
 	_track_tex = _make_track_tex(64)
 	for i: int in TRACK_POOL:
 		var d := Decal.new()
@@ -69,8 +71,12 @@ func setup(assets: VfxAssets) -> void:
 					"vel": Vector3.ZERO,
 					"ang_vel": Vector3.ZERO,
 					"half_h": 0.05,
+					"floor_y": 0.0,
 					"bounces": 0,
 					"seq": 0,
+					"rest_age": 0.0,
+					"is_spark": false,
+					"surface": CombatSurface.Kind.SAND,
 				}
 			)
 		)
@@ -113,36 +119,121 @@ func record_vehicle_track(entity_id: int, world_pos: Vector3, yaw: float, width 
 	_fade_oldest_tracks()
 
 
-## Spawns `count` physical debris chunks that arc, tumble, bounce off the sand and stay.
-func spawn_debris_burst(at: Vector3, count: int, power := 1.0) -> void:
+## Spawns `count` surface-matched physical mesh fragments that arc, spin, hit ground, and settle.
+func spawn_debris_burst(
+	at: Vector3,
+	count: int,
+	power := 1.0,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
+	travel_dir: Vector3 = Vector3.ZERO,
+	floor_y: float = 0.0
+) -> void:
 	if _debris.is_empty() or count <= 0:
 		return
+	var caps := GraphicsSettings.vfx_caps()
+	var cap := clampi(int(caps["debris"]), 8, DEBRIS_POOL)
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam != null:
+		var cam_dist := cam.global_position.distance_to(at)
+		var sec_dist := float(caps["secondary_dist"])
+		if cam_dist > sec_dist:
+			# WHY: cull distant secondary fragments first to protect frame time in big battles.
+			count = mini(count, 1) if power >= 1.0 else 0
+			if count <= 0:
+				return
+	var dir_h := Vector3(travel_dir.x, 0.0, travel_dir.z)
+	var has_dir := dir_h.length_squared() > 0.01
+	if has_dir:
+		dir_h = dir_h.normalized()
+	var right_h := Vector3(-dir_h.z, 0.0, dir_h.x) if has_dir else Vector3.RIGHT
 	for i: int in count:
-		var entry: Dictionary = _debris[_debris_cursor]
-		_debris_cursor = (_debris_cursor + 1) % _debris.size()
+		var entry: Dictionary = _debris[_debris_cursor % cap]
+		_debris_cursor = (_debris_cursor + 1) % cap
 		_debris_total += 1
 		var mi: MeshInstance3D = entry["node"]
-		var angle := randf() * TAU
-		var horiz := randf_range(1.4, 4.8) * power
-		var up := randf_range(2.6, 6.4) * power
-		var sx := randf_range(0.55, 1.10) * clampf(power, 0.75, 1.25)
-		var sy := randf_range(0.45, 0.95) * clampf(power, 0.75, 1.15)
-		var sz := randf_range(0.55, 1.15) * clampf(power, 0.75, 1.25)
-		var half_h := 0.018 * sy
+		var is_spark := (
+			surface_kind == CombatSurface.Kind.ARMOR
+			and i < maxi(Fx.div(count, 2), 1)
+			and count >= 2
+		)
+		if _assets != null:
+			mi.mesh = (
+				_assets.frag_spark_mesh
+				if is_spark
+				else _assets.surface_frag_mesh(surface_kind, i + _debris_total)
+			)
+			mi.material_override = (
+				_assets.frag_spark_mat if is_spark else _assets.surface_frag_mat(surface_kind)
+			)
+		var vel := Vector3.ZERO
+		if has_dir:
+			# WHY: deflect ejecta off armor/crater away from the shooter-to-target sightline.
+			var side_sign := -1.0 if i % 2 == 0 else 1.0
+			var forward_bias := (
+				randf_range(-0.35, 0.55)
+				if surface_kind == CombatSurface.Kind.ARMOR
+				else randf_range(0.15, 0.85)
+			)
+			var lateral := right_h * (side_sign * randf_range(0.45, 1.15))
+			var horiz_v := (dir_h * forward_bias + lateral).normalized()
+			var spd := randf_range(2.4, 6.2 if is_spark else 5.2) * power
+			var up_v := randf_range(2.8, 6.8 if is_spark else 6.0) * power
+			vel = Vector3(horiz_v.x * spd, up_v, horiz_v.z * spd)
+		else:
+			var angle := randf() * TAU
+			var horiz := randf_range(1.6, 5.2) * power
+			var up := randf_range(2.8, 6.6) * power
+			vel = Vector3(cos(angle) * horiz, up, sin(angle) * horiz)
+		var size_mul := clampf(power, 0.78, 1.32)
+		var sx := randf_range(0.75, 1.35) * size_mul
+		var sy := randf_range(0.65, 1.25) * size_mul
+		var sz := randf_range(0.75, 1.40) * size_mul
+		if is_spark:
+			sx = 0.85 * size_mul
+			sy = randf_range(0.9, 1.45) * size_mul
+			sz = 0.85 * size_mul
+		var half_h := 0.045 * sy
 		mi.scale = Vector3(sx, sy, sz)
-		mi.position = Vector3(at.x, maxf(at.y, 0.25) + randf_range(0.05, 0.45), at.z)
+		mi.position = Vector3(at.x, maxf(at.y, floor_y + 0.18) + randf_range(0.04, 0.36), at.z)
 		mi.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
 		mi.visible = true
 		entry["active"] = true
 		entry["resting"] = false
-		entry["vel"] = Vector3(cos(angle) * horiz, up, sin(angle) * horiz)
+		entry["vel"] = vel
 		entry["ang_vel"] = Vector3(
-			randf_range(-9.0, 9.0), randf_range(-9.0, 9.0), randf_range(-9.0, 9.0)
+			randf_range(-11.0, 11.0), randf_range(-11.0, 11.0), randf_range(-11.0, 11.0)
 		)
 		entry["half_h"] = half_h
+		entry["floor_y"] = floor_y
 		entry["bounces"] = 0
 		entry["seq"] = _debris_total
-	_fade_oldest_debris()
+		entry["rest_age"] = 0.0
+		entry["is_spark"] = is_spark
+		entry["surface"] = surface_kind
+	_fade_oldest_debris(cap)
+
+
+## Enforces active preset debris cap immediately when GraphicsSettings changes.
+func enforce_preset_caps() -> void:
+	var cap := clampi(int(GraphicsSettings.vfx_caps()["debris"]), 8, DEBRIS_POOL)
+	for i: int in range(cap, _debris.size()):
+		var entry: Dictionary = _debris[i]
+		if bool(entry["active"]):
+			entry["active"] = false
+			entry["resting"] = false
+			(entry["node"] as MeshInstance3D).visible = false
+
+
+## Returns distinct surface kinds currently represented among active mesh fragments (for tests).
+func active_surface_kinds() -> Array[int]:
+	var seen: Dictionary[int, bool] = {}
+	for entry: Dictionary in _debris:
+		if bool(entry["active"]):
+			seen[int(entry["surface"])] = true
+	var out: Array[int] = []
+	for k: int in seen.keys():
+		out.append(k)
+	return out
 
 
 func _process(delta: float) -> void:
@@ -154,23 +245,42 @@ func step_physics(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	if dt <= 0.0:
 		return
+	var max_life := float(GraphicsSettings.vfx_caps()["debris_life"])
 	for entry: Dictionary in _debris:
-		if not bool(entry["active"]) or bool(entry["resting"]):
+		if not bool(entry["active"]):
 			continue
 		var mi: MeshInstance3D = entry["node"]
+		if bool(entry["resting"]):
+			var r_age := float(entry["rest_age"]) + dt
+			entry["rest_age"] = r_age
+			if r_age >= max_life:
+				entry["active"] = false
+				entry["resting"] = false
+				mi.visible = false
+			elif r_age >= max_life - 1.5:
+				var ft := clampf((r_age - (max_life - 1.5)) / 1.5, 0.0, 1.0)
+				var base_y := float(entry["floor_y"]) + float(entry["half_h"])
+				mi.position.y = lerpf(base_y, float(entry["floor_y"]) - 0.08, ft)
+			continue
 		var vel: Vector3 = entry["vel"]
 		var ang: Vector3 = entry["ang_vel"]
 		vel.y += DEBRIS_GRAVITY * dt
 		var next_pos := mi.position + vel * dt
-		var half_h := float(entry["half_h"])
-		if next_pos.y <= half_h:
-			next_pos.y = half_h
+		var floor_h := float(entry["floor_y"]) + float(entry["half_h"])
+		if next_pos.y <= floor_h:
+			if bool(entry["is_spark"]):
+				# WHY: hot armor sparks extinguish on ground contact rather than persisting as bright dots.
+				entry["active"] = false
+				mi.visible = false
+				continue
+			next_pos.y = floor_h
 			var bounces := int(entry["bounces"]) + 1
 			entry["bounces"] = bounces
 			if absf(vel.y) < 1.15 or bounces >= 3:
 				vel = Vector3.ZERO
 				ang = Vector3.ZERO
 				entry["resting"] = true
+				entry["rest_age"] = 0.0
 				mi.rotation.x = 0.0
 				mi.rotation.z = 0.0
 			else:
@@ -179,7 +289,11 @@ func step_physics(delta: float) -> void:
 				vel.z *= DEBRIS_FRICTION
 				ang *= 0.55
 		else:
-			mi.rotation += ang * dt
+			if bool(entry["is_spark"]) and vel.length_squared() > 0.04:
+				var up := Vector3.UP if absf(vel.normalized().y) < 0.96 else Vector3.RIGHT
+				mi.look_at_from_position(next_pos, next_pos + vel, up)
+			else:
+				mi.rotation += ang * dt
 		mi.position = next_pos
 		entry["vel"] = vel
 		entry["ang_vel"] = ang
@@ -223,17 +337,18 @@ func _fade_oldest_tracks() -> void:
 		_tracks[idx].modulate.a = 0.56 * frac
 
 
-func _fade_oldest_debris() -> void:
-	if _debris_total < DEBRIS_POOL:
+func _fade_oldest_debris(cap: int = DEBRIS_POOL) -> void:
+	if _debris_total < cap:
 		return
-	var tail := mini(12, DEBRIS_POOL)
+	var tail := mini(12, cap)
 	for step_i: int in tail:
-		var idx := (_debris_cursor + step_i) % DEBRIS_POOL
+		var idx := (_debris_cursor + step_i) % cap
 		var entry: Dictionary = _debris[idx]
 		if bool(entry["active"]) and bool(entry["resting"]):
 			var mi: MeshInstance3D = entry["node"]
 			var frac := float(step_i + 1) / float(tail)
-			mi.position.y = lerpf(-0.04, float(entry["half_h"]), frac)
+			var fy := float(entry["floor_y"])
+			mi.position.y = lerpf(fy - 0.05, fy + float(entry["half_h"]), frac)
 
 
 func _make_track_tex(size: int) -> ImageTexture:

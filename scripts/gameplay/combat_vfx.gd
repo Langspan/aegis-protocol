@@ -10,9 +10,11 @@ const SMOKE_SCREEN_EMIT_SEC := 10.0
 const SMOKE_SCREEN_HOLD_SEC := 16.5
 const MUZZLE_PUFF_POOL := 16
 const MUZZLE_PUFF_PARTICLES := 5
-const VEHICLE_DUST_POOL := 10
+const IMPACT_PUFF_POOL := 6
+const IMPACT_PUFF_PARTICLES := 4
+const VEHICLE_DUST_POOL := 12
 const VEHICLE_DUST_PARTICLES := 4
-const VEHICLE_DUST_COOLDOWN := 0.18
+const VEHICLE_DUST_COOLDOWN := 0.22
 
 var _assets: VfxAssets
 var _biome: String = "desert"
@@ -20,13 +22,18 @@ var _flares := FlareVfx.new()
 var _smoke_screen_mat: ShaderMaterial
 var _muzzle_smoke_mat: ShaderMaterial
 var _veh_dust_mat: ShaderMaterial
+var _veh_dust_mats: Dictionary[int, ShaderMaterial] = {}
 var _smoke_screens: Array[Dictionary] = []
 var _smoke_cursor := 0
 var _muzzle_puffs: Array[Dictionary] = []
 var _muzzle_cursor := 0
+var _impact_puffs: Array[Dictionary] = []
+var _impact_cursor := 0
 var _veh_dusts: Array[Dictionary] = []
 var _veh_dust_cursor := 0
 var _veh_dust_timer := 0.0
+var _entity_dust_cd: Dictionary[int, float] = {}
+var _last_dust_info: Dictionary = {}
 
 
 func setup(assets: VfxAssets) -> void:
@@ -34,13 +41,14 @@ func setup(assets: VfxAssets) -> void:
 	_flares.name = "Flares"
 	add_child(_flares)
 	_flares.setup(assets)
+	# WHY: cosmetic smoke stays translucent so it never implies LOS/shot blocking rules lack.
 	_smoke_screen_mat = assets.make_billow_smoke_mat(
-		Color(0.80, 0.79, 0.75, 0.58), 0.65, 0.72, 1.12, 0.28
+		Color(0.80, 0.79, 0.75, 0.44), 0.65, 0.74, 1.12, 0.28
 	)
 	_smoke_screen_mat.set_shader_parameter("puff_aspect", Vector2(1.78, 0.80))
 	_smoke_screen_mat.set_shader_parameter("rotation_scale", 0.28)
 	_muzzle_smoke_mat = assets.make_billow_smoke_mat(
-		Color(0.84, 0.83, 0.80, 0.42), 0.45, 0.66, 1.35, 0.28
+		Color(0.84, 0.83, 0.80, 0.40), 0.45, 0.66, 1.35, 0.28
 	)
 	_muzzle_smoke_mat.set_shader_parameter("puff_aspect", Vector2(1.42, 0.88))
 	var dc := _dust_color()
@@ -49,29 +57,28 @@ func setup(assets: VfxAssets) -> void:
 	)
 	_veh_dust_mat.set_shader_parameter("puff_aspect", Vector2(1.95, 0.64))
 	_veh_dust_mat.set_shader_parameter("rotation_scale", 0.20)
-	var scr := _make_pm("screen")
-	var muz := _make_pm("muzzle")
-	var dst := _make_pm("dust")
+	_veh_dust_mats = VfxEjectaAssets.build_vehicle_dust_mats(assets, _biome)
+	var scr := VfxEjectaAssets.make_combat_vfx_pm("screen")
+	var muz := VfxEjectaAssets.make_combat_vfx_pm("muzzle")
+	var imp := VfxEjectaAssets.make_combat_vfx_pm("impact")
+	var dst := VfxEjectaAssets.make_combat_vfx_pm("dust")
 	for i: int in SMOKE_SCREEN_POOL:
-		var sp := _make_gpu_p(
-			"SmokeScreen_%d" % i, _smoke_screen_mat, scr, SMOKE_SCREEN_PARTICLES, 6.6, 24.0, false
-		)
+		var sp := _make_gpu_p("SmokeScreen_%d" % i, _smoke_screen_mat, scr, 12, 6.6, 24.0, false)
 		add_child(sp)
-		_smoke_screens.append(
-			{"node": sp, "active": false, "age": 0.0, "life": SMOKE_SCREEN_HOLD_SEC}
-		)
+		_smoke_screens.append({"node": sp, "active": false, "age": 0.0, "life": 16.5})
 	for i: int in MUZZLE_PUFF_POOL:
-		var mp := _make_gpu_p(
-			"MuzzleSmoke_%d" % i, _muzzle_smoke_mat, muz, MUZZLE_PUFF_PARTICLES, 1.35, 8.0, true
-		)
+		var mp := _make_gpu_p("MuzzleSmoke_%d" % i, _muzzle_smoke_mat, muz, 5, 1.35, 8.0, true)
 		add_child(mp)
 		_muzzle_puffs.append({"node": mp, "active": false, "age": 0.0, "life": 1.6})
+	for i: int in IMPACT_PUFF_POOL:
+		var ip := _make_gpu_p("ImpactPuff_%d" % i, _veh_dust_mat, imp, 4, 0.95, 6.0, true)
+		add_child(ip)
+		_impact_puffs.append({"node": ip, "active": false, "age": 0.0, "life": 1.1})
 	for i: int in VEHICLE_DUST_POOL:
-		var vp := _make_gpu_p(
-			"VehicleDust_%d" % i, _veh_dust_mat, dst, VEHICLE_DUST_PARTICLES, 1.85, 8.0, true
-		)
+		var vp := _make_gpu_p("VehicleDust_%d" % i, _veh_dust_mat, dst, 4, 1.85, 8.0, true)
 		add_child(vp)
-		_veh_dusts.append({"node": vp, "active": false, "age": 0.0, "life": 2.0})
+		var entry := {"node": vp, "active": false, "age": 0.0, "life": 2.0, "drive_mul": 1.0}
+		_veh_dusts.append(entry)
 	sync_presentation()
 
 
@@ -85,7 +92,9 @@ func set_biome(biome: String) -> void:
 
 func clear_all() -> void:
 	_flares.clear_all()
-	for pool: Array[Dictionary] in [_smoke_screens, _muzzle_puffs, _veh_dusts]:
+	_entity_dust_cd.clear()
+	_last_dust_info.clear()
+	for pool: Array[Dictionary] in [_smoke_screens, _muzzle_puffs, _impact_puffs, _veh_dusts]:
 		for item: Dictionary in pool:
 			item["active"] = false
 			var p := item["node"] as GPUParticles3D
@@ -148,29 +157,113 @@ func spawn_muzzle_smoke(origin: Vector3, dir: Vector3, heavy: bool) -> void:
 	mp["life"] = 1.65 if heavy else 0.78
 
 
-func pulse_vehicle_dust(world_pos: Vector3, yaw: float) -> void:
-	if _veh_dusts.is_empty() or _veh_dust_timer > 0.0:
+## Spawns a compact surface-matched dust puff for bullet and light weapon impacts.
+func spawn_impact_puff(
+	origin: Vector3,
+	dir: Vector3,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
+	scale_mul: float = 0.6
+) -> void:
+	if _impact_puffs.is_empty() or Presentation.blend_t() > 0.58:
 		return
-	_veh_dust_timer = VEHICLE_DUST_COOLDOWN
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	var sec_d := float(GraphicsSettings.vfx_caps()["secondary_dist"])
+	if cam != null and cam.global_position.distance_to(origin) > sec_d:
+		return
+	var ip := _impact_puffs[_impact_cursor]
+	_impact_cursor = (_impact_cursor + 1) % _impact_puffs.size()
+	var p := ip["node"] as GPUParticles3D
+	var fdir := dir.normalized() if dir.length_squared() > 0.001 else Vector3.UP
+	var up := Vector3.UP if absf(fdir.y) < 0.95 else Vector3.RIGHT
+	p.look_at_from_position(origin, origin + fdir, up)
+	p.scale = Vector3.ONE * clampf(scale_mul, 0.35, 1.4)
+	if _assets != null:
+		p.material_override = _assets.surface_dust_mat(surface_kind)
+	var ratio := lerpf(0.95, 0.35, Presentation.zoom_t()) * GraphicsSettings.vfx_scale()
+	p.amount_ratio = clampf(ratio, 0.15, 1.0)
+	p.visible = true
+	p.emitting = false
+	p.restart()
+	p.emitting = true
+	ip["active"] = true
+	ip["age"] = 0.0
+	ip["life"] = 0.95
+
+
+## Emits surface-, speed-, and wheel/track-matched vehicle dust; returns false if suppressed.
+func pulse_vehicle_dust(
+	world_pos: Vector3,
+	yaw: float,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
+	speed_ratio: float = 1.0,
+	is_wheeled: bool = false,
+	entity_id: int = -1
+) -> bool:
+	if _veh_dusts.is_empty():
+		return false
+	var surf_w := CombatSurface.vehicle_dust_strength(surface_kind)
+	if surf_w <= 0.01 or speed_ratio < 0.08:
+		return false
+	if entity_id >= 0:
+		if float(_entity_dust_cd.get(entity_id, 0.0)) > 0.0:
+			return false
+	elif _veh_dust_timer > 0.0:
+		return false
+	var spd := clampf(speed_ratio, 0.12, 1.35)
+	var base_cd := VEHICLE_DUST_COOLDOWN * (0.85 if is_wheeled else 1.05) / maxf(spd, 0.35)
+	if entity_id >= 0:
+		_entity_dust_cd[entity_id] = clampf(base_cd, 0.14, 0.55)
+	else:
+		_veh_dust_timer = VEHICLE_DUST_COOLDOWN
 	var vd := _veh_dusts[_veh_dust_cursor]
 	_veh_dust_cursor = (_veh_dust_cursor + 1) % _veh_dusts.size()
-	var back := Vector3(sin(yaw), 0.0, cos(yaw)) * 0.95
+	var back_dist := 1.05 if not is_wheeled else 0.88
+	var back := Vector3(sin(yaw), 0.0, cos(yaw)) * back_dist
 	var p := vd["node"] as GPUParticles3D
-	p.position = Vector3(world_pos.x + back.x, 0.18, world_pos.z + back.z)
+	p.position = Vector3(world_pos.x + back.x, world_pos.y + 0.16, world_pos.z + back.z)
+	# WHY: tracked armor kicks up a wider, lower dual-tread wake than narrow wheeled tires.
+	var width_mul := 0.74 if is_wheeled else 1.18
+	var height_mul := 1.05 if is_wheeled else 0.84
+	var speed_scale := lerpf(0.55, 1.15, clampf(spd, 0.0, 1.2) / 1.2)
+	p.scale = Vector3(width_mul * speed_scale, height_mul * speed_scale, width_mul * speed_scale)
+	var mat := _veh_dust_mats.get(int(surface_kind), _veh_dust_mat) as ShaderMaterial
+	if mat != null:
+		p.material_override = mat
+	var drive_mul := (0.76 if is_wheeled else 1.08) * surf_w * clampf(spd, 0.25, 1.2)
+	p.amount_ratio = clampf(
+		lerpf(1.0, 0.34, Presentation.zoom_t()) * GraphicsSettings.vfx_scale() * drive_mul,
+		0.12,
+		1.0
+	)
 	p.visible = true
 	p.emitting = false
 	p.restart()
 	p.emitting = true
 	vd["active"] = true
 	vd["age"] = 0.0
-	p.amount_ratio = clampf(
-		lerpf(1.0, 0.32, Presentation.zoom_t()) * GraphicsSettings.vfx_scale(), 0.0, 1.0
-	)
+	vd["life"] = 1.65 if is_wheeled else 2.05
+	vd["surface"] = surface_kind
+	vd["drive_mul"] = drive_mul
+	_last_dust_info = {
+		"surface": surface_kind,
+		"color": CombatSurface.dust_color(surface_kind, _biome),
+		"strength": surf_w,
+		"speed_ratio": spd,
+		"is_wheeled": is_wheeled,
+		"scale": p.scale,
+		"amount_ratio": p.amount_ratio,
+	}
+	return true
+
+
+## Returns metadata from the most recent emitted vehicle dust pulse (used by regression tests).
+func last_vehicle_dust_info() -> Dictionary:
+	return _last_dust_info
 
 
 func active_particle_count() -> int:
 	var total := _flares.active_particle_count()
-	for pool: Array[Dictionary] in [_smoke_screens, _muzzle_puffs, _veh_dusts]:
+	for pool: Array[Dictionary] in [_smoke_screens, _muzzle_puffs, _impact_puffs, _veh_dusts]:
 		for item: Dictionary in pool:
 			if bool(item["active"]):
 				var p := item["node"] as GPUParticles3D
@@ -192,25 +285,39 @@ func sync_presentation() -> void:
 		(sc["node"] as GPUParticles3D).amount_ratio = screen_r
 	if _smoke_screen_mat != null:
 		_smoke_screen_mat.set_shader_parameter(
-			"tint_color", Color(0.80, 0.79, 0.75, lerpf(0.58, 0.36, zt))
+			"tint_color", Color(0.80, 0.79, 0.75, lerpf(0.44, 0.26, zt))
 		)
-	var dust_r := clampf(lerpf(1.0, 0.32, zt) * gs, 0.0, 1.0)
+	var dust_r := clampf(lerpf(1.0, 0.34, zt) * gs, 0.0, 1.0)
 	for vd: Dictionary in _veh_dusts:
-		(vd["node"] as GPUParticles3D).amount_ratio = dust_r
+		var dm := float(vd.get("drive_mul", 1.0))
+		(vd["node"] as GPUParticles3D).amount_ratio = clampf(dust_r * dm, 0.10, 1.0)
 	if _veh_dust_mat != null:
 		var c := _dust_color()
 		var dust_tint := Color(c.r, c.g, c.b, lerpf(0.42, 0.18, zt))
 		_veh_dust_mat.set_shader_parameter("tint_color", dust_tint)
+	for k_val: int in _veh_dust_mats.keys():
+		var kind := k_val as CombatSurface.Kind
+		var sc := CombatSurface.dust_color(kind, _biome)
+		var sw := maxf(CombatSurface.vehicle_dust_strength(kind), 0.14)
+		var sa := lerpf(0.42, 0.20, zt) * sw
+		_veh_dust_mats[k_val].set_shader_parameter("tint_color", Color(sc.r, sc.g, sc.b, sa))
 
 
 func _process(delta: float) -> void:
 	if _veh_dust_timer > 0.0:
 		_veh_dust_timer = maxf(_veh_dust_timer - delta, 0.0)
+	for eid: int in _entity_dust_cd.keys():
+		var rem := float(_entity_dust_cd[eid]) - delta
+		if rem <= 0.0:
+			_entity_dust_cd.erase(eid)
+		else:
+			_entity_dust_cd[eid] = rem
 	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
 	var cam_pos := cam.global_position if cam != null else Vector3(0.0, 12.0, 12.0)
 	_flares.step(delta, cam_pos)
 	_step_timed_pool(_smoke_screens, delta, SMOKE_SCREEN_EMIT_SEC)
 	_step_timed_pool(_muzzle_puffs, delta, 99.0)
+	_step_timed_pool(_impact_puffs, delta, 99.0)
 	_step_timed_pool(_veh_dusts, delta, 99.0)
 
 
@@ -227,61 +334,6 @@ func _step_timed_pool(pool: Array[Dictionary], delta: float, emit_cutoff: float)
 			entry["active"] = false
 			p.emitting = false
 			p.visible = false
-
-
-func _make_pm(kind: String) -> ParticleProcessMaterial:
-	var pm := ParticleProcessMaterial.new()
-	var is_scr := kind == "screen"
-	var is_muz := kind == "muzzle"
-	var is_dst := kind == "dust"
-	if is_scr or is_dst:
-		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-		pm.emission_box_extents = Vector3(2.8, 0.22, 2.2) if is_scr else Vector3(0.85, 0.08, 0.55)
-	pm.direction = (
-		Vector3(0.24, 0.20, 0.10)
-		if is_scr
-		else (Vector3(0.0, 0.12, -1.0) if is_muz else Vector3(0.18, 0.08, 0.08))
-	)
-	pm.spread = 32.0 if is_scr else (28.0 if is_muz else 32.0)
-	pm.initial_velocity_min = 0.22 if is_scr else (1.4 if is_muz else 0.25)
-	pm.initial_velocity_max = 0.68 if is_scr else (3.2 if is_muz else 0.72)
-	pm.damping_min = 0.55 if is_scr else (2.6 if is_muz else 1.2)
-	pm.damping_max = 0.95 if is_scr else (4.2 if is_muz else 1.9)
-	pm.gravity = (
-		Vector3(0.32, 0.05, 0.14)
-		if is_scr
-		else (Vector3(0.16, 0.32, 0.06) if is_muz else Vector3(0.24, -0.04, 0.12))
-	)
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	_apply_puff_profile(pm, is_scr, is_muz)
-	return pm
-
-
-func _apply_puff_profile(pm: ParticleProcessMaterial, is_scr: bool, is_muz: bool) -> void:
-	var spin := 8.0 if is_scr else 16.0
-	pm.angular_velocity_min = -spin
-	pm.angular_velocity_max = spin
-	pm.anim_offset_min = 0.0
-	pm.anim_offset_max = 1.0
-	# WHY: fewer, larger stretched puffs billow and drift naturally instead of round cotton balls.
-	pm.scale_min = 4.8 if is_scr else (0.72 if is_muz else 1.65)
-	pm.scale_max = 7.4 if is_scr else (1.40 if is_muz else 2.65)
-	var scale_pts: Array[Vector2] = [Vector2(0.0, 0.56), Vector2(0.35, 1.12), Vector2(1.0, 1.78)]
-	pm.scale_curve = VfxAssets.curve_tex(scale_pts)
-	var base := Color(0.96, 0.94, 0.91)
-	if is_scr:
-		base = Color(0.95, 0.95, 0.93)
-	elif is_muz:
-		base = Color(0.96, 0.95, 0.92)
-	var peak_a := 0.58 if is_scr else (0.46 if is_muz else 0.38)
-	var ramp_colors: Array[Color] = [
-		Color(base, 0.0),
-		Color(base, peak_a),
-		Color(base.r * 0.94, base.g * 0.93, base.b * 0.91, peak_a * 0.65),
-		Color(base.r * 0.88, base.g * 0.87, base.b * 0.85, 0.0),
-	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.16, 0.66, 1.0], ramp_colors)
 
 
 func _make_gpu_p(

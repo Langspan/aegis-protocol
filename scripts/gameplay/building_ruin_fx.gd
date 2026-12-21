@@ -375,23 +375,26 @@ static func on_destroyed(world: WorldView, ev: Dictionary, viewer: int, local: i
 	var def := Rules.get_def(str(ev["def"]))
 	var at := WorldSpace.to_world(ev["pos"], ModelLibrary.flight_height(def))
 	if def.is_building():
-		world.effects.blast(at, true, 0.78)
-		world.effects.marks().spawn_debris_burst(at, 10, 1.35)
+		world.effects.blast(at, true, 0.78, CombatSurface.Kind.CONCRETE)
+		world.effects.marks().spawn_debris_burst(
+			at, 8, 1.32, CombatSurface.Kind.CONCRETE, Vector3.ZERO, at.y
+		)
 		world.effects.wreckage().add_building_rubble(def, at)
 		if not world.game.spectating and int(ev.get("owner", -1)) == local:
 			world.audio.report_combat_event(at, 3.0, true)
 	elif def.category == EntityDef.Category.VEHICLE:
-		world.effects.blast(at, true, 0.38)
+		world.effects.blast(at, true, 0.38, CombatSurface.Kind.ARMOR)
 		world.effects.wreck(def, at, yaw)
 	elif def.is_heli():
 		var crash_y := old_h if old_h > 0.1 else ModelLibrary.flight_height(def)
 		var crash_pos := Vector3(at.x, maxf(crash_y, 1.2), at.z)
 		var vel := Vector3(-sin(yaw), 0.0, -cos(yaw)) * 5.2
-		world.effects.blast(crash_pos, false, 0.25)
+		world.effects.blast(crash_pos, false, 0.25, CombatSurface.Kind.ARMOR)
 		world.effects.rotor_wash.spawn_crash(
 			def, crash_pos, yaw, vel, Callable(world.effects, "_on_heli_crash_impact")
 		)
 	elif def.is_air():
-		world.effects.blast(at, true, 0.3)
+		world.effects.blast(at, true, 0.3, CombatSurface.Kind.ARMOR)
 	else:
-		world.effects.blast(at, false, 0.0)
+		var g_surf := CombatSurface.classify_ground(world.game.sim.map, world.game.biome, at)
+		world.effects.blast(at, false, 0.0, g_surf)

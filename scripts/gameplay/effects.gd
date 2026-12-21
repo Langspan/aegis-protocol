@@ -1,23 +1,22 @@
-## Pooled combat visuals and sounds for sim events: dual-scale particle explosions,
-## lingering smoke columns, close-only muzzle lights, persistent marks, tracers and wrecks.
+## Pooled combat visuals and sounds for sim events: dual-scale explosions, preset-capped
+## impact/muzzle lights, smoke columns, persistent marks, tracers, and wrecks.
 class_name Effects
 extends Node3D
 
 const SMALL_BLAST_POOL := 16
 const BIG_BLAST_POOL := 10
 const MAX_EXPLOSION_SMOKE := 3
-const LIGHT_POOL := 8
+const LIGHT_POOL := ImpactFx.LIGHT_POOL
 const MUZZLE_LIGHT_T_CUTOFF := 0.5
 
 var rotor_wash := RotorWashFx.new()
 var combat_vfx := CombatVfx.new()
+var impact_fx := ImpactFx.new()
 var audio: AudioManager
 var _assets: VfxAssets
 var _atmosphere: BattleAtmosphere
 var _small_blasts: Array[ExplosionFx] = []
 var _big_blasts: Array[ExplosionFx] = []
-var _lights: Array[Dictionary] = []
-var _light_cursor := 0
 var _projectiles := ProjectileFx.new()
 var _wreckage := WreckageFx.new()
 var _marks := BattlefieldMarks.new()
@@ -40,6 +39,7 @@ func setup(assets: VfxAssets) -> void:
 		[_wreckage, "Wreckage"],
 		[_marks, "BattlefieldMarks"],
 		[_projectiles, "Projectiles"],
+		[impact_fx, "ImpactFx"],
 		[rotor_wash, "RotorWash"],
 		[combat_vfx, "CombatVfx"],
 	]
@@ -48,26 +48,14 @@ func setup(assets: VfxAssets) -> void:
 		n.name = str(pair[1])
 		add_child(n)
 		n.call("setup", assets)
-	for i in SMALL_BLAST_POOL:
-		var fx := ExplosionFx.new()
-		fx.setup(assets, false)
-		add_child(fx)
-		_small_blasts.append(fx)
-	for i in BIG_BLAST_POOL:
-		var fx := ExplosionFx.new()
-		fx.setup(assets, true)
-		add_child(fx)
-		_big_blasts.append(fx)
-	for i in LIGHT_POOL:
-		var light := OmniLight3D.new()
-		light.light_color = Color(1.0, 0.76, 0.46)
-		light.light_energy = 0.0
-		light.omni_range = 10.0
-		light.omni_attenuation = 2.0
-		light.shadow_enabled = false
-		light.visible = false
-		add_child(light)
-		_lights.append({"light": light, "age": 1.0, "life": 0.3, "peak": 4.0, "is_muzzle": false})
+	for spec: Array in [
+		[_small_blasts, SMALL_BLAST_POOL, false], [_big_blasts, BIG_BLAST_POOL, true]
+	]:
+		for i: int in int(spec[1]):
+			var fx := ExplosionFx.new()
+			fx.setup(assets, bool(spec[2]))
+			add_child(fx)
+			(spec[0] as Array[ExplosionFx]).append(fx)
 
 
 func set_atmosphere(atmo: BattleAtmosphere) -> void:
@@ -77,33 +65,14 @@ func set_atmosphere(atmo: BattleAtmosphere) -> void:
 func clear_all() -> void:
 	for fx in _all_blasts():
 		fx.reset_idle()
-	for entry in _lights:
-		var light: OmniLight3D = entry["light"]
-		light.visible = false
-		light.light_energy = 0.0
-		entry["age"] = 1.0
-		entry["is_muzzle"] = false
-	for sub: Node in [_projectiles, _wreckage, _marks, rotor_wash, combat_vfx]:
+	for sub: Node in [_projectiles, impact_fx, _wreckage, _marks, rotor_wash, combat_vfx]:
 		sub.call("clear_all")
 	DamageFire.clear_smoke_budget()
 
 
-func _process(delta: float) -> void:
-	_sync_smoke_to_camera()
-	for entry in _lights:
-		var light: OmniLight3D = entry["light"]
-		if not light.visible:
-			continue
-		var age: float = float(entry["age"]) + delta
-		var life: float = float(entry["life"])
-		entry["age"] = age
-		if age >= life:
-			light.visible = false
-			light.light_energy = 0.0
-			entry["is_muzzle"] = false
-			continue
-		var remain := 1.0 - age / life
-		light.light_energy = float(entry["peak"]) * remain * remain
+func _process(_delta: float) -> void:
+	if _assets != null and get_viewport() != null and get_viewport().get_camera_3d() != null:
+		_assets.update_smoke_for_camera_height(get_viewport().get_camera_3d().global_position.y)
 
 
 func sync_presentation() -> void:
@@ -111,6 +80,8 @@ func sync_presentation() -> void:
 		fx.sync_presentation()
 	rotor_wash.sync_presentation()
 	combat_vfx.sync_presentation()
+	_marks.enforce_preset_caps()
+	impact_fx.enforce_caps()
 	if _assets != null:
 		_assets.sync_presentation_smoke(Presentation.vfx_smoke_opacity(), Presentation.blend_t())
 
@@ -135,38 +106,37 @@ func play_sound(key: String) -> void:
 			return
 
 
-func bomb(at: Vector3) -> void:
-	_trigger_pool(_big_blasts, at, 1.25)
-	_flash_light(at + Vector3.UP * 1.1, 4.4, 11.0, 0.32, false)
+func bomb(at: Vector3, surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND) -> void:
+	_trigger_pool(_big_blasts, at, 1.20, true, surface_kind)
+	impact_fx.spawn_core(at + Vector3.UP * 0.65, 1.65, 0.095)
+	impact_fx.flash_light(at + Vector3.UP * 1.1, 4.4, 11.0, 0.30, false)
 	_wreckage.add_scorch(at, 8.2)
-	_marks.spawn_debris_burst(at, _debris_count(12, 3), 1.2)
+	_marks.spawn_debris_burst(at, _debris_count(9, 3), 1.2, surface_kind, Vector3.ZERO, at.y)
 	_add_haze(at, 0.24)
 	_shake_camera(at, 0.92)
-	for i in 2:
-		var angle := TAU * float(i) / 2.0 + randf() * 1.4
-		var off := Vector3(cos(angle), 0.0, sin(angle)) * randf_range(1.6, 2.8)
-		_trigger_pool(_small_blasts, at + off, 1.05, false)
+	_ring_blasts(at, 2, 2.2, 0.95, surface_kind, false)
 	_play_sound_3d("bomb", at)
 	if audio != null:
 		audio.report_combat_event(at, 2.2)
 
 
-func strike_impact(at: Vector3, is_super: bool) -> void:
-	_trigger_pool(_big_blasts, at, 2.0 if is_super else 1.45)
-	_flash_light(
-		at + Vector3.UP * 1.8, 7.5 if is_super else 5.2, 20.0 if is_super else 14.0, 0.5, false
+func strike_impact(
+	at: Vector3, is_super: bool, surface_kind: CombatSurface.Kind = CombatSurface.Kind.CONCRETE
+) -> void:
+	_trigger_pool(_big_blasts, at, 1.85 if is_super else 1.38, true, surface_kind)
+	impact_fx.spawn_core(
+		at + Vector3.UP * 1.0, 2.4 if is_super else 1.8, 0.11 if is_super else 0.095
+	)
+	impact_fx.flash_light(
+		at + Vector3.UP * 1.8, 7.2 if is_super else 5.0, 19.0 if is_super else 14.0, 0.45, false
 	)
 	_wreckage.add_scorch(at, 15.5 if is_super else 10.0)
-	_marks.spawn_debris_burst(at, _debris_count(16 if is_super else 12, 4), 1.45)
+	_marks.spawn_debris_burst(
+		at, _debris_count(12 if is_super else 9, 4), 1.42, surface_kind, Vector3.ZERO, at.y
+	)
 	_add_haze(at, 0.45 if is_super else 0.30)
 	_shake_camera(at, 1.45 if is_super else 1.05)
-	var ring_n := 6 if is_super else 3
-	var radius := 4.4 if is_super else 2.6
-	for i: int in ring_n:
-		var angle := TAU * float(i) / float(ring_n) + randf() * 0.4
-		var off := Vector3(cos(angle), 0.0, sin(angle)) * radius
-		var pool := _big_blasts if is_super and i % 2 == 0 else _small_blasts
-		_trigger_pool(pool, at + off, 1.2, false)
+	_ring_blasts(at, 6 if is_super else 3, 4.4 if is_super else 2.6, 1.15, surface_kind, is_super)
 	_play_sound_3d("bomb", at)
 	if is_super:
 		_play_sound_3d("explosion", at)
@@ -174,23 +144,48 @@ func strike_impact(at: Vector3, is_super: bool) -> void:
 		audio.report_combat_event(at, 4.0 if is_super else 2.6)
 
 
-func blast(at: Vector3, big: bool, shake_strength := -1.0) -> void:
+func _ring_blasts(
+	at: Vector3,
+	count: int,
+	radius: float,
+	scale_mul: float,
+	surface_kind: CombatSurface.Kind,
+	alt_big: bool
+) -> void:
+	for i: int in count:
+		var angle := TAU * float(i) / float(count) + randf() * 0.5
+		var off := Vector3(cos(angle), 0.0, sin(angle)) * radius
+		var pool := _big_blasts if alt_big and i % 2 == 0 else _small_blasts
+		_trigger_pool(pool, at + off, scale_mul, false, surface_kind)
+
+
+func blast(
+	at: Vector3,
+	big: bool,
+	shake_strength := -1.0,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
+	travel_dir: Vector3 = Vector3.ZERO,
+	scorch_diameter := -1.0
+) -> void:
 	if big:
-		_trigger_pool(_big_blasts, at, 1.0)
-		_flash_light(at + Vector3.UP * 0.9, 3.2, 9.0, 0.26, false)
+		_trigger_pool(_big_blasts, at, 1.0, true, surface_kind, travel_dir)
+		impact_fx.spawn_core(at + Vector3.UP * 0.55, 1.35, 0.088)
+		impact_fx.flash_light(at + Vector3.UP * 0.9, 3.2, 9.0, 0.24, false)
 		var shake := shake_strength if shake_strength >= 0.0 else 0.48
 		if shake > 0.0:
 			_shake_camera(at, shake)
-		if at.y < 1.0:
-			_wreckage.add_scorch(at, 4.8)
-			_marks.spawn_debris_burst(at, _debris_count(10, 2), 1.05)
+		if at.y < 1.8:
+			var sc_d := scorch_diameter if scorch_diameter > 0.0 else 4.8
+			_wreckage.add_scorch(at, sc_d)
+			_marks.spawn_debris_burst(at, _debris_count(8, 3), 1.08, surface_kind, travel_dir, at.y)
 		_add_haze(at, 0.16)
 	else:
-		_trigger_pool(_small_blasts, at, 0.8)
-		if Presentation.blend_t() < 0.65:
-			_flash_light(at + Vector3.UP * 0.6, 1.8, 5.5, 0.15, false)
-		if at.y < 1.0:
-			_marks.spawn_debris_burst(at, _debris_count(5, 0), 0.78)
+		_trigger_pool(_small_blasts, at, 0.8, true, surface_kind, travel_dir)
+		impact_fx.spawn_core(at + Vector3.UP * 0.35, 0.85, 0.075)
+		if Presentation.blend_t() < 0.75:
+			impact_fx.flash_light(at + Vector3.UP * 0.6, 2.0, 6.0, 0.14, false)
+		if at.y < 1.8:
+			_marks.spawn_debris_burst(at, _debris_count(5, 1), 0.82, surface_kind, travel_dir, at.y)
 		_add_haze(at, 0.06)
 	_play_sound_3d("explosion", at)
 	if audio != null:
@@ -205,7 +200,15 @@ func wreck(def: EntityDef, at: Vector3, yaw: float) -> void:
 	_wreckage.add_wreck(def, at, yaw)
 
 
-func record_vehicle_track(entity_id: int, world_pos: Vector3, yaw: float, width := 1.35) -> void:
+func record_vehicle_track(
+	entity_id: int,
+	world_pos: Vector3,
+	yaw: float,
+	width := 1.35,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND
+) -> void:
+	if not CombatSurface.allows_track_marks(surface_kind):
+		return
 	_marks.record_vehicle_track(entity_id, world_pos, yaw, width)
 
 
@@ -218,7 +221,7 @@ func marks() -> BattlefieldMarks:
 
 
 func _on_heli_crash_impact(def: EntityDef, at: Vector3, yaw: float) -> void:
-	blast(at, true, 0.72)
+	blast(at, true, 0.72, CombatSurface.Kind.ARMOR)
 	scorch(at, 6.4)
 	wreck(def, at, yaw)
 
@@ -232,12 +235,18 @@ func fire_shot(
 	shooter_h: float = 0.65,
 	muzzle_world: Vector3 = Vector3.INF,
 	owner_id: int = 0,
-	heavy_bullet: bool = false
+	heavy_bullet: bool = false,
+	hit_ctx: Dictionary = {}
 ) -> void:
 	var has_muzzle := muzzle_world != Vector3.INF
 	var origin := muzzle_world if has_muzzle else from + Vector3.UP * maxf(shooter_h, 0.55)
 	var impact := to + Vector3.UP * maxf(target_h + 0.45, 0.45)
-	_projectiles.spawn_shot(origin, impact, warhead, 0.0 if has_muzzle else barrel_offset, owner_id)
+	var travel_dir := (impact - origin).normalized()
+	var hit_payload := ImpactFx.make_hit_payload(impact, to, travel_dir, warhead, target_h, hit_ctx)
+	var on_hit := ImpactFx.handle_projectile_hit.bind(self, hit_payload)
+	_projectiles.spawn_shot(
+		origin, impact, warhead, 0.0 if has_muzzle else barrel_offset, owner_id, on_hit
+	)
 	var heavy := (
 		warhead == EntityDef.Warhead.ARMOR_PIERCING or warhead == EntityDef.Warhead.HIGH_EXPLOSIVE
 	)
@@ -245,33 +254,32 @@ func fire_shot(
 	var t := Presentation.blend_t()
 	if t < MUZZLE_LIGHT_T_CUTOFF:
 		var close_w := 1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)
-		var energy := (4.2 if warhead == EntityDef.Warhead.ARMOR_PIERCING else 2.4) * close_w
-		_flash_light(origin, energy, 7.5, 0.11, true)
-	if warhead != EntityDef.Warhead.BULLET and target_h < 1.2:
-		var ground_hit := Vector3(to.x, 0.0, to.z)
-		if warhead == EntityDef.Warhead.HIGH_EXPLOSIVE or warhead == EntityDef.Warhead.MISSILE:
-			_trigger_pool(_small_blasts, ground_hit, 0.55, false)
-			_wreckage.add_scorch(ground_hit, 1.8)
-			_marks.spawn_debris_burst(ground_hit, _debris_count(4, 1), 0.72)
-		elif t < MUZZLE_LIGHT_T_CUTOFF:
-			_trigger_pool(_small_blasts, ground_hit, 0.42, false)
-			_marks.spawn_debris_burst(ground_hit, 3, 0.68)
-			_wreckage.add_scorch(ground_hit, 1.1)
+		var energy := (3.8 if warhead == EntityDef.Warhead.ARMOR_PIERCING else 2.2) * close_w
+		impact_fx.flash_light(origin, energy, 7.0, 0.10, true)
 	var sfx_key := AudioCatalog.weapon_key_for(warhead, heavy_bullet)
 	_play_sound_3d(sfx_key, origin)
 	if audio != null:
 		audio.report_combat_event(origin, 0.50 if heavy else 0.28)
 
 
-func artillery_shot(from: Vector3, to: Vector3, big: bool, exact_origin := false) -> void:
+func artillery_shot(
+	from: Vector3,
+	to: Vector3,
+	big: bool,
+	exact_origin := false,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND
+) -> void:
 	var origin := from if exact_origin else from + Vector3.UP * 1.0
 	var impact := to + Vector3.UP * 0.2
+	var travel_dir := (impact - origin).normalized()
 	var t := Presentation.blend_t()
 	if t < MUZZLE_LIGHT_T_CUTOFF:
-		_flash_light(
-			origin, 4.5 * (1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)), 9.0, 0.14, true
+		impact_fx.flash_light(
+			origin, 4.2 * (1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)), 8.5, 0.13, true
 		)
-	_projectiles.spawn_artillery(origin, impact, _on_artillery_hit.bind(to, big))
+	_projectiles.spawn_artillery(
+		origin, impact, _on_artillery_hit.bind(to, big, surface_kind, travel_dir)
+	)
 	combat_vfx.spawn_muzzle_smoke(origin, impact - origin, true)
 	_play_sound_3d("missile", origin)
 	if audio != null:
@@ -296,11 +304,7 @@ func active_particle_count() -> int:
 
 
 func active_muzzle_light_count() -> int:
-	var count := 0
-	for entry: Dictionary in _lights:
-		if (entry["light"] as OmniLight3D).visible and bool(entry["is_muzzle"]):
-			count += 1
-	return count
+	return impact_fx.active_muzzle_light_count()
 
 
 func active_shimmer_count() -> int:
@@ -320,7 +324,7 @@ func _all_blasts() -> Array[ExplosionFx]:
 
 func _debris_count(close_n: int, strategic_n: int) -> int:
 	var base := lerpf(float(close_n), float(strategic_n), Presentation.blend_t())
-	return int(roundf(base * GraphicsSettings.vfx_scale()))
+	return int(roundf(base * float(GraphicsSettings.vfx_caps()["fragment_scale"])))
 
 
 func _add_haze(at: Vector3, amount: float) -> void:
@@ -333,16 +337,17 @@ func _play_sound_3d(key: String, at: Vector3, is_combat: bool = true) -> void:
 		audio.play_sfx_3d(key, at, 0.06, is_combat)
 
 
-func _on_artillery_hit(to: Vector3, big: bool) -> void:
-	blast(to, true, 0.68 if big else 0.42)
-	_marks.spawn_debris_burst(to, _debris_count(14 if big else 9, 3), 1.28 if big else 1.0)
-	_add_haze(to, 0.24 if big else 0.14)
-	scorch(to, 6.8 if big else 4.4)
+## Triggers a pooled small explosion for projectile contact (called by ImpactFx).
+func trigger_impact_blast(
+	at: Vector3, s: float, smoke: bool, surf: CombatSurface.Kind, dir: Vector3
+) -> void:
+	_trigger_pool(_small_blasts, at, s, smoke, surf, dir)
 
 
-func _sync_smoke_to_camera() -> void:
-	if _assets != null and get_viewport() != null and get_viewport().get_camera_3d() != null:
-		_assets.update_smoke_for_camera_height(get_viewport().get_camera_3d().global_position.y)
+func _on_artillery_hit(to: Vector3, big: bool, surf: CombatSurface.Kind, dir: Vector3) -> void:
+	# WHY: pass custom scorch_diameter into blast() so artillery leaves one crater & debris burst.
+	blast(to, true, 0.68 if big else 0.42, surf, dir, 6.8 if big else 4.4)
+	_add_haze(to, 0.16 if big else 0.08)
 
 
 func _cap_explosion_smoke() -> void:
@@ -359,7 +364,12 @@ func _cap_explosion_smoke() -> void:
 
 
 func _trigger_pool(
-	pool: Array[ExplosionFx], at: Vector3, scale_mul: float, emit_smoke := true
+	pool: Array[ExplosionFx],
+	at: Vector3,
+	scale_mul: float,
+	emit_smoke := true,
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
+	travel_dir: Vector3 = Vector3.ZERO
 ) -> void:
 	if pool.is_empty():
 		return
@@ -372,23 +382,7 @@ func _trigger_pool(
 			break
 		if fx.age > best.age:
 			best = fx
-	best.trigger(at, scale_mul, emit_smoke)
-
-
-func _flash_light(at: Vector3, energy: float, rng: float, life: float, is_muzzle: bool) -> void:
-	if _lights.is_empty():
-		return
-	var entry := _lights[_light_cursor]
-	_light_cursor = (_light_cursor + 1) % _lights.size()
-	var light: OmniLight3D = entry["light"]
-	light.position = at
-	light.light_energy = energy
-	light.omni_range = rng
-	light.visible = true
-	entry["age"] = 0.0
-	entry["life"] = life
-	entry["peak"] = energy
-	entry["is_muzzle"] = is_muzzle
+	best.trigger(at, scale_mul, emit_smoke, surface_kind, travel_dir)
 
 
 func _shake_camera(at: Vector3, strength: float) -> void:

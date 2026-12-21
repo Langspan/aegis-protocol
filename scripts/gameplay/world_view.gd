@@ -187,11 +187,24 @@ func _process(delta: float) -> void:
 		if e.def.is_heli() and view.heli_animator() != null:
 			var wash_i := view.heli_animator().rotor_wash_intensity()
 			if wash_i > 0.0:
-				effects.rotor_wash.pulse(e.id, view.position, wash_i)
-		if e.def.category == EntityDef.Category.VEHICLE and not e.def.is_air():
-			if e.prev_pos != e.pos:
-				effects.record_vehicle_track(e.id, view.position, view.rotation.y)
-				effects.combat_vfx.pulse_vehicle_dust(view.position, view.rotation.y)
+				var wash_surf := CombatSurface.classify_ground(sim.map, game.biome, view.position)
+				effects.rotor_wash.pulse(e.id, view.position, wash_i, int(wash_surf))
+		if (
+			e.def.category == EntityDef.Category.VEHICLE
+			and not e.def.is_air()
+			and e.prev_pos != e.pos
+			and (_frame + e.id) % 3 == 0
+		):
+			var veh_surf := CombatSurface.classify_ground(sim.map, game.biome, view.position)
+			var fac := sim.players[e.owner].faction if e.owner >= 0 else ""
+			var wheeled := CombatSurface.is_wheeled(e.def, fac)
+			var spd := CombatSurface.vehicle_speed_ratio(e)
+			effects.record_vehicle_track(
+				e.id, view.position, view.rotation.y, 1.05 if wheeled else 1.35, veh_surf
+			)
+			effects.combat_vfx.pulse_vehicle_dust(
+				view.position, view.rotation.y, veh_surf, spd, wheeled, e.id
+			)
 	if absf(Presentation.zoom() - _last_pres_zoom) > Presentation.EPSILON:
 		_last_pres_zoom = Presentation.zoom()
 		TeamVisuals.sync_presentation()
@@ -292,51 +305,7 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 	for ev in events:
 		match ev["type"]:
 			"shot":
-				if viewer >= 0:
-					var f_vis := game.sim.fog.is_visible(viewer, Fx.to_cell(ev["from_pos"]))
-					var t_vis := game.sim.fog.is_visible(viewer, Fx.to_cell(ev["to_pos"]))
-					if not f_vis and not t_vis:
-						continue
-				var from_w := WorldSpace.to_world(ev["from_pos"])
-				var to_w := WorldSpace.to_world(ev["to_pos"])
-				var shooter_id := int(ev.get("from", -1))
-				var weapon_idx := int(ev.get("weapon_idx", 0))
-				var shooter_view: EntityView = _views.get(shooter_id)
-				var muzzle_world := Vector3.INF
-				if shooter_view != null:
-					shooter_view.on_shot(from_w, to_w, weapon_idx)
-					muzzle_world = shooter_view.muzzle_world_pos(weapon_idx)
-				if bool(ev.get("arc", false)):
-					var arc_origin := muzzle_world if muzzle_world != Vector3.INF else from_w
-					effects.artillery_shot(
-						arc_origin,
-						to_w,
-						int(ev.get("splash", 0)) >= 2500,
-						muzzle_world != Vector3.INF
-					)
-				else:
-					var shooter := game.sim.get_entity(shooter_id)
-					var target := game.sim.get_entity(int(ev["to"]))
-					var from_h := ModelLibrary.height_of(shooter) if shooter != null else 0.0
-					var to_h := ModelLibrary.height_of(target) if target != null else 0.0
-					var shot_o := shooter.owner if shooter != null else 0
-					var heavy_b := (
-						shooter != null and shooter.def.category != EntityDef.Category.INFANTRY
-					)
-					var wh := int(ev.get("warhead", EntityDef.Warhead.BULLET)) as EntityDef.Warhead
-					var mz := (
-						EntityView.entity_radius(shooter.def) * 0.85 if shooter != null else 0.5
-					)
-					effects.fire_shot(
-						from_w, to_w, to_h, wh, mz, from_h + 0.65, muzzle_world, shot_o, heavy_b
-					)
-					if (
-						target != null
-						and target.owner == local
-						and target.is_building()
-						and not game.spectating
-					):
-						audio.report_combat_event(to_w, 2.0, true)
+				ImpactFx.dispatch_shot_event(self, ev, viewer, local)
 			"flares":
 				if viewer >= 0 and not game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					continue
@@ -357,17 +326,20 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					effects.combat_vfx.spawn_smoke_screen(WorldSpace.to_world(ev["pos"]), 1.0)
 			"bomb":
 				if viewer < 0 or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
-					effects.bomb(WorldSpace.to_world(ev["pos"]))
+					var bpos := WorldSpace.to_world(ev["pos"])
+					effects.bomb(
+						bpos, CombatSurface.classify_ground(game.sim.map, game.biome, bpos)
+					)
 			"strike_impact":
 				strike_fx.remove_strike(int(ev.get("id", -1)))
-				effects.strike_impact(
-					WorldSpace.to_world(ev["pos"]), bool(ev.get("superweapon", false))
-				)
+				var spos := WorldSpace.to_world(ev["pos"])
+				var ssurf := CombatSurface.classify_ground(game.sim.map, game.biome, spos)
+				effects.strike_impact(spos, bool(ev.get("superweapon", false)), ssurf)
 			"geran_impact":
 				if viewer < 0 or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					var gpos := WorldSpace.to_world(ev["pos"])
-					effects.blast(gpos, true, 0.36)
-					effects.scorch(gpos, 3.6)
+					var gsurf := CombatSurface.classify_ground(game.sim.map, game.biome, gpos)
+					effects.blast(gpos, true, 0.36, gsurf, Vector3.ZERO, 3.6)
 			"geran_launch", "strike_launched":
 				if ev.has("pos"):
 					audio.play_sfx_3d("missile", WorldSpace.to_world(ev["pos"]))
