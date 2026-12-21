@@ -24,6 +24,7 @@ uniform vec3 streak_color : source_color = vec3(0.22, 0.17, 0.12);
 uniform vec3 team_color : source_color = vec3(0.14, 0.46, 0.96);
 uniform float team_trim_mode = 0.0;
 uniform float team_blend_t = 1.0;
+uniform float roughness_use_g = 0.0;
 
 uniform float uv_scale = 0.42;
 uniform float normal_strength = 1.15;
@@ -107,7 +108,8 @@ void fragment() {
 	vec3 p = v_local_pos + vec3(v_inst_seed * 3.7, 0.0, v_inst_seed * 5.3);
 
 	vec3 tex_alb = sample_triplanar(albedo_tex, p, w, uv_scale).rgb;
-	float tex_rgh = sample_triplanar(roughness_tex, p, w, uv_scale).r;
+	vec4 tex_rgh_s = sample_triplanar(roughness_tex, p, w, uv_scale);
+	float tex_rgh = mix(tex_rgh_s.r, tex_rgh_s.g, roughness_use_g);
 	float tex_met = sample_triplanar(metallic_tex, p, w, uv_scale).r;
 
 	vec3 macro_alb = sample_triplanar(albedo_tex, p + vec3(2.3, 0.8, 1.7), w, uv_scale * 0.24).rgb;
@@ -128,8 +130,8 @@ void fragment() {
 	vec3 effective_base = base_color * inst_tint;
 	if (team_trim_mode > 0.5) {
 		float t_vis = clamp(team_blend_t, 0.0, 1.0);
-		vec3 muted_team = mix(vec3(dot(team_color, vec3(0.30, 0.59, 0.11))), team_color, mix(0.68, 1.08, t_vis));
-		effective_base = muted_team * mix(0.82, 1.12, t_vis);
+		vec3 muted_team = mix(vec3(dot(team_color, vec3(0.30, 0.59, 0.11))), team_color, mix(0.52, 0.90, t_vis));
+		effective_base = muted_team * mix(0.74, 0.94, t_vis);
 	}
 
 	vec3 tex_percep = pow(max(tex_alb, vec3(0.001)), vec3(0.4545));

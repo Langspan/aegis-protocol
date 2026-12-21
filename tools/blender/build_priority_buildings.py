@@ -59,8 +59,7 @@ def build_construction_yard(mats, root):
     b.add_box((-4.25, 0.1, 2.75), (4.62, 10.4, 1.35), "Corrugated_Tan", bevel=0.04)
     b.add_box((-4.25, 0.1, 3.62), (4.85, 10.9, 0.28), "Concrete_Dark", bevel=0.05)
     # Thin hollow team-colored fascia trim strip along upper roof parapet (roof stays dark concrete!).
-    b.add_trim_perimeter(-4.25, 0.1, 3.74, 4.92, 10.96, thick=0.22, height=0.18, mat_name="Team_Trim")
-    b.add_box((-4.25, -5.32, 3.55), (4.4, 0.14, 0.22), "Team_Roof_Stripe")
+    b.add_trim_perimeter(-4.25, 0.1, 3.74, 4.92, 10.96, thick=0.14, height=0.14, mat_name="Team_Trim")
 
     # Structural wall pilasters & panel ribs along command module.
     for y in (-4.4, -2.2, 0.0, 2.2, 4.4):
@@ -117,13 +116,13 @@ def build_construction_yard(mats, root):
     for gx in (-0.65, 6.05):
         for gy in (-5.0, 0.0, 5.0):
             b.add_box((gx, gy, 0.56), (0.82, 0.82, 0.48), "Concrete_Base", bevel=0.05)
-            b.add_ibeam((gx, gy, 0.80), (gx, gy, 5.85), 0.38, 0.42, 0.05, 0.06, "Metal_Yellow")
-        # Longitudinal top plate girder + steel crane rail.
-        b.add_ibeam((gx, -5.6, 5.85), (gx, 5.6, 5.85), 0.48, 0.62, 0.08, 0.09, "Metal_Yellow")
+            b.add_ibeam((gx, gy, 0.80), (gx, gy, 5.85), 0.38, 0.42, 0.05, 0.06, "Steel_Dark")
+        # Longitudinal top plate girder + steel crane rail (weathered steel; safety yellow on rails/hooks only).
+        b.add_ibeam((gx, -5.6, 5.85), (gx, 5.6, 5.85), 0.48, 0.62, 0.08, 0.09, "Metal_Drab")
         b.add_box((gx, 0.0, 6.20), (0.20, 11.1, 0.12), "Steel_Gun")
         # Thin team-colored accent plate on outer gantry girder!
         if gx > 0.0:
-            b.add_box((gx + 0.26, 0.0, 5.86), (0.06, 9.6, 0.22), "Team_Trim")
+            b.add_box((gx + 0.26, 0.0, 5.86), (0.06, 8.2, 0.16), "Team_Trim")
         # Knee braces.
         for sy in (-1.0, 1.0):
             b.add_strut((gx, sy * 4.9, 4.45), (gx, sy * 3.7, 5.65), 0.16, 0.16, "Steel_Dark")
@@ -140,8 +139,10 @@ def build_construction_yard(mats, root):
     crane_origin = (2.70, 0.0, 6.45)
     cb = bl.MeshBuilder("CraneBridge", mats, origin=crane_origin)
     for by in (-0.60, 0.60):
-        cb.add_ibeam((-0.85, by, 6.52), (6.25, by, 6.52), 0.38, 0.62, 0.07, 0.08, "Metal_Yellow")
-    cb.add_box((2.70, -0.82, 6.54), (6.6, 0.06, 0.18), "Team_Roof_Stripe")
+        cb.add_ibeam((-0.85, by, 6.52), (6.25, by, 6.52), 0.38, 0.62, 0.07, 0.08, "Metal_Drab")
+        for hx in (-0.55, 5.95):
+            cb.add_box((hx, by, 6.52), (0.55, 0.42, 0.64), "Sign_Hazard", bevel=0.02)
+    cb.add_box((2.70, -0.82, 6.54), (5.4, 0.06, 0.14), "Team_Roof_Stripe")
     cb.add_box((-0.65, 0.0, 6.32), (0.76, 1.95, 0.44), "Steel_Dark", bevel=0.04)
     cb.add_box((6.05, 0.0, 6.32), (0.76, 1.95, 0.44), "Steel_Dark", bevel=0.04)
     cb.add_box((2.80, 0.0, 6.96), (1.50, 1.55, 0.56), "Steel_Dark", bevel=0.04)
@@ -194,9 +195,8 @@ def build_power_plant(mats, root):
     # Pitched industrial standing-seam steel roof with overhang & ridge ventilator.
     b.add_box((-2.15, -0.35, 3.82), (4.76, 8.35, 0.32), "Corrugated_Roof", bevel=0.05)
     b.add_box((-2.15, -0.35, 4.18), (1.35, 7.2, 0.42), "Steel_Dark", bevel=0.04)
-    # Thin hollow team-colored fascia trim strip along hall cornice + front stripe.
-    b.add_trim_perimeter(-2.15, -0.35, 3.64, 4.82, 8.40, thick=0.20, height=0.18, mat_name="Team_Trim")
-    b.add_box((-2.15, -4.40, 3.92), (4.2, 0.14, 0.20), "Team_Roof_Stripe")
+    # Thin hollow team-colored fascia trim strip along hall cornice.
+    b.add_trim_perimeter(-2.15, -0.35, 3.64, 4.82, 8.40, thick=0.14, height=0.14, mat_name="Team_Trim")
     # Exterior vertical structural ribs & intake louvers on turbine hall walls.
     for ry in (-3.6, -2.0, -0.35, 1.3, 2.95):
         b.add_box((-4.44, ry, 2.05), (0.24, 0.24, 3.38), "Steel_Dark", bevel=0.03)
@@ -212,22 +212,24 @@ def build_power_plant(mats, root):
     b.add_box((0.25, -2.4, 3.32), (0.24, 0.62, 0.22), "Light_Work")
     b.add_cylinder((-0.15, -4.15, 4.18), 0.16, 0.16, 0.28, "Light_Active", segments=12)
 
-    # 2. Twin Industrial Exhaust Stacks with Mufflers, Collars, Catwalk & Smoke Emitters!
-    for idx, sy in enumerate((0.65, 2.45)):
-        # Exhaust duct exiting turbine roof into muffler drum & tall stack.
-        b.add_cylinder((-3.25, sy, 4.55), 0.56, 0.56, 1.35, "Steel_Dark", segments=16)
-        b.add_cylinder((-3.25, sy, 6.75), 0.44, 0.38, 3.25, "Rust_Stack", segments=16)
+    # 2. Twin Industrial Exhaust Stacks with Mufflers, Collars, Catwalk & Smoke Emitters (named silhouette feature).
+    stacks_b = bl.MeshBuilder("ExhaustStacks", mats, origin=(-3.25, 1.55, 4.0))
+    for idx, sy in enumerate((0.55, 2.55)):
+        # Bold exhaust duct exiting turbine roof into muffler drum & tall stack readable at 40 m.
+        stacks_b.add_cylinder((-3.25, sy, 4.65), 0.66, 0.64, 1.50, "Steel_Dark", segments=16)
+        stacks_b.add_cylinder((-3.25, sy, 7.15), 0.54, 0.46, 3.85, "Rust_Stack", segments=16)
         # Reinforcing collar rings & top rain rim.
-        for cz in (5.65, 6.95, 8.22):
-            b.add_cylinder((-3.25, sy, cz), 0.50, 0.50, 0.14, "Steel_Dark", segments=16)
-        b.add_cylinder((-3.25, sy, 8.38), 0.32, 0.32, 0.08, "Bore_Dark", segments=14)
-        # Warning band near stack top.
-        b.add_cylinder((-3.25, sy, 7.65), 0.42, 0.41, 0.38, "Sign_Hazard", segments=16)
-        bl.make_empty(f"StackEmit_{idx}", (-3.25, sy, 8.45), root)
+        for cz in (5.85, 7.35, 8.92):
+            stacks_b.add_cylinder((-3.25, sy, cz), 0.62, 0.62, 0.16, "Steel_Dark", segments=16)
+        stacks_b.add_cylinder((-3.25, sy, 9.08), 0.40, 0.40, 0.08, "Bore_Dark", segments=14)
+        # Narrow hazard warning ring near stack top.
+        stacks_b.add_cylinder((-3.25, sy, 8.25), 0.50, 0.49, 0.34, "Sign_Hazard", segments=16)
+        bl.make_empty(f"StackEmit_{idx}", (-3.25, sy, 9.15), root)
     # Brace truss linking the twin stacks + aviation beacon on taller rear stack.
-    b.add_strut((-3.25, 0.65, 6.95), (-3.25, 2.45, 6.95), 0.12, 0.14, "Steel_Dark")
-    b.add_strut((-3.25, 0.65, 5.65), (-3.25, 2.45, 6.95), 0.08, 0.08, "Steel_Dark")
-    b.add_cylinder((-3.25, 2.88, 8.22), 0.12, 0.12, 0.24, "Light_Beacon", segments=10)
+    stacks_b.add_strut((-3.25, 0.55, 7.35), (-3.25, 2.55, 7.35), 0.14, 0.16, "Steel_Dark")
+    stacks_b.add_strut((-3.25, 0.55, 5.85), (-3.25, 2.55, 7.35), 0.09, 0.09, "Steel_Dark")
+    stacks_b.add_cylinder((-3.25, 3.02, 8.92), 0.12, 0.12, 0.24, "Light_Beacon", segments=10)
+    stacks_b.finalize(root)
 
     # 3. Forced-Draft Ribbed Cooling Cell Bank (northeast quadrant, X = +2.35, Y = +2.05)
     #    Two large circular top fan shrouds with spinning Fan_0 & Fan_1 readable from 40 m!
@@ -249,7 +251,7 @@ def build_power_plant(mats, root):
             p1 = (2.35 + math.cos(a1) * 0.88, fy + math.sin(a1) * 0.88, 3.38)
             b.add_strut(p0, p1, 0.10, 0.08, "Sign_Hazard")
         fan_b = bl.MeshBuilder(f"Fan_{idx}", mats, origin=(2.35, fy, 3.42))
-        fan_b.add_fan_rotor(0.74, blades=6, hub_mat="Steel_Dark", blade_mat="Metal_Yellow")
+        fan_b.add_fan_rotor(0.76, blades=6, hub_mat="Steel_Dark", blade_mat="Steel_Galv")
         fan_b.finalize(root)
     # Heavy flanged coolant piping connecting turbine hall to cooling bank.
     b.add_pipe_run([(0.05, 1.05, 2.2), (0.35, 1.05, 2.2), (0.35, 1.05, 1.6)], 0.16, "Rust_Pipe")
@@ -309,45 +311,49 @@ def build_refinery(mats, root):
         for sy in (-6.4, 6.4):
             b.add_cylinder((sx, sy, 0.72), 0.14, 0.14, 0.78, "Metal_Yellow", segments=10)
 
-    # 1. Concrete Containment Dike Berm + Twin Heavy Crude Storage Tanks (west-rear quadrant).
+    # 1. Concrete Containment Dike Berm + Twin Heavy Crude Storage Tanks (named silhouette feature).
     berm_cx, berm_cy = -2.65, 2.35
     b.add_box((berm_cx, berm_cy - 3.6, 0.68), (7.6, 0.42, 0.76), "Concrete_Curb", bevel=0.04)
     b.add_box((berm_cx, berm_cy + 3.6, 0.68), (7.6, 0.42, 0.76), "Concrete_Curb", bevel=0.04)
     b.add_box((berm_cx - 3.65, berm_cy, 0.68), (0.42, 7.6, 0.76), "Concrete_Curb", bevel=0.04)
     b.add_box((berm_cx + 3.65, berm_cy, 0.68), (0.42, 7.6, 0.76), "Concrete_Curb", bevel=0.04)
+    tanks_b = bl.MeshBuilder("StorageTanks", mats, origin=(berm_cx, berm_cy, 0.35))
     for tx in (-4.45, -0.85):
         # Ribbed steel storage tank + conical roof + thin team identification band near top!
-        b.add_cylinder((tx, berm_cy, 2.45), 1.58, 1.58, 4.15, "Metal_Tank", segments=22)
-        b.add_cylinder((tx, berm_cy, 4.78), 1.62, 0.25, 0.56, "Corrugated_Roof", segments=22)
+        tanks_b.add_cylinder((tx, berm_cy, 2.45), 1.58, 1.58, 4.15, "Metal_Tank", segments=22)
+        tanks_b.add_cylinder((tx, berm_cy, 4.78), 1.62, 0.25, 0.56, "Corrugated_Roof", segments=22)
         # Reinforcing ring stiffeners + thin team trim band.
-        b.add_cylinder((tx, berm_cy, 1.45), 1.63, 1.63, 0.12, "Steel_Dark", segments=22)
-        b.add_cylinder((tx, berm_cy, 3.05), 1.63, 1.63, 0.12, "Steel_Dark", segments=22)
-        b.add_cylinder((tx, berm_cy, 4.22), 1.64, 1.64, 0.30, "Team_Trim", segments=22)
+        tanks_b.add_cylinder((tx, berm_cy, 1.45), 1.63, 1.63, 0.12, "Steel_Dark", segments=22)
+        tanks_b.add_cylinder((tx, berm_cy, 3.05), 1.63, 1.63, 0.12, "Steel_Dark", segments=22)
+        tanks_b.add_cylinder((tx, berm_cy, 4.22), 1.64, 1.64, 0.20, "Team_Trim", segments=22)
         # Top breather vents & hatch.
-        b.add_cylinder((tx, berm_cy, 5.15), 0.28, 0.24, 0.32, "Steel_Dark", segments=12)
-        b.add_ladder((tx, berm_cy - 1.62, 0.35), (tx, berm_cy - 1.62, 4.65), (0.0, -1.0, 0.0), cage=True)
+        tanks_b.add_cylinder((tx, berm_cy, 5.15), 0.28, 0.24, 0.32, "Steel_Dark", segments=12)
+        tanks_b.add_ladder((tx, berm_cy - 1.62, 0.35), (tx, berm_cy - 1.62, 4.65), (0.0, -1.0, 0.0), cage=True)
     # Overhead catwalk bridging the two storage tanks.
-    b.add_box((-2.65, berm_cy, 4.88), (4.4, 0.85, 0.12), "Grate_Dark")
-    b.add_railing([(-4.65, berm_cy - 0.40, 4.94), (-0.65, berm_cy - 0.40, 4.94)], height=0.85)
-    b.add_railing([(-4.65, berm_cy + 0.40, 4.94), (-0.65, berm_cy + 0.40, 4.94)], height=0.85)
+    tanks_b.add_box((-2.65, berm_cy, 4.88), (4.4, 0.85, 0.12), "Grate_Dark")
+    tanks_b.add_railing([(-4.65, berm_cy - 0.40, 4.94), (-0.65, berm_cy - 0.40, 4.94)], height=0.85)
+    tanks_b.add_railing([(-4.65, berm_cy + 0.40, 4.94), (-0.65, berm_cy + 0.40, 4.94)], height=0.85)
+    tanks_b.finalize(root)
 
-    # 2. Fractional Distillation Column & Cracking Unit (east-center, iconic silhouette at 40 m!).
+    # 2. Fractional Distillation Column & Cracking Unit (named silhouette feature at 40 m).
     col_x, col_y = 3.25, 1.35
-    b.add_box((col_x, col_y, 0.72), (2.8, 2.8, 0.82), "Concrete_Base", bevel=0.06)
-    b.add_cylinder((col_x, col_y, 3.85), 1.05, 1.05, 5.5, "Metal_Grey", segments=20)
-    b.add_cylinder((col_x, col_y, 7.65), 0.82, 0.76, 2.4, "Metal_Tank", segments=18)
-    b.add_sphere((col_x, col_y, 8.85), 0.76, "Metal_Tank", segments=18, rings=8)
+    col_b = bl.MeshBuilder("DistillationColumn", mats, origin=(col_x, col_y, 0.35))
+    col_b.add_box((col_x, col_y, 0.72), (2.8, 2.8, 0.82), "Concrete_Base", bevel=0.06)
+    col_b.add_cylinder((col_x, col_y, 3.85), 1.05, 1.05, 5.5, "Metal_Grey", segments=20)
+    col_b.add_cylinder((col_x, col_y, 7.65), 0.82, 0.76, 2.4, "Metal_Tank", segments=18)
+    col_b.add_sphere((col_x, col_y, 8.85), 0.76, "Metal_Tank", segments=18, rings=8)
     # Three circular maintenance platforms with railings around distillation column.
     for pz in (3.1, 5.4, 7.4):
         pr = 1.68 if pz < 6.0 else 1.45
-        b.add_cylinder((col_x, col_y, pz), pr, pr, 0.14, "Grate_Dark", segments=16)
+        col_b.add_cylinder((col_x, col_y, pz), pr, pr, 0.14, "Grate_Dark", segments=16)
         ring_pts = [
             (col_x + math.cos(2 * math.pi * k / 12) * pr, col_y + math.sin(2 * math.pi * k / 12) * pr, pz + 0.08)
             for k in range(13)
         ]
-        b.add_railing(ring_pts, height=0.82, post_spacing=1.0)
-    b.add_ladder((col_x - 1.15, col_y - 0.9, 0.4), (col_x - 1.15, col_y - 0.9, 7.5), (-0.7, -0.7, 0.0), cage=True)
-    b.add_cylinder((col_x, col_y, 9.76), 0.14, 0.12, 0.28, "Light_Beacon", segments=10)
+        col_b.add_railing(ring_pts, height=0.82, post_spacing=1.0)
+    col_b.add_ladder((col_x - 1.15, col_y - 0.9, 0.4), (col_x - 1.15, col_y - 0.9, 7.5), (-0.7, -0.7, 0.0), cage=True)
+    col_b.add_cylinder((col_x, col_y, 9.76), 0.14, 0.12, 0.28, "Light_Beacon", segments=10)
+    col_b.finalize(root)
     # Horizontal heat exchanger drums beside distillation column.
     for ez in (1.35, 2.45):
         b.add_cylinder((5.35, 0.95, ez), 0.46, 0.46, 2.9, "Rust_Pipe", segments=14, rot_euler=(math.pi * 0.5, 0, 0))
@@ -370,7 +376,7 @@ def build_refinery(mats, root):
     # 4. Refinery Control & Pump House (front-west, X = -4.2, Y = -2.25).
     b.add_box((-4.2, -1.85, 1.65), (3.8, 2.9, 2.68), "Concrete_Base", bevel=0.06)
     b.add_box((-4.2, -1.85, 3.12), (4.05, 3.15, 0.26), "Corrugated_Roof", bevel=0.04)
-    b.add_trim_perimeter(-4.2, -1.85, 3.24, 4.10, 3.20, thick=0.20, height=0.16, mat_name="Team_Roof_Stripe")
+    b.add_trim_perimeter(-4.2, -1.85, 3.24, 4.10, 3.20, thick=0.14, height=0.13, mat_name="Team_Roof_Stripe")
     b.add_recessed_window((-4.2, -3.32, 2.05), 1.85, 0.72, (0.0, -1.0, 0.0), lit=True)
     b.add_blast_door((-2.28, -1.85, 1.38), 1.25, 2.05, (1.0, 0.0, 0.0), "Metal_Drab")
     b.add_signboard((-5.5, -3.32, 1.45), 0.85, 0.56, (0.0, -1.0, 0.0), "Sign_Hazard", "Sign_Red")
@@ -383,16 +389,16 @@ def build_refinery(mats, root):
     # 5. Tanker Offloading Canopy & Pumping Gantry (front-east, X = +2.6, Y = -4.15).
     for gx in (0.4, 4.8):
         for gy in (-5.65, -2.65):
-            b.add_ibeam((gx, gy, 0.35), (gx, gy, 4.05), 0.28, 0.30, 0.04, 0.04, "Metal_Yellow")
+            b.add_ibeam((gx, gy, 0.35), (gx, gy, 4.05), 0.28, 0.30, 0.04, 0.04, "Steel_Dark")
     b.add_box((2.6, -4.15, 4.18), (5.2, 3.65, 0.34), "Corrugated_Roof", bevel=0.05)
-    b.add_box((2.6, -5.98, 4.18), (5.24, 0.12, 0.22), "Team_Trim")
+    b.add_box((2.6, -5.98, 4.18), (5.24, 0.12, 0.14), "Team_Trim")
     b.add_box((2.6, -4.15, 3.94), (3.4, 1.2, 0.14), "Light_Bay")
     for lx in (0.9, 4.3):
         b.add_box((lx, -5.92, 3.85), (0.55, 0.22, 0.20), "Light_Work")
     # Pumping manifold island + articulated loading hoses.
     b.add_box((2.6, -2.95, 0.85), (3.2, 0.95, 1.02), "Concrete_Dark", bevel=0.04)
     for ax in (1.7, 2.6, 3.5):
-        b.add_pipe_run([(ax, -2.95, 1.35), (ax, -2.95, 2.75), (ax, -3.75, 2.75), (ax, -3.75, 1.85)], 0.09, "Metal_Yellow")
+        b.add_pipe_run([(ax, -2.95, 1.35), (ax, -2.95, 2.75), (ax, -3.75, 2.75), (ax, -3.75, 1.85)], 0.09, "Rust_Pipe")
     b.add_cylinder((4.8, -5.65, 4.55), 0.16, 0.16, 0.28, "Light_Active", segments=12)
 
     # 6. Guyed Flare Stack Derrick + Animated FlareFlame (rear-east corner, X = +5.35, Y = +5.05).
@@ -428,11 +434,13 @@ def build_barracks(mats, root):
     # 1. Main Armored Billeting & Ops Hall (rear & west-east L-complex, Y = +1.35).
     b.add_box((0.0, 1.55, 1.75), (9.4, 5.2, 2.88), "Concrete_Blast", bevel=0.08)
     b.add_box((0.0, 1.55, 2.32), (9.52, 5.05, 1.55), "Corrugated_Tan", bevel=0.04)
-    # Heavy armored roof slab with slight overhang + drainage scuppers.
-    b.add_box((0.0, 1.55, 3.34), (9.85, 5.65, 0.30), "Corrugated_Roof", bevel=0.05)
-    # Thin hollow team-colored fascia trim band along upper roof edge (roof stays corrugated!).
-    b.add_trim_perimeter(0.0, 1.55, 3.44, 9.90, 5.70, thick=0.22, height=0.16, mat_name="Team_Trim")
-    b.add_box((0.0, -1.28, 3.45), (5.8, 0.14, 0.20), "Team_Roof_Stripe")
+    # Heavy pitched military billet roof with central clerestory ridge monitor (distinct at 40 m!).
+    b.add_box((0.0, 1.55, 3.34), (9.85, 5.65, 0.26), "Corrugated_Roof", bevel=0.05)
+    b.add_box((0.0, 0.25, 3.88), (9.65, 3.05, 0.22), "Corrugated_Olive", rot_euler=(0.30, 0.0, 0.0), bevel=0.03)
+    b.add_box((0.0, 2.85, 3.88), (9.65, 3.05, 0.22), "Corrugated_Olive", rot_euler=(-0.30, 0.0, 0.0), bevel=0.03)
+    b.add_box((0.0, 1.55, 4.46), (8.6, 1.15, 0.42), "Steel_Dark", bevel=0.04)
+    # Thin hollow team-colored fascia trim band along upper eave edge (no oversized roof blocks!).
+    b.add_trim_perimeter(0.0, 1.55, 3.44, 9.90, 5.70, thick=0.14, height=0.13, mat_name="Team_Trim")
     # Structural wall pilasters along front and back of barracks.
     for rx in (-4.55, -2.4, 0.0, 2.4, 4.55):
         b.add_box((rx, 4.18, 1.75), (0.26, 0.22, 2.95), "Steel_Dark", bevel=0.03)
@@ -448,14 +456,16 @@ def build_barracks(mats, root):
     # Deep dark recessed bay interior + glowing production bay light inside.
     b.add_box((0.0, -0.78, 1.48), (3.4, 0.45, 2.30), "Bore_Dark")
     b.add_box((0.0, -0.95, 2.42), (2.4, 0.35, 0.18), "Light_Bay")
-    # Steel portal frame & overhead protective canopy awning.
-    for px in (-1.85, 1.85):
-        b.add_ibeam((px, -1.25, 0.35), (px, -1.25, 2.95), 0.28, 0.30, 0.04, 0.04, "Steel_Dark")
-        b.add_ibeam((px, -3.45, 0.35), (px, -3.45, 2.95), 0.24, 0.26, 0.04, 0.04, "Steel_Dark")
-    b.add_box((0.0, -2.35, 3.05), (4.45, 2.65, 0.24), "Corrugated_Olive", bevel=0.04)
-    b.add_box((0.0, -3.66, 3.05), (4.48, 0.12, 0.20), "Sign_Hazard")
-    b.add_box((0.0, -3.68, 2.78), (0.85, 0.22, 0.18), "Light_Work")
-    b.add_cylinder((1.95, -3.55, 3.35), 0.15, 0.15, 0.26, "Light_Active", segments=12)
+    # Steel portal frame & bold projecting troop-muster canopy awning (named silhouette feature).
+    canopy_b = bl.MeshBuilder("MusterCanopy", mats, origin=(0.0, -2.55, 3.15))
+    for px in (-2.05, 2.05):
+        canopy_b.add_ibeam((px, -1.25, 0.35), (px, -1.25, 3.10), 0.28, 0.30, 0.04, 0.04, "Steel_Dark")
+        canopy_b.add_ibeam((px, -3.85, 0.35), (px, -3.85, 2.95), 0.24, 0.26, 0.04, 0.04, "Steel_Dark")
+    canopy_b.add_box((0.0, -2.55, 3.16), (4.85, 3.15, 0.26), "Corrugated_Tan", rot_euler=(0.08, 0.0, 0.0), bevel=0.04)
+    canopy_b.add_box((0.0, -4.10, 3.04), (4.88, 0.12, 0.18), "Sign_Hazard")
+    canopy_b.add_box((0.0, -4.12, 2.78), (0.85, 0.22, 0.18), "Light_Work")
+    canopy_b.add_cylinder((2.15, -3.95, 3.38), 0.15, 0.15, 0.26, "Light_Active", segments=12)
+    canopy_b.finalize(root)
     # Signage flanking muster entrance.
     b.add_signboard((-2.75, -1.10, 1.35), 0.92, 0.58, (0.0, -1.0, 0.0), "Sign_White", "Sign_Hazard")
     b.add_signboard((2.75, -1.10, 1.35), 0.92, 0.58, (0.0, -1.0, 0.0), "Sign_White", "Sign_Red")
@@ -469,23 +479,29 @@ def build_barracks(mats, root):
         db.add_box((sx, -1.27, 1.48), (0.24, 0.05, 0.62), "Sign_Hazard")
         db.finalize(root)
 
-    # 3. Rooftop Equipment: HVAC Chiller + spinning Fan_0, Elevated Water Tank, Comms Mast, Ladder.
-    b.add_box((-2.55, 1.65, 3.92), (2.15, 1.65, 0.88), "Metal_Grey", bevel=0.05)
-    b.add_cylinder((-2.55, 1.65, 4.44), 0.52, 0.54, 0.16, "Steel_Dark", segments=16)
-    fan_b = bl.MeshBuilder("Fan_0", mats, origin=(-2.55, 1.65, 4.48))
-    fan_b.add_fan_rotor(0.44, blades=6, hub_mat="Steel_Dark", blade_mat="Metal_Yellow")
+    # 3. Rooftop Equipment: HVAC Chiller + spinning Fan_0, Prominent Elevated WaterTower, CommsMast.
+    b.add_box((-2.75, 1.55, 4.15), (2.25, 1.75, 0.92), "Metal_Grey", bevel=0.05)
+    b.add_cylinder((-2.75, 1.55, 4.68), 0.56, 0.58, 0.16, "Steel_Dark", segments=16)
+    fan_b = bl.MeshBuilder("Fan_0", mats, origin=(-2.75, 1.55, 4.72))
+    fan_b.add_fan_rotor(0.48, blades=6, hub_mat="Steel_Dark", blade_mat="Steel_Galv")
     fan_b.finalize(root)
-    # Elevated corrugated water storage tank on steel cradle (east roof).
-    for lx in (2.15, 3.55):
-        for ly in (0.95, 2.35):
-            b.add_strut((lx, ly, 3.48), (lx, ly, 4.25), 0.12, 0.12, "Steel_Dark")
-    b.add_cylinder((2.85, 1.65, 4.82), 0.88, 0.88, 1.18, "Metal_Tank", segments=16)
-    b.add_cylinder((2.85, 1.65, 5.45), 0.92, 0.82, 0.12, "Steel_Dark", segments=16)
-    b.add_pipe_run([(2.85, 2.55, 4.45), (2.85, 4.28, 4.45), (2.85, 4.28, 0.45)], 0.08, "Rust_Pipe")
-    # Tactical comms lattice mast + aviation beacon + dish.
-    b.add_lattice_tower((0.25, 2.65, 3.48), 0.85, 0.36, 2.85, levels=3, mat_name="Steel_Galv")
-    b.add_parabolic_dish((0.25, 2.25, 5.45), 0.52, 0.20, rot_euler=(0.0, 0.0, math.pi), dish_mat="Metal_White")
-    b.add_cylinder((0.25, 2.65, 6.45), 0.12, 0.11, 0.22, "Light_Beacon", segments=10)
+    # Prominent elevated cylindrical FOB water tower on steel legs (readable silhouette at 40 m!).
+    wt_b = bl.MeshBuilder("WaterTower", mats, origin=(3.05, 1.55, 3.55))
+    for lx in (2.20, 3.90):
+        for ly in (0.70, 2.40):
+            wt_b.add_strut((lx, ly, 3.50), (lx, ly, 4.95), 0.14, 0.14, "Steel_Dark")
+    wt_b.add_cylinder((3.05, 1.55, 5.68), 1.15, 1.15, 1.52, "Metal_Tank", segments=18)
+    wt_b.add_cylinder((3.05, 1.55, 6.56), 1.20, 0.24, 0.34, "Corrugated_Roof", segments=18)
+    wt_b.add_cylinder((3.05, 1.55, 5.25), 1.18, 1.18, 0.10, "Steel_Dark", segments=18)
+    wt_b.add_pipe_run([(3.05, 2.75, 4.95), (3.05, 4.30, 4.95), (3.05, 4.30, 0.45)], 0.10, "Rust_Pipe")
+    wt_b.finalize(root)
+    # Tall tactical comms lattice mast + dual whip antennae + dish (named silhouette feature).
+    cm_b = bl.MeshBuilder("CommsMast", mats, origin=(0.25, 2.75, 3.55))
+    cm_b.add_lattice_tower((0.25, 2.75, 3.55), 0.95, 0.42, 3.35, levels=3, mat_name="Steel_Galv")
+    cm_b.add_parabolic_dish((0.25, 2.30, 5.95), 0.62, 0.24, rot_euler=(0.0, 0.0, math.pi), dish_mat="Metal_White")
+    cm_b.add_rod((0.25, 2.75, 6.90), (0.25, 2.75, 7.65), 0.04, "Steel_Galv", segments=8)
+    cm_b.add_cylinder((0.25, 2.75, 7.72), 0.12, 0.11, 0.22, "Light_Beacon", segments=10)
+    cm_b.finalize(root)
     # External roof ladder on rear wall + ammo/gear crate stacks under side eaves.
     b.add_ladder((-1.4, 4.25, 0.35), (-1.4, 4.25, 3.55), (0.0, 1.0, 0.0), cage=True)
     for cx, cy, cz in ((-3.4, -2.5, 0.72), (-3.4, -2.5, 1.38), (3.35, -2.4, 0.72)):
@@ -557,14 +573,14 @@ def build_war_factory(mats, root):
     hangar.add_blast_door((hx, 6.92, 1.55), 3.1, 2.35, (0.0, 1.0, 0.0), "Metal_Drab")
     hangar.add_ladder((hx - 2.65, 6.96, 0.35), (hx - 2.65, 6.96, 5.45), (0.0, 1.0, 0.0), cage=True)
     # Thin team-colored tactical roof ridge stripe & front portal trim band (NOT whole roof!).
-    hangar.add_box((hx, 1.95, 5.42), (0.88, 9.5, 0.14), "Team_Roof_Stripe", bevel=0.02)
+    hangar.add_box((hx, 1.95, 5.42), (0.44, 8.6, 0.12), "Team_Roof_Stripe", bevel=0.02)
     hangar.finalize(root)
 
     # Front armored portal frame (-Y = -2.95) & deep recessed interior bay.
     b.add_box((hx, -1.95, 2.15), (7.6, 0.55, 3.65), "Bore_Dark")
     b.add_box((hx, -2.45, 3.65), (5.8, 0.95, 0.22), "Light_Bay")
     b.add_box((hx, -3.05, 4.18), (8.8, 0.72, 0.88), "Steel_Dark", bevel=0.05)
-    b.add_box((hx, -3.44, 4.42), (8.6, 0.12, 0.24), "Team_Trim")
+    b.add_box((hx, -3.44, 4.42), (8.4, 0.12, 0.16), "Team_Trim")
     b.add_box((hx, -3.44, 3.92), (7.8, 0.16, 0.24), "Sign_Hazard")
     for sx in (-4.45, 4.45):
         b.add_box((hx + sx, -3.05, 2.18), (0.98, 0.92, 3.85), "Concrete_Base", bevel=0.05)
@@ -585,7 +601,7 @@ def build_war_factory(mats, root):
 
     # Animated Interior/Exterior Protruding Overhead Assembly Crane (CraneBridge translates along Y).
     cb = bl.MeshBuilder("CraneBridge", mats, origin=(hx, -2.4, 3.56))
-    cb.add_ibeam((hx, -4.45, 3.56), (hx, -0.85, 3.56), 0.38, 0.42, 0.05, 0.06, "Metal_Yellow")
+    cb.add_ibeam((hx, -4.45, 3.56), (hx, -0.85, 3.56), 0.38, 0.42, 0.05, 0.06, "Steel_Dark")
     cb.add_box((hx, -3.65, 3.22), (0.85, 0.85, 0.38), "Steel_Dark", bevel=0.03)
     cb.add_box((hx, -3.65, 2.86), (0.42, 0.28, 0.32), "Sign_Hazard")
     cb.finalize(root)
@@ -595,29 +611,31 @@ def build_war_factory(mats, root):
         b.add_box((hx, vy, 5.42), (1.55, 1.45, 0.56), "Steel_Dark", bevel=0.04)
         b.add_cylinder((hx, vy, 5.88), 0.58, 0.54, 0.42, "Metal_Grey", segments=16)
         fan_b = bl.MeshBuilder(f"Fan_{idx}", mats, origin=(hx, vy, 6.02))
-        fan_b.add_fan_rotor(0.46, blades=6, hub_mat="Steel_Dark", blade_mat="Metal_Yellow")
+        fan_b.add_fan_rotor(0.46, blades=6, hub_mat="Steel_Dark", blade_mat="Steel_Galv")
         fan_b.finalize(root)
     for sy in (-2.75, 6.65):
         b.add_cylinder((hx, sy, 5.65), 0.14, 0.12, 0.24, "Light_Beacon", segments=10)
 
-    # 3. East Fabrication & Foundry Annex (X = +5.65) with Twin Rusted Stacks (StackEmit_0/1).
+    # 3. East Fabrication & Foundry Annex (X = +5.65) with Twin Rusted Stacks (named FoundryStacks).
     b.add_box((5.65, 1.95, 1.65), (2.8, 9.2, 2.75), "Corrugated_Olive", bevel=0.06)
     b.add_box((5.65, 1.95, 3.14), (3.0, 9.4, 0.24), "Steel_Dark", bevel=0.04)
     for wy in (-1.0, 1.7, 4.4):
         b.add_recessed_window((7.06, wy, 2.08), 1.45, 0.70, (1.0, 0.0, 0.0), lit=True)
+    fs_b = bl.MeshBuilder("FoundryStacks", mats, origin=(5.85, 4.55, 3.25))
     for idx, ey in enumerate((3.85, 5.25)):
-        b.add_cylinder((5.85, ey, 4.85), 0.36, 0.32, 3.25, "Rust_Stack", segments=14)
-        b.add_cylinder((5.85, ey, 6.45), 0.42, 0.42, 0.18, "Steel_Dark", segments=14)
-        b.add_cylinder((5.85, ey, 5.95), 0.35, 0.34, 0.30, "Sign_Hazard", segments=14)
+        fs_b.add_cylinder((5.85, ey, 4.85), 0.36, 0.32, 3.25, "Rust_Stack", segments=14)
+        fs_b.add_cylinder((5.85, ey, 6.45), 0.42, 0.42, 0.18, "Steel_Dark", segments=14)
+        fs_b.add_cylinder((5.85, ey, 5.95), 0.35, 0.34, 0.30, "Sign_Hazard", segments=14)
         bl.make_empty(f"StackEmit_{idx}", (5.85, ey, 6.58), root)
     # Dust-collector cyclone & exhaust ducting on annex roof.
-    b.add_cylinder((5.65, 0.55, 4.25), 0.72, 0.72, 1.45, "Metal_Grey", segments=14)
-    b.add_cylinder((5.65, 0.55, 3.25), 0.72, 0.22, 0.85, "Metal_Grey", segments=14)
-    b.add_pipe_run([(5.65, 0.55, 4.95), (5.65, 3.85, 4.95)], 0.18, "Rust_Pipe")
+    fs_b.add_cylinder((5.65, 0.55, 4.25), 0.72, 0.72, 1.45, "Metal_Grey", segments=14)
+    fs_b.add_cylinder((5.65, 0.55, 3.25), 0.72, 0.22, 0.85, "Metal_Grey", segments=14)
+    fs_b.add_pipe_run([(5.65, 0.55, 4.95), (5.65, 3.85, 4.95)], 0.18, "Rust_Pipe")
+    fs_b.finalize(root)
 
     # 4. West Maintenance Yard: jib crane, spare armored crates & rack.
-    b.add_cylinder((-6.35, -1.85, 2.25), 0.22, 0.24, 3.85, "Metal_Yellow", segments=12)
-    b.add_ibeam((-6.35, -1.85, 4.02), (-4.65, -3.15, 4.02), 0.24, 0.30, 0.04, 0.04, "Metal_Yellow")
+    b.add_cylinder((-6.35, -1.85, 2.25), 0.22, 0.24, 3.85, "Steel_Dark", segments=12)
+    b.add_ibeam((-6.35, -1.85, 4.02), (-4.65, -3.15, 4.02), 0.24, 0.30, 0.04, 0.04, "Metal_Drab")
     b.add_box((-6.25, 2.4, 0.95), (1.35, 2.8, 1.25), "Metal_Olive", bevel=0.05)
     b.add_box((-6.25, 5.05, 0.82), (1.25, 1.65, 0.98), "Metal_Drab", bevel=0.04)
 

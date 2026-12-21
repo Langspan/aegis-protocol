@@ -591,8 +591,8 @@ def build_repair_depot(kit_path, suffix):
         for ly in (-4.0, 0.6):
             parts.append(add_box(f"GantryCol_{side}_{ly}", (0.38, 0.38, 4.6), (side * 4.2, ly, 2.54), "Steel_Dark"))
             parts.append(add_box(f"GantryFoot_{side}_{ly}", (0.72, 0.72, 0.22), (side * 4.2, ly, 0.35), "Band_Yellow"))
-        # Longitudinal gantry rail beams
-        parts.append(add_box(f"GantryRail_{side}", (0.34, 5.8, 0.48), (side * 4.2, -1.7, 4.86), "Band_Yellow"))
+        # Longitudinal gantry rail beams (weathered dark steel; safety yellow reserved for floor lanes/hooks)
+        parts.append(add_box(f"GantryRail_{side}", (0.34, 5.8, 0.48), (side * 4.2, -1.7, 4.86), "Steel_Dark"))
         # Side diagonal sway braces
         parts.append(
             add_box(f"SideBraceA_{side}", (0.16, 2.6, 0.16), (side * 4.2, -3.0, 3.85), "Steel_Dark", rot_deg=(40, 0, 0))
@@ -600,12 +600,12 @@ def build_repair_depot(kit_path, suffix):
         parts.append(
             add_box(f"SideBraceB_{side}", (0.16, 2.6, 0.16), (side * 4.2, -0.4, 3.85), "Steel_Dark", rot_deg=(-40, 0, 0))
         )
-    # Cross-bay twin yellow crane bridge girders (at y = -1.9)
+    # Cross-bay twin weathered steel crane bridge girders with narrow hazard end accents (at y = -1.9)
     for dy in (-0.36, 0.36):
-        parts.append(add_box(f"BridgeGirder_{dy}", (9.2, 0.32, 0.56), (0.0, -1.9 + dy, 5.28), "Band_Yellow", bevel=0.02))
-        # Black hazard accent bands on the girder
-        for hx in (-3.2, -1.6, 1.6, 3.2):
-            parts.append(add_box(f"HazardBand_{dy}_{hx}", (0.45, 0.35, 0.58), (hx, -1.9 + dy, 5.28), "Charge_Black"))
+        parts.append(add_box(f"BridgeGirder_{dy}", (9.2, 0.32, 0.56), (0.0, -1.9 + dy, 5.28), "Paint_Drab", bevel=0.02))
+        # Narrow hazard warning bands near girder ends only
+        for hx in (-3.6, 3.6):
+            parts.append(add_box(f"HazardBand_{dy}_{hx}", (0.45, 0.35, 0.58), (hx, -1.9 + dy, 5.28), "Band_Yellow"))
     # Overhead winch trolley & chain hook
     parts.append(add_box("HoistTrolley", (1.35, 1.25, 0.62), (0.35, -1.9, 5.12), "Steel_Dark", bevel=0.03))
     parts.append(add_cyl("WinchDrum", 0.26, 0.26, 0.85, segs, (0.35, -1.9, 4.80), "Gun_Metal", rot_deg=(0, 90, 0)))

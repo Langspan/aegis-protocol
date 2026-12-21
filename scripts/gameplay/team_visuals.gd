@@ -41,7 +41,7 @@ static func sync_presentation() -> void:
 		_ring_mats[owner_id].albedo_color.a = ring_a
 	for owner_id: int in _frame_mats:
 		_frame_mats[owner_id].albedo_color.a = (
-			lerpf(0.04, 0.50, Presentation.tactical_ui_alpha()) * sel_a
+			lerpf(0.04, 0.34, Presentation.tactical_ui_alpha()) * sel_a
 		)
 	if _selection_mat != null:
 		_selection_mat.albedo_color.a = (
@@ -100,7 +100,7 @@ static func ring_material(owner_id: int) -> StandardMaterial3D:
 static func frame_material(owner_id: int) -> StandardMaterial3D:
 	if not _frame_mats.has(owner_id):
 		var col := _saturated_team(owner_id)
-		col.a = lerpf(0.18, 0.50, Presentation.blend_t()) * OverlayPolicy.selection_rings_alpha()
+		col.a = lerpf(0.14, 0.34, Presentation.blend_t()) * OverlayPolicy.selection_rings_alpha()
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = col
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -55,11 +55,11 @@ def build_bunker(mats, root):
     b.add_box((0.0, 0.0, 1.48), (4.6, 5.4, 2.40), "Concrete_Blast", bevel=0.22)
     # Thick sloped blast roof slab + thin hollow team trim fascia around upper parapet!
     b.add_box((0.0, 0.0, 2.84), (5.65, 5.55, 0.36), "Concrete_Dark", bevel=0.10)
-    b.add_trim_perimeter(0.0, 0.0, 2.98, 5.72, 5.62, thick=0.22, height=0.16, mat_name="Team_Trim")
-    # Deep recessed firing embrasure slits on front (-Y) and side walls with steel armored shutters.
-    b.add_box((0.0, -2.72, 1.72), (3.4, 0.22, 0.62), "Steel_Dark", bevel=0.03)
-    b.add_box((0.0, -2.78, 1.72), (2.95, 0.12, 0.34), "Bore_Dark")
-    b.add_box((0.0, -2.84, 2.10), (3.65, 0.38, 0.12), "Concrete_Curb")
+    b.add_trim_perimeter(0.0, 0.0, 2.98, 5.72, 5.62, thick=0.14, height=0.13, mat_name="Team_Trim")
+    # Prominent overhanging armored firing embrasure hood + recessed slits (distinct AT pillbox at 40 m).
+    b.add_box((0.0, -2.72, 1.72), (3.6, 0.26, 0.68), "Steel_Dark", bevel=0.03)
+    b.add_box((0.0, -2.80, 1.72), (3.15, 0.12, 0.36), "Bore_Dark")
+    b.add_box((0.0, -2.96, 2.22), (4.25, 0.72, 0.24), "Concrete_Blast", bevel=0.05)
     for sx in (-2.62, 2.62):
         b.add_box((sx, 0.0, 1.72), (0.22, 2.55, 0.56), "Steel_Dark", bevel=0.03)
         b.add_box((sx * 1.02, 0.0, 1.72), (0.12, 2.15, 0.30), "Bore_Dark")
@@ -76,26 +76,26 @@ def build_bunker(mats, root):
         b.add_box((fx, -2.86, 2.66), (0.48, 0.22, 0.20), "Light_Work")
     b.add_signboard((2.25, -2.62, 1.25), 0.72, 0.48, (0.0, -1.0, 0.0), "Sign_Hazard", "Sign_Red")
 
-    # Roof armored cupola ring + rotating ATGM Remote Weapon Station (Turret / Gun / Muzzle).
-    b.add_cylinder((0.0, -0.25, 3.22), 1.18, 1.05, 0.42, "Metal_Olive", segments=16)
+    # Roof armored cupola ring + bold rotating ATGM Remote Weapon Station (Turret / Gun / Muzzle).
+    b.add_cylinder((0.0, -0.25, 3.26), 1.48, 1.32, 0.48, "Metal_Olive", segments=16)
     b.finalize(root)
 
-    # Turret (rotates around Blender Z -> glTF Y) + Gun (pitches) + Muzzle.
-    turret_pivot = (0.0, -0.25, 3.45)
+    # Turret (rotates around Blender Z -> glTF Y) + bold twin-tube ATGM Gun + Muzzle.
+    turret_pivot = (0.0, -0.25, 3.52)
     tb = bl.MeshBuilder("Turret", mats, origin=turret_pivot)
-    tb.add_box((0.0, -0.25, 3.72), (1.15, 1.25, 0.56), "Metal_Olive", bevel=0.05)
-    tb.add_box((0.0, -0.88, 3.78), (0.55, 0.24, 0.34), "Window_Dark")
-    tb.add_box((0.0, -0.25, 4.04), (1.05, 0.95, 0.12), "Team_Roof_Stripe")
+    tb.add_box((0.0, -0.25, 3.88), (1.48, 1.56, 0.72), "Metal_Olive", bevel=0.05)
+    tb.add_box((0.0, -1.04, 3.94), (0.68, 0.26, 0.38), "Window_Dark")
+    tb.add_box((0.0, -0.25, 4.28), (0.76, 0.62, 0.10), "Team_Roof_Stripe")
     turret_obj = tb.finalize(root)
 
-    gun_pivot = (0.0, -0.25, 3.92)
+    gun_pivot = (0.0, -0.25, 4.10)
     gb = bl.MeshBuilder("Gun", mats, origin=gun_pivot)
-    for gx in (-0.76, 0.76):
-        gb.add_box((gx, -0.25, 3.98), (0.34, 1.65, 0.34), "Metal_Drab", bevel=0.03)
-        gb.add_cylinder((gx, -1.08, 3.98), 0.12, 0.12, 0.16, "Bore_Dark", segments=12, rot_euler=(math.pi * 0.5, 0, 0))
-    gb.add_cylinder((0.0, -0.75, 4.16), 0.12, 0.14, 0.42, "Steel_Gun", segments=12, rot_euler=(math.pi * 0.5, 0, 0))
+    for gx in (-0.98, 0.98):
+        gb.add_box((gx, -0.35, 4.16), (0.46, 2.25, 0.46), "Metal_Drab", bevel=0.03)
+        gb.add_cylinder((gx, -1.48, 4.16), 0.16, 0.16, 0.18, "Bore_Dark", segments=12, rot_euler=(math.pi * 0.5, 0, 0))
+    gb.add_cylinder((0.0, -0.95, 4.38), 0.14, 0.16, 0.65, "Steel_Gun", segments=12, rot_euler=(math.pi * 0.5, 0, 0))
     gun_obj = gb.finalize(turret_obj)
-    bl.make_empty("Muzzle", (0.0, -1.15, 0.06), gun_obj)
+    bl.make_empty("Muzzle", (0.0, -1.55, 0.08), gun_obj)
 
 
 def build_sam_site(mats, root):
@@ -108,8 +108,14 @@ def build_sam_site(mats, root):
     # Angled precast concrete blast walls protecting the rear/flanks of the missile bay.
     b.add_box((-1.65, 4.45, 1.35), (6.4, 0.58, 2.15), "Concrete_Blast", bevel=0.06)
     b.add_box((-4.75, 0.85, 1.15), (0.58, 7.6, 1.75), "Concrete_Blast", bevel=0.06)
-    # Yellow hazard exclusion stripe around missile launch turntable.
-    b.add_cylinder((-1.65, -0.45, 0.39), 2.55, 2.55, 0.05, "Sign_Hazard", segments=24)
+    # Narrow segmented yellow hazard exclusion ring around missile launch turntable (no solid hidden disc).
+    sam_ring_segs = 6 if bl.LOD_MODE else 20
+    for k in range(sam_ring_segs):
+        a0 = 2.0 * math.pi * k / sam_ring_segs
+        a1 = 2.0 * math.pi * (k + 1) / sam_ring_segs
+        p0 = (-1.65 + math.cos(a0) * 2.42, -0.45 + math.sin(a0) * 2.42, 0.42)
+        p1 = (-1.65 + math.cos(a1) * 2.42, -0.45 + math.sin(a1) * 2.42, 0.42)
+        b.add_strut(p0, p1, 0.14, 0.04, "Sign_Hazard")
     b.add_cylinder((-1.65, -0.45, 0.42), 2.28, 2.28, 0.05, "Concrete_Dark", segments=24)
     # Heavy circular concrete turntable plinth + hydraulic outrigger legs.
     b.add_cylinder((-1.65, -0.45, 0.65), 1.45, 1.32, 0.48, "Steel_Dark", segments=18)
@@ -123,7 +129,7 @@ def build_sam_site(mats, root):
     # Engagement Radar & Fire-Control Shelter (east side, X = +3.15).
     b.add_box((3.15, 0.85, 1.52), (2.95, 5.8, 2.42), "Corrugated_Olive", bevel=0.06)
     b.add_box((3.15, 0.85, 2.85), (3.15, 6.0, 0.22), "Steel_Dark", bevel=0.04)
-    b.add_trim_perimeter(3.15, 0.85, 2.94, 3.20, 6.05, thick=0.18, height=0.15, mat_name="Team_Trim")
+    b.add_trim_perimeter(3.15, 0.85, 2.94, 3.20, 6.05, thick=0.13, height=0.13, mat_name="Team_Trim")
     b.add_blast_door((3.15, -2.06, 1.28), 1.28, 1.88, (0.0, -1.0, 0.0), "Metal_Drab")
     b.add_recessed_window((1.66, 0.85, 1.88), 1.35, 0.62, (-1.0, 0.0, 0.0), lit=True)
     b.add_signboard((3.15, -2.08, 2.42), 1.15, 0.45, (0.0, -1.0, 0.0), "Sign_Hazard", "Sign_Red")
@@ -201,9 +207,8 @@ def build_radar(mats, root):
     b.add_box((-0.85, -1.15, 1.62), (6.4, 4.4, 2.65), "Concrete_Blast", bevel=0.08)
     b.add_box((-0.85, -1.15, 2.25), (6.52, 4.25, 1.35), "Corrugated_Grey", bevel=0.04)
     b.add_box((-0.85, -1.15, 3.08), (6.75, 4.75, 0.26), "Concrete_Dark", bevel=0.05)
-    # Thin hollow team-colored roof fascia band + front stripe (roof stays dark concrete!).
-    b.add_trim_perimeter(-0.85, -1.15, 3.18, 6.80, 4.80, thick=0.22, height=0.16, mat_name="Team_Trim")
-    b.add_box((-0.85, -3.52, 3.16), (4.6, 0.14, 0.20), "Team_Roof_Stripe")
+    # Thin hollow team-colored roof fascia band (roof stays dark concrete!).
+    b.add_trim_perimeter(-0.85, -1.15, 3.18, 6.80, 4.80, thick=0.14, height=0.13, mat_name="Team_Trim")
     # Front blast entrance, lit C2 ops windows, signage & work lights.
     b.add_blast_door((-2.55, -3.38, 1.38), 1.45, 2.05, (0.0, -1.0, 0.0), "Metal_Drab")
     b.add_recessed_window((0.45, -3.38, 2.15), 2.15, 0.72, (0.0, -1.0, 0.0), lit=True)
@@ -219,47 +224,47 @@ def build_radar(mats, root):
     b.add_cylinder((3.65, -2.55, 2.05), 0.10, 0.10, 1.05, "Rust_Stack", segments=10)
     bl.make_empty("StackEmit_0", (3.65, -2.55, 2.60), root)
 
-    # 2. Heavy Braced Steel Lattice Radar Pedestal Tower (rear-center, X = +0.85, Y = +2.25).
-    #    Well-proportioned ~8.2 m total height (NOT the absurd 15 m toothpick!).
-    tx, ty = 0.85, 2.25
-    b.add_box((tx, ty, 0.65), (3.1, 3.1, 0.68), "Concrete_Base", bevel=0.06)
-    b.add_lattice_tower((tx, ty, 0.98), 2.45, 1.35, 4.65, levels=4, mat_name="Steel_Galv")
+    # 2. Heavy Braced Steel Lattice Radar Pedestal Tower (named silhouette feature).
+    tx, ty = 0.65, 1.85
+    ped_b = bl.MeshBuilder("RadarPedestal", mats, origin=(tx, ty, 0.35))
+    ped_b.add_box((tx, ty, 0.65), (3.4, 3.4, 0.68), "Concrete_Base", bevel=0.06)
+    ped_b.add_lattice_tower((tx, ty, 0.98), 2.75, 1.55, 4.75, levels=4, mat_name="Steel_Galv")
     # Railed steel maintenance deck at top of lattice pedestal.
-    b.add_box((tx, ty, 5.72), (2.65, 2.65, 0.18), "Grate_Dark", bevel=0.02)
-    b.add_railing(
+    ped_b.add_box((tx, ty, 5.82), (2.95, 2.95, 0.18), "Grate_Dark", bevel=0.02)
+    ped_b.add_railing(
         [
-            (tx - 1.28, ty - 1.28, 5.82),
-            (tx + 1.28, ty - 1.28, 5.82),
-            (tx + 1.28, ty + 1.28, 5.82),
-            (tx - 1.28, ty + 1.28, 5.82),
-            (tx - 1.28, ty - 1.28, 5.82),
+            (tx - 1.42, ty - 1.42, 5.92),
+            (tx + 1.42, ty - 1.42, 5.92),
+            (tx + 1.42, ty + 1.42, 5.92),
+            (tx - 1.42, ty + 1.42, 5.92),
+            (tx - 1.42, ty - 1.42, 5.92),
         ],
         height=0.88,
         mat_name="Metal_Yellow",
     )
-    b.add_ladder((tx - 1.28, ty - 0.55, 0.35), (tx - 1.28, ty - 0.55, 5.85), (-1.0, 0.0, 0.0), cage=True)
-    # Waveguide cable run from bunker roof up into radar pedestal.
-    b.add_pipe_run([(0.85, 0.95, 3.15), (0.85, 1.55, 3.15), (0.85, 1.55, 5.75)], 0.12, "Steel_Dark")
-    b.add_cylinder((tx + 1.15, ty - 1.15, 6.82), 0.14, 0.12, 0.24, "Light_Beacon", segments=10)
-    b.add_cylinder((tx - 1.15, ty - 1.15, 6.82), 0.15, 0.15, 0.24, "Light_Active", segments=12)
+    ped_b.add_ladder((tx - 1.42, ty - 0.55, 0.35), (tx - 1.42, ty - 0.55, 5.95), (-1.0, 0.0, 0.0), cage=True)
+    ped_b.add_pipe_run([(0.65, 0.95, 3.15), (0.65, 1.35, 3.15), (0.65, 1.35, 5.85)], 0.12, "Steel_Dark")
+    ped_b.add_cylinder((tx + 1.25, ty - 1.25, 6.92), 0.14, 0.12, 0.24, "Light_Beacon", segments=10)
+    ped_b.add_cylinder((tx - 1.25, ty - 1.25, 6.92), 0.15, 0.15, 0.24, "Light_Active", segments=12)
+    ped_b.finalize(root)
     b.finalize(root)
 
-    # 3. Prominent Spinning Air-Surveillance Parabolic/Bar Radar Dish (RadarDish).
-    r_origin = (tx, ty, 5.95)
+    # 3. Bold Wide Spinning Air-Surveillance Curved Radar Array (dominates footprint at 40 m!).
+    r_origin = (tx, ty, 6.05)
     rb = bl.MeshBuilder("RadarDish", mats, origin=r_origin)
-    rb.add_cylinder((tx, ty, 6.32), 0.48, 0.44, 0.72, "Metal_Grey", segments=16)
-    rb.add_box((tx, ty, 6.82), (0.95, 0.85, 0.42), "Steel_Dark", bevel=0.04)
-    # Wide curved air-surveillance reflector bar (unmistakable at 40 m!).
+    rb.add_cylinder((tx, ty, 6.48), 0.56, 0.52, 0.85, "Metal_Grey", segments=16)
+    rb.add_box((tx, ty, 7.05), (1.25, 1.05, 0.48), "Steel_Dark", bevel=0.04)
+    # Wide deeply-curved air-surveillance reflector (5.8 m span, tilted back to catch 40 m top-down light!).
     for seg in (-2, -1, 0, 1, 2):
-        sx = seg * 0.92
-        sy = -abs(seg) * 0.12
-        yaw = -seg * 0.14
-        rb.add_box((tx + sx, ty + sy + 0.15, 7.65), (0.94, 0.16, 1.38), "Metal_White", rot_euler=(0.12, 0, yaw), bevel=0.02)
-        rb.add_box((tx + sx, ty + sy + 0.24, 7.65), (0.88, 0.08, 0.24), "Steel_Dark", rot_euler=(0.12, 0, yaw))
-    # Top IFF bar + team trim accent stripe + front feed horn boom.
-    rb.add_box((tx, ty + 0.10, 8.56), (3.45, 0.18, 0.24), "Team_Roof_Stripe", bevel=0.02)
-    rb.add_rod((tx, ty, 7.35), (tx, ty - 1.65, 7.45), 0.06, "Steel_Dark", segments=8)
-    rb.add_box((tx, ty - 1.68, 7.48), (0.42, 0.28, 0.28), "Metal_Yellow", bevel=0.03)
+        sx = seg * 1.16
+        sy = -abs(seg) * 0.22
+        yaw = -seg * 0.18
+        rb.add_box((tx + sx, ty + sy + 0.18, 7.98), (1.18, 0.20, 1.85), "Metal_White", rot_euler=(0.30, 0, yaw), bevel=0.02)
+        rb.add_box((tx + sx, ty + sy + 0.30, 7.98), (1.10, 0.12, 0.30), "Steel_Dark", rot_euler=(0.30, 0, yaw))
+    # Top IFF bar + slim team accent stripe + bold front feed horn boom.
+    rb.add_box((tx, ty + 0.05, 9.05), (4.25, 0.18, 0.22), "Team_Roof_Stripe", bevel=0.02)
+    rb.add_rod((tx, ty, 7.62), (tx, ty - 2.15, 7.78), 0.08, "Steel_Dark", segments=8)
+    rb.add_box((tx, ty - 2.18, 7.82), (0.52, 0.34, 0.34), "Sign_Hazard", bevel=0.03)
     rb.finalize(root)
 
 
@@ -325,14 +330,14 @@ def build_airfield(mats, root):
     )
     has_b.add_box((hx, 9.55, 1.65), (3.4, 0.42, 2.2), "Grate_Dark")
     # Thin team roof identification stripe along HAS crown!
-    has_b.add_box((hx, 5.35, 5.28), (1.05, 8.2, 0.14), "Team_Roof_Stripe", bevel=0.02)
+    has_b.add_box((hx, 5.35, 5.28), (0.48, 7.6, 0.12), "Team_Roof_Stripe", bevel=0.02)
     has_b.finalize(root)
 
     # HAS front portal frame, recessed bay & animated sliding blast doors (Door_L, Door_R).
     b.add_box((hx, 1.85, 2.05), (8.2, 0.50, 3.45), "Bore_Dark")
     b.add_box((hx, 1.55, 3.55), (6.2, 0.75, 0.20), "Light_Bay")
     b.add_box((hx, 1.15, 3.92), (9.4, 0.68, 0.72), "Steel_Dark", bevel=0.05)
-    b.add_box((hx, 0.78, 4.12), (9.2, 0.12, 0.24), "Team_Trim")
+    b.add_box((hx, 0.78, 4.12), (8.8, 0.12, 0.15), "Team_Trim")
     b.add_box((hx, 0.78, 3.68), (8.4, 0.14, 0.22), "Sign_Hazard")
     for sx in (-4.85, 4.85):
         b.add_box((hx + sx, 1.15, 2.05), (0.92, 0.88, 3.65), "Concrete_Base", bevel=0.05)
@@ -345,14 +350,15 @@ def build_airfield(mats, root):
             db.add_box((hx + off_x, 1.10, rz), (3.62, 0.08, 0.14), "Steel_Dark")
         db.finalize(root)
 
-    # 2. Air Traffic Control (ATC) Tower (rear-east corner, X = +6.55, Y = +5.65).
+    # 2. Air Traffic Control (ATC) Tower (named silhouette feature, rear-east corner).
     ax, ay = 6.55, 5.65
-    b.add_box((ax, ay, 2.15), (3.6, 3.8, 3.75), "Concrete_Base", bevel=0.08)
-    b.add_blast_door((ax, ay - 1.92, 1.32), 1.35, 1.98, (0.0, -1.0, 0.0), "Metal_Drab")
-    b.add_ladder((ax + 1.85, ay, 0.32), (ax + 1.85, ay, 4.15), (1.0, 0.0, 0.0), cage=True)
+    atc_b = bl.MeshBuilder("AtcTower", mats, origin=(ax, ay, 0.28))
+    atc_b.add_box((ax, ay, 2.15), (3.6, 3.8, 3.75), "Concrete_Base", bevel=0.08)
+    atc_b.add_blast_door((ax, ay - 1.92, 1.32), 1.35, 1.98, (0.0, -1.0, 0.0), "Metal_Drab")
+    atc_b.add_ladder((ax + 1.85, ay, 0.32), (ax + 1.85, ay, 4.15), (1.0, 0.0, 0.0), cage=True)
     # Angled cantilevered ATC observation cab with wrap-around lit glass & catwalk.
-    b.add_box((ax, ay, 4.22), (4.45, 4.55, 0.26), "Steel_Dark", bevel=0.04)
-    b.add_railing(
+    atc_b.add_box((ax, ay, 4.22), (4.45, 4.55, 0.26), "Steel_Dark", bevel=0.04)
+    atc_b.add_railing(
         [
             (ax - 2.18, ay - 2.22, 4.36),
             (ax + 2.18, ay - 2.22, 4.36),
@@ -362,13 +368,14 @@ def build_airfield(mats, root):
         ],
         height=0.82,
     )
-    b.add_box((ax, ay, 5.22), (3.65, 3.75, 1.65), "Metal_Grey", bevel=0.06)
-    b.add_recessed_window((ax, ay - 1.88, 5.32), 2.85, 0.92, (0.0, -1.0, 0.0), lit=True)
-    b.add_recessed_window((ax - 1.84, ay, 5.32), 2.85, 0.92, (-1.0, 0.0, 0.0), lit=True)
-    b.add_recessed_window((ax + 1.84, ay, 5.32), 2.85, 0.92, (1.0, 0.0, 0.0), lit=True)
-    b.add_box((ax, ay, 6.22), (4.25, 4.35, 0.28), "Concrete_Dark", bevel=0.05)
-    b.add_trim_perimeter(ax, ay, 6.32, 4.30, 4.40, thick=0.20, height=0.16, mat_name="Team_Trim")
-    b.add_cylinder((ax + 1.65, ay - 1.65, 6.72), 0.16, 0.14, 0.30, "Light_Beacon", segments=10)
+    atc_b.add_box((ax, ay, 5.22), (3.65, 3.75, 1.65), "Metal_Grey", bevel=0.06)
+    atc_b.add_recessed_window((ax, ay - 1.88, 5.32), 2.85, 0.92, (0.0, -1.0, 0.0), lit=True)
+    atc_b.add_recessed_window((ax - 1.84, ay, 5.32), 2.85, 0.92, (-1.0, 0.0, 0.0), lit=True)
+    atc_b.add_recessed_window((ax + 1.84, ay, 5.32), 2.85, 0.92, (1.0, 0.0, 0.0), lit=True)
+    atc_b.add_box((ax, ay, 6.22), (4.25, 4.35, 0.28), "Concrete_Dark", bevel=0.05)
+    atc_b.add_trim_perimeter(ax, ay, 6.32, 4.30, 4.40, thick=0.14, height=0.13, mat_name="Team_Trim")
+    atc_b.add_cylinder((ax + 1.65, ay - 1.65, 6.72), 0.16, 0.14, 0.30, "Light_Beacon", segments=10)
+    atc_b.finalize(root)
     # Rotating airfield surveillance radar atop ATC tower (RadarDish).
     r_origin = (ax, ay, 6.55)
     rb = bl.MeshBuilder("RadarDish", mats, origin=r_origin)
@@ -381,7 +388,7 @@ def build_airfield(mats, root):
     b.add_cylinder((7.65, -1.65, 1.25), 0.78, 0.78, 3.85, "Metal_Tan", segments=16, rot_euler=(math.pi * 0.5, 0, 0))
     for fy in (-2.9, -0.4):
         b.add_box((7.65, fy, 0.58), (1.45, 0.38, 0.52), "Concrete_Base", bevel=0.03)
-    b.add_box((6.45, -1.65, 0.98), (0.85, 1.15, 1.28), "Metal_Yellow", bevel=0.04)
+    b.add_box((6.45, -1.65, 0.98), (0.85, 1.15, 1.28), "Metal_Drab", bevel=0.04)
     # Windsock mast (front-west corner).
     b.add_rod((-8.45, 2.25, 0.32), (-8.45, 2.25, 4.85), 0.08, "Steel_Galv", segments=10)
     b.add_cylinder((-7.85, 2.25, 4.55), 0.24, 0.12, 1.15, "Metal_Red", segments=12, rot_euler=(0, math.pi * 0.5, 0))
@@ -397,11 +404,14 @@ def build_helipad(mats, root):
     # Raised concrete foundation & beveled landing deck (10.6 x 10.4 m).
     b.add_box((0.0, 0.0, 0.16), (10.6, 10.4, 0.32), "Concrete_Slab", bevel=0.06)
     b.add_box((-0.65, -0.35, 0.36), (8.2, 8.2, 0.10), "Asphalt_Pad", bevel=0.04)
-    # Perimeter hazard curbs & recessed drainage channels around landing zone.
+    # Perimeter concrete containment curbs with compact corner hazard edge markers.
     for sy in (-4.45, 3.75):
-        b.add_box((-0.65, sy, 0.42), (8.1, 0.24, 0.10), "Sign_Hazard")
+        b.add_box((-0.65, sy, 0.42), (8.1, 0.24, 0.10), "Concrete_Base")
     for sx in (-4.75, 3.45):
-        b.add_box((sx, -0.35, 0.42), (0.24, 8.1, 0.10), "Sign_Hazard")
+        b.add_box((sx, -0.35, 0.42), (0.24, 8.1, 0.10), "Concrete_Base")
+    for cx_m in (-4.75, 3.45):
+        for cy_m in (-4.45, 3.75):
+            b.add_box((cx_m, cy_m, 0.45), (0.65, 0.26, 0.08), "Sign_Hazard")
     # Touchdown circle segments + bold white/yellow 'H' pad marking.
     cx, cy = -0.65, -0.35
     r_ring = 3.05
@@ -416,25 +426,27 @@ def build_helipad(mats, root):
     b.add_box((cx + 1.15, cy, 0.43), (0.42, 3.15, 0.03), "Sign_Hazard")
     b.add_box((cx, cy, 0.43), (2.30, 0.42, 0.03), "Sign_Hazard")
     # Thin team trim border stripe along front & rear pad edges!
-    b.add_box((-0.65, -4.88, 0.36), (8.8, 0.24, 0.14), "Team_Trim")
-    b.add_box((-0.65, 4.88, 0.36), (8.8, 0.24, 0.14), "Team_Trim")
+    b.add_box((-0.65, -4.88, 0.36), (8.4, 0.16, 0.12), "Team_Trim")
+    b.add_box((-0.65, 4.88, 0.36), (8.4, 0.16, 0.12), "Team_Trim")
     # Four corner perimeter approach beacons (Light_Work / Light_Active).
     for sx in (-4.75, 3.45):
         for sy in (-4.45, 3.75):
             b.add_cylinder((sx, sy, 0.56), 0.18, 0.20, 0.32, "Steel_Dark", segments=10)
             b.add_cylinder((sx, sy, 0.78), 0.14, 0.14, 0.16, "Light_Active" if sy < 0 else "Light_Work", segments=10)
 
-    # Low-profile FARP Flight-Ops Control Shack (east edge, kept low so rotor blades clear!).
-    b.add_box((4.42, 1.85, 1.18), (1.45, 3.6, 1.72), "Corrugated_Olive", bevel=0.05)
-    b.add_box((4.42, 1.85, 2.12), (1.62, 3.78, 0.18), "Steel_Dark", bevel=0.03)
-    b.add_trim_perimeter(4.42, 1.85, 2.20, 1.66, 3.82, thick=0.14, height=0.12, mat_name="Team_Roof_Stripe")
-    b.add_recessed_window((3.68, 1.85, 1.38), 1.65, 0.58, (-1.0, 0.0, 0.0), lit=True)
-    b.add_cylinder((4.42, 3.45, 2.42), 0.12, 0.12, 0.22, "Light_Beacon", segments=10)
-    b.add_rod((4.75, 3.25, 2.22), (4.75, 3.25, 3.95), 0.04, "Steel_Galv", segments=8)
+    # Low-profile FARP Flight-Ops Control Shack (named silhouette feature, kept low so rotor blades clear).
+    shack_b = bl.MeshBuilder("FarpShack", mats, origin=(4.42, 1.85, 0.35))
+    shack_b.add_box((4.42, 1.85, 1.18), (1.45, 3.6, 1.72), "Corrugated_Olive", bevel=0.05)
+    shack_b.add_box((4.42, 1.85, 2.12), (1.62, 3.78, 0.18), "Steel_Dark", bevel=0.03)
+    shack_b.add_trim_perimeter(4.42, 1.85, 2.20, 1.66, 3.82, thick=0.12, height=0.10, mat_name="Team_Roof_Stripe")
+    shack_b.add_recessed_window((3.68, 1.85, 1.38), 1.65, 0.58, (-1.0, 0.0, 0.0), lit=True)
+    shack_b.add_cylinder((4.42, 3.45, 2.42), 0.12, 0.12, 0.22, "Light_Beacon", segments=10)
+    shack_b.add_rod((4.75, 3.25, 2.22), (4.75, 3.25, 3.95), 0.04, "Steel_Galv", segments=8)
+    shack_b.finalize(root)
 
     # JP-8 Refueling Skid, Hose Reel & Fire-Suppression Cart (southeast edge).
     b.add_cylinder((4.42, -2.05, 0.88), 0.52, 0.52, 2.35, "Metal_Tan", segments=14, rot_euler=(math.pi * 0.5, 0, 0))
-    b.add_box((4.42, -3.45, 0.76), (0.95, 0.72, 0.88), "Metal_Yellow", bevel=0.03)
+    b.add_box((4.42, -3.45, 0.76), (0.95, 0.72, 0.88), "Metal_Drab", bevel=0.03)
     b.add_cylinder((4.42, -4.15, 0.72), 0.24, 0.24, 0.82, "Metal_Red", segments=12)
     # Windsock mast (northwest corner).
     b.add_rod((-4.85, 4.45, 0.32), (-4.85, 4.45, 3.65), 0.06, "Steel_Galv", segments=8)
@@ -475,8 +487,7 @@ def build_tech_center(mats, root):
     b.add_box((-0.45, 0.65, 4.35), (9.4, 7.2, 2.08), "Metal_BlueGrey", bevel=0.08)
     b.add_box((-0.45, 0.65, 5.50), (9.85, 7.65, 0.28), "Concrete_Dark", bevel=0.05)
     # Thin hollow team-colored fascia trim band around upper lab cornice (roof stays concrete!).
-    b.add_trim_perimeter(-0.45, 0.65, 5.60, 9.92, 7.72, thick=0.24, height=0.18, mat_name="Team_Trim")
-    b.add_box((-0.45, -3.18, 5.56), (6.4, 0.14, 0.22), "Team_Roof_Stripe")
+    b.add_trim_perimeter(-0.45, 0.65, 5.60, 9.92, 7.72, thick=0.15, height=0.14, mat_name="Team_Trim")
     # Recessed continuous armored observation windows with horizontal sun-louver blades!
     for wx in (-3.0, 0.0, 2.4):
         b.add_recessed_window((wx, -2.98, 4.42), 2.05, 0.78, (0.0, -1.0, 0.0), lit=True)
@@ -491,13 +502,15 @@ def build_tech_center(mats, root):
     )
     b.add_ladder((1.65, 5.42, 0.35), (1.65, 5.42, 5.72), (0.0, 1.0, 0.0), cage=True)
 
-    # 3. Geodesic Satcom Radome (west roof, iconic silhouette at 40 m!).
-    b.add_cylinder((-2.65, 0.85, 6.15), 2.05, 1.95, 1.05, "Concrete_Base", segments=16)
-    b.add_sphere((-2.65, 0.85, 7.65), 1.98, "Metal_White", segments=16, rings=10)
+    # 3. Geodesic Satcom Radome (named silhouette feature at 40 m).
+    radome_b = bl.MeshBuilder("SatcomRadome", mats, origin=(-2.65, 0.85, 5.65))
+    radome_b.add_cylinder((-2.65, 0.85, 6.15), 2.05, 1.95, 1.05, "Concrete_Base", segments=16)
+    radome_b.add_sphere((-2.65, 0.85, 7.65), 1.98, "Metal_White", segments=16, rings=10)
     # Structural equatorial collar & apex lightning rod + red beacon.
-    b.add_cylinder((-2.65, 0.85, 6.72), 2.04, 2.04, 0.18, "Steel_Dark", segments=16)
-    b.add_rod((-2.65, 0.85, 9.55), (-2.65, 0.85, 10.65), 0.05, "Steel_Galv", segments=8)
-    b.add_cylinder((-2.65, 0.85, 10.72), 0.14, 0.12, 0.26, "Light_Beacon", segments=10)
+    radome_b.add_cylinder((-2.65, 0.85, 6.72), 2.04, 2.04, 0.18, "Steel_Dark", segments=16)
+    radome_b.add_rod((-2.65, 0.85, 9.55), (-2.65, 0.85, 10.65), 0.05, "Steel_Galv", segments=8)
+    radome_b.add_cylinder((-2.65, 0.85, 10.72), 0.14, 0.12, 0.26, "Light_Beacon", segments=10)
+    radome_b.finalize(root)
     b.add_cylinder((3.95, -2.75, 5.95), 0.18, 0.18, 0.28, "Light_Active", segments=12)
 
     # 4. Rotating Deep-Space / Satellite Tracking Dish on east roof (RadarDish).
@@ -516,7 +529,7 @@ def build_tech_center(mats, root):
         b.add_cylinder((5.15, fy, 4.22), 0.56, 0.54, 0.22, "Steel_Dark", segments=14)
         b.add_cylinder((5.15, fy, 4.18), 0.46, 0.46, 0.06, "Bore_Dark", segments=14)
         fan_b = bl.MeshBuilder(f"Fan_{idx}", mats, origin=(5.15, fy, 4.26))
-        fan_b.add_fan_rotor(0.44, blades=6, hub_mat="Steel_Dark", blade_mat="Metal_Yellow")
+        fan_b.add_fan_rotor(0.44, blades=6, hub_mat="Steel_Dark", blade_mat="Steel_Galv")
         fan_b.finalize(root)
     b.add_pipe_run([(5.15, -3.45, 3.65), (5.15, -4.42, 3.65), (5.15, -4.42, 0.45)], 0.11, "Rust_Pipe")
 

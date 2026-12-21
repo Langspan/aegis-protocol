@@ -15,28 +15,30 @@ const LOD_FADE_HALF := 1.5
 ## Emissive/glass/hazard accent specs:
 ## [albedo, metallic, roughness, specular, emission, powered_energy, producing_energy]
 const LIGHT_RECIPES := {
-	"Light_Work": [Color(0.94, 0.91, 0.80), 0.12, 0.16, 0.50, Color(1.0, 0.92, 0.72), 1.45, 2.35],
-	"Light_Bay": [Color(0.95, 0.78, 0.36), 0.10, 0.20, 0.45, Color(1.0, 0.72, 0.18), 0.35, 2.80],
+	"Light_Work": [Color(0.92, 0.88, 0.76), 0.08, 0.22, 0.45, Color(0.98, 0.90, 0.70), 0.90, 1.45],
+	"Light_Bay": [Color(0.92, 0.76, 0.38), 0.06, 0.24, 0.42, Color(0.98, 0.72, 0.24), 0.25, 1.65],
 	"Light_Window":
-	[Color(0.08, 0.12, 0.16), 0.12, 0.20, 0.55, Color(0.88, 0.82, 0.58), 0.75, 1.15],
-	"Light_Beacon": [Color(0.76, 0.10, 0.08), 0.05, 0.22, 0.50, Color(1.0, 0.14, 0.10), 1.65, 2.40],
-	"Light_Active": [Color(0.18, 0.78, 0.92), 0.08, 0.18, 0.50, Color(0.24, 0.86, 1.0), 0.15, 2.60],
-	"Flare_Flame": [Color(1.0, 0.56, 0.14), 0.0, 0.40, 0.0, Color(1.0, 0.52, 0.10), 3.40, 4.40],
+	[Color(0.08, 0.11, 0.14), 0.08, 0.22, 0.50, Color(0.84, 0.76, 0.54), 0.45, 0.72],
+	"Light_Beacon":
+	[Color(0.72, 0.12, 0.10), 0.04, 0.24, 0.46, Color(0.96, 0.18, 0.12), 1.15, 1.75],
+	"Light_Active":
+	[Color(0.82, 0.66, 0.26), 0.06, 0.22, 0.45, Color(0.92, 0.72, 0.26), 0.16, 1.30],
+	"Flare_Flame": [Color(1.0, 0.56, 0.14), 0.0, 0.40, 0.0, Color(1.0, 0.52, 0.10), 3.10, 3.90],
 }
 
 const STATIC_ACCENTS := {
-	"Window_Dark": [Color(0.05, 0.08, 0.11), 0.12, 0.24, 0.42],
+	"Window_Dark": [Color(0.05, 0.08, 0.11), 0.08, 0.24, 0.42],
 	"Bore_Dark": [Color(0.025, 0.028, 0.03), 0.0, 0.95, 0.18],
-	"Sign_Hazard": [Color(0.80, 0.62, 0.12), 0.04, 0.56, 0.36],
-	"Sign_White": [Color(0.84, 0.82, 0.76), 0.04, 0.60, 0.34],
-	"Sign_Red": [Color(0.68, 0.14, 0.11), 0.04, 0.56, 0.36],
-	"Insulator_Ceramic": [Color(0.62, 0.58, 0.52), 0.08, 0.24, 0.58],
+	"Sign_Hazard": [Color(0.66, 0.50, 0.14), 0.0, 0.68, 0.30],
+	"Sign_White": [Color(0.78, 0.76, 0.70), 0.0, 0.68, 0.30],
+	"Sign_Red": [Color(0.60, 0.16, 0.13), 0.0, 0.66, 0.30],
+	"Insulator_Ceramic": [Color(0.62, 0.58, 0.52), 0.0, 0.26, 0.54],
 }
 
 const FAMILY_TEXTURES := {
 	"concrete": [TEX_DIR, "weathered_concrete_", "roughness.jpg", ""],
 	"corrugated": [TEX_DIR, "corrugated_steel_", "roughness.jpg", "metalness.jpg"],
-	"painted": [TEX_DIR, "painted_metal_", "roughness.jpg", "metalness.jpg"],
+	"painted": [TEX_DIR, "dark_steel_1k_", "roughness.jpg", ""],
 	"rust": [TEX_DIR, "rust_metal_", "roughness.jpg", "metalness.jpg"],
 	"steel": [TEX_DIR, "dark_steel_1k_", "roughness.jpg", "metallic.jpg"],
 	"grate": [TEX_DIR, "track_iron_1k_", "roughness.jpg", "metallic.jpg"],
@@ -209,9 +211,9 @@ static func _team_trim_material(mat_name: String, owner_id: int) -> ShaderMateri
 		return _materials[key] as ShaderMaterial
 	var spec := _surface(
 		"painted",
-		Color(0.55, 0.55, 0.55),
-		Color(0.42, 0.42, 0.40),
-		_fam([0.65, 0.75, 0.44, 0.78, 0.06, 0.12, 0.24, 0.24, 0.0, 0.0, 0.16])
+		Color(0.50, 0.50, 0.50),
+		Color(0.38, 0.38, 0.36),
+		_fam([0.65, 0.75, 0.58, 0.86, 0.0, 0.0, 0.22, 0.24, 0.0, 0.0, 0.18])
 	)
 	spec["dirt_height"] = 0.16
 	spec["dirt_strength"] = 0.18
@@ -238,11 +240,11 @@ static func _team_color_strength() -> float:
 
 static func _team_color(owner_id: int) -> Color:
 	if owner_id == 0:
-		return Color(0.14, 0.46, 0.94)
+		return Color(0.16, 0.38, 0.76)
 	if owner_id == 1:
-		return Color(0.86, 0.18, 0.15)
+		return Color(0.76, 0.17, 0.15)
 	var c := WorldSpace.player_color(owner_id)
-	return Color.from_hsv(c.h, clampf(c.s * 1.10, 0.0, 1.0), clampf(c.v * 0.92, 0.0, 1.0))
+	return Color.from_hsv(c.h, clampf(c.s * 0.96, 0.0, 1.0), clampf(c.v * 0.84, 0.0, 1.0))
 
 
 static func _build_static_accent(spec: Array) -> StandardMaterial3D:
@@ -278,7 +280,9 @@ static func _bind_family_textures(mat: ShaderMaterial, family: String) -> void:
 	var prefix := str(cfg[1])
 	mat.set_shader_parameter("albedo_tex", _tex(dir_p, prefix + "albedo.jpg"))
 	mat.set_shader_parameter("normal_tex", _tex(dir_p, prefix + "normal.jpg"))
-	mat.set_shader_parameter("roughness_tex", _tex(dir_p, prefix + str(cfg[2])))
+	var rgh_suf := str(cfg[2])
+	mat.set_shader_parameter("roughness_tex", _tex(dir_p, prefix + rgh_suf))
+	mat.set_shader_parameter("roughness_use_g", 1.0 if rgh_suf.contains("arm") else 0.0)
 	var met_suf := str(cfg[3])
 	if met_suf != "":
 		mat.set_shader_parameter("metallic_tex", _tex(dir_p, prefix + met_suf))
@@ -290,8 +294,8 @@ static func _pbr_recipes() -> Dictionary:
 	var concrete_cfg := _fam([0.55, 1.25, 0.76, 0.97, 0.0, 0.0, 0.55, 0.36, 0.0, 0.0, 0.36])
 	concrete_cfg["dirt_strength"] = 0.48
 	concrete_cfg["top_dust_strength"] = 0.28
-	var corr_cfg := _fam([0.58, 1.45, 0.48, 0.88, 0.32, 0.38, 0.42, 0.52, 0.32, 0.28, 0.34])
-	var paint_cfg := _fam([0.55, 0.95, 0.46, 0.84, 0.14, 0.22, 0.36, 0.48, 0.48, 0.30, 0.26])
+	var corr_cfg := _fam([0.58, 1.45, 0.56, 0.90, 0.04, 0.08, 0.42, 0.52, 0.32, 0.28, 0.34])
+	var paint_cfg := _fam([0.62, 0.95, 0.60, 0.88, 0.0, 0.0, 0.24, 0.48, 0.48, 0.30, 0.26])
 	var rust_cfg := _fam([0.65, 1.35, 0.58, 0.96, 0.38, 0.45, 0.62, 0.72, 0.0, 0.0, 0.42])
 	var grate_cfg := _fam([1.25, 1.10, 0.46, 0.84, 0.64, 0.35, 0.42, 0.42, 0.0, 0.0, 0.26])
 	var asphalt_cfg := _fam([0.24, 1.10, 0.80, 0.98, 0.0, 0.0, 0.60, 0.18, 0.22, 0.24, 0.26])
@@ -314,7 +318,7 @@ static func _pbr_recipes() -> Dictionary:
 		"Metal_Olive": _wear("painted", Color(0.27, 0.32, 0.22), 0.48, paint_cfg),
 		"Metal_Grey": _wear("painted", Color(0.40, 0.42, 0.43), 0.52, paint_cfg),
 		"Metal_White": _wear("painted", Color(0.72, 0.70, 0.65), 0.36, paint_cfg),
-		"Metal_Yellow": _wear("painted", Color(0.72, 0.54, 0.14), 0.56, paint_cfg),
+		"Metal_Yellow": _wear("painted", Color(0.58, 0.44, 0.14), 0.56, paint_cfg),
 		"Metal_Tank": _wear("painted", Color(0.46, 0.47, 0.44), 0.50, paint_cfg),
 		"Metal_BlueGrey": _wear("painted", Color(0.32, 0.37, 0.40), 0.48, paint_cfg),
 		"Metal_Red": _wear("painted", Color(0.58, 0.18, 0.14), 0.46, paint_cfg),
