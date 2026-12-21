@@ -167,8 +167,8 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 			)
 	check_eq(
 		ModelLibrary.role_for_def("caesar_sph", "france"),
-		"howitzer_sp",
-		"wheeled CAESAR SPH keeps howitzer_sp"
+		"g6",
+		"wheeled CAESAR SPH uses wheeled g6 SPH"
 	)
 	check_eq(ModelLibrary.role_for_def("su57", "russia"), "su57", "Su-57 Felon")
 	check_eq(ModelLibrary.role_for_def("f15ex", "usa"), "f15ex", "F-15EX Eagle II")
@@ -207,7 +207,11 @@ func test_realmodels3_heavy_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("pzh2000", "germany"), "pzh2000", "Germany PzH 2000 SPH")
 	check_eq(ModelLibrary.role_for_def("buk_mb3k", "belarus"), "buk", "Belarus Buk-MB3K SAM")
 	check_eq(ModelLibrary.role_for_def("akash_sam", "india"), "buk", "India Akash SAM stand-in")
-	check_eq(ModelLibrary.role_for_def("kirpi", "turkey"), "recon", "Turkey Kirpi keeps stand-in")
+	check_eq(
+		ModelLibrary.role_for_def("kirpi", "turkey"),
+		"typhoon_mrap",
+		"Turkey Kirpi uses typhoon_mrap MRAP stand-in"
+	)
 	ModelLibrary.clear_cache()
 
 

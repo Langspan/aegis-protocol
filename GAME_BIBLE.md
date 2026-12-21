@@ -846,6 +846,19 @@ license and changes. License texts are in `assets/licenses/`.
   serves the US M142 HIMARS plus all 7 wheeled truck-MLRS stand-ins (`homar_k`, `pinaka_mlrs`,
   `phl16`, `kowsar_mlrs`, `fajr5`, `polonez_m`, `kn25_mlrs`); verified in
   `tests/test_realmodels4_vehicles.gd` and `tests/test_model_roles.gd`.
+- Sketchfab vetted real-models pass 5 — wheeled vehicles (2026-12-21, 5 CC BY 4.0, full URLs and
+  exact `"Changes:"` in `assets/CREDITS.txt` Section 20): `jackal` British Jackal 2 MWMIK 4×4
+  desert recon truck with custom CC0 roof M2HB .50 cal HMG & shield (Mayess, CC BY 4.0, 27.4k LOD0,
+  mapped to `jackal`), `ebrc_jaguar` French EBRC Jaguar 6×6 40 mm CTAS + Akeron MP recon vehicle
+  (ROIF / ROIF9, CC BY 4.0, 4.8k LOD0 re-shaded in Scorpion `Paint_Drab`, mapped to `ebrc_jaguar`),
+  `typhoon_mrap` KamAZ-53949 Typhoon-K 4×4 MRAP with 12.7 mm Kord RWS (Inmate / Inmate3108,
+  CC BY 4.0, 13.9k LOD0, mapped to 4×4 MRAP stand-ins `toufan_mrap`, `cayman_scout`, `kirpi`, and
+  `kalyani_m4`), `g6` Denel G6 6×6 155 mm wheeled self-propelled howitzer (DesertFox / desertfox2,
+  CC BY 4.0, 13.1k LOD0, mapped to wheeled 155 mm SPH stand-ins `bohdana`, `caesar_sph`, and
+  `pcl181`), and `kozak` Ukrainian Kozak-5 / Kozak-2M 4×4 turreted MRAP (ROIF / ROIF9, CC BY 4.0,
+  2.7k LOD0 with turreted variant isolated and flush armored windows, mapped to `kozak`); all 5
+  registered in `CombatSurface.WHEELED_ROLES` and verified in `tests/test_realmodels5_vehicles.gd`
+  and `tests/test_model_roles.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated
@@ -886,7 +899,8 @@ license and changes. License texts are in `assets/licenses/`.
   `t_wep_*`, `*_co` Arma textures) or "from <game>" in a description mean it was extracted from a
   commercial game: reject it. Rejected so far: everything by Jeyhun1985, KojfDiscord, 42manako and
   MirzaArrafiERV_45, plus the BMP-3 (scout.), TOS-1A (L_elo), B-2 (Immersive3A), Javelin (STALKER72)
-  and BM-21 Grad (lm9241221) uploads, and the HAL Tejas (dimal965: made to order for a
+  and BM-21 Grad (lm9241221) uploads, the F-5M Tiger II (ioai25312: War Thunder-style part names
+  `vehicle#aileron_*`, `vehicle#blister*`), and the HAL Tejas (dimal965: made to order for a
   commercial mobile game, so the artist's CC BY grant is unclear).
 - Asset quality notes & next priorities: US/Russia infantry and the 5 priority vehicles (Abrams,
   T-90M, IFV, Pantsir-S1, M-SHORAD 8x8) are upgraded with LOD0 ≤ 40k, 35–55% LOD1, 2K hero PBR,

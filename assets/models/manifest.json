@@ -1511,6 +1511,66 @@
     "forward": "+z",
     "notes": "Belarusian T-72 / T-72BM2 Slingshot main battle tank (jorasketch on Sketchfab, CC BY 4.0): classic low-profile cast dome turret with smoke launchers, IR searchlight & roof 12.7mm MG, 125mm 2A46 smoothbore gun, glacis V-splash plate & tow cables, decimated 138.4k -> 32.8k LOD0, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 32,764 tris LOD0 / 13,747 tris LOD1 (42.0%)."
   },
+  "jackal": {
+    "path": "res://assets/models/vehicles/jackal_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/jackal_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/jackal.tscn",
+    "size_m": [
+      2.272,
+      2.799,
+      5.8
+    ],
+    "forward": "+z",
+    "notes": "British Jackal 2 MWMIK 4x4 desert recon truck (Mayess on Sketchfab, CC BY 4.0): open roll-cage crew cab, front bullbar, rear spare wheel basket, trimmed whip antennas, separate roof weapon ring Turret + original CC0 M2HB .50 cal HMG & shield (Hull/Turret/Gun/Muzzle) in LOD0 & LOD1, UK desert-tan 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 27,380 tris LOD0 / 11,493 tris LOD1 (42.0%)."
+  },
+  "ebrc_jaguar": {
+    "path": "res://assets/models/vehicles/ebrc_jaguar_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/ebrc_jaguar_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ebrc_jaguar.tscn",
+    "size_m": [
+      3.146,
+      3.534,
+      7.8
+    ],
+    "forward": "+z",
+    "notes": "French EBRC Jaguar 6x6 armored reconnaissance vehicle (ROIF / ROIF9 on Sketchfab, CC BY 4.0): 6x6 sloped hull, angular turret with 40mm CTAS autocannon, elevated twin Akeron MP ATGM pod & roof RWS, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, French Scorpion Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 4,776 tris LOD0 / 2,045 tris LOD1 (42.8%)."
+  },
+  "typhoon_mrap": {
+    "path": "res://assets/models/vehicles/typhoon_mrap_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/typhoon_mrap_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/typhoon_mrap.tscn",
+    "size_m": [
+      3.08,
+      3.368,
+      6.0
+    ],
+    "forward": "+z",
+    "notes": "KamAZ-53949 Typhoon-K 4x4 MRAP (Inmate / Inmate3108 on Sketchfab, CC BY 4.0): high-clearance V-hull armored cab with snorkel, armored glass & side steps, rotating roof 12.7mm Kord RWS + smoke dischargers (Hull/Turret/Gun/Muzzle) in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,887 tris LOD0 / 5,962 tris LOD1 (42.9%)."
+  },
+  "g6": {
+    "path": "res://assets/models/vehicles/g6_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/g6_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/g6.tscn",
+    "size_m": [
+      3.707,
+      3.876,
+      10.4
+    ],
+    "forward": "+z",
+    "notes": "Denel G6 6x6 155mm wheeled self-propelled howitzer (DesertFox / desertfox2 on Sketchfab, CC BY 4.0): massive 6x6 off-road chassis, armored front driver cab, rear artillery turret & long 155mm L/45 barrel with slotted muzzle brake (Hull/Turret/Gun/Muzzle) in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,123 tris LOD0 / 5,635 tris LOD1 (42.9%)."
+  },
+  "kozak": {
+    "path": "res://assets/models/vehicles/kozak_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/kozak_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/kozak.tscn",
+    "size_m": [
+      2.738,
+      2.928,
+      6.2
+    ],
+    "forward": "+z",
+    "notes": "Ukrainian Kozak-5 / Kozak-2M 4x4 MRAP (ROIF / ROIF9 on Sketchfab, CC BY 4.0): isolated turreted variant with front bullbar, split armored windshield, side cab windows & open-top armored roof turret with 12.7mm HMG (Hull/Turret/Gun/Muzzle) in LOD0 & LOD1, Ukrainian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 2,664 tris LOD0 / 1,145 tris LOD1 (43.0%)."
+  },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",

@@ -2419,6 +2419,80 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   PBR slots, baked COLOR_0 AO/wear/height, built 13.7k (42.0%) 1-surface
                   Vehicle_LOD1_Atlas + voxel shadow proxies.
 
+  --- Real Models Pass 5: Wheeled Vehicles (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/jackal_turret_hq.glb
+  assets/models/vehicles/jackal_turret_lod1.glb
+  assets/models/vehicles/prefabs/jackal.tscn
+    "Jackal \"MWMIK\"" by Mayess on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/jackal-mwmik-a3a24c3cf3254467a365a568e6c3252f
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels5_vehicles.py)
+    Changes:      Normalized to 5.80 m (+Z forward, ground origin), trimmed 4 tall whip antennas
+                  cleanly at 2.48 m, separated circular roof weapon ring as Turret and mounted an
+                  original CC0 Blender M2HB .50 cal HMG + pintle cradle + ammo box + gun shield
+                  (Hull/Turret/Gun/Muzzle, 27.4k LOD0), oriented outward normals via BVH raycast,
+                  assigned UK desert-tan VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height,
+                  built 11.5k (42.0%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/ebrc_jaguar_turret_hq.glb
+  assets/models/vehicles/ebrc_jaguar_turret_lod1.glb
+  assets/models/vehicles/prefabs/ebrc_jaguar.tscn
+    "Jaguar EBRC" by ROIF (ROIF9) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/jaguar-ebrc-81d637c740ce4c13b189dc28c5091cf2
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels5_vehicles.py)
+    Changes:      Rotated 180 deg Z to +Z forward, scaled to 7.80 m (ground origin), clamped 3 tall
+                  whip antennas, added solid hull deck cap under turret ring, split
+                  Hull/Turret/Gun/Muzzle (40 mm CTAS autocannon + elevated twin Akeron MP pod +
+                  roof RWS; 4.8k LOD0 preserved intact), replaced pixelated texture with French
+                  Scorpion Paint_Drab VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height,
+                  built 2.0k (42.8%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/typhoon_mrap_turret_hq.glb
+  assets/models/vehicles/typhoon_mrap_turret_lod1.glb
+  assets/models/vehicles/prefabs/typhoon_mrap.tscn
+    "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels5_vehicles.py)
+    Changes:      Rotated +90 deg Z to +Z forward, scaled to 6.00 m (ground origin), wired
+                  Hull/Turret/Gun/Muzzle (12.7 mm Kord RWS + smoke dischargers; 13.9k LOD0),
+                  oriented outward normals via BVH raycast, mapped UV color clusters to
+                  VehicleMaterials PBR slots (Paint_Olive, Window, Rubber, Steel_Dark, Gun_Metal,
+                  Lens, Lamp/Lamp_Red), baked COLOR_0 AO/wear/height, built 6.0k (42.9%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/g6_turret_hq.glb
+  assets/models/vehicles/g6_turret_lod1.glb
+  assets/models/vehicles/prefabs/g6.tscn
+    "G6 Howitzer" by DesertFox (desertfox2) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/g6-howitzer-57477e790a354b07bbb319588992f06d
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels5_vehicles.py)
+    Changes:      Rotated 180 deg Z to +Z forward, scaled to 10.40 m (ground origin), dropped
+                  hidden interior mount sub-mesh, welded seams and oriented outward normals via
+                  BVH raycast across all meshes, added solid armored hull core, under-cab floor &
+                  rear turret deck cap, wired Hull/Turret/Gun/Muzzle (155 mm L/45 howitzer on 6x6
+                  chassis; 13.1k LOD0), assigned VehicleMaterials PBR slots, baked COLOR_0
+                  AO/wear/height, built 5.6k (42.9%) 1-surface Vehicle_LOD1_Atlas + voxel shadow
+                  proxies.
+
+  assets/models/vehicles/kozak_turret_hq.glb
+  assets/models/vehicles/kozak_turret_lod1.glb
+  assets/models/vehicles/prefabs/kozak.tscn
+    "Kozak - 5" by ROIF (ROIF9) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/kozak-5-1c06ead038164c3684672eb5f37887cc
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels5_vehicles.py)
+    Changes:      Isolated turreted Kozak-5 variant (dropped turretless duplicate), un-rotated
+                  +160 deg Z to +Z forward, scaled to 6.20 m (ground origin), split
+                  Hull/Turret/Gun/Muzzle (open-top armored turret + reinforced 12.7 mm HMG barrel;
+                  2.7k LOD0), added solid dark cabin core & flush split armored windshield/side
+                  windows, replaced pixelated texture with Ukrainian Paint_Olive VehicleMaterials
+                  PBR slots, baked COLOR_0 AO/wear/height, built 1.1k (43.0%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies.
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg
