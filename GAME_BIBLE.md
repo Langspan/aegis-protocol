@@ -859,6 +859,17 @@ license and changes. License texts are in `assets/licenses/`.
   2.7k LOD0 with turreted variant isolated and flush armored windows, mapped to `kozak`); all 5
   registered in `CombatSurface.WHEELED_ROLES` and verified in `tests/test_realmodels5_vehicles.gd`
   and `tests/test_model_roles.gd`.
+- Derived kitbash pass K1B — US & Iran armour, trucks & artillery (2026-12-21, built in Blender 5.3
+  from committed CC BY 4.0 repo donors + original CC0 geometry, full donor credits in
+  `assets/CREDITS.txt` Section 20): `m10_booker` (US 105 mm light tank: ASCOD-2/Ajax hull + compact
+  Abrams turret + 105 mm M35 gun), `zulfiqar` (Iranian Zulfiqar-3: T-72 hull/125 mm gun + new
+  angular welded Abrams-style turret in desert sand), `karrar` (Iranian Karrar: T-72 hull + heavy
+  ERA/slat cage + converted T-90M turret + tall RCWS + faceted thermal-shrouded 125 mm gun),
+  `raad2` (Iranian Raad-2 155 mm SPH: T-72 tracked chassis + travel lock/spades + reshaped M109
+  turret/155 mm gun + twin recuperators & DShK cupola), `zu23_technical` (4×4 desert pickup truck +
+  extracted twin 23 mm ZU-23-2 autocannon), `boragh_ifv` (BMP-1-profile tracked IFV + 1-man 23 mm
+  turret & side Toophan ATGM pod), and `toufan_mrap` (bonneted 4×4 V-hull MRAP + hexagonal open-top
+  12.7 mm DShK turret); verified in `tests/test_kitbash_k1b.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated

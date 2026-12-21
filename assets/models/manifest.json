@@ -1703,6 +1703,90 @@
     "forward": "+z",
     "notes": "Ukrainian Kozak-5 / Kozak-2M 4x4 MRAP (ROIF / ROIF9 on Sketchfab, CC BY 4.0): isolated turreted variant with front bullbar, split armored windshield, side cab windows & open-top armored roof turret with 12.7mm HMG (Hull/Turret/Gun/Muzzle) in LOD0 & LOD1, Ukrainian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 2,664 tris LOD0 / 1,145 tris LOD1 (43.0%)."
   },
+  "m10_booker": {
+    "path": "res://assets/models/vehicles/m10_booker_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/m10_booker_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/m10_booker.tscn",
+    "size_m": [
+      3.567,
+      2.626,
+      8.95
+    ],
+    "forward": "+z",
+    "notes": "Derived US M10 Booker 105mm light tank (kitbash K1B: Bradley tracked hull by mansoorsajidp reshaped to ASCOD-2/Ajax proportions + scaled Abrams angular turret by vinish.dev & britdawgmasterfunk + original CC0 105mm M35 gun, front-right engine louvers & modular skirts, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, US desert-tan VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 26,126 tris LOD0 / 11,187 tris LOD1 (42.8%)."
+  },
+  "zulfiqar": {
+    "path": "res://assets/models/vehicles/zulfiqar_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/zulfiqar_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/zulfiqar.tscn",
+    "size_m": [
+      3.721,
+      2.693,
+      9.6
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Zulfiqar-3 MBT (kitbash K1B: T-72 tracked hull & 125mm 2A46 gun by jorasketch + original CC0 angular Abrams-style welded Zulfiqar-3 turret with bustle stowage rack, laser rangefinder, smoke dischargers, roof DShK 12.7mm MG & flat slab side skirts, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian desert-sand Paint_Sand VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 24,141 tris LOD0 / 10,125 tris LOD1 (41.9%)."
+  },
+  "karrar": {
+    "path": "res://assets/models/vehicles/karrar_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/karrar_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/karrar.tscn",
+    "size_m": [
+      3.55,
+      2.631,
+      9.9
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Karrar MBT (kitbash K1B: T-72 tracked hull by jorasketch with heavy ERA skirts, glacis ERA, rear slat cages & twin fuel drums + T-90M turret base by vinish.dev & britdawgmasterfunk converted with Karrar slatted rear bustle box, tall roof 12.7mm RCWS & original CC0 faceted thermal-shrouded 125mm gun, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, IRGC olive-drab Paint_Drab VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 29,293 tris LOD0 / 12,259 tris LOD1 (41.8%)."
+  },
+  "raad2": {
+    "path": "res://assets/models/vehicles/raad2_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/raad2_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/raad2.tscn",
+    "size_m": [
+      4.162,
+      3.635,
+      9.65
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Raad-2 155mm tracked SPH (kitbash K1B: T-72 tracked hull by jorasketch with front A-frame travel lock & rear recoil spades + M109A7 rear artillery turret & 155mm barrel by Txy2u reshaped with armored mantlet, parallel twin recoil recuperators, side stowage baskets & roof DShK 12.7mm cupola, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand/Paint_Drab VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 26,728 tris LOD0 / 11,041 tris LOD1 (41.3%)."
+  },
+  "zu23_technical": {
+    "path": "res://assets/models/vehicles/zu23_technical_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/zu23_technical_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/zu23_technical.tscn",
+    "size_m": [
+      2.215,
+      2.938,
+      5.4
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian ZU-23 Technical (kitbash K1B: twin ZU-23-2 23mm autocannon & mount extracted from vinish.dev Twin Anti Aircraft Gun + 4x4 off-road wheels from Inmate3108 Typhoon-53949 MRAP + original CC0 bonneted 4x4 desert pickup truck with bullbar, cab, rollbar & open cargo bed with ammo crates, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Paint_Sand/Paint_Olive VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 7,942 tris LOD0 / 3,410 tris LOD1 (42.9%)."
+  },
+  "boragh_ifv": {
+    "path": "res://assets/models/vehicles/boragh_ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/boragh_ifv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/boragh_ifv.tscn",
+    "size_m": [
+      2.964,
+      2.471,
+      6.85
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Boragh tracked IFV (kitbash K1B: low-slung amphibious tracked hull from BMP-3 by Lampi/lampilamp reshaped to BMP-1/Boragh proportions with chisel trim vane, front-right engine louvers & twin rear hatches + original CC0 1-man conical turret, 23mm autocannon & side-mounted Toophan ATGM launcher pod, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, IRGC Paint_Drab VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 26,377 tris LOD0 / 10,911 tris LOD1 (41.4%)."
+  },
+  "toufan_mrap": {
+    "path": "res://assets/models/vehicles/toufan_mrap_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/toufan_mrap_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/toufan_mrap.tscn",
+    "size_m": [
+      2.682,
+      3.391,
+      6.35
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Toofan 4x4 MRAP (kitbash K1B: V-hull armored underbody & 4x4 off-road wheels from Inmate3108 Typhoon-53949 MRAP + original CC0 bonneted Toofan armored hood & cabin, front bullbar, desert snorkel, rear spare tire & open-top hexagonal armored roof turret with 12.7mm DShK HMG, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,759 tris LOD0 / 2,905 tris LOD1 (43.0%)."
+  },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",

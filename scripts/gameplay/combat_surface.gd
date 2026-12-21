@@ -18,6 +18,8 @@ const WHEELED_ROLES := {
 	"jackal": true,
 	"kozak": true,
 	"typhoon_mrap": true,
+	"toufan_mrap": true,
+	"zu23_technical": true,
 	"ebrc_jaguar": true,
 	"g6": true,
 	"light_utility": true,

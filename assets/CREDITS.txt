@@ -2516,6 +2516,125 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   PBR slots, baked COLOR_0 AO/wear/height, built 1.1k (43.0%) 1-surface
                   Vehicle_LOD1_Atlas + voxel shadow proxies.
 
+
+  --- Derived Kitbash Pass K1B: US & Iran Armour, Trucks & Artillery (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/m10_booker_turret_hq.glb
+  assets/models/vehicles/m10_booker_turret_lod1.glb
+  assets/models/vehicles/prefabs/m10_booker.tscn
+    Donors:
+      - "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+        (https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d, CC BY 4.0)
+      - "Battle Tank" by vinish.dev (https://vinish.dev/free-3d-models/, CC BY 4.0)
+      - "Military Landvehicle Kit 1.2" & "M2 .50cal machinegun" by britdawgmasterfunk on Sketchfab
+        (https://sketchfab.com/3d-models/military-landvehicle-kit-12-cc0-91f495435f624d8b97a768f692aa6ce9,
+         https://sketchfab.com/3d-models/m2-50cal-machinegun-cc0-cbd897c1e1554fae9a5302a79ed59640, CC BY 4.0)
+      - Original Blender 5.3 CC0 105 mm M35 gun, ASCOD-2/Ajax engine louvers & modular skirts
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: hull from Bradley reshaped to lower ASCOD-2/Ajax proportions with new
+                  front-right louvered engine deck & modular side skirts, compact angular turret
+                  scaled from M1A2 Abrams (antennas trimmed), new 105 mm M35 rifled gun modeled
+                  with thermal sleeve & bore evacuator (Hull/Turret/Gun/Muzzle, 26.1k LOD0 /
+                  11.2k LOD1 = 42.8%, US desert-tan VehicleMaterials PBR + ShadowProxy).
+
+  assets/models/vehicles/zulfiqar_turret_hq.glb
+  assets/models/vehicles/zulfiqar_turret_lod1.glb
+  assets/models/vehicles/prefabs/zulfiqar.tscn
+    Donors:
+      - "T-72" by jorasketch on Sketchfab
+        (https://sketchfab.com/3d-models/t-72-44642db0628240a89c205e9a4c1e334b, CC BY 4.0)
+      - Original Blender 5.3 CC0 angular welded Zulfiqar-3 turret, bustle stowage rack, DShK & skirts
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: hull and 125 mm 2A46 smoothbore gun from T-72 re-shaded in Iranian
+                  desert sand (Paint_Sand) with flat modular slab side skirts; new angular
+                  Abrams-style welded Zulfiqar-3 turret modeled with wedge cheeks, rectangular
+                  bustle stowage rack, laser rangefinder, smoke dischargers & roof 12.7 mm DShK
+                  (Hull/Turret/Gun/Muzzle, 24.1k LOD0 / 10.1k LOD1 = 41.9%, PBR + ShadowProxy).
+
+  assets/models/vehicles/karrar_turret_hq.glb
+  assets/models/vehicles/karrar_turret_lod1.glb
+  assets/models/vehicles/prefabs/karrar.tscn
+    Donors:
+      - "T-72" by jorasketch on Sketchfab
+        (https://sketchfab.com/3d-models/t-72-44642db0628240a89c205e9a4c1e334b, CC BY 4.0)
+      - "Modern Main Battle Tank" by vinish.dev (https://vinish.dev/free-3d-models/, CC BY 4.0)
+      - "Military Landvehicle Kit 1.2" by britdawgmasterfunk on Sketchfab
+        (https://sketchfab.com/3d-models/military-landvehicle-kit-12-cc0-91f495435f624d8b97a768f692aa6ce9, CC BY 4.0)
+      - Original Blender 5.3 CC0 Karrar ERA skirts, slatted rear bustle, tall RCWS & thermal gun shroud
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: hull from T-72 upgraded with heavy ERA side skirts, glacis ERA bricks,
+                  rear slat cages & twin fuel drums; turret from T-90M converted with Karrar
+                  oversized slatted rear bustle box, tall roof 12.7 mm RCWS & panoramic EO sight;
+                  new 125 mm 2A46M gun modeled with Karrar faceted thermal stealth shroud
+                  (Hull/Turret/Gun/Muzzle, 29.3k LOD0 / 12.3k LOD1 = 41.8%, IRGC Paint_Drab PBR).
+
+  assets/models/vehicles/raad2_turret_hq.glb
+  assets/models/vehicles/raad2_turret_lod1.glb
+  assets/models/vehicles/prefabs/raad2.tscn
+    Donors:
+      - "T-72" by jorasketch on Sketchfab
+        (https://sketchfab.com/3d-models/t-72-44642db0628240a89c205e9a4c1e334b, CC BY 4.0)
+      - "M109A6 Paladin" by Txy2u on Sketchfab
+        (https://sketchfab.com/3d-models/9c64279e743f4c14acf19000edba3ae2, CC BY 4.0)
+      - Original Blender 5.3 CC0 front A-frame travel lock, rear spades, twin recuperators & DShK cupola
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: tracked chassis from T-72 fitted with front A-frame travel lock & twin
+                  rear recoil spades; rear artillery turret & 155 mm barrel from M109A6 Paladin
+                  reshaped and fitted with parallel twin recoil recuperators, side stowage baskets
+                  & roof 12.7 mm DShK cupola (Hull/Turret/Gun/Muzzle, 26.7k LOD0 / 11.0k LOD1 =
+                  41.3%, Iranian Paint_Sand/Paint_Drab VehicleMaterials PBR + ShadowProxy).
+
+  assets/models/vehicles/zu23_technical_turret_hq.glb
+  assets/models/vehicles/zu23_technical_turret_lod1.glb
+  assets/models/vehicles/prefabs/zu23_technical.tscn
+    Donors:
+      - "Twin Anti Aircraft Gun" by vinish.dev
+        (https://vinish.dev/free-3d-models/artillery-and-rockets, CC BY 4.0)
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 bonneted 4x4 military pickup truck body, bullbar, cab & cargo bed
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: rotating twin 23 mm ZU-23-2 autocannon mount extracted from vinish.dev
+                  Twin Anti Aircraft Gun (towed carriage removed, pitched to clear cab); 4x4
+                  off-road wheels extracted from Typhoon-53949 MRAP; new CC0 bonneted 4x4 pickup
+                  truck modeled with steel bullbar, rollbar & open bed with ammo crates/jerrycans
+                  (Hull/Turret/Gun/Muzzle, 7.9k LOD0 / 3.4k LOD1 = 42.9%, Paint_Sand/Paint_Olive).
+
+  assets/models/vehicles/boragh_ifv_turret_hq.glb
+  assets/models/vehicles/boragh_ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/boragh_ifv.tscn
+    Donors:
+      - "BMP-3" by Lampi (lampilamp) on Sketchfab
+        (https://sketchfab.com/3d-models/a45b0e7355634b8c8b7e30af416ace73, CC BY 4.0)
+      - Original Blender 5.3 CC0 Boragh 1-man conical turret, 23 mm autocannon, Toophan ATGM & louvers
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: low-slung amphibious tracked hull from BMP-3 reshaped to BMP-1/Boragh
+                  proportions with chisel trim vane, front-right engine louvers & twin rear troop
+                  hatches; new compact 1-man conical turret modeled with 23 mm autocannon, coax
+                  PKT & side-mounted Toophan ATGM tube launcher (Hull/Turret/Gun/Muzzle, 26.4k
+                  LOD0 / 10.9k LOD1 = 41.4%, IRGC Paint_Drab VehicleMaterials PBR + ShadowProxy).
+
+  assets/models/vehicles/toufan_mrap_turret_hq.glb
+  assets/models/vehicles/toufan_mrap_turret_lod1.glb
+  assets/models/vehicles/prefabs/toufan_mrap.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 bonneted Toofan MRAP armored cabin, bullbar, snorkel & hexagonal DShK turret
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_kitbash_k1b.py)
+    Changes:      Derived: V-hull armored underbody & 4x4 off-road wheels extracted from
+                  Typhoon-53949 MRAP; new bonneted Iranian Toofan armored hood & troop cabin
+                  modeled with steel bullbar, split armored windshield, gun-port windows, desert
+                  snorkel, rear spare tire & open-top hexagonal armored roof turret with 12.7 mm
+                  DShK HMG (Hull/Turret/Gun/Muzzle, 6.8k LOD0 / 2.9k LOD1 = 43.0%, Paint_Sand).
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg

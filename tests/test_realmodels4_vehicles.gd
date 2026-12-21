@@ -50,7 +50,6 @@ func test_realmodels4_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("korkut_aa", "turkey"), "gepard", "Turkey Korkut twin-35mm")
 	check_eq(ModelLibrary.role_for_def("hq9", "china"), "hq9", "China HQ-9B SAM Battery")
 	check_eq(ModelLibrary.role_for_def("t72b3m_by", "belarus"), "t72", "Belarus T-72BM2 Slingshot")
-	check_eq(ModelLibrary.role_for_def("zulfiqar", "iran"), "t72", "Iran Zulfiqar-3 turreted MBT")
 	for mlrs_id: String in [
 		"rocket_artillery",
 		"homar_k",

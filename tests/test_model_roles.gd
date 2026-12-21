@@ -156,7 +156,7 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("bmpt", "russia"), "bmpt", "BMPT Terminator")
 	check_eq(ModelLibrary.role_for_def("tor_m2", "russia"), "tor_m2", "Tor-M2")
 	check_eq(ModelLibrary.role_for_def("m109a7", "usa"), "m109a7", "M109A7 Paladin")
-	for sph_id: String in ["raad2", "as90", "firtina", "k9_vajra", "krab"]:
+	for sph_id: String in ["as90", "firtina", "k9_vajra", "krab"]:
 		var def := Rules.get_def(sph_id)
 		check(def != null, "tracked SPH def '%s' exists" % sph_id)
 		if def != null:
