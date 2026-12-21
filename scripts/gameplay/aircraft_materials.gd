@@ -20,7 +20,9 @@ const HELI_LOD1_BY_ROLE := {
 	"akinci_ucav": "res://assets/models/aircraft/akinci_ucav_lod1.glb",
 	"rafale": "res://assets/models/aircraft/rafale_lod1.glb",
 	"tiger_had": "res://assets/models/aircraft/tiger_had_lod1.glb",
+	"prachand_heli": "res://assets/models/aircraft/prachand_heli_lod1.glb",
 	"tejas_mk1a": "res://assets/models/aircraft/tejas_mk1a_lod1.glb",
+	"wing_loong": "res://assets/models/aircraft/wing_loong_lod1.glb",
 	"typhoon": "res://assets/models/aircraft/typhoon_lod1.glb",
 	"mohajer6": "res://assets/models/aircraft/mohajer6_lod1.glb",
 	"switchblade600": "res://assets/models/aircraft/switchblade600_lod1.glb",
@@ -38,6 +40,7 @@ const HELI_ROLES := {
 	"ah1z": true,
 	"mi28nm": true,
 	"tiger_had": true,
+	"prachand_heli": true,
 	"transport_helicopter": true,
 	"transport_heli_ru": true,
 }

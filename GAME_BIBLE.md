@@ -904,6 +904,23 @@ license and changes. License texts are in `assets/licenses/`.
   `iris_t_slm` (German MAN 8×8 SAM battery + 8 vertical square canisters in 4×2 block), and `kirpi`
   (Turkish 7.35 m bonneted BMC Kirpi II 4×4 MRAP + ASELSAN SARP 12.7 mm RCWS); verified in
   `tests/test_kitbash_k2b.gd`.
+- Derived kitbash pass K3A — China & India vehicles & aircraft (2026-12-21, built in Blender 5.3
+  from committed CC BY 4.0 repo donors + original CC0 geometry, full donor credits in
+  `assets/CREDITS.txt` Section 20): `dongfeng_mengshi` (Chinese CSK-181 4×4 + QJZ-89 12.7 mm
+  shielded cupola), `zbd04a` (Chinese slab-sided amphibious IFV + angular turret + 100 mm & 30 mm
+  twin barrels), `pgz09` (Chinese 6-wheel twin-35 mm SPAAG + front dish, HN-6 pods & spinning
+  `AaRadarBar`), `pcl181` (Chinese 6×6 recessed split-cab 155 mm L/52 SPH + rear spades), `phl16`
+  (Chinese 8×8 Wanshan MLRS + two huge 370 mm 4-cell pods), `wing_loong` (Chinese 20.5 m Wing Loong
+  II UCAV + upturned winglets, 6 BA-7 ATGMs, V-tail + ventral fin & `PusherProp`), `kalyani_m4`
+  (Indian short-nose high-clearance 4×4 armored scout + 12.7 mm NSV RCWS), `abhay_ifv` (Indian
+  BMP-2 Sarath ribbed-glacis tracked IFV + 30 mm 2A42 & roof Konkurs-M ATGM), `arjun_mk1a` (Indian
+  7-wheel wide Kanchan MBT + massive boxy turret, ERA wedges & 120 mm rifled gun, 2K hero PBR),
+  `k9_vajra` (Indian desert-tan K9 Vajra-T 155 mm L/52 SPH + APU/AC pack), `pinaka_mlrs` (Indian
+  BEML-Tatra 8×8 2+2 axle MLRS + two 6-tube 214 mm pods), `akash_sam` (Indian tracked 3-missile
+  ramjet SAM on tilted open rail), `prachand_heli` (Indian slim faceted tandem HAL LCH Prachand +
+  4-blade `Main_Rotor`/`Tail_Rotor` & wheeled gear), and `tejas_mk1a` (Indian compact single-engine
+  tailless compound-delta HAL Tejas Mk-1A built cleanly from committed CC BY 4.0 Su-22 retractable
+  gear + original CC0 airframe); verified in `tests/test_kitbash_k3a.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated

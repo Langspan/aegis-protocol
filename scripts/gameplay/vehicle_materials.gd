@@ -26,10 +26,26 @@ const HERO_ROLES := {
 	"altay": true,
 	"leclerc": true,
 	"oplot": true,
+	"arjun_mk1a": true,
 	"leopard2": true,
 	"t72": true,
 	"ifv": true,
 	"ifv_ru": true,
+}
+
+## Canonical unit-class entries for K3A China/India vehicle roles (keeps ModelRoles <= 400 lines).
+const K3A_ROLE_CLASS := {
+	"dongfeng_mengshi": "vehicle",
+	"zbd04a": "vehicle",
+	"pgz09": "vehicle",
+	"pcl181": "vehicle",
+	"phl16": "vehicle",
+	"kalyani_m4": "vehicle",
+	"abhay_ifv": "vehicle",
+	"arjun_mk1a": "vehicle",
+	"k9_vajra": "vehicle",
+	"pinaka_mlrs": "vehicle",
+	"akash_sam": "vehicle",
 }
 
 const ACCENT_RECIPES := VehicleLod1Materials.ACCENT_RECIPES

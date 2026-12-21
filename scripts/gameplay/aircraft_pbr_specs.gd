@@ -12,6 +12,9 @@ const AIR_ROLE_CLASS := {
 	"kowsar": "jet",
 	"lancet3": "drone",
 	"baba_yaga": "drone",
+	"wing_loong": "drone",
+	"prachand_heli": "heli",
+	"tejas_mk1a": "jet",
 	"fpv_swarm": "drone",
 	"arash2": "drone",
 }
@@ -218,6 +221,30 @@ static func air_paint_spec(role: String, mname: String) -> Array:
 			"Paint_DarkGrey": [Color(0.18, 0.19, 0.20), 0.64, 0.20, 0.30],
 			"Dark_Metal": [Color(0.20, 0.21, 0.23), 0.48, 0.52, 0.34],
 			"Wood_Prop": [Color(0.32, 0.18, 0.09), 0.62, 0.06, 0.26],
+		},
+		"wing_loong":
+		{
+			"Paint_LightGrey": [Color(0.55, 0.58, 0.61), 0.66, 0.12, 0.30],
+			"Paint_SlateGrey": [Color(0.36, 0.39, 0.43), 0.66, 0.14, 0.30],
+			"Paint_DarkGrey": [Color(0.17, 0.18, 0.20), 0.62, 0.20, 0.32],
+			"Paint_Ordnance": [Color(0.64, 0.65, 0.63), 0.62, 0.10, 0.28],
+			"Dark_Metal": [Color(0.19, 0.20, 0.22), 0.48, 0.52, 0.34],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
+		},
+		"tejas_mk1a":
+		{
+			"Paint_LightGrey": [Color(0.49, 0.52, 0.56), 0.62, 0.16, 0.30],
+			"Paint_SlateGrey": [Color(0.38, 0.41, 0.46), 0.64, 0.16, 0.30],
+			"Paint_DarkGrey": [Color(0.19, 0.21, 0.24), 0.62, 0.20, 0.32],
+			"Paint_Olive": [Color(0.26, 0.30, 0.20), 0.68, 0.14, 0.28],
+			"Paint_Ordnance": [Color(0.64, 0.65, 0.63), 0.62, 0.10, 0.28],
+			"Dark_Metal": [Color(0.18, 0.19, 0.21), 0.48, 0.54, 0.36],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Exhaust": [Color(0.15, 0.13, 0.12), 0.54, 0.56, 0.34],
+			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
+			"Canopy_Glass": [Color(0.07, 0.10, 0.14), 0.10, 0.38, 0.62],
 		},
 		"baba_yaga":
 		{

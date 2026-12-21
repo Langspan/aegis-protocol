@@ -3038,6 +3038,205 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   4 gun-port side windows per side, snorkel, rear spare tire & ASELSAN SARP 12.7 mm
                   RCWS modelled (Hull/Turret/Gun/Muzzle + 4 Wheel_*, 6.7k LOD0 / 2.9k LOD1 = 42.8%, Turkish Paint_Drab).
 
+  --- Derived Kitbash Pass K3A: China & India Vehicles & Aircraft (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/dongfeng_mengshi_turret_hq.glb
+  assets/models/vehicles/dongfeng_mengshi_turret_lod1.glb
+  assets/models/vehicles/prefabs/dongfeng_mengshi.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Chinese Dongfeng Mengshi CSK-181 4x4 armored utility body, slatted grille, bullbar, fastback & QJZ-89 12.7 mm shielded turret
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 4 off-road wheels from Inmate3108 Typhoon-53949 MRAP, new Chinese Dongfeng
+                  Mengshi CSK-181 5.97 m flat-hood 4x4 armored body, slatted grille, steel bullbar,
+                  fastback rear with spare wheel & shielded 12.7 mm QJZ-89 cupola turret modelled
+                  (Hull/Turret/Gun/Muzzle + 4 Wheel_*, 4.3k LOD0 / 1.8k LOD1 = 41.9%, PLA Paint_Green).
+
+  assets/models/vehicles/zbd04a_turret_hq.glb
+  assets/models/vehicles/zbd04a_turret_lod1.glb
+  assets/models/vehicles/prefabs/zbd04a.tscn
+    Donors:
+      - "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+        (https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d, CC BY 4.0)
+      - Original Blender 5.3 CC0 PLA ZBD-04A slab-sided amphibious hull, composite appliqué skirts, angular wedge turret & twin 100 mm + 30 mm ZPT-99 barrels
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from mansoorsajidp M3 Bradley, new PLA
+                  ZBD-04A 7.36 m slab-sided amphibious hull, vertical modular side skirts, rear
+                  waterjets, angular wedge-cheek turret & parallel 100 mm + 30 mm ZPT-99 barrels
+                  modelled (Hull/Turret/Gun/Muzzle, 20.4k LOD0 / 8.8k LOD1 = 43.0%, PLA Paint_Green).
+
+  assets/models/vehicles/pgz09_turret_hq.glb
+  assets/models/vehicles/pgz09_turret_lod1.glb
+  assets/models/vehicles/prefabs/pgz09.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 PLA PGZ-09 tracked hull, broad angular turret, twin outboard 35 mm PG99 cannons with MV collars, front tracking dish, twin HN-6 pods & spinning AaRadarBar
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther, new PLA
+                  PGZ-09 6.74 m tracked SPAAG hull, broad angular turret, twin outboard 35 mm PG99
+                  cannons with muzzle velocity collars, front tracking radar dish, twin HN-6 SAM pods
+                  & spinning rear planar search radar AaRadarBar modelled (Hull/Turret/Gun/Muzzle/AaRadarBar,
+                  8.7k LOD0 / 3.7k LOD1 = 42.3%, PLA Paint_Green).
+
+  assets/models/vehicles/pcl181_turret_hq.glb
+  assets/models/vehicles/pcl181_turret_lod1.glb
+  assets/models/vehicles/prefabs/pcl181.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 PLA PCL-181 6x6 truck chassis, recessed split-roof armored double cab, mid 155 mm ammo lockers, twin rear spades & open rear 155 mm L/52 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 6 heavy off-road wheels from Inmate3108 Typhoon-53949 MRAP, new PLA PCL-181
+                  6x6 truck chassis, signature recessed split-roof armored double cab, mid 155 mm ammo
+                  lockers, twin deployed rear earth spades & open rear 155 mm L/52 howitzer modelled
+                  (Hull/Turret/Gun/Muzzle + 6 Wheel_*, 5.8k LOD0 / 2.4k LOD1 = 41.9%, PLA Paint_Green).
+
+  assets/models/vehicles/phl16_turret_hq.glb
+  assets/models/vehicles/phl16_turret_lod1.glb
+  assets/models/vehicles/prefabs/phl16.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 PLA PHL-16 / PCL-191 8x8 Wanshan truck chassis, wide flat-faced armored cab-over, stabilizer jacks & two 370 mm 4-cell modular MLRS pods
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 8 heavy off-road wheels from Inmate3108 Typhoon-53949 MRAP, new PLA PHL-16
+                  10.72 m 8x8 Wanshan chassis, wide flat-faced armored cab-over, 4 stabilizer jacks &
+                  two massive 5.25 m 370 mm 2x2 modular rocket pods modelled (Hull/Turret/Gun/Muzzle +
+                  8 Wheel_*, 7.4k LOD0 / 3.1k LOD1 = 41.9%, PLA Paint_Green).
+
+  assets/models/aircraft/wing_loong_hq.glb
+  assets/models/aircraft/wing_loong_lod1.glb
+    Donors:
+      - "MQ-9 Reaper" by Tyler V Howell (TVHowell) on Sketchfab
+        (https://sketchfab.com/3d-models/eff549610fee4f20904f7b388a3a0830, CC BY 4.0)
+      - Original Blender 5.3 CC0 CAIG Wing Loong II MALE UCAV airframe, upturned wingtip winglets, 6 Blue Arrow-7 ATGM pylons, V-tail & ventral stabilizer fin
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: spinning rear PusherProp from Tyler V Howell MQ-9 Reaper, new CAIG Wing Loong II
+                  11.17 m blended satcom-dome fuselage, 20.53 m tapered wings with upturned winglets,
+                  6 underwing Blue Arrow-7 ATGMs, upward V-tail, ventral fin & Team_Stripe wing bands
+                  modelled (WingLoong/PusherProp, 2.5k LOD0 / 1.1k LOD1 = 42.7%, PLAAF tactical grey).
+
+  assets/models/vehicles/kalyani_m4_turret_hq.glb
+  assets/models/vehicles/kalyani_m4_turret_lod1.glb
+  assets/models/vehicles/prefabs/kalyani_m4.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian Kalyani M4 short-nose faceted monocoque 4x4 body, armored vision ports, rear ramp/spare & 12.7 mm NSV RCWS
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 4 heavy off-road wheels from Inmate3108 Typhoon-53949 MRAP, new Indian Kalyani M4
+                  short-nose high-clearance faceted flat-floor 4x4 hull, corner-pushed wheel stance,
+                  side vision ports, rear spare & roof 12.7 mm NSV RCWS modelled (Hull/Turret/Gun/Muzzle +
+                  4 Wheel_*, 4.0k LOD0 / 1.7k LOD1 = 42.0%, Indian Paint_Drab/Paint_Olive).
+
+  assets/models/vehicles/abhay_ifv_turret_hq.glb
+  assets/models/vehicles/abhay_ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/abhay_ifv.tscn
+    Donors:
+      - "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+        (https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian BMP-2 Sarath sharp ribbed-glacis hull, flat 2-man turret, 30 mm 2A42 autocannon & roof Konkurs-M ATGM launcher
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from mansoorsajidp M3 Bradley, new Indian BMP-2
+                  Sarath 6.78 m ultra-low sharp ribbed-glacis hull, flat 2-man hexagonal turret, single
+                  30 mm 2A42 autocannon & roof pintle-mounted Konkurs-M ATGM tube launcher modelled
+                  (Hull/Turret/Gun/Muzzle, 20.1k LOD0 / 8.6k LOD1 = 43.0%, Indian Paint_Olive/Paint_Drab).
+
+  assets/models/vehicles/arjun_mk1a_turret_hq.glb
+  assets/models/vehicles/arjun_mk1a_turret_lod1.glb
+  assets/models/vehicles/prefabs/arjun_mk1a.tscn
+    Donors:
+      - "Altay MBT" by Kellot on Sketchfab
+        (https://sketchfab.com/3d-models/altay-mbt-7bc07521d7b14b34a846fb2e75d1d4ee, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian Arjun Mk-1A wide 3.88 m Kanchan hull, glacis ERA, massive boxy flat-fronted turret with Mk-1A cheek wedges, CPS sight, NSVT RCWS & 120 mm rifled gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 7-roadwheel heavy tracked running gear from Kellot Altay MBT, new Indian Arjun
+                  Mk-1A 8.10 m hull (10.68 m overall) with heavy slab Kanchan side skirts, glacis ERA
+                  blocks, massive wide boxy Kanchan turret, Mk-1A cheek wedges, CPS panoramic sight,
+                  12.7 mm NSVT RCWS & 120 mm rifled gun modelled (Hull/Turret/Gun/Muzzle, 12.6k LOD0 /
+                  5.4k LOD1 = 42.9%, 2K hero Indian Paint_Drab/Paint_Tan).
+
+  assets/models/vehicles/k9_vajra_turret_hq.glb
+  assets/models/vehicles/k9_vajra_turret_lod1.glb
+  assets/models/vehicles/prefabs/k9_vajra.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian K9 Vajra-T 7.72 m hull, barrel travel lock, rear spades, angular K9 turret with desert APU/AC pack & 155 mm L/52 cannon
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther, new Indian K9
+                  Vajra-T desert-adapted K9-family hull, front A-frame travel lock, rear recoil spades,
+                  rear-set angular turret with desert APU/AC pack, 12.7 mm cupola MG & 155 mm L/52 cannon
+                  modelled (Hull/Turret/Gun/Muzzle, 9.0k LOD0 / 3.8k LOD1 = 42.3%, Indian Paint_Tan/Drab).
+
+  assets/models/vehicles/pinaka_mlrs_turret_hq.glb
+  assets/models/vehicles/pinaka_mlrs_turret_lod1.glb
+  assets/models/vehicles/prefabs/pinaka_mlrs.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian Pinaka Mk-II BEML-Tatra T815 8x8 truck (2+2 axle spacing), forward-control cab, outriggers & twin 6-tube 214 mm rocket pods
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 8 off-road wheels from Inmate3108 Typhoon-53949 MRAP, new Indian Pinaka Mk-II
+                  10.27 m BEML-Tatra T815 8x8 truck with 2+2 axle spacing, armored cab-over, mid power
+                  pack, 4 stabilizer jacks & twin 6-tube (3x2) 214 mm cylindrical rocket pods modelled
+                  (Hull/Turret/Gun/Muzzle + 8 Wheel_*, 7.5k LOD0 / 3.1k LOD1 = 41.9%, Indian Paint_Drab).
+
+  assets/models/vehicles/akash_sam_turret_hq.glb
+  assets/models/vehicles/akash_sam_turret_lod1.glb
+  assets/models/vehicles/prefabs/akash_sam.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian Akash Mobile SAM tracked hull, 360-deg pedestal turret, 3-rail elevating launcher & three 5.65 m ramjet-intake Akash SAM missiles
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther, new Indian
+                  Akash Mobile SAM 7.12 m flat-deck tracked carrier, 360-deg armored turntable, open
+                  3-rail elevating cradle & three 5.65 m ramjet-intake Akash SAM missiles modelled
+                  (Hull/Turret/Gun/Muzzle, 9.2k LOD0 / 3.9k LOD1 = 42.3%, Indian Paint_Olive + Rocket_White).
+
+  assets/models/aircraft/prachand_heli_hq.glb
+  assets/models/aircraft/prachand_heli_lod1.glb
+    Donors:
+      - "AH-1Z Viper Attack Helicopter – Military Gunship" by DevPoly3D on Sketchfab
+        (https://sketchfab.com/3d-models/ah-1z-viper-attack-helicopter-military-gunship-5dcf02be61c44d6badfca44f71765958, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian HAL LCH Prachand slim faceted tandem fuselage, flat-glass canopy, 20 mm chin turret, twin Shakti nacelles, stub wings with Dhruvastra ATGMs & rocket pods and wheeled gear
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: 4-blade Main_Rotor & 4-blade Tail_Rotor from DevPoly3D AH-1Z Viper, new Indian
+                  HAL LCH Prachand slim faceted tandem stealth attack helicopter fuselage, stepped armored
+                  canopy, chin 20 mm gun + EO ball, twin dorsal Shakti nacelles, stub wings with quad
+                  Dhruvastra ATGMs & 70 mm rocket pods and fixed wheeled undercarriage modelled
+                  (Hull/Main_Rotor/Tail_Rotor, 5.4k LOD0 / 2.3k LOD1 = 43.1%, AircraftMaterials HELI_ROLES).
+
+  assets/models/aircraft/tejas_mk1a_hq.glb
+  assets/models/aircraft/tejas_mk1a_lod1.glb
+    Donors:
+      - "Su17" by manilov.ap on Sketchfab
+        (https://sketchfab.com/3d-models/su17-a5dfc3d488c8441c8468a75ffad1ab75, CC BY 4.0)
+      - Original Blender 5.3 CC0 Indian HAL Tejas Mk-1A compact single-engine tailless compound-delta airframe, single swept vertical tail fin, Y-duct intakes, Sudarshan LGBs & Astra AAMs (zero rejected provenance sources)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3a.py)
+    Changes:      derived: retractable Wheel_Nose/Wheel_L/Wheel_R landing gear from manilov.ap Su17, new
+                  Indian HAL Tejas Mk-1A 13.34 m x 8.20 m single-engine tailless compound-delta fuselage,
+                  single tall swept vertical tail fin (no horizontal tailplane), bifurcated Y-duct intakes,
+                  IFR probe, 2 Sudarshan LGBs, 2 Astra AAMs, centerline tank & Team_Stripe wing bands
+                  modelled (TejasJet/Wheel_*, 3.8k LOD0 / 1.6k LOD1 = 42.9%, IAF tactical grey).
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg

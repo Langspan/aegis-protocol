@@ -2099,6 +2099,171 @@
     "forward": "+z",
     "notes": "Derived Turkish ASELSAN HISAR-O+ SAM Battery TEL (kitbash K2A: bonneted 6x6 truck cab & chassis from vinish.dev Military Fuel Tanker 6x6 CC BY 4.0 + original CC0 Zetros bumper trim, mid-chassis fire-control shelter, 4 deployed hydraulic outriggers & 6 near-vertical square HISAR-O+ VLS canisters in 2x3 bank): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Turkish Paint_Drab/Paint_Tan 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 14,637 tris LOD0 / 6,291 tris LOD1 (43.0%)."
   },
+  "dongfeng_mengshi": {
+    "path": "res://assets/models/vehicles/dongfeng_mengshi_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/dongfeng_mengshi_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/dongfeng_mengshi.tscn",
+    "size_m": [
+      2.5,
+      2.72,
+      5.968
+    ],
+    "forward": "+z",
+    "notes": "Derived Chinese Dongfeng Mengshi CSK-181 4x4 armored utility scout (kitbash K3A: 4 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 flat-hood armored 4x4 cab, slatted grille, bullbar, fastback rear & QJZ-89 12.7 mm shielded roof turret): separate Hull/Turret/Gun/Muzzle + 4 Wheel_* in LOD0 & LOD1, PLA Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 4,316 tris LOD0 / 1,810 tris LOD1 (41.9%)."
+  },
+  "zbd04a": {
+    "path": "res://assets/models/vehicles/zbd04a_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/zbd04a_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/zbd04a.tscn",
+    "size_m": [
+      3.26,
+      2.79,
+      7.74
+    ],
+    "forward": "+z",
+    "notes": "Derived Chinese ZBD-04A tracked IFV (kitbash K3A: 6-roadwheel running gear from mansoorsajidp M3 Bradley CC BY 4.0 + original CC0 slab-sided amphibious hull, modular composite side skirts, angular wedge turret & parallel 100 mm + 30 mm ZPT-99 twin barrels): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, PLA Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,415 tris LOD0 / 8,775 tris LOD1 (43.0%)."
+  },
+  "pgz09": {
+    "path": "res://assets/models/vehicles/pgz09_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/pgz09_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/pgz09.tscn",
+    "size_m": [
+      3.26,
+      3.872,
+      7.121
+    ],
+    "forward": "+z",
+    "notes": "Derived Chinese PGZ-09 tracked twin-35 mm SPAAG (kitbash K3A: 6-roadwheel running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 PLZ-05-derived hull, broad angular turret, twin outboard 35 mm PG99 cannons with MV collars, front tracking radar dish, twin HN-6 SAM pods & spinning AaRadarBar search radar): separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, PLA Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 8,719 tris LOD0 / 3,685 tris LOD1 (42.3%)."
+  },
+  "pcl181": {
+    "path": "res://assets/models/vehicles/pcl181_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/pcl181_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/pcl181.tscn",
+    "size_m": [
+      2.58,
+      4.99,
+      9.791
+    ],
+    "forward": "+z",
+    "notes": "Derived Chinese PCL-181 6x6 truck-mounted 155 mm L/52 SPH (kitbash K3A: 6 heavy off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 6x6 frame, recessed split-roof armored double cab, mid 155 mm ammo lockers, twin deployed rear spades & open rear 155 mm L/52 howitzer): separate Hull/Turret/Gun/Muzzle + 6 Wheel_* in LOD0 & LOD1, PLA Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 5,840 tris LOD0 / 2,446 tris LOD1 (41.9%)."
+  },
+  "phl16": {
+    "path": "res://assets/models/vehicles/phl16_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/phl16_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/phl16.tscn",
+    "size_m": [
+      3.42,
+      5.881,
+      10.715
+    ],
+    "forward": "+z",
+    "notes": "Derived Chinese PHL-16 / PCL-191 8x8 heavy MLRS (kitbash K3A: 8 heavy wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 Wanshan 8x8 chassis, wide flat-faced armored cab-over, stabilizer jacks & two massive 370 mm 4-cell modular rocket pods): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, PLA Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 7,368 tris LOD0 / 3,086 tris LOD1 (41.9%)."
+  },
+  "wing_loong": {
+    "path": "res://assets/models/aircraft/wing_loong_hq.glb",
+    "lod1": "res://assets/models/aircraft/wing_loong_lod1.glb",
+    "size_m": [
+      20.528,
+      3.238,
+      11.172
+    ],
+    "forward": "+z",
+    "notes": "Derived Chinese CAIG Wing Loong II MALE UCAV (kitbash K3A: spinning rear PusherProp from Tyler V Howell MQ-9 Reaper CC BY 4.0 + original CC0 blended satcom-dome fuselage, 20.5 m tapered wings with upturned winglets, 6 Blue Arrow-7 ATGM pylons, upward V-tail, ventral stabilizer fin & Team_Stripe wing bands): AircraftMaterials PBR + 1-surface LOD1 & ShadowProxy. 2,544 tris LOD0 / 1,086 tris LOD1 (42.7%)."
+  },
+  "kalyani_m4": {
+    "path": "res://assets/models/vehicles/kalyani_m4_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/kalyani_m4_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/kalyani_m4.tscn",
+    "size_m": [
+      2.64,
+      3.052,
+      6.6
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian Kalyani M4 4x4 armored scout (kitbash K3A: 4 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 short-nose faceted flat-floor monocoque 4x4 body, armored vision ports, rear ramp/spare & 12.7 mm NSV RCWS): separate Hull/Turret/Gun/Muzzle + 4 Wheel_* in LOD0 & LOD1, Indian Paint_Drab/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 4,000 tris LOD0 / 1,678 tris LOD1 (42.0%)."
+  },
+  "abhay_ifv": {
+    "path": "res://assets/models/vehicles/abhay_ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/abhay_ifv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/abhay_ifv.tscn",
+    "size_m": [
+      3.22,
+      2.524,
+      6.783
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian BMP-2 Sarath tracked IFV (kitbash K3A: 6-roadwheel running gear from mansoorsajidp M3 Bradley CC BY 4.0 + original CC0 ultra-low sharp ribbed-glacis BMP-2 hull, flat 2-man hexagonal turret, 30 mm 2A42 autocannon & roof pintle Konkurs-M ATGM launcher): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Indian Paint_Olive/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,111 tris LOD0 / 8,644 tris LOD1 (43.0%)."
+  },
+  "arjun_mk1a": {
+    "path": "res://assets/models/vehicles/arjun_mk1a_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/arjun_mk1a_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/arjun_mk1a.tscn",
+    "size_m": [
+      3.88,
+      3.16,
+      10.683
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian Arjun Mk-1A MBT (kitbash K3A: 7-roadwheel heavy running gear from Kellot Altay MBT CC BY 4.0 + original CC0 wide 3.86 m Kanchan hull, glacis ERA, massive boxy flat-fronted Kanchan turret with Mk-1A cheek wedges, CPS sight, 12.7 mm NSVT RCWS & 120 mm rifled gun): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Indian Paint_Drab/Paint_Tan 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 12,633 tris LOD0 / 5,421 tris LOD1 (42.9%)."
+  },
+  "k9_vajra": {
+    "path": "res://assets/models/vehicles/k9_vajra_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/k9_vajra_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/k9_vajra.tscn",
+    "size_m": [
+      3.46,
+      3.445,
+      12.3
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian K9 Vajra-T 155 mm L/52 tracked SPH (kitbash K3A: 6-roadwheel running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 K9 7.44 m hull, travel lock, rear spades, angular K9 turret with desert APU/AC pack & 155 mm L/52 cannon): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Indian desert Paint_Tan/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 8,979 tris LOD0 / 3,799 tris LOD1 (42.3%)."
+  },
+  "pinaka_mlrs": {
+    "path": "res://assets/models/vehicles/pinaka_mlrs_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/pinaka_mlrs_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/pinaka_mlrs.tscn",
+    "size_m": [
+      3.3,
+      5.27,
+      10.265
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian Pinaka Mk-II 8x8 Tatra truck MLRS (kitbash K3A: 8 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 BEML-Tatra T815 8x8 chassis with 2+2 axle spacing, forward-control cab, outriggers & twin 6-tube 214 mm rocket pods): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, Indian Paint_Drab/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 7,456 tris LOD0 / 3,122 tris LOD1 (41.9%)."
+  },
+  "akash_sam": {
+    "path": "res://assets/models/vehicles/akash_sam_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/akash_sam_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/akash_sam.tscn",
+    "size_m": [
+      3.3,
+      5.533,
+      7.115
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian Akash Mobile SAM tracked launcher (kitbash K3A: 6-roadwheel running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 flat-deck tracked carrier hull, 360-deg pedestal turret, 3-rail elevating frame & three 5.65 m ramjet-intake Akash SAM missiles): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Indian Paint_Olive/Paint_Drab + Rocket_White 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 9,187 tris LOD0 / 3,889 tris LOD1 (42.3%)."
+  },
+  "prachand_heli": {
+    "path": "res://assets/models/aircraft/prachand_heli_hq.glb",
+    "lod1": "res://assets/models/aircraft/prachand_heli_lod1.glb",
+    "size_m": [
+      13.2,
+      4.745,
+      16.529
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian HAL LCH Prachand light attack helicopter (kitbash K3A: 4-blade Main_Rotor & 4-blade Tail_Rotor from DevPoly3D AH-1Z Viper CC BY 4.0 + original CC0 slim faceted tandem stealth fuselage, stepped flat-glass canopy, 20 mm chin turret, twin Shakti nacelles, stub wings with Dhruvastra ATGMs & rocket pods and wheeled gear): AircraftMaterials HELI_ROLES vehicle_pbr + HeliAnimator rotor discs + 1-surface LOD1 & ShadowProxy. 5,378 tris LOD0 / 2,317 tris LOD1 (43.1%)."
+  },
+  "tejas_mk1a": {
+    "path": "res://assets/models/aircraft/tejas_mk1a_hq.glb",
+    "lod1": "res://assets/models/aircraft/tejas_mk1a_lod1.glb",
+    "size_m": [
+      8.2,
+      4.435,
+      13.34
+    ],
+    "forward": "+z",
+    "notes": "Derived Indian HAL Tejas Mk-1A compact single-engine tailless compound-delta jet (kitbash K3A: retractable Wheel_Nose/Wheel_L/Wheel_R gear from manilov.ap Su17 CC BY 4.0 + original CC0 compound-delta tailless airframe, single swept vertical tail fin, Y-duct intakes, Sudarshan LGBs, Astra AAMs & Team_Stripe wing bands; zero rejected provenance sources): AircraftMaterials PBR + 1-surface LOD1 & ShadowProxy. 3,764 tris LOD0 / 1,616 tris LOD1 (42.9%)."
+  },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",

@@ -44,25 +44,16 @@ func test_realmodels5_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("kozak", "ukraine"), "kozak", "Ukraine Kozak-2M/5")
 	for mrap_pair: Array in [
 		["cayman_scout", "belarus"],
-		["kalyani_m4", "india"],
+		[],
 	]:
+		if mrap_pair.is_empty():
+			continue
 		var uid := str(mrap_pair[0])
 		var fac := str(mrap_pair[1])
 		check_eq(
 			ModelLibrary.role_for_def(uid, fac),
 			"typhoon_mrap",
 			"%s (%s) uses typhoon_mrap 4x4 MRAP stand-in" % [uid, fac]
-		)
-		check(CombatSurface.is_wheeled(Rules.get_def(uid), fac), "%s is wheeled" % uid)
-	for sph_pair: Array in [
-		["pcl181", "china"],
-	]:
-		var uid := str(sph_pair[0])
-		var fac := str(sph_pair[1])
-		check_eq(
-			ModelLibrary.role_for_def(uid, fac),
-			"g6",
-			"%s (%s) uses g6 6x6 wheeled SPH stand-in" % [uid, fac]
 		)
 		check(CombatSurface.is_wheeled(Rules.get_def(uid), fac), "%s is wheeled" % uid)
 	for build_pair: Array in [

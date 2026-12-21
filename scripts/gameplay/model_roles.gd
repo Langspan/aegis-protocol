@@ -258,6 +258,10 @@ const ROLE_BY_DEF := {
 	"j20": "j20",
 	"type99a": "type99a",
 	"hq9": "hq9",
+	"dongfeng_mengshi": "dongfeng_mengshi",
+	"zbd04a": "zbd04a",
+	"phl16": "phl16",
+	"wing_loong": "wing_loong",
 	"k2pl": "k2",
 	"leopard_2pl": "leopard2",
 	"leopard_2a8": "leopard2",
@@ -270,7 +274,7 @@ const ROLE_BY_DEF := {
 	"btr4": "btr4",
 	"baba_yaga": "baba_yaga",
 	"fpv_swarm": "fpv_swarm",
-	"pgz09": "aa_tracked",
+	"pgz09": "pgz09",
 	"ajax_ifv": "ajax_ifv",
 	"as90": "as90",
 	"stormer_hvm": "stormer_hvm",
@@ -280,11 +284,11 @@ const ROLE_BY_DEF := {
 	"caesar_sph": "caesar_sph",
 	"bohdana": "bohdana",
 	"homar_k": "homar_k",
-	"pcl181": "g6",
+	"pcl181": "pcl181",
 	"jackal": "jackal",
 	"kozak": "kozak",
 	"kirpi": "kirpi",
-	"kalyani_m4": "typhoon_mrap",
+	"kalyani_m4": "kalyani_m4",
 	"cayman_scout": "typhoon_mrap",
 	"tiger_had": "tiger_had",
 	"rafale": "rafale",
@@ -300,11 +304,13 @@ const ROLE_BY_DEF := {
 	"hisar_o": "hisar_o",
 	"tb2_bayraktar": "tb2_bayraktar",
 	"akinci_ucav": "akinci_ucav",
-	"arjun_mk1a": "tank_urban",
-	"k9_vajra": "m109a7",
-	"pinaka_mlrs": "rocket_artillery",
-	"akash_sam": "buk",
-	"prachand_heli": "attack_helicopter",
+	"abhay_ifv": "abhay_ifv",
+	"arjun_mk1a": "arjun_mk1a",
+	"k9_vajra": "k9_vajra",
+	"pinaka_mlrs": "pinaka_mlrs",
+	"akash_sam": "akash_sam",
+	"prachand_heli": "prachand_heli",
+	"tejas_mk1a": "tejas_mk1a",
 	"chonma_ifv": "ifv_wheeled",
 	"kn25_mlrs": "rocket_artillery",
 	"volat_v2": "ifv_wheeled",
@@ -365,7 +371,13 @@ static func is_loitering_munition(def: EntityDef) -> bool:
 
 ## Canonical class of a manifest model role (empty string if unknown).
 static func role_class_of(role: String) -> String:
-	return str(ROLE_CLASS.get(role, AircraftPbrSpecs.AIR_ROLE_CLASS.get(role, "")))
+	if ROLE_CLASS.has(role):
+		return str(ROLE_CLASS[role])
+	if VehicleMaterials.K3A_ROLE_CLASS.has(role):
+		return str(VehicleMaterials.K3A_ROLE_CLASS[role])
+	var sc: Script = ModelScales
+	var extra: Dictionary = sc.get_script_constant_map().get("EXTRA_ROLE_CLASS", {})
+	return str(extra.get(role, AircraftPbrSpecs.AIR_ROLE_CLASS.get(role, "")))
 
 
 ## True when `role`'s class is compatible with `def`'s simulation data class.

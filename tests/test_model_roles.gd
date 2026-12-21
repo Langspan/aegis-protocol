@@ -156,15 +156,6 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("bmpt", "russia"), "bmpt", "BMPT Terminator")
 	check_eq(ModelLibrary.role_for_def("tor_m2", "russia"), "tor_m2", "Tor-M2")
 	check_eq(ModelLibrary.role_for_def("m109a7", "usa"), "m109a7", "M109A7 Paladin")
-	for sph_id: String in ["k9_vajra"]:
-		var def := Rules.get_def(sph_id)
-		check(def != null, "tracked SPH def '%s' exists" % sph_id)
-		if def != null:
-			check_eq(
-				ModelLibrary.role_for_def(sph_id, def.faction),
-				"m109a7",
-				"tracked 155 mm SPH '%s' uses m109a7 model" % sph_id
-			)
 	check_eq(ModelLibrary.role_for_def("su57", "russia"), "su57", "Su-57 Felon")
 	check_eq(ModelLibrary.role_for_def("f15ex", "usa"), "f15ex", "F-15EX Eagle II")
 	check_eq(ModelLibrary.role_for_def("tb2_bayraktar", "turkey"), "tb2_bayraktar", "Bayraktar TB2")
@@ -200,7 +191,6 @@ func test_realmodels3_heavy_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("t84_oplot", "ukraine"), "oplot", "Ukraine BM Oplot-M")
 	check_eq(ModelLibrary.role_for_def("pzh2000", "germany"), "pzh2000", "Germany PzH 2000 SPH")
 	check_eq(ModelLibrary.role_for_def("buk_mb3k", "belarus"), "buk", "Belarus Buk-MB3K SAM")
-	check_eq(ModelLibrary.role_for_def("akash_sam", "india"), "buk", "India Akash SAM stand-in")
 	ModelLibrary.clear_cache()
 
 
@@ -232,11 +222,6 @@ func test_realmodels3_b_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("rafale", "france"), "rafale", "France Dassault Rafale")
 	check_eq(
 		ModelLibrary.role_for_def("tiger_had", "france"), "tiger_had", "France Eurocopter Tiger HAD"
-	)
-	check_eq(
-		ModelLibrary.role_for_def("tejas_mk1a", "india"),
-		"fighter_alt",
-		"India HAL Tejas stays on fighter_alt (source licence unclear)"
 	)
 	ModelLibrary.clear_cache()
 
