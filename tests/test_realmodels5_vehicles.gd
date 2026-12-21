@@ -43,7 +43,6 @@ func test_realmodels5_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("ebrc_jaguar", "france"), "ebrc_jaguar", "France Jaguar")
 	check_eq(ModelLibrary.role_for_def("kozak", "ukraine"), "kozak", "Ukraine Kozak-2M/5")
 	for mrap_pair: Array in [
-		["cayman_scout", "belarus"],
 		[],
 	]:
 		if mrap_pair.is_empty():

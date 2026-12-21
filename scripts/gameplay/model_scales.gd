@@ -96,3 +96,26 @@ const VEHICLE_LENGTH := {
 	"homar_k": 2.65,
 	"phl16": 2.75,
 }
+
+## Additional vehicle role-class entries (keeps ModelRoles under gdlint's 400-line limit).
+const EXTRA_ROLE_CLASS := {
+	"chonma_ifv": "vehicle",
+	"m2020_mbt": "vehicle",
+	"koksan": "vehicle",
+	"kn25_mlrs": "vehicle",
+	"pongae5": "vehicle",
+	"cayman_scout": "vehicle",
+	"volat_v2": "vehicle",
+	"polonez_m": "vehicle",
+	"groza_ew": "vehicle",
+	"strategic_us": "building",
+	"strategic_ir": "building",
+}
+
+## Overflow def->role entries (keeps ModelRoles under gdlint's 400-line limit).
+const EXTRA_ROLE_BY_DEF := {
+	"m2020_mbt": "m2020_mbt",
+	"koksan": "koksan",
+	"saetbyol9": "saetbyol9",
+	"groza_ew": "groza_ew",
+}

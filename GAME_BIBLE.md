@@ -921,6 +921,22 @@ license and changes. License texts are in `assets/licenses/`.
   4-blade `Main_Rotor`/`Tail_Rotor` & wheeled gear), and `tejas_mk1a` (Indian compact single-engine
   tailless compound-delta HAL Tejas Mk-1A built cleanly from committed CC BY 4.0 Su-22 retractable
   gear + original CC0 airframe); verified in `tests/test_kitbash_k3a.gd`.
+- Derived kitbash pass K3B — North Korea, Belarus & unique Tier-4 strategic buildings (2026-12-21,
+  built in Blender 5.3 from committed CC BY 4.0 repo donors + original CC0 geometry, full donor
+  credits in `assets/CREDITS.txt` Section 20): `chonma_ifv` (North Korean 8×8 M-2010 Chunma-D boat
+  hull + twin 14.5 mm & Bulsae-3 ATGM), `m2020_mbt` (North Korean M2020 Cheonma-2: T-72 running gear
+  + T-14-like slab turret, 4 corner APS tubes & twin Bulsae-3 pod), `koksan` (North Korean M-1989
+  170 mm L/52 long-barrel open siege gun on 8.25 m tracked chassis + rear spades), `kn25_mlrs`
+  (North Korean 4-axle 8×8 truck + four huge 600 mm launch tubes), `pongae5` (North Korean 6×6
+  S-300-like SAM TEL + 4 near-vertical ribbed canisters), `saetbyol9` (North Korean 20 m Reaper-like
+  MALE UCAV + 6 underwing pylons & `PusherProp`), `cayman_scout` (Belarusian 4×4 Caiman low-slung
+  amphibious recon hull + 12.7 mm NSVT), `volat_v2` (Belarusian MZKT Volat V2 8×8 chisel-nose IFV +
+  Adunok-BM 30 mm & Konkurs-RB), `polonez_m` (Belarusian 8×8 MZKT-7930 + twin 4-tube 301 mm pods),
+  `groza_ew` (Belarusian 6×6 Groza-S EW truck + tall telescopic mast & rotating `EwDish` array),
+  plus original CC0 `BuildingMaterials` PBR Tier-4 structures `strategic_us` (US Strategic Command:
+  hardened bunker, stealth flying-wing canopy, twin white radomes, comms tower & `RadarDish`) and
+  `strategic_ir` (Iranian Missile City Silo: concrete tunnel bunker, open blast silo, upright
+  Shahab-3 ballistic missile & launch gantry); verified in `tests/test_kitbash_k3b.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated

@@ -23,6 +23,7 @@ const WHEELED_ROLES := {
 	"kirpi": true,
 	"dongfeng_mengshi": true,
 	"kalyani_m4": true,
+	"cayman_scout": true,
 	"zu23_technical": true,
 	"ebrc_jaguar": true,
 	"g6": true,
@@ -33,6 +34,7 @@ const WHEELED_ROLES := {
 	"cargo_truck": true,
 	"command_vehicle": true,
 	"krasukha": true,
+	"groza_ew": true,
 	"apc_wheeled": true,
 	"ifv_wheeled": true,
 	"vbci": true,
@@ -40,6 +42,8 @@ const WHEELED_ROLES := {
 	"stryker_dragoon": true,
 	"rosomak": true,
 	"btr4": true,
+	"chonma_ifv": true,
+	"volat_v2": true,
 	"aa_vehicle": true,
 	"aa_vehicle_us": true,
 	"avenger": true,
@@ -47,6 +51,8 @@ const WHEELED_ROLES := {
 	"homar_k": true,
 	"phl16": true,
 	"pinaka_mlrs": true,
+	"kn25_mlrs": true,
+	"polonez_m": true,
 	"fajr5": true,
 	"kowsar_mlrs": true,
 	"ballistic_launcher": true,
@@ -54,6 +60,7 @@ const WHEELED_ROLES := {
 	"sam_launcher": true,
 	"iris_t_slm": true,
 	"s400": true,
+	"pongae5": true,
 	"bavar373": true,
 	"hisar_o": true,
 	"sayyad_sam": true,
@@ -182,6 +189,8 @@ static func is_wheeled(def: EntityDef, faction: String = "") -> bool:
 		role = str(fmap.get(faction, ""))
 	if role == "":
 		role = str(ModelRoles.ROLE_BY_DEF.get(def.id, ""))
+	if role == "":
+		role = str(ModelScales.EXTRA_ROLE_BY_DEF.get(def.id, ""))
 	if role == "" and def.base_def_id != "":
 		role = str(ModelRoles.ROLE_BY_DEF.get(def.base_def_id, ""))
 	return WHEELED_ROLES.has(role)

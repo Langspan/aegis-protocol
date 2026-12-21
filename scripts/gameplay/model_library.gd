@@ -83,6 +83,8 @@ static func role_for_def(def_id: String, faction: String = "") -> String:
 			return str(by_fac[base_fac])
 	if ROLE_BY_DEF.has(def_id):
 		return str(ROLE_BY_DEF[def_id])
+	if ModelScales.EXTRA_ROLE_BY_DEF.has(def_id):
+		return str(ModelScales.EXTRA_ROLE_BY_DEF[def_id])
 	var def := Rules.get_def(def_id)
 	if def != null and def.base_def_id != "":
 		return role_for_def(def.base_def_id, faction)
@@ -137,7 +139,7 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		var veh := _imported(role, "z", length)
 		var sil_id := (
 			def.id
-			if ROLE_BY_DEF.has(def.id)
+			if ROLE_BY_DEF.has(def.id) or ModelScales.EXTRA_ROLE_BY_DEF.has(def.id)
 			else (def.base_def_id if def.base_def_id != "" else def.id)
 		)
 		VehicleSilhouettes.tune(veh, sil_id)
@@ -146,7 +148,7 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 
 
 static func _imported(def_id: String, axis: String, target: float) -> Node3D:
-	var role: String = ROLE_BY_DEF.get(def_id, def_id)
+	var role: String = ROLE_BY_DEF.get(def_id, ModelScales.EXTRA_ROLE_BY_DEF.get(def_id, def_id))
 	if not manifest().has(role):
 		role = FALLBACK_ROLE.get(role, role)
 	var entry: Dictionary = manifest().get(role, {})

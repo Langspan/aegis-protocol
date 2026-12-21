@@ -762,6 +762,30 @@
     "forward": "-z",
     "notes": "Original CC0 Blender 5.3 fortified C4ISR & Research Center: two-tier brutalist concrete/composite lab bunker, louvered lit observation windows, geodesic radome, spinning RadarDish, 3-fan server chiller bank Fan_0..2, armored entrance, thin Team_Trim. Baked COLOR_0 for BuildingMaterials PBR + LOD1. 5160 HQ / 2329 LOD1 tris."
   },
+  "strategic_us": {
+    "path": "res://assets/models/structures/strategic_us_hq.glb",
+    "lod1": "res://assets/models/structures/strategic_us_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      14.2,
+      10.85,
+      14.0
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 Blender 5.3 US Strategic Command (STRATCOM / B-2 Spirit hub, pass K3B): octagonal hardened underground bunker, dark stealth-faceted CommandDeck with B-2 flying-wing chevron roof canopy, twin white geodesic SatcomArray radomes, tall lattice CommsTower, spinning RadarDish, twin cooling fans Fan_0/Fan_1, diesel exhaust StackEmit_0 & thin Team_Trim. Baked COLOR_0 for BuildingMaterials PBR + LOD1. 5080 HQ / 2444 LOD1 tris."
+  },
+  "strategic_ir": {
+    "path": "res://assets/models/structures/strategic_ir_hq.glb",
+    "lod1": "res://assets/models/structures/strategic_ir_lod1.glb",
+    "building_pbr": true,
+    "size_m": [
+      14.2,
+      11.44,
+      14.0
+    ],
+    "forward": "-z",
+    "notes": "Original CC0 Blender 5.3 Iranian Missile City Silo (Shahab-3 superweapon complex, pass K3B): sloped concrete earth-mounded bunker revetment, sunken circular SiloShaft with twin slid-open armored blast doors, towering upright ShahabMissile with triconic reentry warhead, braced steel umbilical GantryTower, arched underground TunnelPortal, launch-control blockhouse with spinning RadarDish, Fan_0, StackEmit_0 & thin Team_Trim. Baked COLOR_0 for BuildingMaterials PBR + LOD1. 3696 HQ / 1656 LOD1 tris."
+  },
   "command_center": {
     "path": "res://assets/models/structures/command_center.glb",
     "size_m": [
@@ -2263,6 +2287,125 @@
     ],
     "forward": "+z",
     "notes": "Derived Indian HAL Tejas Mk-1A compact single-engine tailless compound-delta jet (kitbash K3A: retractable Wheel_Nose/Wheel_L/Wheel_R gear from manilov.ap Su17 CC BY 4.0 + original CC0 compound-delta tailless airframe, single swept vertical tail fin, Y-duct intakes, Sudarshan LGBs, Astra AAMs & Team_Stripe wing bands; zero rejected provenance sources): AircraftMaterials PBR + 1-surface LOD1 & ShadowProxy. 3,764 tris LOD0 / 1,616 tris LOD1 (42.9%)."
+  },
+  "chonma_ifv": {
+    "path": "res://assets/models/vehicles/chonma_ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/chonma_ifv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/chonma_ifv.tscn",
+    "size_m": [
+      3.04,
+      2.66,
+      7.84
+    ],
+    "forward": "+z",
+    "notes": "Derived North Korean M-2010 Chunma-D 8x8 wheeled APC (kitbash K3B: 8 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 BTR-80-style amphibious boat hull with paired 2+2 wheel spacing, side troop doors, conical turret, twin 14.5 mm KPVT & Bulsae-3 ATGM pod): separate Hull/Turret/Gun/Muzzle/IfvAtgmPod + 8 Wheel_* in LOD0 & LOD1, KPA Paint_Olive/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,796 tris LOD0 / 3,134 tris LOD1 (46.1%)."
+  },
+  "m2020_mbt": {
+    "path": "res://assets/models/vehicles/m2020_mbt_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/m2020_mbt_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/m2020_mbt.tscn",
+    "size_m": [
+      3.7,
+      2.68,
+      10.45
+    ],
+    "forward": "+z",
+    "notes": "Derived North Korean M2020 Cheonma-2 MBT (kitbash K3B: tracked running gear from jorasketch T-72 CC BY 4.0 + original CC0 elongated hull, composite/slat skirts, T-14-style angular slab turret, 4 corner hard-kill APS tubes, twin right-side Bulsae-3 ATGM pod & 125 mm smoothbore gun): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, KPA Paint_Olive/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,271 tris LOD0 / 5,912 tris LOD1 (44.5%)."
+  },
+  "koksan": {
+    "path": "res://assets/models/vehicles/koksan_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/koksan_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/koksan.tscn",
+    "size_m": [
+      3.36,
+      4.497,
+      11.996
+    ],
+    "forward": "+z",
+    "notes": "Derived North Korean M-1989 Koksan 170 mm self-propelled siege gun (kitbash K3B: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 8.25 m chassis, forward crew cab, front travel lock, twin rear spades, open rear carriage & 8.95 m 170 mm L/52 cannon at +12 deg): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, KPA Paint_Olive/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 9,706 tris LOD0 / 4,313 tris LOD1 (44.4%)."
+  },
+  "kn25_mlrs": {
+    "path": "res://assets/models/vehicles/kn25_mlrs_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/kn25_mlrs_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/kn25_mlrs.tscn",
+    "size_m": [
+      3.42,
+      6.092,
+      10.994
+    ],
+    "forward": "+z",
+    "notes": "Derived North Korean KN-25 600 mm Super-MLRS (kitbash K3B: 8 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 4-axle Tatra-815-style 8x8 cab-over TEL, 4 stabilizer jacks & four massive 600 mm cylindrical launch tubes in a 2x2 bank elevated +18 deg): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, KPA Paint_Olive/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 8,856 tris LOD0 / 4,022 tris LOD1 (45.4%)."
+  },
+  "pongae5": {
+    "path": "res://assets/models/vehicles/pongae5_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/pongae5_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/pongae5.tscn",
+    "size_m": [
+      3.5,
+      8.675,
+      10.893
+    ],
+    "forward": "+z",
+    "notes": "Derived North Korean Pongae-5 (KN-06) long-range SAM TEL (kitbash K3B: 6 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 6x6 cab-over TEL, fire-control shelter, 4 outriggers & 4 near-vertical ribbed S-300-style cylindrical launch canisters erected to +82 deg): separate Hull/Turret/Gun/Muzzle + 6 Wheel_* in LOD0 & LOD1, KPA Paint_Olive/Paint_GreyGreen 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 7,496 tris LOD0 / 3,430 tris LOD1 (45.8%)."
+  },
+  "saetbyol9": {
+    "path": "res://assets/models/aircraft/saetbyol9_hq.glb",
+    "lod1": "res://assets/models/aircraft/saetbyol9_lod1.glb",
+    "size_m": [
+      20.0,
+      2.856,
+      10.848
+    ],
+    "forward": "+z",
+    "notes": "Derived North Korean Saetbyol-9 MALE UCAV (kitbash K3B: spinning rear Prop from Tyler V Howell MQ-9 Reaper CC BY 4.0 + original CC0 20 m span Reaper-class airframe with stepped SATCOM nose hump, ventral EO/IR ball, dorsal intake, Y-tail, 6 underwing pylons with ATGMs & Team_Stripe wing bands): separate Saetbyol9/PusherProp, DPRK slate-grey AircraftMaterials PBR + 1-surface LOD1 & ShadowProxy. 1,880 tris LOD0 / 818 tris LOD1 (43.5%)."
+  },
+  "cayman_scout": {
+    "path": "res://assets/models/vehicles/cayman_scout_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/cayman_scout_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/cayman_scout.tscn",
+    "size_m": [
+      2.8,
+      2.62,
+      6.14
+    ],
+    "forward": "+z",
+    "notes": "Derived Belarusian Caiman 4x4 amphibious armored recon vehicle (kitbash K3B: 4 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 low-slung BRDM-2-derived faceted boat hull, side doors, twin rear waterjets & shielded 12.7 mm NSVT roof turret): separate Hull/Turret/Gun/Muzzle + 4 Wheel_* in LOD0 & LOD1, Belarusian Paint_Forest/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 4,052 tris LOD0 / 1,954 tris LOD1 (48.2%)."
+  },
+  "volat_v2": {
+    "path": "res://assets/models/vehicles/volat_v2_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/volat_v2_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/volat_v2.tscn",
+    "size_m": [
+      3.21,
+      3.12,
+      8.474
+    ],
+    "forward": "+z",
+    "notes": "Derived Belarusian MZKT-690003 Volat V2 8x8 wheeled IFV (kitbash K3B: 8x8 wheels from vinish.dev 8x8 Armoured Carrier CC BY 4.0 + original CC0 sleek chisel-nose 8x8 hull with evenly spaced axles, bolted modular side armor, rear waterjets, angular Adunok-BM 30 mm turret & twin Konkurs-RB ATGM pod): separate Hull/Turret/Gun/Muzzle/IfvAtgmPod + 8 Wheel_* in LOD0 & LOD1, Belarusian Paint_Forest/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,340 tris LOD0 / 2,576 tris LOD1 (40.6%)."
+  },
+  "polonez_m": {
+    "path": "res://assets/models/vehicles/polonez_m_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/polonez_m_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/polonez_m.tscn",
+    "size_m": [
+      3.5,
+      5.661,
+      12.7
+    ],
+    "forward": "+z",
+    "notes": "Derived Belarusian Polonez-M 8x8 MZKT-7930 301 mm MLRS (kitbash K3B: MZKT-7930 Astrolog 8x8 twin-cab chassis & 8 wheels from dofash_76 9P78-1 Iskander-M CC BY 4.0 + original CC0 mid-deck engine module, 4 outriggers & two side-by-side 4-tube 301 mm rectangular rocket pods elevated +25 deg): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, Belarusian Paint_Forest/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,132 tris LOD0 / 6,680 tris LOD1 (50.9%)."
+  },
+  "groza_ew": {
+    "path": "res://assets/models/vehicles/groza_ew_hq.glb",
+    "lod1": "res://assets/models/vehicles/groza_ew_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/groza_ew.tscn",
+    "size_m": [
+      3.52,
+      5.92,
+      8.28
+    ],
+    "forward": "+z",
+    "notes": "Derived Belarusian Groza-S 6x6 counter-drone EW truck (kitbash K3B: 6 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 6x6 MAZ-5316 cab-over chassis, armored KUNG shelter, cab DF ring, tall rear telescopic counter-UAV mast & rotating mid-roof EwDish panel/twin-dish array): separate Hull/EwDish + 6 Wheel_* in LOD0 & LOD1, Belarusian Paint_Forest/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,660 tris LOD0 / 2,999 tris LOD1 (45.0%)."
   },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",

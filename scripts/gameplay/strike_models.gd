@@ -11,16 +11,13 @@ const GERAN_LENGTH := ModelRoles.DEFAULT_LOITERING_LENGTH
 static func handles(def: EntityDef) -> bool:
 	if def.is_kamikaze or def.ew_radius > 0:
 		return true
-	return (
-		def.id
-		in ["strategic_ru", "strategic_ir", "ew_truck", "b2", "geran", "shahed136", "fpv_swarm"]
-	)
+	return def.id in ["strategic_ru", "ew_truck", "b2", "geran", "shahed136", "fpv_swarm"]
 
 
 static func try_build(
 	def: EntityDef, import_fn: Callable, scenes: Dictionary[String, PackedScene] = {}
 ) -> Node3D:
-	if def.id == "strategic_ru" or def.id == "strategic_ir":
+	if def.id == "strategic_ru":
 		var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE
 		return strategic_ru_pad(def, import_fn.call(def.id, "xz", span * 0.80))
 	if def.ew_radius > 0:

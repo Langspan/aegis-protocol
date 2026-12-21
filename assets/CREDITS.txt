@@ -3237,6 +3237,172 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   IFR probe, 2 Sudarshan LGBs, 2 Astra AAMs, centerline tank & Team_Stripe wing bands
                   modelled (TejasJet/Wheel_*, 3.8k LOD0 / 1.6k LOD1 = 42.9%, IAF tactical grey).
 
+  --- Derived Kitbash Pass K3B: North Korea, Belarus & Strategic Buildings (2026-12-21, CC BY 4.0 / CC0) ---
+
+  assets/models/vehicles/chonma_ifv_turret_hq.glb
+  assets/models/vehicles/chonma_ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/chonma_ifv.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 North Korean M-2010 Chunma-D 8x8 amphibious boat hull, paired 2+2 wheel spacing, side doors, conical turret, twin 14.5 mm KPVT & Bulsae-3 ATGM pod
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 8 off-road wheels from Inmate3108 Typhoon-53949 MRAP, new North Korean M-2010
+                  Chunma-D 7.84 m amphibious 8x8 boat hull with BTR-style paired 2+2 axle spacing,
+                  side troop doors, rear waterjet, compact conical turret, twin 14.5 mm KPVT &
+                  overhead Bulsae-3 ATGM pod modelled (Hull/Turret/Gun/Muzzle/IfvAtgmPod + 8 Wheel_*,
+                  6.8k LOD0 / 3.1k LOD1 = 46.1%, KPA Paint_Olive/Paint_Drab).
+
+  assets/models/vehicles/m2020_mbt_turret_hq.glb
+  assets/models/vehicles/m2020_mbt_turret_lod1.glb
+  assets/models/vehicles/prefabs/m2020_mbt.tscn
+    Donors:
+      - "T-72" by jorasketch on Sketchfab
+        (https://sketchfab.com/3d-models/t-72-44642db0628240a89c205e9a4c1e334b, CC BY 4.0)
+      - Original Blender 5.3 CC0 North Korean M2020 Cheonma-2 elongated hull, composite/slat skirts, T-14-like angular slab turret, 4 corner hard-kill APS launchers, twin Bulsae-3 ATGM pod & 125 mm gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: tracked running gear from jorasketch T-72, new North Korean M2020 Cheonma-2
+                  7.55 m hull with tiled glacis ERA, composite front skirts & rear slat cages,
+                  T-14-style angular slab turret with 4 corner hard-kill APS triple-tube launchers,
+                  twin right-side Bulsae-3 ATGM pod, bustle slat basket & 125 mm smoothbore gun
+                  modelled (Hull/Turret/Gun/Muzzle, 13.3k LOD0 / 5.9k LOD1 = 44.5%, KPA Paint_Olive).
+
+  assets/models/vehicles/koksan_turret_hq.glb
+  assets/models/vehicles/koksan_turret_lod1.glb
+  assets/models/vehicles/prefabs/koksan.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 North Korean M-1989 Koksan 8.25 m tracked hull, forward crew cab, front A-frame travel lock, twin rear spades, open rear carriage & 8.95 m 170 mm L/52 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther, new North
+                  Korean M-1989 Koksan 8.25 m tracked chassis, enclosed forward crew cab, front
+                  A-frame travel lock, twin rear hydraulic recoil spades, open rear pedestal carriage
+                  & 8.95 m 170 mm L/52 siege cannon with twin upper recuperators & slotted brake
+                  modelled (Hull/Turret/Gun/Muzzle, 9.7k LOD0 / 4.3k LOD1 = 44.4%, KPA Paint_Olive).
+
+  assets/models/vehicles/kn25_mlrs_turret_hq.glb
+  assets/models/vehicles/kn25_mlrs_turret_lod1.glb
+  assets/models/vehicles/prefabs/kn25_mlrs.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 North Korean KN-25 8x8 Tatra-815-style cab-over TEL, 4 stabilizer jacks & four massive 600 mm cylindrical launch tubes (2x2 bank)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 8 heavy off-road wheels from Inmate3108 Typhoon-53949 MRAP, new North Korean
+                  KN-25 10.6 m 4-axle Tatra-style cab-over truck, mid electronics locker, 4 deployed
+                  stabilizer jacks & 4 massive 600 mm (0.74 m OD x 7.50 m) cylindrical launch tubes
+                  elevated +18 deg modelled (Hull/Turret/Gun/Muzzle + 8 Wheel_*, 8.9k LOD0 / 4.0k LOD1 = 45.4%).
+
+  assets/models/vehicles/pongae5_turret_hq.glb
+  assets/models/vehicles/pongae5_turret_lod1.glb
+  assets/models/vehicles/prefabs/pongae5.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 North Korean Pongae-5 (KN-06) 6x6 cab-over SAM TEL, fire-control shelter, 4 outriggers & 4 near-vertical ribbed S-300-style cylindrical canisters
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 6 heavy off-road wheels from Inmate3108 Typhoon-53949 MRAP, new North Korean
+                  Pongae-5 (KN-06) 6x6 cab-over SAM TEL, mid-chassis fire-control shelter & datalink
+                  dome, 4 deployed jacks, rear erector truss & 4 near-vertical ribbed cylindrical
+                  launch canisters erected to +82 deg modelled (Hull/Turret/Gun/Muzzle + 6 Wheel_*,
+                  7.5k LOD0 / 3.4k LOD1 = 45.8%, KPA Paint_Olive/Paint_GreyGreen).
+
+  assets/models/aircraft/saetbyol9_hq.glb
+  assets/models/aircraft/saetbyol9_lod1.glb
+    Donors:
+      - "MQ-9 Reaper" by Tyler V Howell (TVHowell) on Sketchfab
+        (https://sketchfab.com/3d-models/eff549610fee4f20904f7b388a3a0830, CC BY 4.0)
+      - Original Blender 5.3 CC0 North Korean Saetbyol-9 20 m MALE UCAV airframe, stepped SATCOM nose, ventral EO/IR ball, Y-tail & 6 underwing missile pylons
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: spinning rear Prop from Tyler V Howell MQ-9 Reaper, new North Korean
+                  Saetbyol-9 20.0 m x 10.85 m MALE UCAV fuselage with blunter stepped SATCOM hump,
+                  dorsal intake, ventral EO/IR turret, upturned V-tail + ventral stabilizer fin,
+                  6 underwing ATGM pylons & Team_Stripe wing bands modelled (Saetbyol9/PusherProp,
+                  1.9k LOD0 / 0.8k LOD1 = 43.5%, DPRK slate-grey AircraftMaterials PBR).
+
+  assets/models/vehicles/cayman_scout_turret_hq.glb
+  assets/models/vehicles/cayman_scout_turret_lod1.glb
+  assets/models/vehicles/prefabs/cayman_scout.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Belarusian Caiman 4x4 amphibious boat hull, side doors, twin waterjets & shielded 12.7 mm NSVT cupola turret
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 4 off-road wheels from Inmate3108 Typhoon-53949 MRAP, new Belarusian Caiman
+                  6.14 m low-slung BRDM-2-derived faceted 4x4 amphibious hull, sloped twin armored
+                  windshield, side cabin doors, twin rear waterjets & open-shield 12.7 mm NSVT roof
+                  turret modelled (Hull/Turret/Gun/Muzzle + 4 Wheel_*, 4.1k LOD0 / 2.0k LOD1 = 48.2%,
+                  Belarusian Paint_Forest/Paint_Olive).
+
+  assets/models/vehicles/volat_v2_turret_hq.glb
+  assets/models/vehicles/volat_v2_turret_lod1.glb
+  assets/models/vehicles/prefabs/volat_v2.tscn
+    Donors:
+      - "8x8 Armoured Carrier" by vinish.dev (https://vinish.dev/free-3d-models/military-vehicles, CC BY 4.0)
+      - Original Blender 5.3 CC0 Belarusian MZKT-690003 Volat V2 8x8 chisel-nose hull, modular side armor, Adunok-BM 30 mm turret & twin Konkurs-RB ATGM pod
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 8x8 wheels from vinish.dev 8x8 Armoured Carrier, new Belarusian MZKT-690003
+                  Volat V2 8.47 m sleek chisel-nose amphibious 8x8 hull with evenly spaced axles,
+                  bolted modular side armor, rear waterjets, angular Adunok-BM 30 mm unmanned turret
+                  & right-side twin Konkurs-RB ATGM pod modelled (Hull/Turret/Gun/Muzzle/IfvAtgmPod +
+                  8 Wheel_*, 6.3k LOD0 / 2.6k LOD1 = 40.6%, Belarusian Paint_Forest/Paint_Olive).
+
+  assets/models/vehicles/polonez_m_turret_hq.glb
+  assets/models/vehicles/polonez_m_turret_lod1.glb
+  assets/models/vehicles/prefabs/polonez_m.tscn
+    Donors:
+      - "9P78-1 Iskander-M" by dofash_76 on Sketchfab
+        (https://sketchfab.com/3d-models/e58c5e3a425e43099247fa46cfdc2400, CC BY 4.0)
+      - Original Blender 5.3 CC0 Belarusian Polonez-M mid-deck engine module, 4 stabilizer jacks & twin side-by-side 4-tube 301 mm A300 rocket pods
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: MZKT-7930 Astrolog 8x8 twin-cab chassis & 8 wheels from dofash_76 9P78-1
+                  Iskander-M (missile bay stripped), new Belarusian Polonez-M mid-chassis engine bay,
+                  4 deployed stabilizer jacks & two side-by-side 4-tube 301 mm rectangular rocket pods
+                  elevated +25 deg modelled (Hull/Turret/Gun/Muzzle + 8 Wheel_*, 13.1k LOD0 / 6.7k LOD1
+                  = 50.9%, Belarusian Paint_Forest/Paint_Olive).
+
+  assets/models/vehicles/groza_ew_hq.glb
+  assets/models/vehicles/groza_ew_lod1.glb
+  assets/models/vehicles/prefabs/groza_ew.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Belarusian Groza-S 6x6 MAZ-5316 cab-over EW truck, KUNG shelter, roof DF ring, tall telescopic counter-UAV mast & rotating EwDish array
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k3b.py)
+    Changes:      derived: 6 off-road wheels from Inmate3108 Typhoon-53949 MRAP, new Belarusian Groza-S
+                  8.28 m 6x6 MAZ cab-over truck, armored KUNG EW shelter, cab DF ring, tall rear
+                  telescopic counter-drone mast (5.92 m) & rotating mid-roof EwDish panel + twin
+                  parabolic jamming dishes modelled (Hull/EwDish + 6 Wheel_*, 6.7k LOD0 / 3.0k LOD1
+                  = 45.0%, Belarusian Paint_Forest/Paint_Olive).
+
+  assets/models/structures/strategic_us_hq.glb
+  assets/models/structures/strategic_us_lod1.glb
+  assets/models/structures/strategic_ir_hq.glb
+  assets/models/structures/strategic_ir_lod1.glb
+    Author:       Aegis Protocol (original Blender 5.3.1 geometry via tools/blender/building_lib.py
+                  and tools/blender/build_kitbash_k3b.py)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Created:      2026-12-21
+    Changes:      original Tier-4 strategic structures built for BuildingMaterials PBR + LOD1:
+                  strategic_us (US Strategic Command: octagonal underground bunker, stealth-faceted
+                  CommandDeck with B-2 flying-wing roof canopy, twin white SatcomArray radomes,
+                  CommsTower, spinning RadarDish & Fan_0/1, 5.1k LOD0 / 2.4k LOD1 = 48.1%) and
+                  strategic_ir (Iranian Missile City Silo: concrete tunnel bunker revetment, open
+                  circular SiloShaft with slid-open blast doors, upright ShahabMissile with triconic
+                  warhead, steel GantryTower, arched TunnelPortal, spinning RadarDish & Fan_0, 3.7k
+                  LOD0 / 1.7k LOD1 = 44.8%).
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg
