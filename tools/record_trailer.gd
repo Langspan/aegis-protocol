@@ -1,7 +1,6 @@
 ## Scripted 90-second launch trailer capture tool for Aegis Protocol (1920x1080 @ 60 fps).
-## Stages each shot deterministically with fixed seeds, real sim units/buildings, eased Camera3D
-## paths, the shared live-game WorldLook renderer, persistent battlefield scars, and dual-scale
-## zoom_t choreography under Godot Movie Maker (--write-movie).
+## Stages each shot deterministically from real sim units, commands, and resolved events on
+## the default High graphics preset and shared WorldLook renderer under --fixed-fps --write-movie.
 ## Usage:
 ##   godot --path . --fixed-fps 60 --write-movie <out.avi> -s res://tools/record_trailer.gd \
 ##     -- <shot_id> [review_dir] [font_dir]
@@ -19,6 +18,7 @@ const FPS := 60.0
 var _review_dir := ""
 var _font_dir := ""
 var _frames_drawn := 0
+var _last_logged_tick := -1
 
 
 func _initialize() -> void:
@@ -34,12 +34,13 @@ func _run() -> void:
 	if args.size() > 2 and args[2] != "-":
 		_font_dir = args[2]
 
-	# WHY: master trailer audio is mixed with credited Zhelanov music + layered game SFX in post.
+	# WHY: master trailer audio is mixed with credited Zhelanov music + synced game SFX in post.
 	AudioServer.set_bus_mute(0, true)
 	root.size = VIEWPORT_SIZE
 	if _is_card(shot_id):
 		await _record_card(shot_id)
 	else:
+		GraphicsSettings.reset_defaults()
 		var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 		root.add_child(main)
 		await step_frames(2)
@@ -52,6 +53,7 @@ func _run() -> void:
 		UiTheme.clear_cache()
 		WorldLook.clear_refs()
 		ModelLibrary.clear_cache()
+		GraphicsSettings.reset_defaults()
 	Engine.time_scale = 1.0
 	quit()
 
@@ -93,7 +95,7 @@ func _record_card(shot_id: String) -> void:
 	await step_frames(1)
 
 
-## Starts a deterministic match using the live game's shared WorldLook renderer and optional HUD.
+## Starts a deterministic match on the default High preset and shared WorldLook renderer.
 func start_match(
 	main: Node,
 	biome: String,
@@ -102,6 +104,7 @@ func start_match(
 	show_hud: bool,
 	time_of_day: String = WorldLook.TIME_DAY
 ) -> Dictionary:
+	GraphicsSettings.set_preset(GraphicsSettings.HIGH, false)
 	WorldLook.set_time_of_day(time_of_day)
 	main.call("start", "usa", 0, map_seed, false, "auto", biome, AiDifficulty.NORMAL, map_id)
 	var game: Game = main.get_node("Game")
@@ -115,6 +118,7 @@ func start_match(
 	game.local_player = 0
 	game.speed = 1.0
 	game.paused = false
+	game.sim.tuning.ai_aggression = 0
 	cam.cancel_fly_in()
 	cam.edge_scroll = false
 	cam.set_spectator(false)
@@ -126,10 +130,11 @@ func start_match(
 	)
 	OverlayPolicy.set_capture_mode(cap_mode, show_hud)
 	pi.select([])
+	_last_logged_tick = -1
 	return {"game": game, "world": world, "cam": cam, "sidebar": sidebar, "hud": hud, "pi": pi}
 
 
-## Clears all entities and resets match win/defeat flags cleanly.
+## Clears all entities and resets match win/defeat flags cleanly with off-camera anchor CYs.
 func clear_sim(sim: Sim) -> void:
 	for e: Entity in sim.entities.values():
 		e.dead = true
@@ -137,38 +142,9 @@ func clear_sim(sim: Sim) -> void:
 	for p: PlayerState in sim.players:
 		p.defeated = false
 	sim.winner = -1
-
-
-## Plants persistent battlefield scars (craters, charred smoking wrecks, debris and drifting smoke).
-func seed_battle_scars(world: WorldView, craters: Array, wrecks: Array, smoke_spots: Array) -> void:
-	for c_spec: Array in craters:
-		var pos: Vector3 = c_spec[0]
-		var diam: float = float(c_spec[1])
-		world.effects.scorch(pos, diam)
-		world.effects.marks().spawn_debris_burst(pos, 8, 1.1)
-	for w_spec: Array in wrecks:
-		var def_id := str(w_spec[0])
-		var pos: Vector3 = w_spec[1]
-		var yaw: float = float(w_spec[2])
-		world.effects.wreck(Rules.get_def(def_id), pos, yaw)
-	for s_spec: Array in smoke_spots:
-		var pos: Vector3 = s_spec[0]
-		var scale_m: float = float(s_spec[1])
-		world.effects.combat_vfx.spawn_smoke_screen(pos, scale_m)
-
-
-## Triggers a physical, dust/debris/smoke-forward explosion without the flat ground ring mesh.
-func grounded_impact(world: WorldView, pos: Vector3, heavy: bool) -> void:
-	# WHY: _small_blasts keeps fire/sparks/debris/dust/smoke while omitting the flat ground ring.
-	world.effects.blast(pos, false, 0.35 if heavy else 0.18)
-	world.effects.blast(pos + Vector3(0.4, 0.65, -0.3), false, 0.0)
-	world.effects.scorch(pos, 7.2 if heavy else 4.8)
-	world.effects.marks().spawn_debris_burst(pos, 20 if heavy else 12, 1.45 if heavy else 1.15)
-	world.effects.combat_vfx.spawn_smoke_screen(
-		pos + Vector3(0.0, 0.2, 0.0), 1.35 if heavy else 1.0
-	)
-	if heavy:
-		world.effects.blast(pos + Vector3(-1.3, 0.3, 1.1), false, 0.0)
+	# WHY: keep both players alive off-camera so real victory/defeat rules never pop the modal.
+	place_clear(sim, "construction_yard", 0, Vector2i(10, 84))
+	place_clear(sim, "construction_yard", 1, Vector2i(84, 10))
 
 
 ## Places a building at `cell` or nearest clear footprint within radius 7.
@@ -235,14 +211,42 @@ func keep_alive(actors: Array[Entity]) -> void:
 func begin_shot(shot_id: String, frame_count: int) -> void:
 	print(
 		(
-			'TRAILER_CLIP_META {"shot":"%s","start_frame":%d,"frames":%d,"fps":60}'
-			% [shot_id, _frames_drawn, frame_count]
+			'TRAILER_CLIP_META {"shot":"%s","start_frame":%d,"frames":%d,"fps":60,"preset":"%s"}'
+			% [shot_id, _frames_drawn, frame_count, GraphicsSettings.current_preset()]
 		)
 	)
 
 
-## Advances one recorded Movie Maker frame and writes 4 inspection PNGs if `review_dir` is set.
-func tick_record_frame(shot_id: String, frame_idx: int, total_frames: int) -> void:
+## Logs notable resolved sim events with their exact video frame for audio & timing sync.
+func log_sim_events(shot_id: String, frame_idx: int, sim: Sim) -> void:
+	if sim.tick == _last_logged_tick:
+		return
+	_last_logged_tick = sim.tick
+	for ev: Dictionary in sim.events:
+		var kind := str(ev.get("type", ""))
+		if (
+			kind
+			in ["shot", "bomb", "destroyed", "unloaded", "strike_impact", "superweapon_launched"]
+		):
+			print(
+				(
+					'TRAILER_EV {"shot":"%s","f":%d,"tick":%d,"type":"%s","def":"%s","id":%d}'
+					% [
+						shot_id,
+						frame_idx,
+						sim.tick,
+						kind,
+						str(ev.get("def", ev.get("power", ""))),
+						int(ev.get("id", ev.get("from", -1))),
+					]
+				)
+			)
+
+
+## Advances one recorded Movie Maker frame and saves first, mid, and last inspection PNGs.
+func tick_record_frame(shot_id: String, frame_idx: int, total_frames: int, sim: Sim = null) -> void:
+	if sim != null:
+		log_sim_events(shot_id, frame_idx, sim)
 	await process_frame
 	_frames_drawn += 1
 	if _review_dir == "":
@@ -251,9 +255,9 @@ func tick_record_frame(shot_id: String, frame_idx: int, total_frames: int) -> vo
 		0,
 		Fx.div(total_frames, 3),
 		Fx.div(total_frames * 2, 3),
-		maxi(total_frames - 2, 0),
+		maxi(total_frames - 1, 0),
 	]
-	var tags: Array[String] = ["00", "33", "66", "95"]
+	var tags: Array[String] = ["00", "33", "66", "end"]
 	for m_idx: int in marks.size():
 		if frame_idx == marks[m_idx]:
 			await RenderingServer.frame_post_draw
@@ -267,6 +271,13 @@ func step_frames(n: int) -> void:
 	for i: int in n:
 		await process_frame
 		_frames_drawn += 1
+
+
+## Evaluates deterministic smoothstep overlay fade directly from sequence frame index.
+func seq_fade(frame_idx: int, start_f: int, end_f: int, fade_out: bool) -> float:
+	var span := float(maxi(end_f - start_f, 1))
+	var s := smooth(clampf(float(frame_idx - start_f) / span, 0.0, 1.0))
+	return (1.0 - s) if fade_out else s
 
 
 ## Smooth cubic ease-in-out helper.

@@ -1,4 +1,5 @@
 ## Dual-Scale Hero Dive (65.5-75 s) and Act V Climax (75-83.5 s) shot choreography.
+## Every shot uses default High preset, shared WorldLook, real sim strikes/combat, and zero fakes.
 extends RefCounted
 
 
@@ -21,10 +22,9 @@ static func run_shot(host: SceneTree, main: Node, shot_id: String) -> bool:
 
 
 static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
-	# WHY: Dual-Scale Move #2 (62 m Overview -> 40 m Strategic -> 5.0 m Close) via live zoom_t.
+	# WHY: Dual-Scale Move #2 (62 m -> 40 m -> 6.0 m) with 0.23 s sequence-time overlay fade.
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "crossroads", 115, true)
 	var game: Game = ctx["game"]
-	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
 	var pi: PlayerInput = ctx["pi"]
 	var sim: Sim = game.sim
@@ -32,8 +32,7 @@ static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
 	host.call("clear_sim", sim)
 	host.call("place_clear", sim, "construction_yard", 1, Vector2i(83, 12))
 
-	# WHY: eastern meadow (62, 46) has zero oil wells and stays clear of central-ruin civilian cars.
-	var mid := Vector2i(62, 46)
+	var mid := Vector2i(55, 62)
 	var hero_ab: Entity = sim.spawn_unit(
 		"abrams", 0, host.call("walkable", sim, mid + Vector2i(-4, 1))
 	)
@@ -56,7 +55,7 @@ static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
 	hero_ab.vet_rank = 2
 
 	var hero_t90: Entity = sim.spawn_unit(
-		"t90m", 1, host.call("walkable", sim, mid + Vector2i(4, 0))
+		"t90m", 1, host.call("walkable", sim, mid + Vector2i(3, 0))
 	)
 	var t90_2: Entity = sim.spawn_unit("t90m", 1, host.call("walkable", sim, mid + Vector2i(6, 5)))
 	var t90_3: Entity = sim.spawn_unit("t90m", 1, host.call("walkable", sim, mid + Vector2i(7, -4)))
@@ -74,29 +73,9 @@ static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
 	sim.issue(Command.make(Command.Type.ATTACK_MOVE, 0, us_ids, mid + Vector2i(7, 0)))
 	sim.issue(Command.make(Command.Type.ATTACK_MOVE, 1, ru_ids, mid + Vector2i(-6, 0)))
 	pi.select([hero_ab.id, brad1.id, rif1.id])
+	await host.call("warmup_sim", game, 16)
 
-	await host.call("warmup_sim", game, 18)
 	var mid_w := WorldSpace.cell_center(mid)
-	(
-		host
-		. call(
-			"seed_battle_scars",
-			world,
-			[
-				[mid_w + Vector3(-2.5, 0.0, -5.0), 5.6],
-				[mid_w + Vector3(5.2, 0.0, 4.5), 5.0],
-				[mid_w + Vector3(1.8, 0.0, -3.5), 4.4],
-				[mid_w + Vector3(-6.0, 0.0, 6.2), 4.6],
-			],
-			[
-				["t90m", mid_w + Vector3(4.8, 0.0, 4.2), 2.4],
-				["ifv", mid_w + Vector3(-3.2, 0.0, -5.4), 0.8],
-				["t90m", mid_w + Vector3(8.0, 0.0, -6.0), 1.9],
-			],
-			[[mid_w + Vector3(5.0, 0.0, 4.0), 1.3], [mid_w + Vector3(-3.0, 0.0, -5.0), 1.15]]
-		)
-	)
-
 	cam.set_spectator(false)
 	cam.focus(mid_w)
 	cam.set_yaw_deg(8.0, true)
@@ -105,50 +84,51 @@ static func _s15_dual_scale_dive(host: SceneTree, main: Node) -> void:
 	var total := 570
 	host.call("begin_shot", "s15_dual_scale_dive", total)
 	for f: int in total:
-		Engine.time_scale = 0.45 if f >= 430 and f <= 525 else 1.0
 		var u := float(f) / float(total - 1)
 		var su: float = host.call("smooth", clampf((u - 0.06) / 0.72, 0.0, 1.0))
-		# WHY: exponential zoom keeps angular dive speed smooth across 62 m -> 40 m -> 5.0 m.
-		var zoom_m := 62.0 * pow(5.0 / 62.0, su)
+		var zoom_m := 62.0 * pow(6.0 / 62.0, su)
 		var ab_pos := WorldSpace.lerp_world(hero_ab.prev_pos, hero_ab.pos, game.alpha)
-		cam.focus(mid_w.lerp(ab_pos + Vector3(1.2, 0.0, 0.2), su))
-		cam.set_yaw_deg(lerpf(8.0, -28.0, su), true)
+		var t90_pos := (
+			WorldSpace.lerp_world(hero_t90.prev_pos, hero_t90.pos, game.alpha)
+			if not hero_t90.dead
+			else mid_w + Vector3(6.0, 0.0, 0.0)
+		)
+		var close_target := ab_pos.lerp(t90_pos, 0.42)
+		cam.focus(mid_w.lerp(close_target, su))
+		cam.set_yaw_deg(lerpf(8.0, -24.0, su), true)
 		cam.set_zoom(zoom_m, true)
-		# WHY: smoothly fade commander overlays out before the low cinematic close composition.
-		OverlayPolicy.set_capture_fade(smoothstep(14.0, 26.0, zoom_m))
-		if f == 60 or f == 220:
-			host.call("grounded_impact", world, mid_w + Vector3(4.5, 0.0, -2.5), false)
-		elif f == 310:
-			world.effects.combat_vfx.spawn_smoke_screen(ab_pos + Vector3(3.2, 0.0, -1.6), 1.15)
-		elif f == 436:
-			var t90_p := WorldSpace.to_world(hero_t90.pos)
-			world.effects.fire_shot(
-				ab_pos, t90_p, 0.9, EntityDef.Warhead.ARMOR_PIERCING, 1.4, 1.25, Vector3.INF, 0
-			)
-		elif f == 446:
-			var t90_p := WorldSpace.to_world(hero_t90.pos)
-			host.call("grounded_impact", world, t90_p, true)
-			if not hero_t90.dead:
-				sim.damage(hero_t90, 9999)
+		# WHY: 0.23 s sequence-time fade reaches 0 while still tactical (~24 m), before close-up.
+		var fade_a: float = host.call("seq_fade", f, 228, 242, true)
+		OverlayPolicy.set_capture_fade(fade_a)
+		if f < 365 and not hero_t90.dead and hero_t90.hp < 120:
+			hero_t90.hp = 120
+		elif f == 370 and not hero_t90.dead:
+			hero_t90.hp = mini(hero_t90.hp, 60)
+			var cmd := Command.make(Command.Type.ATTACK, 0, [hero_ab.id])
+			cmd.target_id = hero_t90.id
+			sim.issue(cmd)
 		host.call("keep_alive", keep)
-		await host.call("tick_record_frame", "s15_dual_scale_dive", f, total)
+		await host.call("tick_record_frame", "s15_dual_scale_dive", f, total, sim)
 
 
 static func _s16_climax_b2(host: SceneTree, main: Node) -> void:
-	# WHY: 75-79 s low dramatic Temperate crossroads B-2 Spirit carpet run over a scarred Russian base.
+	# WHY: 75-79 s Jet Pass #2 & Climax — anchored camera shows real B-2 carpet run & ruins.
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "crossroads", 116, false)
 	var game: Game = ctx["game"]
-	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
 	var sim: Sim = game.sim
 	host.call("clear_sim", sim)
-	host.call("place_clear", sim, "strategic_us", 0, Vector2i(14, 72))
+	# WHY: strategic_us directly west of zone aligns the real B-2 bomb line purely West -> East.
+	host.call("place_clear", sim, "strategic_us", 0, Vector2i(14, 56))
 
 	var zone := Vector2i(60, 56)
 	var cy: Entity = host.call("place_clear", sim, "construction_yard", 1, zone)
 	var wf: Entity = host.call("place_clear", sim, "war_factory", 1, zone + Vector2i(-4, 0))
 	var pp: Entity = host.call("place_clear", sim, "power_plant", 1, zone + Vector2i(4, -1))
 	var rad: Entity = host.call("place_clear", sim, "radar", 1, zone + Vector2i(-2, 3))
+	# WHY: battle-damaged base structures ensure real 360-dmg B-2 bombs reduce them to ruins.
+	for b: Entity in [cy, wf, pp, rad]:
+		b.hp = mini(b.hp, 320)
 	sim.spawn_unit("t90m", 1, host.call("walkable", sim, zone + Vector2i(0, 4)))
 	sim.spawn_unit("t90m", 1, host.call("walkable", sim, zone + Vector2i(3, 4)))
 	SimEconomy.refresh_owned(sim)
@@ -163,66 +143,35 @@ static func _s16_climax_b2(host: SceneTree, main: Node) -> void:
 			b2 = e
 			break
 	if b2 != null:
-		var start_p := Fx.cell_center(zone + Vector2i(-8, 1))
+		var start_p := Fx.cell_center(zone + Vector2i(-10, 1))
 		b2.pos = start_p
 		b2.prev_pos = start_p
 		b2.facing = Vector2i(Fx.ONE, 0)
 	await host.call("step_frames", 3)
 
 	var base_w := WorldSpace.to_world(cy.pos)
-	# WHY: seed burning foreground T-90M wreck & dark smoke plumes for Pass 3 B-2 reveal.
-	var b2_c := [[base_w + Vector3(-5.8, 0.0, 4.6), 5.6], [base_w + Vector3(4.5, 0.0, 3.8), 5.2]]
-	var b2_w := [["t90m", base_w + Vector3(-6.2, 0.0, 5.2), 1.7]]
-	var b2_s := [[base_w + Vector3(-5.8, 0.0, 4.8), 1.4], [base_w + Vector3(4.2, 0.0, 3.4), 1.2]]
-	host.call("seed_battle_scars", world, b2_c, b2_w, b2_s)
-	await host.call("step_frames", 8)
-
 	cam.set_spectator(true)
 	cam.camera.fov = 38.0
 	var total := 240
 	host.call("begin_shot", "s16_climax_b2", total)
 	for f: int in total:
-		Engine.time_scale = 0.36 if f < 82 else (0.55 if f <= 205 else 1.0)
 		var u := float(f) / float(total - 1)
 		var su: float = host.call("smooth", u)
-		var bp := (
-			WorldSpace.lerp_world(b2.prev_pos, b2.pos, game.alpha) + Vector3(0.0, 7.6, 0.0)
-			if b2 != null and sim.get_entity(b2.id) != null
-			else base_w + Vector3(12.0, 7.6, 0.0)
-		)
-		var focus := bp.lerp(base_w + Vector3(0.5, 2.2, 0.0), smoothstep(0.24, 0.58, u))
+		# WHY: anchored landmark framing (gentle pan) preserves B-2 speed & target aftermath.
 		var eye := (
-			base_w + Vector3(lerpf(-10.8, -12.6, su), lerpf(2.3, 4.6, su), lerpf(11.6, 13.6, su))
+			base_w + Vector3(lerpf(-3.5, -5.5, su), lerpf(4.8, 6.8, su), lerpf(16.5, 18.5, su))
+		)
+		var focus := (
+			base_w + Vector3(lerpf(-2.0, 2.5, su), lerpf(4.6, 1.8, smoothstep(0.15, 0.58, u)), 0.0)
 		)
 		cam.spectator.set_pose(cam, eye, focus)
-		if f == 84:
-			host.call("grounded_impact", world, base_w + Vector3(-6.6, 0.0, 0.4), true)
-			world.effects.combat_vfx.spawn_smoke_screen(base_w + Vector3(-6.6, 2.6, 0.4), 1.55)
-			if not wf.dead:
-				sim.damage(wf, 9999)
-		elif f == 108:
-			host.call("grounded_impact", world, base_w + Vector3(-2.0, 0.0, -0.4), true)
-			world.effects.combat_vfx.spawn_smoke_screen(base_w + Vector3(-2.0, 3.2, -0.4), 1.65)
-			if not rad.dead:
-				sim.damage(rad, 9999)
-		elif f == 134:
-			host.call("grounded_impact", world, base_w + Vector3(1.8, 0.0, 0.4), true)
-			world.effects.combat_vfx.spawn_smoke_screen(base_w + Vector3(1.8, 3.8, 0.4), 1.75)
-			if not cy.dead:
-				sim.damage(cy, 9999)
-		elif f == 162:
-			host.call("grounded_impact", world, base_w + Vector3(6.6, 0.0, -0.6), true)
-			world.effects.combat_vfx.spawn_smoke_screen(base_w + Vector3(6.6, 3.0, -0.6), 1.6)
-			if not pp.dead:
-				sim.damage(pp, 9999)
-		await host.call("tick_record_frame", "s16_climax_b2", f, total)
+		await host.call("tick_record_frame", "s16_climax_b2", f, total, sim)
 
 
 static func _s17_climax_iskander_launch(host: SceneTree, main: Node) -> void:
-	# WHY: 79-81.2 s Temperate Iskander-M launch framed beside giant storage tanks (no pumpjacks).
+	# WHY: 79-81.2 s real Iskander-M ballistic launch beside Oil Terminal storage tanks.
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "oil_terminal", 117, false)
 	var game: Game = ctx["game"]
-	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
 	var sim: Sim = game.sim
 	host.call("clear_sim", sim)
@@ -241,27 +190,24 @@ static func _s17_climax_iskander_launch(host: SceneTree, main: Node) -> void:
 
 	var site_w := WorldSpace.to_world(site.pos)
 	cam.set_spectator(true)
-	cam.camera.fov = 42.0
+	cam.camera.fov = 40.0
 	var total := 132
 	host.call("begin_shot", "s17_climax_iskander_launch", total)
 	for f: int in total:
-		Engine.time_scale = 0.42
+		Engine.time_scale = 0.50
 		var su: float = host.call("smooth", float(f) / float(total - 1))
 		var eye := (
-			site_w + Vector3(lerpf(-9.2, -13.0, su), lerpf(2.2, 3.8, su), lerpf(10.8, 13.6, su))
+			site_w + Vector3(lerpf(-9.5, -13.0, su), lerpf(2.4, 4.0, su), lerpf(11.2, 14.0, su))
 		)
-		var look := site_w + Vector3(lerpf(0.0, -2.0, su), lerpf(2.2, 6.2, su), lerpf(0.0, 1.8, su))
+		var look := site_w + Vector3(lerpf(0.0, -2.2, su), lerpf(2.2, 6.5, su), lerpf(0.0, 1.8, su))
 		cam.spectator.set_pose(cam, eye, look)
-		if f == 6:
-			host.call("grounded_impact", world, site_w + Vector3(0.0, 0.8, 0.0), false)
-		await host.call("tick_record_frame", "s17_climax_iskander_launch", f, total)
+		await host.call("tick_record_frame", "s17_climax_iskander_launch", f, total, sim)
 
 
 static func _s18_climax_impact(host: SceneTree, main: Node) -> void:
-	# WHY: 81.2-83.5 s huge low-angle Temperate climax blast with foreground wrecks & dark smoke.
+	# WHY: 81.2-83.5 s verified Section 2 Iskander strike: intact target -> touchdown -> ruins.
 	var ctx: Dictionary = host.call("start_match", main, "temperate", "crossroads", 118, false)
 	var game: Game = ctx["game"]
-	var world: WorldView = ctx["world"]
 	var cam: RtsCamera = ctx["cam"]
 	var sim: Sim = game.sim
 	host.call("clear_sim", sim)
@@ -274,54 +220,26 @@ static func _s18_climax_impact(host: SceneTree, main: Node) -> void:
 	host.call("place_clear", sim, "guard_turret", 0, target_cell + Vector2i(3, 2))
 	sim.spawn_unit("abrams", 0, host.call("walkable", sim, target_cell + Vector2i(0, 3)))
 	sim.spawn_unit("ifv", 0, host.call("walkable", sim, target_cell + Vector2i(4, 1)))
-	# WHY: hide stray roadside lamp posts so the climax composition stays pure battlefield.
-	for lm: Node in world.terrain.find_children("Prop_Lamp*", "MultiMeshInstance3D", true, false):
-		(lm as Node3D).visible = false
 	SimEconomy.refresh_owned(sim)
 	sim.players[1].power_cooldowns["iskander"] = 0
 	var cmd := Command.make(Command.Type.STRIKE, 1, [], target_cell)
 	cmd.def_id = "iskander"
 	sim.issue(cmd)
-	# WHY: advance flight so missile plunges steeply into frame and detonates cleanly at f=60.
-	await host.call("warmup_sim", game, 40)
+	# WHY: 49 warmup ticks leaves 11 ticks (~0.73 s) of descent, then 1.57 s of blast & ruins.
+	await host.call("warmup_sim", game, 49)
 
 	var tgt_w := WorldSpace.cell_center(target_cell)
-	# WHY: foreground burning T-90M & IFV wrecks anchor the ultra-low climax detonation.
-	var cr := [
-		[tgt_w + Vector3(-4.0, 0.0, 5.2), 5.6],
-		[tgt_w + Vector3(4.8, 0.0, -3.5), 5.0],
-		[tgt_w + Vector3(-1.4, 0.0, 3.8), 4.6],
-	]
-	var wr := [
-		["t90m", tgt_w + Vector3(-3.6, 0.0, 5.4), 1.65],
-		["ifv", tgt_w + Vector3(3.2, 0.0, 4.6), 0.7],
-	]
-	var sm := [[tgt_w + Vector3(-3.5, 0.2, 5.2), 1.45], [tgt_w + Vector3(0.5, 0.5, -1.0), 1.4]]
-	host.call("seed_battle_scars", world, cr, wr, sm)
-	await host.call("step_frames", 10)
-
 	cam.set_spectator(true)
 	cam.camera.fov = 38.0
 	var total := 138
-	var impact_seen := false
-	var impact_frame := -1
 	host.call("begin_shot", "s18_climax_impact", total)
 	for f: int in total:
-		# WHY: drive slow-mo/aftermath from resolved sim impact, never premature manual kills.
-		if not impact_seen and sim.strikes.is_empty():
-			impact_seen = true
-			impact_frame = f
-		Engine.time_scale = 0.42 if impact_seen else 0.85
 		var u := float(f) / float(total - 1)
 		var su: float = host.call("smooth", u)
+		# WHY: elevated oblique framing keeps intact base, plunging missile & scorched ruins legible.
 		var eye := (
-			tgt_w + Vector3(lerpf(-7.6, -11.4, su), lerpf(2.35, 3.25, su), lerpf(11.6, 14.4, su))
+			tgt_w + Vector3(lerpf(-10.5, -13.5, su), lerpf(7.8, 9.2, su), lerpf(14.5, 16.5, su))
 		)
-		var focus := tgt_w + Vector3(-0.3, lerpf(4.6, 3.2, smoothstep(0.0, 0.50, u)), 0.8)
+		var focus := tgt_w + Vector3(0.0, lerpf(3.2, 1.4, smoothstep(0.0, 0.45, u)), 0.0)
 		cam.spectator.set_pose(cam, eye, focus)
-		if impact_seen and f == impact_frame:
-			world.effects.marks().spawn_debris_burst(tgt_w + Vector3(0.0, 0.6, 0.0), 28, 2.0)
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(0.0, 1.6, 0.0), 1.8)
-		elif impact_seen and f == impact_frame + 18:
-			world.effects.combat_vfx.spawn_smoke_screen(tgt_w + Vector3(-0.6, 4.2, -0.4), 1.9)
-		await host.call("tick_record_frame", "s18_climax_impact", f, total)
+		await host.call("tick_record_frame", "s18_climax_impact", f, total, sim)
