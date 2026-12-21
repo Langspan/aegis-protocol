@@ -11,6 +11,7 @@ const GEAR_SHADER_PATH := "res://scripts/gameplay/infantry_gear.gdshader"
 const LOD0_END := 22.0
 const LOD1_BEGIN := 19.0
 const LOD1_END := 220.0
+const LOD1_SHADOW_PROXY_END := 44.0
 const LOD_FADE_MARGIN := 3.0
 const FACE_DETAIL_END := 15.0
 
@@ -72,6 +73,7 @@ static var _gear_mats: Dictionary[String, ShaderMaterial] = {}
 static var _lod1_mats: Dictionary[String, ShaderMaterial] = {}
 static var _eye_mat: ShaderMaterial
 static var _brow_mat: StandardMaterial3D
+static var _shadow_proxy_mesh: BoxMesh
 static var _biome: String = "desert"
 
 
@@ -104,6 +106,7 @@ static func clear_cache() -> void:
 	_lod1_mats.clear()
 	_eye_mat = null
 	_brow_mat = null
+	_shadow_proxy_mesh = null
 	_biome = "desert"
 
 
@@ -154,6 +157,25 @@ static func apply_to_soldier(
 				mi.set_surface_override_material(0, gmat)
 				mi.set_instance_shader_parameter("gear_variation", gear_var)
 			_configure_lod0(mi, true)
+	_ensure_lod1_shadow_proxy(soldier)
+
+
+static func _ensure_lod1_shadow_proxy(soldier: Node3D) -> void:
+	var proxy := soldier.get_node_or_null("LOD1ShadowProxy") as MeshInstance3D
+	if proxy == null:
+		if _shadow_proxy_mesh == null:
+			_shadow_proxy_mesh = BoxMesh.new()
+			_shadow_proxy_mesh.size = Vector3(0.42, 1.66, 0.30)
+		proxy = MeshInstance3D.new()
+		proxy.name = "LOD1ShadowProxy"
+		proxy.mesh = _shadow_proxy_mesh
+		proxy.position = Vector3(0.0, 0.83, 0.0)
+		proxy.material_override = VehicleLod1Materials.get_shadow_proxy_material()
+		proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		proxy.visibility_range_begin = LOD1_BEGIN
+		proxy.visibility_range_end = LOD1_SHADOW_PROXY_END
+		soldier.add_child(proxy)
+	proxy.visible = GraphicsSettings.infantry_lod1_shadows_enabled()
 
 
 ## Shared SSS skin ShaderMaterial for a faction ("us" or "ru").

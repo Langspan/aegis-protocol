@@ -48,6 +48,7 @@ const PRESETS := {
 		"max_explosion_smoke": 1,
 		"mesh_lod_threshold": 2.5,
 		"lod_range_scale": 0.72,
+		"infantry_lod1_shadows": false,
 	},
 	MEDIUM:
 	{
@@ -73,6 +74,7 @@ const PRESETS := {
 		"max_explosion_smoke": 2,
 		"mesh_lod_threshold": 1.5,
 		"lod_range_scale": 0.88,
+		"infantry_lod1_shadows": true,
 	},
 	HIGH:
 	{
@@ -98,6 +100,7 @@ const PRESETS := {
 		"max_explosion_smoke": 3,
 		"mesh_lod_threshold": 1.0,
 		"lod_range_scale": 1.0,
+		"infantry_lod1_shadows": true,
 	},
 	ULTRA:
 	{
@@ -123,6 +126,7 @@ const PRESETS := {
 		"max_explosion_smoke": 4,
 		"mesh_lod_threshold": 0.6,
 		"lod_range_scale": 1.0,
+		"infantry_lod1_shadows": true,
 	},
 }
 
@@ -185,6 +189,11 @@ static func foliage_density() -> float:
 ## Active LOD visibility-range multiplier.
 static func lod_range_scale() -> float:
 	return float(config()["lod_range_scale"])
+
+
+## Whether cheap 12-tri infantry LOD1 shadow proxies cast shadows at 19..44 m.
+static func infantry_lod1_shadows_enabled() -> bool:
+	return bool(config().get("infantry_lod1_shadows", true))
 
 
 ## Loads the saved graphics preset from SaveStore without overwriting the save file.
@@ -259,10 +268,13 @@ static func apply_lod_bias(root: Node) -> void:
 	if root == null:
 		return
 	var scale_mul := lod_range_scale()
+	var inf_proxy_on := infantry_lod1_shadows_enabled()
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var gi := node as GeometryInstance3D
 		if gi == null:
 			continue
+		if gi.name == "LOD1ShadowProxy":
+			gi.visible = inf_proxy_on
 		if not gi.has_meta("_gs_base_vis_end"):
 			if gi.visibility_range_begin <= 0.0 and gi.visibility_range_end <= 0.0:
 				continue

@@ -242,6 +242,24 @@ static func has_neighbor_terrain(map: MapData, cell: Vector2i, terrain: MapData.
 	return false
 
 
+## Weathers glossy civilian blue drums into matte military olive-drab & dark steel fuel drums.
+static func weather_military_drums(meshes: Array[Mesh]) -> Array[Mesh]:
+	var out: Array[Mesh] = []
+	for src_mesh: Mesh in meshes:
+		var dup := src_mesh.duplicate() as Mesh
+		for s: int in dup.get_surface_count():
+			var orig := dup.surface_get_material(s) as StandardMaterial3D
+			var mat := (
+				orig.duplicate() as StandardMaterial3D if orig != null else StandardMaterial3D.new()
+			)
+			mat.albedo_color = Color(0.32, 0.35, 0.26)
+			mat.roughness = 0.80
+			mat.metallic = 0.16
+			dup.surface_set_material(s, mat)
+		out.append(dup)
+	return out
+
+
 static func shoulder_yaw(map: MapData, cell: Vector2i, rng: RandomNumberGenerator) -> float:
 	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		if map.terrain_at(cell + dir) != MapData.Terrain.GROUND:

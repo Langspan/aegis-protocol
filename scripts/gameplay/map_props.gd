@@ -155,6 +155,8 @@ func _scatter_role(sp: Array, candidates: Array[Vector2i]) -> void:
 	var meshes := MapPropAssets.load_meshes(role)
 	if meshes.is_empty():
 		return
+	if category == "supply_drums":
+		meshes = MapPropAssets.weather_military_drums(meshes)
 	var batches := MapPropAssets.empty_batches(meshes.size())
 	var placed := 0
 	var offsets := RUIN_OFFSETS.duplicate()
@@ -170,7 +172,12 @@ func _scatter_role(sp: Array, candidates: Array[Vector2i]) -> void:
 			var sc := (
 				MapPropAssets.fit_scale(meshes[v], target_size, axis) * _rng.randf_range(0.92, 1.08)
 			)
-			_append_prop(batches, v, meshes[v], c, sc, _rng.randf() * TAU, -0.03)
+			var yaw := _rng.randf() * TAU
+			_append_prop(batches, v, meshes[v], c, sc, yaw, -0.03)
+			if category == "supply_drums" or category == "supply_crates":
+				MapPropAssets.append_supply_cluster(
+					batches, v, meshes[v], c, sc, yaw, category, _rng
+				)
 			MapPropAssets.mark_disc(_map, _occupied, c, pad_radius)
 			_record_cell(category, c)
 			placed += 1

@@ -74,11 +74,11 @@ void fragment() {
 	// Desert biome: warm rippled sand + gravel scatter + dry drainage swales breaking up repetition.
 	vec3 desert_sand = sample_natural(base_tex, tuv, rot_blend * 0.45) * mix(0.76, 0.94, n_macro) * vec3(1.0, 0.94, 0.86);
 	vec3 desert_gravel = sample_natural(gravel_tex, tuv * 1.45, rot_blend * 0.5) * vec3(0.92, 0.84, 0.72);
-	vec3 desert_silt = sample_natural(patch_tex, tuv * 1.25, rot_blend * 0.5) * vec3(0.84, 0.75, 0.63);
+	vec3 desert_silt = sample_natural(patch_tex, tuv * 1.25, rot_blend * 0.5) * vec3(0.76, 0.67, 0.55);
 	float desert_grv_w = smoothstep(0.54, 0.82, n_macro * 0.65 + n_mid * 0.35) * 0.32;
 	vec3 desert_base = mix(desert_sand, desert_gravel, desert_grv_w);
 	float drain_w = smoothstep(0.20, 0.82, site.a + (n_mid - 0.5) * 0.28) * (1.0 - m.g);
-	desert_base = mix(desert_base, mix(desert_silt, desert_gravel * 0.90, n_detail), drain_w * 0.42);
+	desert_base = mix(desert_base, mix(desert_silt, desert_gravel * 0.86, n_detail), drain_w * 0.54);
 	// Temperate biome: natural muted meadow grass + dry earth + crushed gravel (zero stripes).
 	vec3 temp_grass = sample_natural(base_tex, tuv * 1.12, rot_blend * 0.55) * vec3(0.84, 0.89, 0.76);
 	vec3 temp_dirt = sample_natural(patch_tex, tuv * 1.35, rot_blend * 0.55) * vec3(0.76, 0.70, 0.59);
@@ -106,17 +106,17 @@ void fragment() {
 	vec3 patch_col = mix(desert_pad, temp_pad, biome_temperate);
 	vec3 gravel_col = mix(desert_gravel * 0.96, temp_gravel * 0.95, biome_temperate);
 	vec3 road_col = mix(
-		mix(desert_silt * 0.88, desert_gravel * 0.86, 0.48),
+		mix(desert_silt * 0.82, desert_gravel * 0.80, 0.44),
 		mix(temp_dirt * 0.86, temp_gravel * 0.90, 0.55),
 		biome_temperate
 	);
-	road_col *= mix(1.0, 0.84, track_ruts * 0.75);
+	road_col *= mix(1.0, 0.80, track_ruts * 0.82);
 
 	vec3 rock_col = sample_natural(rock_tex, tuv * 0.75, rot_blend * 0.45) * mix(vec3(1.0), vec3(0.74, 0.77, 0.67), biome_temperate);
 
-	vec3 col = mix(base_col, gravel_col, shoulder_mask * mix(0.62, 0.56, biome_temperate));
-	col = mix(col, mix(patch_col, gravel_col, 0.42), apron_mask * mix(0.66, 0.60, biome_temperate));
-	col = mix(col, road_col, road_core * mix(0.74, 0.70, biome_temperate));
+	vec3 col = mix(base_col, gravel_col, shoulder_mask * mix(0.68, 0.56, biome_temperate));
+	col = mix(col, mix(patch_col, gravel_col, 0.42), apron_mask * mix(0.72, 0.60, biome_temperate));
+	col = mix(col, road_col, road_core * mix(0.84, 0.72, biome_temperate));
 	col = mix(col, patch_col, pad_mask * mix(0.82, 0.76, biome_temperate));
 	col = mix(col, rock_col, m.g * mix(0.85, 0.82, biome_temperate));
 
