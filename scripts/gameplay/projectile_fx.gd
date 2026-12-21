@@ -136,7 +136,8 @@ func spawn_shot(
 	warhead: EntityDef.Warhead,
 	muzzle_offset: float,
 	owner_id: int = 0,
-	on_hit: Callable = Callable()
+	on_hit: Callable = Callable(),
+	show_muzzle: bool = true
 ) -> void:
 	if _assets == null:
 		return
@@ -147,24 +148,29 @@ func spawn_shot(
 	var dir := diff / dist
 	var muzzle := start + dir * minf(muzzle_offset, dist * 0.4)
 	if warhead == EntityDef.Warhead.MISSILE:
-		_spawn_muzzle(muzzle, 1.1, 0.11)
+		if show_muzzle:
+			_spawn_muzzle(muzzle, 1.1, 0.11)
 		_spawn_missile(muzzle, end, dist, clampf(dist * 0.14, 0.45, 2.8), on_hit)
 		return
 	var is_ap := warhead == EntityDef.Warhead.ARMOR_PIERCING
 	var is_he := warhead == EntityDef.Warhead.HIGH_EXPLOSIVE
 	var flash_scale := 1.75 if is_ap else (1.25 if is_he else 0.62)
-	_spawn_muzzle(muzzle, flash_scale, 0.12 if is_ap else 0.08)
+	if show_muzzle:
+		_spawn_muzzle(muzzle, flash_scale, 0.12 if is_ap else 0.08)
 	_spawn_tracer(muzzle, end, dist, warhead, owner_id, on_hit)
 
 
 ## High parabolic smoking rocket/shell arc for artillery, calling `on_hit` on impact.
-func spawn_artillery(start: Vector3, end: Vector3, on_hit: Callable) -> void:
+func spawn_artillery(
+	start: Vector3, end: Vector3, on_hit: Callable, show_muzzle: bool = true
+) -> void:
 	if _assets == null:
 		return
 	var dist := start.distance_to(end)
 	if dist < 0.05:
 		return
-	_spawn_muzzle(start, 1.5, 0.12)
+	if show_muzzle:
+		_spawn_muzzle(start, 1.5, 0.12)
 	var peak := clampf(dist * 0.28, 3.0, 9.0)
 	_spawn_missile(start, end, dist, peak, on_hit, 0.48)
 

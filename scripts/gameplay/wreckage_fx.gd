@@ -62,6 +62,21 @@ func building_ruin_count() -> int:
 	return count
 
 
+## Hides any ruins or wrecks located inside UNSEEN shroud for `viewer` (opposing-POV safe).
+func sync_fog(sim: Sim, viewer: int) -> void:
+	if sim == null or _wrecks.is_empty():
+		return
+	for entry: Dictionary in _wrecks:
+		var node: Node3D = entry["node"]
+		if not is_instance_valid(node):
+			continue
+		if viewer < 0:
+			node.visible = true
+			continue
+		var cell := WorldSpace.to_cell(node.position)
+		node.visible = sim.fog.state_at(viewer, cell) != SimFog.UNSEEN
+
+
 ## Removes any cosmetic scorched building ruins overlapping a newly rebuilt footprint.
 func clear_ruins_in_footprint(cell: Vector2i, footprint: Vector2i) -> int:
 	return BuildingRuinFx.clear_in_footprint(_wrecks, cell, footprint)

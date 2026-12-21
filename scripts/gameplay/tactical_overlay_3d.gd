@@ -68,7 +68,7 @@ func build(map: MapData) -> void:
 	sync_presentation()
 
 
-func update_from(sim: Sim, alpha: float, selected_ids: Dictionary) -> void:
+func update_from(sim: Sim, alpha: float, selected_ids: Dictionary, viewer: int = -1) -> void:
 	if sim == null:
 		return
 	var sec_a := _range_fade(
@@ -76,7 +76,7 @@ func update_from(sim: Sim, alpha: float, selected_ids: Dictionary) -> void:
 	)
 	_sector_root.visible = sec_a > 0.01
 	if _sector_root.visible:
-		_update_objective_colors(sim, sec_a)
+		_update_objective_colors(sim, sec_a, viewer)
 	var rng_a := _range_fade(
 		Presentation.RANGE_CIRCLE_FADE_START, Presentation.RANGE_CIRCLE_FADE_END
 	)
@@ -165,10 +165,10 @@ static func _max_weapon_range_fx(e: Entity) -> int:
 	return best_range
 
 
-func _update_objective_colors(sim: Sim, sec_a: float) -> void:
+func _update_objective_colors(sim: Sim, sec_a: float, viewer: int = -1) -> void:
 	for obj: Dictionary in _objectives:
 		var center: Vector3 = obj["pos"]
-		var owner_id := _zone_owner(sim, center, float(obj["radius"]))
+		var owner_id := _zone_owner(sim, center, float(obj["radius"]), viewer)
 		var col := COLOR_US if owner_id == 0 else (COLOR_RU if owner_id == 1 else COLOR_NEUTRAL)
 		var ring_mat := obj["ring_mat"] as StandardMaterial3D
 		var line_mat := obj["line_mat"] as StandardMaterial3D
@@ -176,12 +176,14 @@ func _update_objective_colors(sim: Sim, sec_a: float) -> void:
 		line_mat.albedo_color = Color(col.r, col.g, col.b, sec_a * OBJECTIVE_BEACON_ALPHA)
 
 
-func _zone_owner(sim: Sim, center: Vector3, radius_m: float) -> int:
+func _zone_owner(sim: Sim, center: Vector3, radius_m: float, viewer: int = -1) -> int:
 	var us := 0
 	var ru := 0
 	var r_sq := radius_m * radius_m
 	for e: Entity in sim.entities.values():
 		if e.dead or e.owner < 0:
+			continue
+		if viewer >= 0 and not sim.fog.is_entity_visible(viewer, e, sim):
 			continue
 		var p := WorldSpace.to_world(e.pos)
 		var dx := p.x - center.x

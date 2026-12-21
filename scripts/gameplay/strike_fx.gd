@@ -138,15 +138,17 @@ func hide_preview() -> void:
 
 func update_from(sim: Sim, alpha: float, delta: float, viewer: int = -1) -> void:
 	_pulse += delta * 5.0
-	_sync_missiles(sim, alpha)
+	_sync_missiles(sim, alpha, viewer)
 	_step_trails(delta)
 	_sync_ew_rings(sim, viewer)
 	sync_overlay_policy()
 
 
-func _sync_missiles(sim: Sim, alpha: float) -> void:
+func _sync_missiles(sim: Sim, alpha: float, viewer: int = -1) -> void:
 	var seen := {}
 	for s: Dictionary in sim.strikes:
+		if not _is_strike_visible(sim, s, viewer):
+			continue
 		var id := int(s["id"])
 		seen[id] = true
 		var node: Node3D = _missiles.get(id)
@@ -167,6 +169,14 @@ func _sync_missiles(sim: Sim, alpha: float) -> void:
 	for id: int in _missiles.keys():
 		if not seen.has(id):
 			remove_strike(id)
+
+
+static func _is_strike_visible(sim: Sim, s: Dictionary, viewer: int) -> bool:
+	if viewer < 0 or bool(s.get("superweapon", false)) or int(s.get("owner", -1)) == viewer:
+		return true
+	if sim.fog.is_visible(viewer, Fx.to_cell(s["pos"])):
+		return true
+	return sim.fog.is_visible(viewer, Fx.to_cell(s["target"]))
 
 
 func _position_missile(node: Node3D, s: Dictionary, alpha: float) -> void:

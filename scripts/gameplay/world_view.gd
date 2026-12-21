@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 		if view == null:
 			view = _create_view(e)
 		var shown := viewer < 0 or sim.fog.is_entity_visible(viewer, e, sim)
-		view.visible = shown
+		view.set_fog_visible(shown)
 		if not shown:
 			continue
 		view.update_from(e, game.alpha, delta, sim)
@@ -223,7 +223,8 @@ func _process(delta: float) -> void:
 		GraphicsSettings.sync_world(terrain, _units, effects, _atmosphere)
 	strike_fx.update_from(sim, game.alpha, delta, viewer)
 	order_markers.update_from(sim, game.alpha, delta)
-	tactical_overlay.update_from(sim, game.alpha, _selected)
+	tactical_overlay.update_from(sim, game.alpha, _selected, viewer)
+	effects.wreckage().sync_fog(sim, viewer)
 	_frame += 1
 	if _frame % WELL_REFRESH_FRAMES == 0:
 		terrain.refresh_wells()
@@ -332,9 +333,17 @@ func _on_sim_events(events: Array[Dictionary]) -> void:
 					)
 			"strike_impact":
 				strike_fx.remove_strike(int(ev.get("id", -1)))
-				var spos := WorldSpace.to_world(ev["pos"])
-				var ssurf := CombatSurface.classify_ground(game.sim.map, game.biome, spos)
-				effects.strike_impact(spos, bool(ev.get("superweapon", false)), ssurf)
+				var is_super := bool(ev.get("superweapon", false))
+				var s_owner := int(ev.get("player", -1))
+				if (
+					is_super
+					or viewer < 0
+					or s_owner == viewer
+					or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"]))
+				):
+					var spos := WorldSpace.to_world(ev["pos"])
+					var ssurf := CombatSurface.classify_ground(game.sim.map, game.biome, spos)
+					effects.strike_impact(spos, is_super, ssurf)
 			"geran_impact":
 				if viewer < 0 or game.sim.fog.is_visible(viewer, Fx.to_cell(ev["pos"])):
 					var gpos := WorldSpace.to_world(ev["pos"])

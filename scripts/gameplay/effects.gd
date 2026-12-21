@@ -238,6 +238,7 @@ func fire_shot(
 	heavy_bullet: bool = false,
 	hit_ctx: Dictionary = {}
 ) -> void:
+	var show_muzzle := bool(hit_ctx.get("show_muzzle", true))
 	var has_muzzle := muzzle_world != Vector3.INF
 	var origin := muzzle_world if has_muzzle else from + Vector3.UP * maxf(shooter_h, 0.55)
 	var impact := to + Vector3.UP * maxf(target_h + 0.45, 0.45)
@@ -245,17 +246,18 @@ func fire_shot(
 	var hit_payload := ImpactFx.make_hit_payload(impact, to, travel_dir, warhead, target_h, hit_ctx)
 	var on_hit := ImpactFx.handle_projectile_hit.bind(self, hit_payload)
 	_projectiles.spawn_shot(
-		origin, impact, warhead, 0.0 if has_muzzle else barrel_offset, owner_id, on_hit
+		origin, impact, warhead, 0.0 if has_muzzle else barrel_offset, owner_id, on_hit, show_muzzle
 	)
 	var heavy := (
 		warhead == EntityDef.Warhead.ARMOR_PIERCING or warhead == EntityDef.Warhead.HIGH_EXPLOSIVE
 	)
-	combat_vfx.spawn_muzzle_smoke(origin, impact - origin, heavy)
-	var t := Presentation.blend_t()
-	if t < MUZZLE_LIGHT_T_CUTOFF:
-		var close_w := 1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)
-		var energy := (3.8 if warhead == EntityDef.Warhead.ARMOR_PIERCING else 2.2) * close_w
-		impact_fx.flash_light(origin, energy, 7.0, 0.10, true)
+	if show_muzzle:
+		combat_vfx.spawn_muzzle_smoke(origin, impact - origin, heavy)
+		var t := Presentation.blend_t()
+		if t < MUZZLE_LIGHT_T_CUTOFF:
+			var close_w := 1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)
+			var energy := (3.8 if warhead == EntityDef.Warhead.ARMOR_PIERCING else 2.2) * close_w
+			impact_fx.flash_light(origin, energy, 7.0, 0.10, true)
 	var sfx_key := AudioCatalog.weapon_key_for(warhead, heavy_bullet)
 	_play_sound_3d(sfx_key, origin)
 	if audio != null:
@@ -267,20 +269,22 @@ func artillery_shot(
 	to: Vector3,
 	big: bool,
 	exact_origin := false,
-	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND
+	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
+	show_muzzle: bool = true
 ) -> void:
 	var origin := from if exact_origin else from + Vector3.UP * 1.0
 	var impact := to + Vector3.UP * 0.2
 	var travel_dir := (impact - origin).normalized()
-	var t := Presentation.blend_t()
-	if t < MUZZLE_LIGHT_T_CUTOFF:
-		impact_fx.flash_light(
-			origin, 4.2 * (1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)), 8.5, 0.13, true
-		)
+	if show_muzzle:
+		var t := Presentation.blend_t()
+		if t < MUZZLE_LIGHT_T_CUTOFF:
+			impact_fx.flash_light(
+				origin, 4.2 * (1.0 - smoothstep(0.0, MUZZLE_LIGHT_T_CUTOFF, t)), 8.5, 0.13, true
+			)
+		combat_vfx.spawn_muzzle_smoke(origin, impact - origin, true)
 	_projectiles.spawn_artillery(
-		origin, impact, _on_artillery_hit.bind(to, big, surface_kind, travel_dir)
+		origin, impact, _on_artillery_hit.bind(to, big, surface_kind, travel_dir), show_muzzle
 	)
-	combat_vfx.spawn_muzzle_smoke(origin, impact - origin, true)
 	_play_sound_3d("missile", origin)
 	if audio != null:
 		audio.report_combat_event(origin, 0.90)

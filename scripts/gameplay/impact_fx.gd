@@ -192,8 +192,9 @@ func step_fx(delta: float) -> void:
 
 ## Dispatches a sim "shot" event from WorldView into Effects with surface and deck-height context.
 static func dispatch_shot_event(world: WorldView, ev: Dictionary, viewer: int, local: int) -> void:
+	var f_vis := true
 	if viewer >= 0:
-		var f_vis := world.game.sim.fog.is_visible(viewer, Fx.to_cell(ev["from_pos"]))
+		f_vis = world.game.sim.fog.is_visible(viewer, Fx.to_cell(ev["from_pos"]))
 		var t_vis := world.game.sim.fog.is_visible(viewer, Fx.to_cell(ev["to_pos"]))
 		if not f_vis and not t_vis:
 			return
@@ -203,7 +204,7 @@ static func dispatch_shot_event(world: WorldView, ev: Dictionary, viewer: int, l
 	var weapon_idx := int(ev.get("weapon_idx", 0))
 	var shooter_view := world.view_of(shooter_id)
 	var muzzle_world := Vector3.INF
-	if shooter_view != null:
+	if shooter_view != null and f_vis:
 		shooter_view.on_shot(from_w, to_w, weapon_idx)
 		muzzle_world = shooter_view.muzzle_world_pos(weapon_idx)
 	var ground_surf := CombatSurface.classify_ground(world.game.sim.map, world.game.biome, to_w)
@@ -216,7 +217,8 @@ static func dispatch_shot_event(world: WorldView, ev: Dictionary, viewer: int, l
 			to_floor,
 			int(ev.get("splash", 0)) >= 2500,
 			muzzle_world != Vector3.INF,
-			ground_surf
+			ground_surf,
+			f_vis
 		)
 		return
 	var shooter := world.game.sim.get_entity(shooter_id)
@@ -231,6 +233,7 @@ static func dispatch_shot_event(world: WorldView, ev: Dictionary, viewer: int, l
 		"surface": CombatSurface.classify_hit(world.game.sim.map, world.game.biome, target, to_w),
 		"ground": ground_surf,
 		"floor_y": floor_y,
+		"show_muzzle": f_vis,
 	}
 	world.effects.fire_shot(
 		from_w, to_floor, to_h, wh, mz, from_h + 0.65, muzzle_world, shot_o, heavy_b, hit_ctx
