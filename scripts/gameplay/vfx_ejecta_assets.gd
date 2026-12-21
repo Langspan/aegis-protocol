@@ -52,12 +52,12 @@ static func populate_materials(assets: VfxAssets) -> void:
 		fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		assets.frag_mats[k_val] = fmat
 	assets.frag_spark_mat = StandardMaterial3D.new()
-	assets.frag_spark_mat.albedo_color = Color(5.8, 3.8, 1.35, 1.0)
+	assets.frag_spark_mat.albedo_color = Color(3.0, 1.75, 0.50, 1.0)
 	assets.frag_spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	assets.frag_spark_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	# WHY: tight HDR core blooms locally under ACES without washing out the target silhouette.
 	assets.impact_core_mat = StandardMaterial3D.new()
-	assets.impact_core_mat.albedo_color = Color(7.6, 5.8, 2.7, 1.0)
+	assets.impact_core_mat.albedo_color = Color(5.8, 4.2, 1.9, 1.0)
 	assets.impact_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 
@@ -296,4 +296,51 @@ static func make_muzzle_tex(size: int) -> ImageTexture:
 			var core := pow(clampf(1.0 - dist * 1.6, 0.0, 1.0), 1.5)
 			var star := clampf(1.0 - dist, 0.0, 1.0) * spike * 0.75
 			img.set_pixel(x, y, Color(1.0, 0.92, 0.7, clampf(core + star, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+
+## Builds grounded ballistic explosion spark ParticleProcessMaterial (gravity + quick fade).
+static func make_explosion_sparks_pm(
+	s: float, big: bool, gravity_y: float
+) -> ParticleProcessMaterial:
+	var pm := ParticleProcessMaterial.new()
+	pm.particle_flag_align_y = true
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.22 * s
+	pm.direction = Vector3(0.0, 0.78, 0.0)
+	pm.spread = 70.0
+	var vel_s := 1.15 if big else 0.78
+	pm.initial_velocity_min = 2.4 * vel_s
+	pm.initial_velocity_max = 6.2 * vel_s
+	pm.damping_min = 0.20
+	pm.damping_max = 0.45
+	pm.gravity = Vector3(0.0, gravity_y, 0.0)
+	pm.scale_min = 0.24
+	pm.scale_max = 0.54 if big else 0.42
+	pm.scale_curve = VfxAssets.curve_tex(
+		[Vector2(0.0, 1.0), Vector2(0.55, 0.65), Vector2(1.0, 0.05)]
+	)
+	var spark_cols: Array[Color] = [
+		Color(2.0, 1.35, 0.52, 1.0),
+		Color(1.4, 0.52, 0.08, 0.76),
+		Color(0.50, 0.10, 0.02, 0.22),
+		Color(0.12, 0.02, 0.0, 0.0),
+	]
+	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.30, 0.68, 1.0], spark_cols)
+	return pm
+
+
+## Builds dual-tread vehicle track decal texture used by BattlefieldMarks.
+static func make_track_tex(size: int) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y: int in size:
+		var v := float(y) / float(size)
+		var end_fade := smoothstep(0.0, 0.16, v) * smoothstep(1.0, 0.84, v)
+		var cleat := 0.55 + 0.45 * absf(sin(v * PI * 7.0))
+		for x: int in size:
+			var u := float(x) / float(size)
+			var left_t := 1.0 - smoothstep(0.05, 0.14, absf(u - 0.22))
+			var right_t := 1.0 - smoothstep(0.05, 0.14, absf(u - 0.78))
+			var alpha := maxf(left_t, right_t) * cleat * end_fade * 0.72
+			img.set_pixel(x, y, Color(0.26, 0.21, 0.15, alpha))
 	return ImageTexture.create_from_image(img)

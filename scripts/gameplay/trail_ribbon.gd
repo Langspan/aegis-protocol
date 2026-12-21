@@ -141,3 +141,71 @@ static func emit(
 	if began:
 		im.surface_end()
 	return segs
+
+
+## Advances one pooled parabolic missile and updates its continuous aging smoke ribbon.
+static func step_missile_entry(
+	entry: Dictionary,
+	delta: float,
+	cam_pos: Vector3,
+	trail_alpha: float,
+	life: float,
+	hold: float,
+	step_dist: float,
+	max_pts: int,
+	sub_dt: float
+) -> bool:
+	var age: float = float(entry["age"]) + delta
+	entry["age"] = age
+	var flight: float = float(entry["flight"])
+	var root: Node3D = entry["root"]
+	var head: MeshInstance3D = entry["head"]
+	var ribbon: ImmediateMesh = entry["ribbon"]
+	var pts: Array[Vector3] = entry["pts"]
+	var ages: Array[float] = entry["ages"]
+	age_and_prune(pts, ages, delta, life)
+	var flying := bool(entry["flying"])
+	var hit_now := false
+	if flying:
+		var t := clampf(age / flight, 0.0, 1.0)
+		var sample_t := float(entry["sample_t"])
+		var start: Vector3 = entry["start"]
+		var end: Vector3 = entry["end"]
+		var arc: float = float(entry["arc"])
+		# WHY: fixed parametric cursor ensures low and high FPS sample identical exhaust arcs.
+		var step_t := clampf(sub_dt / maxf(flight, 0.05), 0.02, 0.08)
+		while sample_t + step_t <= t:
+			sample_t += step_t
+			var sp := start.lerp(end, sample_t) + Vector3.UP * (sin(sample_t * PI) * arc)
+			append_sampled(pts, ages, sp, step_dist, max_pts)
+		if t >= 1.0 and sample_t < 1.0:
+			append_sampled(pts, ages, end, step_dist, max_pts)
+			sample_t = 1.0
+		entry["sample_t"] = sample_t
+		var pos := start.lerp(end, t) + Vector3.UP * (sin(t * PI) * arc)
+		var next_t := minf(t + 0.05, 1.0)
+		var next_pos := start.lerp(end, next_t) + Vector3.UP * (sin(next_t * PI) * arc)
+		var dir := next_pos - pos
+		if dir.length_squared() > 0.0001:
+			var up := Vector3.UP if absf(dir.normalized().y) < 0.96 else Vector3.RIGHT
+			root.look_at_from_position(pos, pos + dir, up)
+		else:
+			root.position = pos
+		if t >= 1.0:
+			entry["flying"] = false
+			flying = false
+			head.visible = false
+			hit_now = true
+	ribbon.clear_surfaces()
+	var segs := 0
+	if pts.size() >= 2 or (flying and pts.size() == 1):
+		segs = emit(
+			ribbon, pts, ages, cam_pos, flying, root.position, life, 0.11, 0.44, trail_alpha
+		)
+	entry["segs"] = segs
+	if not flying and (age >= flight + hold or pts.is_empty()):
+		entry["active"] = false
+		root.visible = false
+		ribbon.clear_surfaces()
+		entry["segs"] = 0
+	return hit_now

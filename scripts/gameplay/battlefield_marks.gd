@@ -8,6 +8,13 @@ const DEBRIS_POOL := 80
 const MAX_TOTAL_MARKS := WreckageFx.SCORCH_POOL + TRACK_POOL + DEBRIS_POOL
 const TRACK_STEP_DIST := 1.35
 const DEBRIS_GRAVITY := -19.0
+const HOT_SPARK_GRAVITY := -24.0
+const HOT_SPARK_MAX_LIFE := 0.46
+const HOT_SPARK_MAX_UP_VEL := 4.8
+const HOT_SPARK_MAX_HORIZ_VEL := 5.6
+const HOT_SPARK_MAX_HEIGHT := 2.4
+const MAX_HOT_SPARKS_PER_FRAME := 4
+const MAX_ACTIVE_HOT_SPARKS := 10
 const DEBRIS_RESTITUTION := 0.38
 const DEBRIS_FRICTION := 0.62
 const FADE_TAIL := 20
@@ -22,13 +29,14 @@ var _assets: VfxAssets
 var _debris: Array[Dictionary] = []
 var _debris_cursor := 0
 var _debris_total := 0
+var _hot_sparks_this_frame := 0
 var _debris_mesh: BoxMesh
 var _debris_mat: StandardMaterial3D
 
 
 func setup(assets: VfxAssets) -> void:
 	_assets = assets
-	_track_tex = _make_track_tex(64)
+	_track_tex = VfxEjectaAssets.make_track_tex(64)
 	for i: int in TRACK_POOL:
 		var d := Decal.new()
 		d.texture_albedo = _track_tex
@@ -75,6 +83,8 @@ func setup(assets: VfxAssets) -> void:
 					"bounces": 0,
 					"seq": 0,
 					"rest_age": 0.0,
+					"spark_age": 0.0,
+					"base_scale": Vector3.ONE,
 					"is_spark": false,
 					"surface": CombatSurface.Kind.SAND,
 				}
@@ -94,6 +104,7 @@ func clear_all() -> void:
 		entry["resting"] = false
 	_debris_cursor = 0
 	_debris_total = 0
+	_hot_sparks_this_frame = 0
 
 
 ## Stamps a dual-tread vehicle track decal whenever a ground vehicle moves TRACK_STEP_DIST metres.
@@ -146,6 +157,12 @@ func spawn_debris_burst(
 	if has_dir:
 		dir_h = dir_h.normalized()
 	var right_h := Vector3(-dir_h.z, 0.0, dir_h.x) if has_dir else Vector3.RIGHT
+	var active_sparks := active_hot_spark_count()
+	var spark_cap := clampi(
+		int(roundf(float(MAX_ACTIVE_HOT_SPARKS) * GraphicsSettings.vfx_scale())), 4, 14
+	)
+	var burst_spark_max := mini(2, maxi(Fx.div(count, 3), 1)) if count >= 2 else 0
+	var burst_sparks := 0
 	for i: int in count:
 		var entry: Dictionary = _debris[_debris_cursor % cap]
 		_debris_cursor = (_debris_cursor + 1) % cap
@@ -153,18 +170,19 @@ func spawn_debris_burst(
 		var mi: MeshInstance3D = entry["node"]
 		var is_spark := (
 			surface_kind == CombatSurface.Kind.ARMOR
-			and i < maxi(Fx.div(count, 2), 1)
-			and count >= 2
+			and burst_sparks < burst_spark_max
+			and _hot_sparks_this_frame < MAX_HOT_SPARKS_PER_FRAME
+			and active_sparks < spark_cap
 		)
+		if is_spark:
+			burst_sparks += 1
+			_hot_sparks_this_frame += 1
+			active_sparks += 1
 		if _assets != null:
-			mi.mesh = (
-				_assets.frag_spark_mesh
-				if is_spark
-				else _assets.surface_frag_mesh(surface_kind, i + _debris_total)
-			)
-			mi.material_override = (
-				_assets.frag_spark_mat if is_spark else _assets.surface_frag_mat(surface_kind)
-			)
+			var f_mesh := _assets.surface_frag_mesh(surface_kind, i + _debris_total)
+			mi.mesh = _assets.frag_spark_mesh if is_spark else f_mesh
+			var f_mat := _assets.surface_frag_mat(surface_kind)
+			mi.material_override = _assets.frag_spark_mat if is_spark else f_mat
 		var vel := Vector3.ZERO
 		if has_dir:
 			# WHY: deflect ejecta off armor/crater away from the shooter-to-target sightline.
@@ -184,16 +202,24 @@ func spawn_debris_burst(
 			var horiz := randf_range(1.6, 5.2) * power
 			var up := randf_range(2.8, 6.6) * power
 			vel = Vector3(cos(angle) * horiz, up, sin(angle) * horiz)
+		if is_spark:
+			var h_spd := Vector2(vel.x, vel.z).length()
+			if h_spd > HOT_SPARK_MAX_HORIZ_VEL:
+				var hs := HOT_SPARK_MAX_HORIZ_VEL / h_spd
+				vel.x *= hs
+				vel.z *= hs
+			vel.y = clampf(vel.y, 1.4, HOT_SPARK_MAX_UP_VEL)
 		var size_mul := clampf(power, 0.78, 1.32)
 		var sx := randf_range(0.75, 1.35) * size_mul
 		var sy := randf_range(0.65, 1.25) * size_mul
 		var sz := randf_range(0.75, 1.40) * size_mul
 		if is_spark:
-			sx = 0.85 * size_mul
-			sy = randf_range(0.9, 1.45) * size_mul
-			sz = 0.85 * size_mul
+			sx = 0.68 * size_mul
+			sy = randf_range(0.68, 1.05) * size_mul
+			sz = 0.68 * size_mul
 		var half_h := 0.045 * sy
 		mi.scale = Vector3(sx, sy, sz)
+		entry["base_scale"] = mi.scale
 		mi.position = Vector3(at.x, maxf(at.y, floor_y + 0.18) + randf_range(0.04, 0.36), at.z)
 		mi.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
 		mi.visible = true
@@ -208,6 +234,7 @@ func spawn_debris_burst(
 		entry["bounces"] = 0
 		entry["seq"] = _debris_total
 		entry["rest_age"] = 0.0
+		entry["spark_age"] = 0.0
 		entry["is_spark"] = is_spark
 		entry["surface"] = surface_kind
 	_fade_oldest_debris(cap)
@@ -242,6 +269,7 @@ func _process(delta: float) -> void:
 
 ## Advances airborne and bouncing debris chunks until they settle flat on the battlefield.
 func step_physics(delta: float) -> void:
+	_hot_sparks_this_frame = 0
 	var dt := minf(delta, 0.05)
 	if dt <= 0.0:
 		return
@@ -262,17 +290,30 @@ func step_physics(delta: float) -> void:
 				var base_y := float(entry["floor_y"]) + float(entry["half_h"])
 				mi.position.y = lerpf(base_y, float(entry["floor_y"]) - 0.08, ft)
 			continue
+		var is_sp := bool(entry["is_spark"])
 		var vel: Vector3 = entry["vel"]
 		var ang: Vector3 = entry["ang_vel"]
-		vel.y += DEBRIS_GRAVITY * dt
+		vel.y += (HOT_SPARK_GRAVITY if is_sp else DEBRIS_GRAVITY) * dt
 		var next_pos := mi.position + vel * dt
-		var floor_h := float(entry["floor_y"]) + float(entry["half_h"])
-		if next_pos.y <= floor_h:
-			if bool(entry["is_spark"]):
-				# WHY: hot armor sparks extinguish on ground contact rather than persisting as bright dots.
+		var floor_y := float(entry["floor_y"])
+		var floor_h := floor_y + float(entry["half_h"])
+		if is_sp:
+			var s_age := float(entry["spark_age"]) + dt
+			entry["spark_age"] = s_age
+			if next_pos.y > floor_y + HOT_SPARK_MAX_HEIGHT:
+				next_pos.y = floor_y + HOT_SPARK_MAX_HEIGHT
+				vel.y = minf(vel.y, 0.0)
+			if next_pos.y <= floor_h or s_age >= HOT_SPARK_MAX_LIFE:
+				# WHY: hot sparks cool and extinguish on ground contact or max life.
 				entry["active"] = false
 				mi.visible = false
 				continue
+			var life_fade := clampf(1.0 - s_age / HOT_SPARK_MAX_LIFE, 0.0, 1.0)
+			var ground_fade := (
+				clampf((next_pos.y - floor_h) / 0.35, 0.12, 1.0) if vel.y < 0.0 else 1.0
+			)
+			mi.scale = (entry["base_scale"] as Vector3) * minf(life_fade, ground_fade)
+		elif next_pos.y <= floor_h:
 			next_pos.y = floor_h
 			var bounces := int(entry["bounces"]) + 1
 			entry["bounces"] = bounces
@@ -288,38 +329,43 @@ func step_physics(delta: float) -> void:
 				vel.x *= DEBRIS_FRICTION
 				vel.z *= DEBRIS_FRICTION
 				ang *= 0.55
-		else:
-			if bool(entry["is_spark"]) and vel.length_squared() > 0.04:
+		if not bool(entry["resting"]):
+			if is_sp and vel.length_squared() > 0.04:
 				var up := Vector3.UP if absf(vel.normalized().y) < 0.96 else Vector3.RIGHT
 				mi.look_at_from_position(next_pos, next_pos + vel, up)
-			else:
+			elif not is_sp:
 				mi.rotation += ang * dt
 		mi.position = next_pos
 		entry["vel"] = vel
 		entry["ang_vel"] = ang
 
 
+## Number of currently airborne hot spark fragments (used by caps and regression tests).
+func active_hot_spark_count() -> int:
+	var count := 0
+	for entry: Dictionary in _debris:
+		count += int(bool(entry["active"]) and bool(entry["is_spark"]))
+	return count
+
+
 func active_track_count() -> int:
 	var count := 0
 	for d: Decal in _tracks:
-		if d.visible:
-			count += 1
+		count += int(d.visible)
 	return count
 
 
 func active_debris_count() -> int:
 	var count := 0
 	for entry: Dictionary in _debris:
-		if bool(entry["active"]):
-			count += 1
+		count += int(bool(entry["active"]))
 	return count
 
 
 func resting_debris_count() -> int:
 	var count := 0
 	for entry: Dictionary in _debris:
-		if bool(entry["active"]) and bool(entry["resting"]):
-			count += 1
+		count += int(bool(entry["active"]) and bool(entry["resting"]))
 	return count
 
 
@@ -349,19 +395,3 @@ func _fade_oldest_debris(cap: int = DEBRIS_POOL) -> void:
 			var frac := float(step_i + 1) / float(tail)
 			var fy := float(entry["floor_y"])
 			mi.position.y = lerpf(fy - 0.05, fy + float(entry["half_h"]), frac)
-
-
-func _make_track_tex(size: int) -> ImageTexture:
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	for y: int in size:
-		var v := float(y) / float(size)
-		var end_fade := smoothstep(0.0, 0.16, v) * smoothstep(1.0, 0.84, v)
-		var cleat := 0.55 + 0.45 * absf(sin(v * PI * 7.0))
-		for x: int in size:
-			var u := float(x) / float(size)
-			var left_t := 1.0 - smoothstep(0.05, 0.14, absf(u - 0.22))
-			var right_t := 1.0 - smoothstep(0.05, 0.14, absf(u - 0.78))
-			var band := maxf(left_t, right_t)
-			var alpha := band * cleat * end_fade * 0.72
-			img.set_pixel(x, y, Color(0.26, 0.21, 0.15, alpha))
-	return ImageTexture.create_from_image(img)

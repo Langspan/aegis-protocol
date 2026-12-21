@@ -6,6 +6,7 @@ extends Node3D
 const SMALL_BLAST_POOL := 16
 const BIG_BLAST_POOL := 10
 const MAX_EXPLOSION_SMOKE := 3
+const MAX_ACTIVE_SPARKS := 56
 const LIGHT_POOL := ImpactFx.LIGHT_POOL
 const MUZZLE_LIGHT_T_CUTOFF := 0.5
 
@@ -156,7 +157,7 @@ func _ring_blasts(
 		var angle := TAU * float(i) / float(count) + randf() * 0.5
 		var off := Vector3(cos(angle), 0.0, sin(angle)) * radius
 		var pool := _big_blasts if alt_big and i % 2 == 0 else _small_blasts
-		_trigger_pool(pool, at + off, scale_mul, false, surface_kind)
+		_trigger_pool(pool, at + off, scale_mul, false, surface_kind, Vector3.ZERO, 0.0)
 
 
 func blast(
@@ -293,8 +294,7 @@ func artillery_shot(
 func active_explosion_smoke_count() -> int:
 	var count := 0
 	for fx: ExplosionFx in _all_blasts():
-		if fx.is_smoking():
-			count += 1
+		count += int(fx.is_smoking())
 	return count
 
 
@@ -314,14 +314,12 @@ func active_muzzle_light_count() -> int:
 func active_shimmer_count() -> int:
 	var count := 0
 	for fx: ExplosionFx in _all_blasts():
-		if fx.is_shimmer_visible():
-			count += 1
+		count += int(fx.is_shimmer_visible())
 	return count
 
 
 func _all_blasts() -> Array[ExplosionFx]:
-	var out: Array[ExplosionFx] = []
-	out.append_array(_big_blasts)
+	var out: Array[ExplosionFx] = _big_blasts.duplicate()
 	out.append_array(_small_blasts)
 	return out
 
@@ -373,7 +371,8 @@ func _trigger_pool(
 	scale_mul: float,
 	emit_smoke := true,
 	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
-	travel_dir: Vector3 = Vector3.ZERO
+	travel_dir: Vector3 = Vector3.ZERO,
+	spark_mul := 1.0
 ) -> void:
 	if pool.is_empty():
 		return
@@ -386,7 +385,12 @@ func _trigger_pool(
 			break
 		if fx.age > best.age:
 			best = fx
-	best.trigger(at, scale_mul, emit_smoke, surface_kind, travel_dir)
+	var active_sparks := 0
+	for fx: ExplosionFx in _all_blasts():
+		active_sparks += fx.active_spark_count()
+	var cap := maxf(float(MAX_ACTIVE_SPARKS) * GraphicsSettings.vfx_scale(), 16.0)
+	var room := clampf(1.0 - float(active_sparks) / cap, 0.0, 1.0)
+	best.trigger(at, scale_mul, emit_smoke, surface_kind, travel_dir, spark_mul * room)
 
 
 func _shake_camera(at: Vector3, strength: float) -> void:

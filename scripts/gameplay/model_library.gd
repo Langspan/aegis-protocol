@@ -34,6 +34,7 @@ static func clear_cache() -> void:
 	_scenes.clear()
 	_manifest.clear()
 	AircraftMaterials.clear_cache()
+	B2Model.clear_cache()
 	VehicleMaterials.clear_cache()
 	BuildingMaterials.clear_cache()
 	TeamVisuals.clear_cache()

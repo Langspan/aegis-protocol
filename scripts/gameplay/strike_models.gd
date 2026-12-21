@@ -56,39 +56,7 @@ static func _imported_strike_air(
 
 ## Iconic B-2 Spirit flying-wing stealth bomber facing -Z.
 static func b2_bomber() -> Node3D:
-	var root := Node3D.new()
-	root.name = "B2Spirit"
-	var hull_mat := _matte(Color(0.15, 0.17, 0.2), 0.62, 0.22)
-	var accent_mat := _matte(Color(0.22, 0.24, 0.28), 0.55, 0.25)
-	var canopy_mat := _matte(Color(0.12, 0.18, 0.22), 0.14, 0.45)
-	var wing := MeshInstance3D.new()
-	wing.mesh = _b2_wing_mesh()
-	wing.material_override = hull_mat
-	root.add_child(wing)
-	var spine := MeshInstance3D.new()
-	var spine_box := BoxMesh.new()
-	spine_box.size = Vector3(1.15, 0.26, 2.15)
-	spine.mesh = spine_box
-	spine.position = Vector3(0.0, 0.14, -0.35)
-	spine.material_override = hull_mat
-	root.add_child(spine)
-	var canopy := MeshInstance3D.new()
-	var c_mesh := BoxMesh.new()
-	c_mesh.size = Vector3(0.74, 0.14, 0.62)
-	canopy.mesh = c_mesh
-	canopy.position = Vector3(0.0, 0.26, -0.92)
-	canopy.rotation.x = 0.18
-	canopy.material_override = canopy_mat
-	root.add_child(canopy)
-	for side: float in [-0.72, 0.72]:
-		var intake := MeshInstance3D.new()
-		var i_mesh := BoxMesh.new()
-		i_mesh.size = Vector3(0.42, 0.18, 1.35)
-		intake.mesh = i_mesh
-		intake.position = Vector3(side, 0.16, -0.15)
-		intake.material_override = accent_mat
-		root.add_child(intake)
-	return root
+	return B2Model.build()
 
 
 ## Iconic Geran-2 cropped-delta one-way attack drone facing -Z, with rear pusher prop.
@@ -210,25 +178,6 @@ static func attach_ew_array(hull: Node3D) -> Node3D:
 	dish_pivot.add_child(beacon)
 	root.add_child(dish_pivot)
 	return root
-
-
-static func _b2_wing_mesh() -> ArrayMesh:
-	# WHY: B-2's iconic swept leading edge + W-sawtooth trailing edge reads cleanly from RTS view.
-	var poly := PackedVector2Array(
-		[
-			Vector2(0.0, -1.65),
-			Vector2(3.85, 0.65),
-			Vector2(3.65, 1.15),
-			Vector2(2.15, 0.62),
-			Vector2(1.15, 1.15),
-			Vector2(0.0, 0.52),
-			Vector2(-1.15, 1.15),
-			Vector2(-2.15, 0.62),
-			Vector2(-3.65, 1.15),
-			Vector2(-3.85, 0.65),
-		]
-	)
-	return _extruded_slab(poly, 0.18)
 
 
 static func _geran_wing_mesh() -> ArrayMesh:

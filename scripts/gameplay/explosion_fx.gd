@@ -8,6 +8,9 @@ const RING_DURATION := 0.20
 const SHIMMER_SHADER := "res://scripts/gameplay/heat_shimmer.gdshader"
 const SHIMMER_T_CUTOFF := 0.55
 const SHIMMER_DURATION := 2.4
+const SPARK_GRAVITY := -24.0
+const SPARK_LIFE_BIG := 0.56
+const SPARK_LIFE_SMALL := 0.40
 
 const FIRE_RATIO_STRATEGIC := 0.24
 const FLASH_RATIO_STRATEGIC := 0.36
@@ -32,6 +35,7 @@ var _shimmer_mat: ShaderMaterial
 var _ring_scale := 1.0
 var _big := false
 var _smoke_active := false
+var _spark_load := 1.0
 var _surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND
 
 
@@ -76,13 +80,15 @@ func trigger(
 	scale_mul := 1.0,
 	emit_smoke := true,
 	surface_kind: CombatSurface.Kind = CombatSurface.Kind.SAND,
-	travel_dir: Vector3 = Vector3.ZERO
+	travel_dir: Vector3 = Vector3.ZERO,
+	spark_load := 1.0
 ) -> void:
 	position = at
 	scale = Vector3.ONE * scale_mul
 	age = 0.0
 	visible = true
 	_smoke_active = emit_smoke
+	_spark_load = clampf(spark_load, 0.0, 1.0)
 	_surface_kind = surface_kind
 	if _assets != null and _dust != null:
 		_dust.material_override = _assets.surface_dust_mat(surface_kind)
@@ -130,7 +136,9 @@ func sync_presentation() -> void:
 			lerpf(1.0, SPARK_RATIO_STRATEGIC, t) if is_armor else Presentation.micro_vfx_weight()
 		)
 		var spark_r := (
-			0.0 if far_cull else clampf(spark_base * (1.0 if is_armor else 0.72) * gs, 0.0, 1.0)
+			0.0
+			if far_cull or _spark_load <= 0.02
+			else clampf(spark_base * (1.0 if is_armor else 0.62) * gs * _spark_load, 0.0, 1.0)
 		)
 		_sparks.amount_ratio = spark_r
 		_sparks.emitting = _sparks.emitting and spark_r > 0.02
@@ -145,6 +153,13 @@ func sync_presentation() -> void:
 	if _smoke != null:
 		_smoke.amount_ratio = clampf(lerpf(1.0, SMOKE_RATIO_STRATEGIC, t) * gs, 0.0, 1.0)
 	_update_shimmer()
+
+
+## Active spark particle budget currently alive on this explosion.
+func active_spark_count() -> int:
+	if not visible or _sparks == null or age >= _sparks.lifetime or _sparks.amount_ratio <= 0.02:
+		return 0
+	return int(roundf(float(_sparks.amount) * _sparks.amount_ratio))
 
 
 ## Effective active particle budget across all live sub-emitters on this explosion.
@@ -275,28 +290,14 @@ func _make_flash(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 
 
 func _make_sparks(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
-	var pm := ParticleProcessMaterial.new()
-	pm.particle_flag_align_y = true
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.25 * s
-	pm.direction = Vector3(0.0, 1.0, 0.0)
-	pm.spread = 76.0
-	pm.initial_velocity_min = 6.0 * s
-	pm.initial_velocity_max = 15.5 * s
-	pm.damping_min = 0.9
-	pm.damping_max = 2.0
-	pm.gravity = Vector3(0.0, -15.0, 0.0)
-	pm.scale_min = 0.42
-	pm.scale_max = 0.98 if big else 0.74
-	var spark_cols: Array[Color] = [
-		Color(2.8, 2.1, 0.95, 1.0),
-		Color(2.1, 0.92, 0.16, 0.92),
-		Color(1.1, 0.28, 0.04, 0.6),
-		Color(0.35, 0.06, 0.0, 0.0),
-	]
-	pm.color_ramp = VfxAssets.hdr_ramp([0.0, 0.35, 0.75, 1.0], spark_cols)
+	var pm := VfxEjectaAssets.make_explosion_sparks_pm(s, big, SPARK_GRAVITY)
 	return _particles(
-		pm, assets.spark_mesh, assets.spark_mat, 96 if big else 44, 1.25 if big else 0.92, 0.96
+		pm,
+		assets.spark_mesh,
+		assets.spark_mat,
+		26 if big else 12,
+		SPARK_LIFE_BIG if big else SPARK_LIFE_SMALL,
+		0.96
 	)
 
 

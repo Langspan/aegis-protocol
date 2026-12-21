@@ -80,15 +80,15 @@ func _init() -> void:
 func _build_meshes() -> void:
 	quad_mesh = QuadMesh.new()
 	quad_mesh.size = Vector2.ONE
-	spark_mesh = _crossed_quad(0.11, 0.62)
+	spark_mesh = _crossed_quad(0.08, 0.44)
 	debris_mesh = BoxMesh.new()
 	debris_mesh.size = Vector3(0.15, 0.08, 0.22)
-	frag_spark_mesh = _crossed_quad(0.085, 0.42)
+	frag_spark_mesh = _crossed_quad(0.06, 0.28)
 	VfxEjectaAssets.populate_meshes(self)
 	ring_mesh = PlaneMesh.new()
 	ring_mesh.size = Vector2.ONE
 	muzzle_mesh = _star_mesh(0.85)
-	tracer_mesh = _crossed_quad_z(0.14, 1.0)
+	tracer_mesh = _crossed_quad_z(0.095, 1.0)
 	flare_core_mesh = SphereMesh.new()
 	flare_core_mesh.radius = 0.028
 	flare_core_mesh.height = 0.056
@@ -111,7 +111,7 @@ func _build_materials() -> void:
 	)
 	soft_dust_mat = make_billow_smoke_mat(Color(0.60, 0.54, 0.45, 0.68), 0.48, 0.58, 1.15)
 	VfxEjectaAssets.populate_materials(self)
-	spark_mat = _additive_aligned(spark_tex, Color(3.2, 2.35, 1.15, 1.0))
+	spark_mat = _additive_aligned(spark_tex, Color(2.2, 1.45, 0.58, 1.0))
 	debris_mat = StandardMaterial3D.new()
 	debris_mat.albedo_color = Color(0.16, 0.14, 0.13)
 	debris_mat.roughness = 0.9
@@ -127,12 +127,12 @@ func _build_materials() -> void:
 	ring_mat.vertex_color_use_as_albedo = true
 	dust_mat = _smoke_billboard(dust_tex, Color(0.88, 0.78, 0.62, 0.24), 1.2)
 	dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	muzzle_mat = _additive_aligned(muzzle_tex, Color(4.6, 3.3, 1.35, 1.0))
-	tracer_bullet_mat = _additive_aligned(spark_tex, Color(4.8, 3.8, 1.65, 1.0))
-	tracer_red_mat = _additive_aligned(spark_tex, Color(5.4, 1.15, 0.45, 1.0))
-	tracer_ap_mat = _additive_aligned(spark_tex, Color(5.8, 4.4, 2.0, 1.0))
-	tracer_he_mat = _additive_aligned(spark_tex, Color(5.2, 2.1, 0.58, 1.0))
-	missile_mat = _additive_aligned(spark_tex, Color(5.6, 3.6, 1.45, 1.0))
+	muzzle_mat = _additive_aligned(muzzle_tex, Color(3.0, 2.1, 0.85, 1.0))
+	tracer_bullet_mat = _additive_aligned(spark_tex, Color(2.8, 2.1, 0.90, 1.0))
+	tracer_red_mat = _additive_aligned(spark_tex, Color(3.2, 0.72, 0.28, 1.0))
+	tracer_ap_mat = _additive_aligned(spark_tex, Color(3.8, 2.7, 1.10, 1.0))
+	tracer_he_mat = _additive_aligned(spark_tex, Color(3.2, 1.35, 0.36, 1.0))
+	missile_mat = _additive_aligned(spark_tex, Color(4.2, 2.6, 1.05, 1.0))
 	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.86, 0.85, 0.82, 0.62), 0.75)
 	wreck_mat = StandardMaterial3D.new()
 	wreck_mat.albedo_color = Color(0.14, 0.12, 0.11)

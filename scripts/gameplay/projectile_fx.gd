@@ -4,6 +4,9 @@ extends Node3D
 
 const MUZZLE_POOL := 24
 const TRACER_POOL := 48
+const MAX_VISIBLE_TRACERS := 14
+const BURST_TRACER_MIN_GAP := 0.15
+const BURST_TRACER_BUSY_GAP := 0.28
 const MISSILE_POOL := 20
 const MISSILE_TRAIL_LIFE := 1.55
 const MISSILE_TRAIL_HOLD := 1.65
@@ -18,6 +21,8 @@ var _tracers: Array[Dictionary] = []
 var _tracer_cursor := 0
 var _missiles: Array[Dictionary] = []
 var _missile_cursor := 0
+var _fx_clock := 0.0
+var _burst_times: Dictionary[int, float] = {}
 
 
 func setup(assets: VfxAssets) -> void:
@@ -93,6 +98,8 @@ func clear_all() -> void:
 		(entry["node"] as MeshInstance3D).visible = false
 		entry["active"] = false
 		entry["on_hit"] = Callable()
+	_burst_times.clear()
+	_fx_clock = 0.0
 	for entry in _missiles:
 		(entry["root"] as Node3D).visible = false
 		(entry["ribbon"] as ImmediateMesh).clear_surfaces()
@@ -101,6 +108,15 @@ func clear_all() -> void:
 		entry["active"] = false
 		entry["flying"] = false
 		entry["segs"] = 0
+
+
+## Number of currently visible luminous tracer bolts in flight.
+func active_visible_tracer_count() -> int:
+	var count := 0
+	for entry: Dictionary in _tracers:
+		if bool(entry["active"]) and (entry["node"] as MeshInstance3D).visible:
+			count += 1
+	return count
 
 
 ## Total active ribbon segments across all live missile trails (used by FPS-invariance tests).
@@ -154,10 +170,11 @@ func spawn_shot(
 		return
 	var is_ap := warhead == EntityDef.Warhead.ARMOR_PIERCING
 	var is_he := warhead == EntityDef.Warhead.HIGH_EXPLOSIVE
-	var flash_scale := 1.75 if is_ap else (1.25 if is_he else 0.62)
-	if show_muzzle:
-		_spawn_muzzle(muzzle, flash_scale, 0.12 if is_ap else 0.08)
-	_spawn_tracer(muzzle, end, dist, warhead, owner_id, on_hit)
+	var flash_scale := 1.25 if is_ap else (0.95 if is_he else 0.48)
+	var show_tracer := _allow_visible_tracer(muzzle, warhead, owner_id)
+	if show_muzzle and (is_ap or show_tracer):
+		_spawn_muzzle(muzzle, flash_scale, 0.10 if is_ap else 0.07)
+	_spawn_tracer(muzzle, end, dist, warhead, owner_id, on_hit, show_tracer)
 
 
 ## High parabolic smoking rocket/shell arc for artillery, calling `on_hit` on impact.
@@ -189,30 +206,54 @@ func _spawn_muzzle(at: Vector3, base_scale: float, life: float) -> void:
 	entry["frames"] = 0
 
 
+func _allow_visible_tracer(origin: Vector3, warhead: EntityDef.Warhead, owner_id: int) -> bool:
+	# WHY: main-gun AP shots always read; rapid bullet/HE bursts thin duplicate orange tracers.
+	if warhead == EntityDef.Warhead.ARMOR_PIERCING:
+		return true
+	var active_n := active_visible_tracer_count()
+	if active_n >= MAX_VISIBLE_TRACERS:
+		return false
+	var key := (
+		(int(roundf(origin.x * 0.5)) * 4096 + int(roundf(origin.z * 0.5))) * 16
+		+ int(warhead) * 4
+		+ (owner_id & 3)
+	)
+	var gap := BURST_TRACER_BUSY_GAP if active_n >= 7 else BURST_TRACER_MIN_GAP
+	if warhead == EntityDef.Warhead.HIGH_EXPLOSIVE:
+		gap *= 0.72
+	if _burst_times.has(key) and _fx_clock - float(_burst_times[key]) < gap:
+		return false
+	if _burst_times.size() > 128:
+		_burst_times.clear()
+	_burst_times[key] = _fx_clock
+	return true
+
+
 func _spawn_tracer(
 	start: Vector3,
 	end: Vector3,
 	dist: float,
 	warhead: EntityDef.Warhead,
 	owner_id: int = 0,
-	on_hit: Callable = Callable()
+	on_hit: Callable = Callable(),
+	show_visual: bool = true
 ) -> void:
 	var entry := _tracers[_tracer_cursor]
 	_tracer_cursor = (_tracer_cursor + 1) % _tracers.size()
 	var node: MeshInstance3D = entry["node"]
 	var speed := 62.0
-	var width := 0.85
-	var bolt_len := 2.9
+	var width := 0.65
+	var bolt_len := 2.0
 	if warhead == EntityDef.Warhead.ARMOR_PIERCING:
 		node.material_override = _assets.tracer_ap_mat
 		speed = 50.0
-		width = 1.75
-		bolt_len = 4.4
+		width = 1.25
+		bolt_len = 3.2
 	elif warhead == EntityDef.Warhead.HIGH_EXPLOSIVE:
 		node.material_override = _assets.tracer_red_mat if owner_id == 1 else _assets.tracer_he_mat
 		speed = 56.0
-		width = 1.35
-		bolt_len = 3.4
+		width = 1.0
+		bolt_len = 2.6
 	else:
 		node.material_override = (
 			_assets.tracer_red_mat if owner_id == 1 else _assets.tracer_bullet_mat
@@ -225,8 +266,9 @@ func _spawn_tracer(
 	entry["width"] = width
 	entry["bolt_len"] = minf(bolt_len, dist * 0.88)
 	entry["on_hit"] = on_hit
-	node.visible = true
-	_position_tracer(entry)
+	node.visible = show_visual
+	if show_visual:
+		_position_tracer(entry)
 
 
 func _spawn_missile(
@@ -266,6 +308,7 @@ func _process(delta: float) -> void:
 
 ## Advances all pooled muzzle flashes, tracers, and continuous exhaust trails (callable in tests).
 func step_fx(delta: float) -> void:
+	_fx_clock += maxf(delta, 0.0)
 	_step_muzzles(delta)
 	_step_tracers(delta)
 	_step_missiles(delta)
@@ -304,7 +347,8 @@ func _step_tracers(delta: float) -> void:
 			else:
 				_spawn_muzzle(entry["end"], float(entry["width"]) * 0.55, 0.07)
 			continue
-		_position_tracer(entry)
+		if (entry["node"] as MeshInstance3D).visible:
+			_position_tracer(entry)
 
 
 func _position_tracer(entry: Dictionary) -> void:
@@ -328,72 +372,20 @@ func _step_missiles(delta: float) -> void:
 	for entry in _missiles:
 		if not bool(entry["active"]):
 			continue
-		var age: float = float(entry["age"]) + delta
-		entry["age"] = age
-		var flight: float = float(entry["flight"])
-		var root: Node3D = entry["root"]
-		var head: MeshInstance3D = entry["head"]
-		var ribbon: ImmediateMesh = entry["ribbon"]
-		var pts: Array[Vector3] = entry["pts"]
-		var ages: Array[float] = entry["ages"]
-		TrailRibbon.age_and_prune(pts, ages, delta, MISSILE_TRAIL_LIFE)
-		var flying := bool(entry["flying"])
-		if flying:
-			var t := clampf(age / flight, 0.0, 1.0)
-			var sample_t := float(entry["sample_t"])
-			var start: Vector3 = entry["start"]
-			var end: Vector3 = entry["end"]
-			var arc: float = float(entry["arc"])
-			# WHY: fixed parametric cursor ensures low and high FPS sample identical exhaust arcs.
-			var step_t := clampf(SUBSAMPLE_DT / maxf(flight, 0.05), 0.02, 0.08)
-			while sample_t + step_t <= t:
-				sample_t += step_t
-				var sp := start.lerp(end, sample_t) + Vector3.UP * (sin(sample_t * PI) * arc)
-				TrailRibbon.append_sampled(
-					pts, ages, sp, MISSILE_TRAIL_STEP_DIST, MISSILE_TRAIL_MAX_PTS
-				)
-			if t >= 1.0 and sample_t < 1.0:
-				TrailRibbon.append_sampled(
-					pts, ages, end, MISSILE_TRAIL_STEP_DIST, MISSILE_TRAIL_MAX_PTS
-				)
-				sample_t = 1.0
-			entry["sample_t"] = sample_t
-			var pos := start.lerp(end, t) + Vector3.UP * (sin(t * PI) * arc)
-			var next_t := minf(t + 0.05, 1.0)
-			var next_pos := start.lerp(end, next_t) + Vector3.UP * (sin(next_t * PI) * arc)
-			var dir := next_pos - pos
-			if dir.length_squared() > 0.0001:
-				var up := Vector3.UP if absf(dir.normalized().y) < 0.96 else Vector3.RIGHT
-				root.look_at_from_position(pos, pos + dir, up)
+		var hit_now := TrailRibbon.step_missile_entry(
+			entry,
+			delta,
+			cam_pos,
+			trail_alpha,
+			MISSILE_TRAIL_LIFE,
+			MISSILE_TRAIL_HOLD,
+			MISSILE_TRAIL_STEP_DIST,
+			MISSILE_TRAIL_MAX_PTS,
+			SUBSAMPLE_DT
+		)
+		if hit_now:
+			var cb: Callable = entry["on_hit"]
+			if cb.is_valid():
+				cb.call()
 			else:
-				root.position = pos
-			if t >= 1.0:
-				entry["flying"] = false
-				flying = false
-				head.visible = false
-				var cb: Callable = entry["on_hit"]
-				if cb.is_valid():
-					cb.call()
-				else:
-					_spawn_muzzle(end, 1.6, 0.12)
-		ribbon.clear_surfaces()
-		var segs := 0
-		if pts.size() >= 2 or (flying and pts.size() == 1):
-			segs = TrailRibbon.emit(
-				ribbon,
-				pts,
-				ages,
-				cam_pos,
-				flying,
-				root.position,
-				MISSILE_TRAIL_LIFE,
-				0.11,
-				0.44,
-				trail_alpha
-			)
-		entry["segs"] = segs
-		if not flying and (age >= flight + MISSILE_TRAIL_HOLD or pts.is_empty()):
-			entry["active"] = false
-			root.visible = false
-			ribbon.clear_surfaces()
-			entry["segs"] = 0
+				_spawn_muzzle(entry["end"], 1.6, 0.12)

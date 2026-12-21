@@ -151,18 +151,18 @@ static func _s16_climax_b2(host: SceneTree, main: Node) -> void:
 
 	var base_w := WorldSpace.to_world(cy.pos)
 	cam.set_spectator(true)
-	cam.camera.fov = 38.0
+	cam.camera.fov = 40.0
 	var total := 240
 	host.call("begin_shot", "s16_climax_b2", total)
 	for f: int in total:
 		var u := float(f) / float(total - 1)
 		var su: float = host.call("smooth", u)
-		# WHY: anchored landmark framing (gentle pan) preserves B-2 speed & target aftermath.
+		# WHY: elevated oblique framing shows B-2 flying-wing silhouette cleanly above base ruins.
 		var eye := (
-			base_w + Vector3(lerpf(-3.5, -5.5, su), lerpf(4.8, 6.8, su), lerpf(16.5, 18.5, su))
+			base_w + Vector3(lerpf(-4.2, -5.8, su), lerpf(9.6, 10.4, su), lerpf(19.0, 20.6, su))
 		)
 		var focus := (
-			base_w + Vector3(lerpf(-2.0, 2.5, su), lerpf(4.6, 1.8, smoothstep(0.15, 0.58, u)), 0.0)
+			base_w + Vector3(lerpf(-2.0, 2.2, su), lerpf(4.8, 2.3, smoothstep(0.18, 0.62, u)), 0.0)
 		)
 		cam.spectator.set_pose(cam, eye, focus)
 		await host.call("tick_record_frame", "s16_climax_b2", f, total, sim)

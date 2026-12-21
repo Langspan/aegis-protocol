@@ -4,12 +4,16 @@ class_name DamageFire
 extends Node3D
 
 const MAX_ACTIVE_SMOKE := 4
+const MAX_ACTIVE_EMBERS := 3
+const EMBER_GRAVITY := -12.0
+const EMBER_LIFE := 0.58
 const SHIMMER_SHADER := "res://scripts/gameplay/heat_shimmer.gdshader"
 
 static var _smoking_fires: Array[DamageFire] = []
 
 var _level := 0
 var _smoke_allowed := false
+var _embers_allowed := false
 var _fire: GPUParticles3D
 var _smoke: GPUParticles3D
 var _heavy_smoke: GPUParticles3D
@@ -94,12 +98,12 @@ func set_level(level: int) -> void:
 		_heavy_smoke.emitting = false
 		_embers.emitting = false
 		_smoke_allowed = false
+		_embers_allowed = false
 		_smoking_fires.erase(self)
 		_rebalance_smoke_budget()
 		return
 	visible = true
 	_fire.emitting = true
-	_embers.emitting = level >= 2
 	if not _smoking_fires.has(self):
 		_smoking_fires.append(self)
 	_rebalance_smoke_budget()
@@ -116,6 +120,8 @@ func is_emitting_smoke() -> bool:
 func _apply_smoke_state() -> void:
 	if _smoke == null or _heavy_smoke == null:
 		return
+	if _embers != null:
+		_embers.emitting = _level >= 2 and _embers_allowed
 	if _level <= 0 or not _smoke_allowed:
 		_smoke.emitting = false
 		_heavy_smoke.emitting = false
@@ -136,13 +142,17 @@ static func _prune_smoking() -> void:
 static func _rebalance_smoke_budget() -> void:
 	_prune_smoking()
 	var chosen: Array[DamageFire] = []
+	var ember_chosen: Array[DamageFire] = []
 	for tier: int in [2, 1]:
 		for i: int in range(_smoking_fires.size() - 1, -1, -1):
 			var df := _smoking_fires[i]
 			if df._level == tier and chosen.size() < MAX_ACTIVE_SMOKE:
 				chosen.append(df)
+			if df._level >= 2 and ember_chosen.size() < MAX_ACTIVE_EMBERS:
+				ember_chosen.append(df)
 	for df: DamageFire in _smoking_fires:
 		df._smoke_allowed = chosen.has(df)
+		df._embers_allowed = ember_chosen.has(df)
 		df._apply_smoke_state()
 
 
@@ -213,18 +223,32 @@ func _make_embers(assets: VfxAssets, ext: Vector3) -> GPUParticles3D:
 	pm.particle_flag_align_y = true
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = ext
-	pm.direction = Vector3(0.2, 1.0, 0.1)
-	pm.spread = 35.0
-	pm.initial_velocity_min = 2.8
-	pm.initial_velocity_max = 6.0
-	pm.gravity = CombatSurface.wind_drift(0.6, 1.25)
-	pm.scale_min = 0.25
-	pm.scale_max = 0.55
-	pm.color_ramp = VfxAssets.hdr_ramp(
-		[0.0, 0.5, 1.0],
-		[Color(4.5, 2.8, 0.8, 1.0), Color(2.8, 0.9, 0.15, 0.85), Color(0.8, 0.15, 0.02, 0.0)]
+	pm.direction = Vector3(0.14, 1.0, 0.08)
+	pm.spread = 48.0
+	# WHY: clamped launch speed + real gravity ensure embers arc down and fade, never hang in sky.
+	pm.initial_velocity_min = 1.6
+	pm.initial_velocity_max = 3.4
+	pm.damping_min = 0.15
+	pm.damping_max = 0.40
+	pm.gravity = CombatSurface.wind_drift(EMBER_GRAVITY, 0.25)
+	pm.scale_min = 0.16
+	pm.scale_max = 0.30
+	pm.scale_curve = VfxAssets.curve_tex(
+		[Vector2(0.0, 0.9), Vector2(0.55, 0.65), Vector2(1.0, 0.05)]
 	)
-	return _emitter(pm, assets.spark_mesh, assets.spark_mat, 18, 1.8)
+	pm.color_ramp = (
+		VfxAssets
+		. hdr_ramp(
+			[0.0, 0.35, 0.72, 1.0],
+			[
+				Color(2.2, 1.25, 0.35, 0.95),
+				Color(1.4, 0.48, 0.08, 0.70),
+				Color(0.45, 0.09, 0.01, 0.22),
+				Color(0.12, 0.02, 0.0, 0.0),
+			]
+		)
+	)
+	return _emitter(pm, assets.spark_mesh, assets.spark_mat, 7, EMBER_LIFE)
 
 
 func _emitter(
