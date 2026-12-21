@@ -34,14 +34,21 @@ const POSITION_JITTER := 0.22
 const HEADING_JITTER_RAD := 0.16
 const STRIDE_YAW_SWAY := 0.055
 const STRIDE_LAT_SWAY := 0.032
+const STRATEGIC_ANIM_LOD_ZOOM := 26.0
+const STRATEGIC_ANIM_STRIDE := 3
 
 var _soldiers: Array[Dictionary] = []
+var _entity_id := 0
 var _alive_count := 0
 var _aim_timer := 0.0
 var _shot_cursor := 0
 var _run_clock := 0.0
 var _last_muzzle_pos := Vector3.INF
 var _last_stride_ratio := 1.0
+var _anim_frame := 0
+var _anim_accum := 0.0
+var _anim_manual := false
+var _view_active := true
 
 
 ## Individual soldier formation offsets for an infantry def (6 rifles, 3 teams, 1 engineer).
@@ -87,10 +94,15 @@ static func desired_alive_count(hp: int, max_hp: int, total: int) -> int:
 
 func setup(entity: Entity, model: Node3D, vfx_assets: VfxAssets = null) -> void:
 	_soldiers.clear()
+	_entity_id = entity.id
 	_aim_timer = 0.0
 	_shot_cursor = 0
 	_run_clock = 0.0
 	_last_stride_ratio = 1.0
+	_anim_frame = 0
+	_anim_accum = 0.0
+	_anim_manual = false
+	_view_active = true
 	var fac := entity.def.faction
 	if fac == "":
 		fac = "russia" if entity.owner == 1 else "usa"
@@ -101,48 +113,11 @@ func setup(entity: Entity, model: Node3D, vfx_assets: VfxAssets = null) -> void:
 	var total := maxi(nodes.size(), 1)
 	var base_rot := _hash01(entity.id * 97 + 13)
 	for idx: int in nodes.size():
-		var soldier := nodes[idx]
-		var sid := entity.id * 13 + idx
-		InfantryMaterials.apply_to_soldier(soldier, fac, sid)
-		var ap := soldier.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		var muzzle := soldier.find_child("Muzzle", true, false) as Node3D
-		var r_phase := _hash01(sid * 19 + 5)
-		var r_spd := _hash01(sid * 37 + 11)
-		var r_yaw := _hash01(sid * 53 + 17)
-		# WHY: stratify phase & playback rate per soldier so no two squadmates run in lockstep.
-		var phase_frac := fmod(base_rot + (float(idx) + 0.18 + r_phase * 0.64) / float(total), 1.0)
-		var slot := (idx + (absi(entity.id) % total)) % total
-		var norm := (float(slot) + 0.2 + r_spd * 0.6) / float(total) * 2.0 - 1.0
-		var spd := 1.0 + norm * SPEED_VARIATION
-		var yaw_j := (r_yaw - 0.5) * 2.0 * HEADING_JITTER_RAD
-		var base_yaw := soldier.rotation.y + yaw_j
-		if total > 1:
-			var dx := (_hash01(sid * 71 + 23) - 0.5) * 2.0 * POSITION_JITTER
-			var dz := (_hash01(sid * 89 + 29) - 0.5) * 2.0 * POSITION_JITTER
-			soldier.position += Vector3(dx, 0.0, dz)
-		soldier.rotation.y = base_yaw
-		var s_entry := {
-			"node": soldier,
-			"base_pos": soldier.position,
-			"base_yaw": base_yaw,
-			"yaw_jitter": yaw_j,
-			"player": ap,
-			"anims": SquadDeployFx.resolve_anims(ap),
-			"muzzle": muzzle,
-			"flash": SquadDeployFx.attach_flash(soldier, muzzle, vfx_assets),
-			"flash_timer": 0.0,
-			"alive": true,
-			"death_age": 0.0,
-			"state": AnimState.NONE,
-			"phase_frac": phase_frac,
-			"anim_phase": phase_frac,
-			"speed_scale": spd,
-			"sway_freq": 5.4 + r_spd * 1.4,
-			"shot_delay": 0.02 + r_phase * 0.08,
-			"shoot_timer": 0.0,
-			"deploy_active": false,
-		}
-		_soldiers.append(s_entry)
+		_soldiers.append(
+			SquadDeployFx.build_soldier_entry(
+				nodes[idx], entity.id, idx, total, base_rot, fac, vfx_assets
+			)
+		)
 	_alive_count = _soldiers.size()
 	_sync_casualties(entity, true)
 	for entry: Dictionary in _soldiers:
@@ -204,8 +179,23 @@ func stride_speed_ratio() -> float:
 	return _last_stride_ratio
 
 
+## Pauses soldier AnimationPlayers while the squad is hidden under fog of war (zero skinning CPU).
+func set_view_active(active: bool) -> void:
+	if active == _view_active:
+		return
+	_view_active = active
+	SquadDeployFx.set_players_active(_soldiers, active)
+
+
+## True when strategic-zoom animation LOD (staggered manual stepping) is currently active.
+func is_strategic_anim_lod() -> bool:
+	return _anim_manual
+
+
 func update(entity: Entity, delta: float) -> void:
 	_sync_casualties(entity, false)
+	var use_manual := Presentation.zoom() >= STRATEGIC_ANIM_LOD_ZOOM and not is_deploying()
+	_sync_anim_lod(use_manual, delta)
 	var step_dist := Fx.dist(entity.prev_pos, entity.pos)
 	var walking := not entity.engaged and step_dist > 2
 	var suppressed := entity.is_suppressed()
@@ -238,6 +228,9 @@ func update(entity: Entity, delta: float) -> void:
 				entry["death_age"] = age
 				if age >= DEATH_VISIBLE_TIME or (walking and age >= DEATH_MOVE_HIDE_TIME):
 					node.visible = false
+					var dead_ap := entry["player"] as AnimationPlayer
+					if dead_ap != null:
+						dead_ap.active = false
 			continue
 		var st := maxf(float(entry.get("shoot_timer", 0.0)) - delta, 0.0)
 		entry["shoot_timer"] = st
@@ -316,12 +309,12 @@ func _sync_casualties(entity: Entity, immediate: bool) -> void:
 			var flash := entry["flash"] as MeshInstance3D
 			if flash != null:
 				flash.visible = false
-			var node := entry["node"] as Node3D
-			var anims: Dictionary = entry["anims"]
-			var death_anim := str(anims.get("death", ""))
+			var death_anim := str((entry["anims"] as Dictionary).get("death", ""))
 			if immediate or death_anim == "":
-				node.visible = false
+				(entry["node"] as Node3D).visible = false
 				entry["state"] = AnimState.DEAD
+				if entry["player"] != null:
+					(entry["player"] as AnimationPlayer).active = false
 			else:
 				_set_state(entry, AnimState.DEAD, true)
 	else:
@@ -330,8 +323,27 @@ func _sync_casualties(entity: Entity, immediate: bool) -> void:
 			entry["alive"] = true
 			entry["death_age"] = 0.0
 			(entry["node"] as Node3D).visible = true
+			if entry["player"] != null:
+				(entry["player"] as AnimationPlayer).active = _view_active
 			_set_state(entry, AnimState.IDLE, true)
 	_alive_count = target
+
+
+func _sync_anim_lod(use_manual: bool, delta: float) -> void:
+	if use_manual != _anim_manual:
+		_anim_manual = use_manual
+		_anim_accum = 0.0
+		SquadDeployFx.set_players_manual(_soldiers, use_manual)
+	if not _anim_manual or not _view_active:
+		return
+	_anim_accum += delta
+	_anim_frame += 1
+	# WHY: staggered 3-frame stepping at >= 26 m cuts 200-unit skinning CPU ~66% with smooth stride.
+	if (_anim_frame + _entity_id) % STRATEGIC_ANIM_STRIDE != 0:
+		return
+	var step_dt := _anim_accum
+	_anim_accum = 0.0
+	SquadDeployFx.advance_players(_soldiers, step_dt)
 
 
 func _advance_phase(entry: Dictionary, delta: float) -> void:

@@ -71,7 +71,8 @@ static func draw(
 	var sim := game.sim
 	var viewer := game.fog_viewer()
 	var sel_lookup := _selected_lookup(canvas)
-	var hovered_id := _hovered_id(canvas)
+	var raw_hov: Variant = canvas.get("hovered_id")
+	var hovered_id := int(raw_hov) if raw_hov is int else -1
 	if line_alpha > 0.02:
 		_draw_tactical_lines(canvas, game, sim, viewer, camera, vp_rect, sel_lookup, line_alpha)
 	if ui_alpha <= 0.04 and pip_a <= 0.04:
@@ -140,19 +141,42 @@ static func _draw_batched_plates(
 			item["b_rect"] = b_rect
 			canvas.draw_rect(b_rect, Color(0.08, 0.10, 0.13, 0.92 * a))
 
-	# WHY: Pass 2 draws non-hue faction shape cues, borders, target pips, HP ticks, and class icons.
+	# WHY: Pass 2 batches compact ally rects then compact diamonds before full plates for 2D batching.
+	var compact_other: Array[Dictionary] = []
 	for item: Dictionary in entries:
+		if bool(item["full"]):
+			continue
+		if (item["e"] as Entity).owner == local:
+			var c: Vector2 = (item["top"] as Vector2) + Vector2(4.0, float(item["h"]) * 0.5)
+			var tcol: Color = item["team"]
+			var col := Color(tcol.r, tcol.g, tcol.b, 0.96 * alpha * float(item["fade"]))
+			canvas.draw_rect(Rect2(c - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), col)
+		else:
+			compact_other.append(item)
+	for item: Dictionary in compact_other:
+		var c: Vector2 = (item["top"] as Vector2) + Vector2(4.0, float(item["h"]) * 0.5)
+		var tcol: Color = item["team"]
+		var col := Color(tcol.r, tcol.g, tcol.b, 0.96 * alpha * float(item["fade"]))
+		if (item["e"] as Entity).owner >= 0:
+			var pts := PackedVector2Array(
+				[
+					c + Vector2(0, -3.2),
+					c + Vector2(3.2, 0),
+					c + Vector2(0, 3.2),
+					c + Vector2(-3.2, 0)
+				]
+			)
+			canvas.draw_colored_polygon(pts, col)
+		else:
+			canvas.draw_arc(c, 2.6, 0.0, TAU, 10, col, 1.3, true)
+	for item: Dictionary in entries:
+		if not bool(item["full"]):
+			continue
 		var a := alpha * float(item["fade"])
 		var e: Entity = item["e"]
 		var top: Vector2 = item["top"]
-		var w := float(item["w"])
-		var h := float(item["h"])
+		var sz := Vector2(float(item["w"]), float(item["h"]))
 		var team: Color = item["team"]
-		var is_ally := e.owner == local
-		var is_enemy := e.owner >= 0 and e.owner != local
-		if not bool(item["full"]):
-			_draw_faction_glyph(canvas, top + Vector2(4.0, h * 0.5), is_ally, is_enemy, team, a)
-			continue
 		var sel := bool(item["sel"])
 		var tgt := bool(item["target"])
 		var border := (
@@ -162,14 +186,16 @@ static func _draw_batched_plates(
 				Color(1.0, 0.42, 0.22, 0.98 * a) if tgt else Color(team.r, team.g, team.b, 0.88 * a)
 			)
 		)
-		canvas.draw_rect(Rect2(top, Vector2(w, h)), border, false, 1.6 if sel or tgt else 1.1)
-		_draw_faction_edge_cue(canvas, Rect2(top, Vector2(w, h)), is_ally, is_enemy, tgt, border)
+		canvas.draw_rect(Rect2(top, sz), border, false, 1.6 if sel or tgt else 1.1)
+		_draw_faction_edge_cue(
+			canvas, Rect2(top, sz), e.owner == local, e.owner >= 0 and e.owner != local, tgt, border
+		)
 		var bar_top: Vector2 = item["bar_top"]
 		var segs := 4 if e.def.max_hp >= 400 else 3
 		for s: int in range(1, segs):
 			var sx := bar_top.x + bar_w * float(s) / float(segs)
 			canvas.draw_line(Vector2(sx, bar_top.y), Vector2(sx, bar_top.y + 4.5), sep_col, 1.0)
-		_draw_unit_icon(canvas, e, top + Vector2(PLATE_ICON_W * 0.5, h * 0.5), a)
+		_draw_unit_icon(canvas, e, top + Vector2(PLATE_ICON_W * 0.5, sz.y * 0.5), a)
 		if str(item["badge"]) != "":
 			var b_col := _badge_color(str(item["badge"]), a)
 			item["b_col"] = b_col
@@ -185,7 +211,6 @@ static func _draw_batched_plates(
 		var label := short_name_for(sim, item["e"] as Entity)
 		if cnt > 1:
 			label = "%s x%d" % [label, cnt]
-		var text_col := Color(0.97, 0.98, 1.0, 0.98 * a)
 		canvas.draw_string(
 			font,
 			Vector2(top.x + PLATE_ICON_W + 4.0, top.y + 10.5),
@@ -193,35 +218,19 @@ static func _draw_batched_plates(
 			HORIZONTAL_ALIGNMENT_LEFT,
 			int(float(item["w"]) - PLATE_ICON_W - 4.0),
 			9,
-			text_col
+			Color(0.97, 0.98, 1.0, 0.98 * a)
 		)
 		var badge := str(item["badge"])
 		if badge != "":
-			var b_rect: Rect2 = item["b_rect"]
 			canvas.draw_string(
 				font,
-				b_rect.position + Vector2(2.0, 10.5),
+				(item["b_rect"] as Rect2).position + Vector2(2.0, 10.5),
 				badge,
 				HORIZONTAL_ALIGNMENT_LEFT,
 				-1,
 				8,
 				item["b_col"] as Color
 			)
-
-
-static func _draw_faction_glyph(
-	canvas: Control, c: Vector2, is_ally: bool, is_enemy: bool, team: Color, alpha: float
-) -> void:
-	var col := Color(team.r, team.g, team.b, 0.96 * alpha)
-	if is_ally:
-		canvas.draw_rect(Rect2(c - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), col)
-	elif is_enemy:
-		var pts := PackedVector2Array(
-			[c + Vector2(0, -3.2), c + Vector2(3.2, 0), c + Vector2(0, 3.2), c + Vector2(-3.2, 0)]
-		)
-		canvas.draw_colored_polygon(pts, col)
-	else:
-		canvas.draw_arc(c, 2.6, 0.0, TAU, 10, col, 1.3, true)
 
 
 ## Non-hue shape cues: ally square corner brackets, enemy warning diamond notch, target reticle.
@@ -375,11 +384,6 @@ static func _selected_lookup(canvas: Control) -> Dictionary:
 		for id_val: Variant in raw as Array:
 			out[int(id_val)] = true
 	return out
-
-
-static func _hovered_id(canvas: Control) -> int:
-	var raw: Variant = canvas.get("hovered_id")
-	return int(raw) if raw is int else -1
 
 
 static func _badge_color(badge: String, alpha: float) -> Color:

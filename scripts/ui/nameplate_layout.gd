@@ -98,7 +98,7 @@ static func compute(
 		return []
 	var grouped := _group_background(raw, commander_only)
 	grouped.sort_custom(_sort_priority)
-	var placed_padded: Array[Rect2] = []
+	var placed_bands: Dictionary = {}
 	var half_pad := PAD_PX * 0.5
 	var full_budget := MAX_FULL_PLATES
 	var zoom_m := Presentation.zoom()
@@ -118,13 +118,13 @@ static func compute(
 		var lift := (28.0 if bool(item["is_air"]) else 22.0) if want_full else 14.0
 		var screen: Vector2 = item["screen"]
 		var pref := Vector2(roundf(screen.x - sz.x * 0.5), roundf(screen.y - lift - sz.y))
-		var placed := _place_non_overlapping(pref, sz, screen, clamped_vp, placed_padded, want_full)
+		var placed := _place_non_overlapping(pref, sz, screen, clamped_vp, placed_bands, want_full)
 		item["top"] = placed.position
 		item["w"] = sz.x
 		item["h"] = sz.y
 		item["rect"] = placed
 		item["fade"] = 1.0 if must_full else bg_fade
-		placed_padded.append(placed.grow(half_pad))
+		_record_placed(placed.grow(half_pad), placed_bands)
 	return grouped
 
 
@@ -280,12 +280,7 @@ static func _plate_size(item: Dictionary, full: bool) -> Vector2:
 
 
 static func _place_non_overlapping(
-	pref: Vector2,
-	sz: Vector2,
-	anchor: Vector2,
-	vp: Rect2,
-	placed_padded: Array[Rect2],
-	is_full: bool
+	pref: Vector2, sz: Vector2, anchor: Vector2, vp: Rect2, placed_bands: Dictionary, is_full: bool
 ) -> Rect2:
 	var step_y := sz.y + PAD_PX + 1.0
 	var dx_s := sz.x * 0.52
@@ -318,13 +313,13 @@ static func _place_non_overlapping(
 		]
 	for off: Vector2 in offsets:
 		var cand := _clamp_rect(Rect2(pref + off, sz), vp)
-		if not _collides(cand, placed_padded):
+		if not _collides(cand, placed_bands):
 			return cand
 	var cur := _clamp_rect(Rect2(pref, sz), vp)
 	var steps := 14 if is_full else 4
 	for _step: int in steps:
 		cur.position.y -= step_y
-		if not _collides(cur, placed_padded):
+		if not _collides(cur, placed_bands):
 			return cur
 	return cur
 
@@ -335,20 +330,35 @@ static func _clamp_rect(r: Rect2, vp: Rect2) -> Rect2:
 	return Rect2(Vector2(x, y), r.size)
 
 
-static func _collides(cand: Rect2, placed_padded: Array[Rect2]) -> bool:
+static func _record_placed(padded: Rect2, bands: Dictionary) -> void:
+	# WHY: 32 px vertical bands cut dense 200-unit overlap checks from O(N^2) to ~O(N).
+	var b0 := floori(padded.position.y * 0.03125)
+	var b1 := floori(padded.end.y * 0.03125)
+	for b: int in range(b0, b1 + 1):
+		var bucket: Array = bands.get(b, [])
+		bucket.append(padded)
+		bands[b] = bucket
+
+
+static func _collides(cand: Rect2, bands: Dictionary) -> bool:
 	var half_pad := PAD_PX * 0.5
 	var x0 := cand.position.x - half_pad
 	var y0 := cand.position.y - half_pad
 	var x1 := cand.end.x + half_pad
 	var y1 := cand.end.y + half_pad
-	for other: Rect2 in placed_padded:
-		if (
-			x0 < other.end.x
-			and x1 > other.position.x
-			and y0 < other.end.y
-			and y1 > other.position.y
-		):
-			return true
+	var b0 := floori(y0 * 0.03125)
+	var b1 := floori(y1 * 0.03125)
+	for b: int in range(b0, b1 + 1):
+		if not bands.has(b):
+			continue
+		for other: Rect2 in bands[b] as Array:
+			if (
+				x0 < other.end.x
+				and x1 > other.position.x
+				and y0 < other.end.y
+				and y1 > other.position.y
+			):
+				return true
 	return false
 
 

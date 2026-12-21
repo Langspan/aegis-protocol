@@ -77,8 +77,8 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -
 		for wheel_name: String in ["Wheel_Nose", "Wheel_L", "Wheel_R"]:
 			var wheel := model.find_child(wheel_name, true, false) as Node3D
 			if wheel != null:
+				wheel.visible = model.position.y < 0.5
 				_wheels.append(wheel)
-		_set_gear_visible(model.position.y < 0.5)
 	if def.is_heli():
 		_heli = HeliAnimator.new()
 		_heli.setup(entity, model)
@@ -168,17 +168,17 @@ static func _concrete_slab_material() -> StandardMaterial3D:
 	mat.roughness = 0.92
 	mat.uv1_triplanar = true
 	mat.uv1_scale = Vector3.ONE * 0.42
-	var alb := ModelLibrary.texture_path("weathered_concrete", "albedo")
-	if alb != "" and ResourceLoader.exists(alb):
-		mat.albedo_texture = load(alb) as Texture2D
-	var norm := ModelLibrary.texture_path("weathered_concrete", "normal")
-	if norm != "" and ResourceLoader.exists(norm):
+	for pair: Array in [
+		["albedo", "albedo_texture"],
+		["normal", "normal_texture"],
+		["roughness", "roughness_texture"]
+	]:
+		var p := ModelLibrary.texture_path("weathered_concrete", str(pair[0]))
+		if p != "" and ResourceLoader.exists(p):
+			mat.set(str(pair[1]), load(p) as Texture2D)
+	if mat.normal_texture != null:
 		mat.normal_enabled = true
-		mat.normal_texture = load(norm) as Texture2D
 		mat.normal_scale = 0.85
-	var rgh := ModelLibrary.texture_path("weathered_concrete", "roughness")
-	if rgh != "" and ResourceLoader.exists(rgh):
-		mat.roughness_texture = load(rgh) as Texture2D
 	return mat
 
 
@@ -187,7 +187,12 @@ func set_selected(selected: bool) -> void:
 	_ring.visible = selected and OverlayPolicy.selection_rings_alpha() > 0.01
 
 
-## Syncs selection bracket and ground team-ring visibility to OverlayPolicy.
+func set_fog_visible(shown: bool) -> void:
+	visible = shown
+	if _squad != null:
+		_squad.set_view_active(shown)
+
+
 func sync_overlay_policy() -> void:
 	var shown := OverlayPolicy.selection_rings_alpha() > 0.01
 	_ring.visible = _is_selected and shown
@@ -334,23 +339,18 @@ func set_producing(producing: bool) -> void:
 		_building_anim.set_producing(producing)
 
 
-## Jets climb off the apron, bank into turns and settle back down to park.
 func _fly(entity: Entity, yaw: float, delta: float) -> void:
 	var turn := angle_difference(rotation.y, yaw)
 	rotation.y += turn * clampf(delta * JET_TURN_SPEED, 0.0, 1.0)
-	var height := ModelLibrary.height_of(entity)
-	model.position.y = move_toward(model.position.y, height, delta * CLIMB_SPEED)
+	model.position.y = move_toward(
+		model.position.y, ModelLibrary.height_of(entity), delta * CLIMB_SPEED
+	)
 	var bank := clampf(-turn * BANK, -0.9, 0.9) if model.position.y > 0.5 else 0.0
 	model.rotation.z = lerp_angle(model.rotation.z, bank, clampf(delta * 4.0, 0.0, 1.0))
-	# WHY: in the air the jet's shadow marks its spot; a team disc there looks detached.
 	var on_ground := model.position.y < 0.5
 	_marker.visible = on_ground and OverlayPolicy.selection_rings_alpha() > 0.01
-	_set_gear_visible(on_ground)
-
-
-func _set_gear_visible(shown: bool) -> void:
 	for wheel in _wheels:
-		wheel.visible = shown
+		wheel.visible = on_ground
 
 
 func _update_building_fire(entity: Entity) -> void:

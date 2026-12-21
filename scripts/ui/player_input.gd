@@ -367,15 +367,22 @@ func _draw() -> void:
 	if game == null or not game.is_running() or (rts_camera != null and rts_camera.is_spectator()):
 		return
 	StatusOverlay.draw(self, game, rts_camera.camera, _elapsed)
+	var viewer := game.fog_viewer()
+	var ui_alpha := Presentation.tactical_ui_alpha() * OverlayPolicy.world_labels_alpha()
+	var draw_bldg_bars := ui_alpha > 0.02
+	var draw_mobile_bars := ui_alpha > 0.02 and ui_alpha <= 0.25
+	var sel_set: Dictionary[int, bool] = {}
+	for sid: int in selected:
+		sel_set[sid] = true
 	for e: Entity in game.sim.entities.values():
 		if e.dead:
 			continue
-		var viewer := game.fog_viewer()
-		if viewer >= 0 and not game.sim.fog.is_entity_visible(viewer, e, game.sim):
-			continue
-		var show_bar := selected.has(e.id) or e.hp < e.def.max_hp
+		var can_bar := draw_bldg_bars if e.is_building() else draw_mobile_bars
+		var show_bar := can_bar and (sel_set.has(e.id) or e.hp < e.def.max_hp)
 		var show_vet := e.vet_rank > 0
 		if not show_bar and not show_vet:
+			continue
+		if viewer >= 0 and not game.sim.fog.is_entity_visible(viewer, e, game.sim):
 			continue
 		var at := WorldSpace.lerp_world(e.prev_pos, e.pos, game.alpha)
 		at.y = ModelLibrary.height_of(e)

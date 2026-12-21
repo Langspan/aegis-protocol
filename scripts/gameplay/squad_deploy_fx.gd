@@ -235,3 +235,94 @@ static func on_unloaded(world: WorldView, ev: Dictionary, viewer: int) -> void:
 		else (WorldSpace.yaw_for(c_ent.facing) if c_ent != null else u_view.rotation.y)
 	)
 	u_view.begin_unload_exit(c_pos, c_alt, c_yaw, is_heli)
+
+
+## Sets AnimationPlayer.active across all soldiers (pausing fog-hidden or dead soldiers).
+static func set_players_active(soldiers: Array[Dictionary], active: bool) -> void:
+	for entry: Dictionary in soldiers:
+		var ap := entry["player"] as AnimationPlayer
+		if ap != null:
+			ap.active = active and (entry["node"] as Node3D).visible
+
+
+## Switches soldier AnimationPlayers between MANUAL (strategic LOD) and IDLE callback modes.
+static func set_players_manual(soldiers: Array[Dictionary], use_manual: bool) -> void:
+	var mode := (
+		AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		if use_manual
+		else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	)
+	for entry: Dictionary in soldiers:
+		var ap := entry["player"] as AnimationPlayer
+		if ap != null:
+			ap.callback_mode_process = mode
+
+
+## Manually advances active soldier AnimationPlayers by `step_dt` for staggered strategic LOD.
+static func advance_players(soldiers: Array[Dictionary], step_dt: float) -> void:
+	for entry: Dictionary in soldiers:
+		var ap := entry["player"] as AnimationPlayer
+		if ap != null and ap.active and ap.is_playing():
+			ap.advance(step_dt)
+
+
+## Builds one seeded soldier entry dictionary with stratified phase/speed/position jitter.
+static func build_soldier_entry(
+	soldier: Node3D,
+	entity_id: int,
+	idx: int,
+	total: int,
+	base_rot: float,
+	fac: String,
+	vfx_assets: VfxAssets
+) -> Dictionary:
+	var sid := entity_id * 13 + idx
+	InfantryMaterials.apply_to_soldier(soldier, fac, sid)
+	var ap := soldier.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var muzzle := soldier.find_child("Muzzle", true, false) as Node3D
+	var r_phase := _hash01(sid * 19 + 5)
+	var r_spd := _hash01(sid * 37 + 11)
+	var phase_frac := fmod(base_rot + (float(idx) + 0.18 + r_phase * 0.64) / float(total), 1.0)
+	var slot := (idx + (absi(entity_id) % total)) % total
+	var spd := (
+		1.0
+		+ (
+			((float(slot) + 0.2 + r_spd * 0.6) / float(total) * 2.0 - 1.0)
+			* SquadAnimator.SPEED_VARIATION
+		)
+	)
+	var yaw_j := (_hash01(sid * 53 + 17) - 0.5) * 2.0 * SquadAnimator.HEADING_JITTER_RAD
+	var base_yaw := soldier.rotation.y + yaw_j
+	if total > 1:
+		soldier.position += Vector3(
+			(_hash01(sid * 71 + 23) - 0.5) * 2.0 * SquadAnimator.POSITION_JITTER,
+			0.0,
+			(_hash01(sid * 89 + 29) - 0.5) * 2.0 * SquadAnimator.POSITION_JITTER
+		)
+	soldier.rotation.y = base_yaw
+	return {
+		"node": soldier,
+		"base_pos": soldier.position,
+		"base_yaw": base_yaw,
+		"yaw_jitter": yaw_j,
+		"player": ap,
+		"anims": resolve_anims(ap),
+		"muzzle": muzzle,
+		"flash": attach_flash(soldier, muzzle, vfx_assets),
+		"flash_timer": 0.0,
+		"alive": true,
+		"death_age": 0.0,
+		"state": SquadAnimator.AnimState.NONE,
+		"phase_frac": phase_frac,
+		"anim_phase": phase_frac,
+		"speed_scale": spd,
+		"sway_freq": 5.4 + r_spd * 1.4,
+		"shot_delay": 0.02 + r_phase * 0.08,
+		"shoot_timer": 0.0,
+		"deploy_active": false,
+	}
+
+
+static func _hash01(n: int) -> float:
+	var x := absi((n * 1103515245 + 12345) & 0x7fffffff)
+	return float(x % 10000) / 10000.0
