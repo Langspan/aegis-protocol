@@ -13,10 +13,16 @@ const HELI_LOD1_BY_ROLE := {
 	"tb2_bayraktar": "res://assets/models/aircraft/tb2_bayraktar_lod1.glb",
 	"su57": "res://assets/models/aircraft/su57_lod1.glb",
 	"f15ex": "res://assets/models/aircraft/f15ex_lod1.glb",
+	"ah1z": "res://assets/models/aircraft/ah1z_lod1.glb",
+	"mi28nm": "res://assets/models/aircraft/mi28nm_lod1.glb",
+	"j20": "res://assets/models/aircraft/j20_lod1.glb",
+	"su22": "res://assets/models/aircraft/su22_lod1.glb",
 }
 const HELI_ROLES := {
 	"attack_helicopter": true,
 	"attack_heli_ru": true,
+	"ah1z": true,
+	"mi28nm": true,
 	"transport_helicopter": true,
 	"transport_heli_ru": true,
 }

@@ -7,6 +7,7 @@ static func heli_pbr_spec(role: String, mname: String) -> Dictionary:
 	var dark_col := (
 		Color(0.20, 0.22, 0.22) if role == "attack_helicopter" else Color(0.21, 0.23, 0.22)
 	)
+	var sea_col := Color(0.24, 0.27, 0.30) if role == "ah1z" else Color(0.25, 0.28, 0.24)
 	var rubber := {
 		"family": "rubber",
 		"base_color": Color(0.10, 0.105, 0.11),
@@ -28,7 +29,7 @@ static func heli_pbr_spec(role: String, mname: String) -> Dictionary:
 	}
 	var steel := _heli_metal(Color(0.22, 0.24, 0.25), Color(0.46, 0.48, 0.50), 0.68, 0.38)
 	var table := {
-		"Paint_SeaGrey": _heli_paint(Color(0.25, 0.28, 0.24), Color(0.45, 0.47, 0.43), 0.66, 0.26),
+		"Paint_SeaGrey": _heli_paint(sea_col, Color(0.47, 0.49, 0.51), 0.66, 0.26),
 		"Paint_Olive": _heli_paint(Color(0.25, 0.30, 0.20), Color(0.44, 0.46, 0.39), 0.70, 0.28),
 		"Paint_DarkGrey": _heli_paint(dark_col, Color(0.42, 0.44, 0.44), 0.58, 0.30),
 		"Blade": _heli_paint(Color(0.14, 0.15, 0.15), Color(0.32, 0.34, 0.34), 0.38, 0.75),
@@ -98,6 +99,20 @@ static func air_paint_spec(role: String, mname: String) -> Array:
 		"f15ex":
 		{
 			"F15_glass": [Color(0.07, 0.10, 0.14), 0.10, 0.38, 0.62],
+		},
+		"j20":
+		{
+			"Canopy_Glass": [Color(0.07, 0.10, 0.13), 0.10, 0.38, 0.62],
+		},
+		"su22":
+		{
+			"Paint_Olive": [Color(0.27, 0.31, 0.21), 0.68, 0.14, 0.28],
+			"Paint_Tan": [Color(0.48, 0.42, 0.29), 0.70, 0.12, 0.28],
+			"Paint_DarkGrey": [Color(0.22, 0.24, 0.26), 0.62, 0.20, 0.32],
+			"Dark_Metal": [Color(0.18, 0.19, 0.21), 0.48, 0.54, 0.36],
+			"Exhaust": [Color(0.15, 0.13, 0.12), 0.54, 0.56, 0.34],
+			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
+			"Canopy_Glass": [Color(0.07, 0.10, 0.14), 0.10, 0.38, 0.62],
 		},
 	}
 	var by_role: Dictionary = table.get(role, {})

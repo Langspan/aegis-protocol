@@ -1590,5 +1590,49 @@
     ],
     "forward": "+z",
     "notes": "Turkish Bayraktar TB2 twin-boom inverted-V-tail UCAV (Kellot on Sketchfab, CC BY 4.0): high-aspect wings with 4 MAM-L munitions, nose EO/IR ball, fixed tricycle gear, separate spinning PusherProp node, tactical grey AircraftMaterials + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 15,785 tris LOD0 / 6,314 tris LOD1."
+  },
+  "ah1z": {
+    "path": "res://assets/models/aircraft/ah1z_hq.glb",
+    "lod1": "res://assets/models/aircraft/ah1z_lod1.glb",
+    "size_m": [
+      14.689,
+      4.685,
+      17.75
+    ],
+    "forward": "+z",
+    "notes": "USMC Bell AH-1Z Viper attack helicopter (DevPoly3D on Sketchfab, CC BY 4.0): narrow tandem cockpit, stub wings with rocket pods and Hellfire rails, nose TSS turret and 20mm cannon, separate Main_Rotor and Tail_Rotor nodes with HeliAnimator rotor discs, USMC gunship-grey AircraftMaterials vehicle_pbr + single-surface LOD1 + ShadowProxy. 31,127 tris LOD0 / 12,522 tris LOD1 (40.2%)."
+  },
+  "mi28nm": {
+    "path": "res://assets/models/aircraft/mi28nm_hq.glb",
+    "lod1": "res://assets/models/aircraft/mi28nm_lod1.glb",
+    "size_m": [
+      15.975,
+      5.181,
+      20.164
+    ],
+    "forward": "+z",
+    "notes": "Russian Mil Mi-28N Havoc attack helicopter (Rukh3D on Sketchfab, CC BY 4.0): armored tandem cockpit, stub wings with rocket/ATGM pods, forward-aligned 30mm chin cannon, separate leveled Main_Rotor and X-tail Tail_Rotor nodes with HeliAnimator rotor discs, VKS dark slate-grey AircraftMaterials vehicle_pbr + single-surface LOD1 + ShadowProxy. 15,866 tris LOD0 / 6,305 tris LOD1 (39.7%)."
+  },
+  "j20": {
+    "path": "res://assets/models/aircraft/j20_hq.glb",
+    "lod1": "res://assets/models/aircraft/j20_lod1.glb",
+    "size_m": [
+      13.011,
+      4.675,
+      21.2
+    ],
+    "forward": "+z",
+    "notes": "PLAAF Chengdu J-20 Mighty Dragon 5th-gen canard-delta stealth fighter (mgg8 on Sketchfab, CC0 1.0): PLAAF low-vis stealth camo albedo preserved, retractable Wheel_Nose/Wheel_L/Wheel_R, Team_Stripe wing bands, decimated 88.8k -> 31.9k LOD0, single-surface vertex-colored LOD1 + ShadowProxy. 31,869 tris LOD0 / 12,819 tris LOD1 (40.2%)."
+  },
+  "su22": {
+    "path": "res://assets/models/aircraft/su22_hq.glb",
+    "lod1": "res://assets/models/aircraft/su22_lod1.glb",
+    "size_m": [
+      10.023,
+      5.324,
+      19.02
+    ],
+    "forward": "+z",
+    "notes": "Sukhoi Su-17/Su-22 Fitter variable-sweep strike fighter-bomber (manilov.ap on Sketchfab, CC BY 4.0): rotated +43.57 deg to +Z forward, retractable Wheel_Nose/Wheel_L/Wheel_R, consolidated into IRGC two-tone olive/tan AircraftMaterials PBR + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 25,846 tris LOD0 / 10,327 tris LOD1 (40.0%)."
   }
 }

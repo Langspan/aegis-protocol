@@ -2291,3 +2291,67 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   fixed outward normals, decimated 30.6k -> 15.8k LOD0, assigned tactical grey
                   AircraftMaterials PBR + Team_Stripe wing bands, baked COLOR_0, built 6.3k
                   1-surface LOD1 + voxel ShadowProxy.
+
+------------------------------------------------------------------------------
+22. SKETCHFAB REAL MODELS PASS 2 - AIRCRAFT (CC BY 4.0 / CC0 1.0)
+------------------------------------------------------------------------------
+Licenses:    Creative Commons Attribution 4.0 International (CC BY 4.0)
+               https://creativecommons.org/licenses/by/4.0/
+               Full text: assets/licenses/CC-BY-4.0-legalcode.txt
+             Creative Commons CC0 1.0 Universal (J-20 only)
+               https://creativecommons.org/publicdomain/zero/1.0/
+               Full text: assets/licenses/CC0-1.0-legalcode.txt
+Note:        Raw Sketchfab downloads are never committed. Only processed game-ready
+             LOD0/LOD1 GLBs and extracted J-20 camo albedo textures are committed.
+
+  assets/models/aircraft/ah1z_hq.glb
+  assets/models/aircraft/ah1z_lod1.glb
+    "AH-1Z Viper Attack Helicopter – Military Gunship" by DevPoly3D on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/ah-1z-viper-attack-helicopter-military-gunship-5dcf02be61c44d6badfca44f71765958
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_aircraft.py)
+    Changes:      Scaled to 17.75 m (+Z forward, ground origin), dropped hidden cockpit interior,
+                  separated Main_Rotor and Tail_Rotor around hub pivots for HeliAnimator rotor
+                  discs, decimated 124.8k -> 31.1k LOD0 (stub wings/pods and exhausts reduced
+                  sensibly while preserving silhouette), assigned USMC gunship-grey
+                  AircraftMaterials vehicle_pbr slots, baked COLOR_0 AO/wear, built 12.5k (40.2%)
+                  1-surface LOD1 fuselage + voxel ShadowProxy.
+
+  assets/models/aircraft/mi28nm_hq.glb
+  assets/models/aircraft/mi28nm_lod1.glb
+    "Mi-28N Havoc" by Rukh3D on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/mi-28n-havoc-3e80c95bbadf46abbafba9d9a08afc68
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_aircraft.py)
+    Changes:      Evaluated rigged Armature to static hierarchy, dropped stray Icosphere widget and
+                  hidden cockpit interior, straightened 30 mm chin cannon forward, scaled to
+                  20.2 m (+Z forward, ground origin), separated leveled Main_Rotor and X-tail
+                  Tail_Rotor around hub pivots for HeliAnimator rotor discs, assigned VKS dark
+                  slate-grey AircraftMaterials vehicle_pbr slots, baked COLOR_0 AO/wear, built
+                  6.3k (39.7%) 1-surface LOD1 fuselage + voxel ShadowProxy (15.9k LOD0).
+
+  assets/models/aircraft/j20_hq.glb
+  assets/models/aircraft/j20_lod1.glb
+  assets/models/aircraft/j20_hq_Image_*.jpg
+  assets/models/aircraft/j20_hq_Image_8.png
+    "Chengdu J-20 — 62103" by mgg8 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/chengdu-j-20-62103-28275101534249d98fecfdfdce221921
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_aircraft.py)
+    Changes:      Normalized to 21.2 m (+Z forward, ground origin), separated retractable
+                  Wheel_Nose/Wheel_L/Wheel_R, decimated 88.8k -> 31.9k LOD0 preserving PLAAF
+                  low-vis stealth camo textures (single UV0, JPEG-packed <= 1024 px), added flush
+                  Team_Stripe wing bands, built 12.8k (40.2%) 1-surface vertex-colored LOD1 +
+                  voxel ShadowProxy.
+
+  assets/models/aircraft/su22_hq.glb
+  assets/models/aircraft/su22_lod1.glb
+    "Su17" by manilov.ap on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/su17-a5dfc3d488c8441c8468a75ffad1ab75
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_aircraft.py)
+    Changes:      Rotated +43.57 deg Z to align nose +Z forward, normalized to 19.02 m, dropped
+                  internal cockpit geometry, separated retractable Wheel_Nose/Wheel_L/Wheel_R,
+                  consolidated 97 raw materials into IRGC two-tone olive/tan AircraftMaterials
+                  PBR + flush Team_Stripe wing bands, fixed outward normals, baked COLOR_0, built
+                  10.3k (40.0%) 1-surface LOD1 + voxel ShadowProxy (25.8k LOD0).

@@ -199,6 +199,18 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 	ModelLibrary.clear_cache()
 
 
+## Verifies unit-to-role mappings for the 4 realmodels2 aircraft (AH-1Z, Mi-28NM, J-20, Su-22).
+func test_realmodels2_aircraft_unit_to_role_mappings() -> void:
+	ModelLibrary.clear_cache()
+	check_eq(ModelLibrary.role_for_def("ah1z", "usa"), "ah1z", "AH-1Z Viper")
+	check_eq(ModelLibrary.role_for_def("mi28nm", "russia"), "mi28nm", "Mi-28NM Havoc")
+	check_eq(ModelLibrary.role_for_def("j20", "china"), "j20", "Chengdu J-20 Mighty Dragon")
+	check_eq(ModelLibrary.role_for_def("su22_ir", "iran"), "su22", "Su-22 Fitter (IRGC)")
+	check_eq(ModelLibrary.role_for_def("f35", "usa"), "stealth_fighter", "F-35A keeps stealth")
+	check_eq(ModelLibrary.role_for_def("su34", "russia"), "fighter_alt", "Su-34 keeps fighter_alt")
+	ModelLibrary.clear_cache()
+
+
 func _measure_world_aabb(root_node: Node3D) -> AABB:
 	var has_box := false
 	var world_box := AABB()

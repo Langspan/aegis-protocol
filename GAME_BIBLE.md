@@ -822,6 +822,15 @@ license and changes. License texts are in `assets/licenses/`.
   were rejected on provenance and never imported: `leopard2a4` (`MirzaArrafiERV_45`, previously
   rejected uploader with game-rip `chassis.0`/`misc_a.*` materials) and `bm21` (`lm9241221`,
   contains Arma RV Engine material name `bm21_glass_co` and `AnyConv_com__*` converted textures).
+- Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
+  and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
+  spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated
+  124.8k → 31.1k LOD0), `mi28nm` Russian Mil Mi-28N Havoc with leveled `Main_Rotor`/X-tail
+  `Tail_Rotor` + `HeliAnimator` rotor discs (Rukh3D, CC BY 4.0), `j20` PLAAF Chengdu J-20 Mighty
+  Dragon with low-vis stealth camo and retractable gear (mgg8, CC0 1.0), and `su22` Sukhoi
+  Su-17/Su-22 Fitter for IRGC `su22_ir` with two-tone olive/tan camo and retractable gear
+  (manilov.ap, CC BY 4.0); verified in `tests/test_realmodels2_aircraft.gd` and
+  `tests/test_model_roles.gd`.
 - **Provenance rule (decided 2026-12-20):** a CC BY label on Sketchfab is not enough. Before using a
   model, read its description, its uploader's other uploads, and the internal material, node and
   texture names. Game-engine names (`ussr_*`, `vehicle_generic_smallspecmap`, `SK_*_LOD0`,
