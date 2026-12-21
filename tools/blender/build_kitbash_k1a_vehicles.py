@@ -437,107 +437,113 @@ def build_malka():
     # Donor: 7-roadwheel Russian tracked hull from T-14 Armata (ScurvyWoof, CC BY 4.0)
     objs = _import_donor_glb("assets/models/vehicles/t14_armata_turret_hq.glb", keep_names={"Hull"})
     base = objs[0]
-    # Center hull first, then proportion to real 2S7M chassis: ~3.38 m wide x ~10.2 m long hull
+    # Center hull first, then proportion to real 2S7M chassis: 3.38 m wide x ~10.5 m hull w/ spade
     _ground_and_center([base])
     b0 = world_aabb([base])
     sx = 3.38 / max(b0[1] - b0[0], 0.1)
-    sy = 10.10 / max(b0[3] - b0[2], 0.1)
+    sy = 9.95 / max(b0[3] - b0[2], 0.1)
     sz = 1.00
     _scale_shift_objs([base], sx=sx, sy=sy, sz=sz)
     _ground_and_center([base])
     hb = world_aabb([base])
-    # Hull now spans x=[-1.69, 1.69], y=[-5.05, 5.05], z=[0.00, 1.75]
+    # Hull body spans x=[-1.69, 1.69], y=[-4.975, 4.975], z=[0.00, 1.75]; rear spade extends to +5.55
 
     hull_extras = [
         # Solid armored hull deck cap closing turret ring
-        _box("MkDeckCap", -1.42, 1.42, -4.40, 4.60, 1.42, 1.68, "Paint_Olive", 0.03),
+        _box("MkDeckCap", -1.42, 1.42, -4.35, 4.55, 1.42, 1.68, "Paint_Olive", 0.03),
         # Iconic low, flat front armored crew cab (2S7M forward cabin with sloped front visors)
         _prism_y(
             "MkFrontCab",
-            -4.78,
+            -4.76,
             -2.15,
-            [(-1.42, 1.60), (1.42, 1.60), (1.30, 2.52), (-1.30, 2.52)],
+            [(-1.42, 1.60), (1.42, 1.60), (1.30, 2.48), (-1.30, 2.48)],
             "Paint_Olive",
         ),
-        _box("MkCabSlopedNose", -1.34, 1.34, -4.96, -4.68, 1.56, 2.28, "Paint_Olive", 0.04),
+        _box("MkCabSlopedNose", -1.34, 1.34, -4.95, -4.66, 1.56, 2.26, "Paint_Olive", 0.04),
         # Armored cab windshield visors (3 front + 2 side slits)
-        _box("MkWinL", -1.06, -0.44, -4.98, -4.84, 1.98, 2.34, "Window"),
-        _box("MkWinC", -0.34, 0.34, -4.98, -4.84, 1.98, 2.34, "Window"),
-        _box("MkWinR", 0.44, 1.06, -4.98, -4.84, 1.98, 2.34, "Window"),
-        _box("MkSideWinL", -1.44, -1.30, -4.35, -3.45, 2.02, 2.32, "Window"),
-        _box("MkSideWinR", 1.30, 1.44, -4.35, -3.45, 2.02, 2.32, "Window"),
-        # Cab roof commander hatches & handrail
-        _cyl("MkHatchL", (-0.65, -3.20, 2.50), (-0.65, -3.20, 2.62), 0.34, 0.32, 12, "Paint_Olive"),
-        _cyl("MkHatchR", (0.65, -3.20, 2.50), (0.65, -3.20, 2.62), 0.34, 0.32, 12, "Paint_Olive"),
+        _box("MkWinL", -1.06, -0.44, -4.97, -4.83, 1.96, 2.30, "Window"),
+        _box("MkWinC", -0.34, 0.34, -4.97, -4.83, 1.96, 2.30, "Window"),
+        _box("MkWinR", 0.44, 1.06, -4.97, -4.83, 1.96, 2.30, "Window"),
+        _box("MkSideWinL", -1.44, -1.30, -4.32, -3.42, 2.00, 2.28, "Window"),
+        _box("MkSideWinR", 1.30, 1.44, -4.32, -3.42, 2.00, 2.28, "Window"),
+        # Cab roof commander hatches
+        _cyl("MkHatchL", (-0.68, -3.20, 2.46), (-0.68, -3.20, 2.58), 0.32, 0.30, 12, "Paint_Olive"),
+        _cyl("MkHatchR", (0.68, -3.20, 2.46), (0.68, -3.20, 2.58), 0.32, 0.30, 12, "Paint_Olive"),
         # Mid-hull engine deck louvers, exhaust pipes & side ammo/stowage bins
-        _box("MkEngineDeck", -1.26, 1.26, -2.10, 1.45, 1.66, 1.88, "Paint_Olive", 0.03),
-        _box("MkGrilleL", -1.02, -0.14, -1.65, 0.65, 1.86, 1.94, "Steel_Dark", 0.01),
-        _box("MkGrilleR", 0.14, 1.02, -1.65, 0.65, 1.86, 1.94, "Steel_Dark", 0.01),
+        _box("MkEngineDeck", -1.26, 1.26, -2.10, 1.55, 1.66, 1.88, "Paint_Olive", 0.03),
+        _box("MkGrilleL", -1.02, -0.14, -1.65, 0.70, 1.86, 1.94, "Steel_Dark", 0.01),
+        _box("MkGrilleR", 0.14, 1.02, -1.65, 0.70, 1.86, 1.94, "Steel_Dark", 0.01),
         _box("MkStowL", -1.62, -1.28, -1.95, 2.15, 1.66, 2.16, "Paint_Olive", 0.025),
         _box("MkStowR", 1.28, 1.62, -1.95, 2.15, 1.66, 2.16, "Paint_Olive", 0.025),
         # Twin side exhaust mufflers
         _cyl("MkExhL", (-1.52, -1.60, 2.20), (-1.52, 0.25, 2.20), 0.12, 0.12, 10, "Steel_Dark"),
         _cyl("MkExhR", (1.52, -1.60, 2.20), (1.52, 0.25, 2.20), 0.12, 0.12, 10, "Steel_Dark"),
-        # Massive iconic 2S7M rear hydraulic earth spade / recoil dozer blade
-        _box("MkSpadeBlade", -1.66, 1.66, 5.45, 5.88, 0.08, 1.56, "Paint_Olive", 0.04),
-        _box("MkSpadeLip", -1.68, 1.68, 5.40, 5.92, 0.04, 0.22, "Steel_Dark", 0.02),
-        # Spade heavy ribs & twin hinged lower/upper hydraulic arms
-        _box("MkSpadeRibL", -1.22, -1.04, 4.90, 5.52, 0.42, 1.46, "Steel_Dark", 0.02),
-        _box("MkSpadeRibR", 1.04, 1.22, 4.90, 5.52, 0.42, 1.46, "Steel_Dark", 0.02),
-        _cyl("MkSpadeCylL", (-1.12, 4.42, 1.56), (-1.12, 5.55, 1.10), 0.13, 0.11, 10, "Gun_Metal"),
-        _cyl("MkSpadeCylR", (1.12, 4.42, 1.56), (1.12, 5.55, 1.10), 0.13, 0.11, 10, "Gun_Metal"),
-        _box("MkRearBulk", -1.48, 1.48, 4.55, 5.08, 0.88, 1.72, "Paint_Olive", 0.03),
-        # Rear travel lock cradle at front of cab (folded/open)
-        _box("MkLockL", -0.32, -0.22, -4.65, -4.52, 2.48, 2.92, "Steel_Dark", 0.01),
-        _box("MkLockR", 0.22, 0.32, -4.65, -4.52, 2.48, 2.92, "Steel_Dark", 0.01),
+        # Massive iconic 2S7M rear hydraulic earth spade / recoil dozer blade (stowed to y=+5.55)
+        _box("MkSpadeBlade", -1.66, 1.66, 5.14, 5.53, 0.14, 1.60, "Paint_Olive", 0.04),
+        _box("MkSpadeLip", -1.68, 1.68, 5.10, 5.55, 0.08, 0.26, "Steel_Dark", 0.02),
+        # Spade heavy ribs & twin hinged hydraulic arms
+        _box("MkSpadeRibL", -1.22, -1.04, 4.72, 5.20, 0.44, 1.48, "Steel_Dark", 0.02),
+        _box("MkSpadeRibR", 1.04, 1.22, 4.72, 5.20, 0.44, 1.48, "Steel_Dark", 0.02),
+        _cyl("MkSpadeCylL", (-1.12, 4.25, 1.56), (-1.12, 5.22, 1.12), 0.13, 0.11, 10, "Gun_Metal"),
+        _cyl("MkSpadeCylR", (1.12, 4.25, 1.56), (1.12, 5.22, 1.12), 0.13, 0.11, 10, "Gun_Metal"),
+        _box("MkRearBulk", -1.48, 1.48, 4.45, 4.95, 0.88, 1.72, "Paint_Olive", 0.03),
+        # Heavy front cab A-frame travel lock cradle supporting the 203 mm barrel in travel pose
+        _cyl("MkLockLegL", (-0.52, -4.44, 2.44), (-0.30, -4.44, 2.94), 0.065, 0.055, 10, "Steel_Dark"),
+        _cyl("MkLockLegR", (0.52, -4.44, 2.44), (0.30, -4.44, 2.94), 0.065, 0.055, 10, "Steel_Dark"),
+        _box("MkLockBase", -0.34, 0.34, -4.58, -4.30, 2.82, 2.94, "Steel_Dark", 0.015),
+        _box("MkLockCheekL", -0.35, -0.25, -4.56, -4.32, 2.90, 3.24, "Steel_Dark", 0.012),
+        _box("MkLockCheekR", 0.25, 0.35, -4.56, -4.32, 2.90, 3.24, "Steel_Dark", 0.012),
     ]
     hull = join_objects([base] + hull_extras, "Hull")
 
-    # Open rear pedestal gun carriage (`Turret`) centered at y=+3.10, z=1.68
-    ty = 3.10
+    # Open rear pedestal gun carriage (`Turret`) centered at y=+3.35, z=1.68
+    ty = 3.35
     tz = 1.68
     tur_parts = [
-        _cyl("MkBaseRing", (0.0, ty, tz), (0.0, ty, tz + 0.24), 1.12, 1.04, 18, "Steel_Dark"),
-        _box("MkCarriageBase", -0.92, 0.92, ty - 0.85, ty + 0.85, tz + 0.20, tz + 0.56, "Paint_Olive", 0.03),
+        _cyl("MkBaseRing", (0.0, ty, tz), (0.0, ty, tz + 0.22), 1.12, 1.04, 18, "Steel_Dark"),
+        _box("MkCarriageBase", -0.92, 0.92, ty - 0.85, ty + 0.85, tz + 0.18, tz + 0.54, "Paint_Olive", 0.03),
         # Heavy open-mount trunnion cheeks flanking the 203 mm breech
-        _box("MkCheekL", -0.82, -0.46, ty - 0.62, ty + 0.72, tz + 0.52, tz + 1.54, "Paint_Olive", 0.03),
-        _box("MkCheekR", 0.46, 0.82, ty - 0.62, ty + 0.72, tz + 0.52, tz + 1.54, "Paint_Olive", 0.03),
+        _box("MkCheekL", -0.84, -0.46, ty - 0.62, ty + 0.72, tz + 0.50, tz + 1.44, "Paint_Olive", 0.03),
+        _box("MkCheekR", 0.46, 0.84, ty - 0.62, ty + 0.72, tz + 0.50, tz + 1.44, "Paint_Olive", 0.03),
         # Right-side mechanical rammer / 203 mm shell loading crane arm
-        _box("MkLoaderArm", 0.82, 1.18, ty - 0.25, ty + 1.15, tz + 0.66, tz + 1.24, "Steel_Dark", 0.02),
-        _cyl("MkLoaderTray", (0.98, ty + 0.05, tz + 1.32), (0.98, ty + 1.25, tz + 1.32), 0.14, 0.14, 10, "Shell_Olive"),
+        _box("MkLoaderArm", 0.84, 1.18, ty - 0.25, ty + 1.15, tz + 0.62, tz + 1.18, "Steel_Dark", 0.02),
+        _cyl("MkLoaderTray", (0.98, ty + 0.05, tz + 1.26), (0.98, ty + 1.25, tz + 1.26), 0.14, 0.14, 10, "Shell_Olive"),
         # Left-side gunner panoramic sight & elevation handwheel station
-        _box("MkSightBox", -1.10, -0.82, ty - 0.45, ty + 0.28, tz + 0.74, tz + 1.36, "Paint_Olive", 0.02),
-        _cyl("MkSightOpt", (-0.96, ty - 0.46, tz + 1.28), (-0.96, ty - 0.18, tz + 1.28), 0.08, 0.08, 10, "Lens"),
+        _box("MkSightBox", -1.10, -0.84, ty - 0.45, ty + 0.28, tz + 0.70, tz + 1.30, "Paint_Olive", 0.02),
+        _cyl("MkSightOpt", (-0.96, ty - 0.46, tz + 1.22), (-0.96, ty - 0.18, tz + 1.22), 0.08, 0.08, 10, "Lens"),
         # Twin large hydraulic equilibrator cylinders flanking the cheeks
-        _cyl("MkEquilL", (-0.64, ty - 0.52, tz + 0.62), (-0.64, ty - 0.12, tz + 1.62), 0.11, 0.09, 10, "Gun_Metal"),
-        _cyl("MkEquilR", (0.64, ty - 0.52, tz + 0.62), (0.64, ty - 0.12, tz + 1.62), 0.11, 0.09, 10, "Gun_Metal"),
+        _cyl("MkEquilL", (-0.64, ty - 0.52, tz + 0.58), (-0.64, ty - 0.12, tz + 1.48), 0.11, 0.09, 10, "Gun_Metal"),
+        _cyl("MkEquilR", (0.64, ty - 0.52, tz + 0.58), (0.64, ty - 0.12, tz + 1.48), 0.11, 0.09, 10, "Gun_Metal"),
     ]
     turret = join_objects(tur_parts, "Turret")
 
-    # Massive 203 mm 2A44 Siege Gun (`Gun`) pivoted at trunnion (0, ty, tz + 1.34)
-    # Real 2A44 barrel is ~11.2 m long, massive caliber, protruding far past the front cab!
-    gpiv = Vector((0.0, ty, tz + 1.34))
+    # Authentic 203 mm 2A44 Siege Gun (`Gun`) pivoted at trunnion (0, ty=+3.35, z=2.86):
+    # Real 2S7M is ~10.5 m hull, ~13.1 m overall (gun forward), so barrel overhangs hull front by
+    # ~2.7 m and rests near horizontal (+2.2 deg) on the front cab travel lock when not firing.
+    gpiv = Vector((0.0, ty, tz + 1.18))
     gun_parts = [
         # Heavy breech block & interrupted-screw breech housing
-        _box("MkBreech", -0.40, 0.40, gpiv.y + 0.45, gpiv.y + 1.65, gpiv.z - 0.34, gpiv.z + 0.34, "Gun_Metal", 0.03),
-        _cyl("MkBreechPlug", (0.0, gpiv.y + 1.65, gpiv.z), (0.0, gpiv.y + 1.92, gpiv.z), 0.24, 0.20, 12, "Steel_Dark"),
-        # Heavy cylindrical recoil cradle & sleeve
-        _box("MkCradle", -0.44, 0.44, gpiv.y - 2.35, gpiv.y + 0.55, gpiv.z - 0.32, gpiv.z + 0.32, "Paint_Olive", 0.03),
-        # Twin big hydro-pneumatic recuperators on top of cradle (signature 2A44 silhouette!)
-        _cyl("MkRecupL", (-0.24, gpiv.y - 2.45, gpiv.z + 0.38), (-0.24, gpiv.y + 0.65, gpiv.z + 0.38), 0.14, 0.14, 12, "Gun_Metal"),
-        _cyl("MkRecupR", (0.24, gpiv.y - 2.45, gpiv.z + 0.38), (0.24, gpiv.y + 0.65, gpiv.z + 0.38), 0.14, 0.14, 12, "Gun_Metal"),
-        # Massive stepped 203 mm barrel (rear jacket -> mid tube -> long forward tube -> heavy muzzle)
-        _cyl("MkBarrel1", (0.0, gpiv.y - 2.30, gpiv.z), (0.0, gpiv.y - 4.40, gpiv.z), 0.25, 0.22, 16, "Paint_Olive"),
-        _cyl("MkBarrelCollar1", (0.0, gpiv.y - 4.35, gpiv.z), (0.0, gpiv.y - 4.65, gpiv.z), 0.26, 0.23, 14, "Steel_Dark"),
-        _cyl("MkBarrel2", (0.0, gpiv.y - 4.60, gpiv.z), (0.0, gpiv.y - 7.80, gpiv.z), 0.21, 0.18, 16, "Gun_Metal"),
-        _cyl("MkBarrelCollar2", (0.0, gpiv.y - 7.75, gpiv.z), (0.0, gpiv.y - 8.00, gpiv.z), 0.21, 0.21, 14, "Paint_Olive"),
-        _cyl("MkBarrel3", (0.0, gpiv.y - 7.98, gpiv.z), (0.0, gpiv.y - 10.25, gpiv.z), 0.18, 0.165, 16, "Gun_Metal"),
-        # Thick reinforced 203 mm muzzle ring & dark deep bore
-        _cyl("MkMuzzleRing", (0.0, gpiv.y - 10.22, gpiv.z), (0.0, gpiv.y - 10.55, gpiv.z), 0.21, 0.21, 16, "Gun_Metal"),
-        _cyl("MkBore", (0.0, gpiv.y - 10.52, gpiv.z), (0.0, gpiv.y - 10.58, gpiv.z), 0.125, 0.125, 12, "Bore"),
+        _box("MkBreech", -0.42, 0.42, gpiv.y + 0.40, gpiv.y + 1.55, gpiv.z - 0.35, gpiv.z + 0.35, "Gun_Metal", 0.03),
+        _cyl("MkBreechPlug", (0.0, gpiv.y + 1.55, gpiv.z), (0.0, gpiv.y + 1.82, gpiv.z), 0.25, 0.21, 12, "Steel_Dark"),
+        # Heavy armored recoil cradle & sleeve
+        _box("MkCradle", -0.46, 0.46, gpiv.y - 2.25, gpiv.y + 0.50, gpiv.z - 0.34, gpiv.z + 0.34, "Paint_Olive", 0.03),
+        # Twin big hydro-pneumatic recuperators on top of cradle (signature 2A44 silhouette)
+        _cyl("MkRecupL", (-0.25, gpiv.y - 2.35, gpiv.z + 0.40), (-0.25, gpiv.y + 0.60, gpiv.z + 0.40), 0.15, 0.15, 12, "Gun_Metal"),
+        _cyl("MkRecupR", (0.25, gpiv.y - 2.35, gpiv.z + 0.40), (0.25, gpiv.y + 0.60, gpiv.z + 0.40), 0.15, 0.15, 12, "Gun_Metal"),
+        # Thick stepped 203 mm barrel (rear jacket -> mid forged tube -> travel lock -> heavy muzzle)
+        _cyl("MkBarrel1", (0.0, gpiv.y - 2.20, gpiv.z), (0.0, gpiv.y - 4.50, gpiv.z), 0.30, 0.27, 18, "Paint_Olive"),
+        _cyl("MkBarrelCollar1", (0.0, gpiv.y - 4.45, gpiv.z), (0.0, gpiv.y - 4.78, gpiv.z), 0.31, 0.28, 16, "Steel_Dark"),
+        _cyl("MkBarrel2", (0.0, gpiv.y - 4.74, gpiv.z), (0.0, gpiv.y - 7.85, gpiv.z), 0.265, 0.24, 18, "Gun_Metal"),
+        _cyl("MkBarrelCollar2", (0.0, gpiv.y - 7.68, gpiv.z), (0.0, gpiv.y - 8.02, gpiv.z), 0.275, 0.255, 16, "Paint_Olive"),
+        _cyl("MkBarrel3", (0.0, gpiv.y - 7.98, gpiv.z), (0.0, gpiv.y - 10.45, gpiv.z), 0.24, 0.225, 18, "Gun_Metal"),
+        # Bold heavy 203 mm reinforced muzzle ring & deep dark bore (~2.7 m overhang past cab front)
+        _cyl("MkMuzzleRing", (0.0, gpiv.y - 10.40, gpiv.z), (0.0, gpiv.y - 10.95, gpiv.z), 0.28, 0.295, 18, "Gun_Metal"),
+        _cyl("MkMuzzleLip", (0.0, gpiv.y - 10.92, gpiv.z), (0.0, gpiv.y - 11.04, gpiv.z), 0.295, 0.25, 18, "Steel_Dark"),
+        _cyl("MkBore", (0.0, gpiv.y - 10.98, gpiv.z), (0.0, gpiv.y - 11.06, gpiv.z), 0.16, 0.16, 14, "Bore"),
     ]
-    # Elevate massive 203 mm gun to +22 deg iconic siege firing posture!
-    _rotate_objs_about(gun_parts, gpiv, pitch_deg=22.0)
+    # Rest near horizontal (+2.2 deg) seated squarely in the front cab travel lock
+    pitch_deg = 2.2
+    _rotate_objs_about(gun_parts, gpiv, pitch_deg=pitch_deg)
     gun = join_objects(gun_parts, "Gun")
 
     for o in (hull, turret, gun):
@@ -558,8 +564,14 @@ def build_malka():
     repivot_object(gun, gpiv)
     parent_keep_world(turret, hull)
     parent_keep_world(gun, turret)
-    gb = world_aabb([gun])
-    add_empty("Muzzle", (0.0, gb[2] - 0.04, gb[5] - 0.05), gun)
+    muzzle_len = 11.08
+    rad = math.radians(pitch_deg)
+    muzzle_pt = (
+        0.0,
+        gpiv.y - muzzle_len * math.cos(rad),
+        gpiv.z + muzzle_len * math.sin(rad),
+    )
+    add_empty("Muzzle", muzzle_pt, gun)
 
     cr = (
         "Derived from 'T-14 Armata (low-poly)' by ScurvyWoof "

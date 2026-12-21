@@ -47,9 +47,14 @@ static func populate_materials(assets: VfxAssets) -> void:
 		assets.soft_dust_mats[k_val] = dmat
 		var fmat := StandardMaterial3D.new()
 		fmat.albedo_color = CombatSurface.ejecta_color(kind)
-		fmat.metallic = 0.74 if kind == CombatSurface.Kind.ARMOR else 0.04
-		fmat.roughness = 0.36 if kind == CombatSurface.Kind.ARMOR else 0.92
+		# WHY: painted/charred tank steel uses moderate metallic/roughness so facets never crush black.
+		fmat.metallic = 0.26 if kind == CombatSurface.Kind.ARMOR else 0.04
+		fmat.roughness = 0.72 if kind == CombatSurface.Kind.ARMOR else 0.90
 		fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if assets.wreck_mat != null and assets.wreck_mat.normal_texture != null:
+			fmat.normal_enabled = true
+			fmat.normal_texture = assets.wreck_mat.normal_texture
+			fmat.normal_scale = 0.65 if kind == CombatSurface.Kind.ARMOR else 0.45
 		assets.frag_mats[k_val] = fmat
 	assets.frag_spark_mat = StandardMaterial3D.new()
 	assets.frag_spark_mat.albedo_color = Color(3.0, 1.75, 0.50, 1.0)
@@ -59,6 +64,17 @@ static func populate_materials(assets: VfxAssets) -> void:
 	assets.impact_core_mat = StandardMaterial3D.new()
 	assets.impact_core_mat.albedo_color = Color(5.8, 4.2, 1.9, 1.0)
 	assets.impact_core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	assets.debris_mat = StandardMaterial3D.new()
+	# WHY: keep base albedo light since vertex_color_use_as_albedo multiplies by particle color ramp.
+	assets.debris_mat.albedo_color = Color(0.76, 0.74, 0.70)
+	assets.debris_mat.metallic = 0.22
+	assets.debris_mat.roughness = 0.82
+	assets.debris_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	assets.debris_mat.vertex_color_use_as_albedo = true
+	if assets.wreck_mat != null and assets.wreck_mat.normal_texture != null:
+		assets.debris_mat.normal_enabled = true
+		assets.debris_mat.normal_texture = assets.wreck_mat.normal_texture
+		assets.debris_mat.normal_scale = 0.55
 
 
 ## Builds per-surface shared vehicle-dust billow materials for CombatVfx.
@@ -98,36 +114,44 @@ static func mesh_for_surface(assets: VfxAssets, kind: CombatSurface.Kind, varian
 static func _make_shard_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pts: Array[Vector3] = [
-		Vector3(-0.14, -0.025, -0.18),
-		Vector3(0.11, -0.015, -0.10),
-		Vector3(0.15, 0.020, 0.14),
-		Vector3(-0.08, 0.030, 0.19),
-		Vector3(-0.02, 0.045, -0.03),
-		Vector3(0.03, -0.040, 0.02),
+	# WHY: closed beveled armor plate (~0.17x0.044x0.19 m) with CW outward normals lights every face.
+	var top: Array[Vector3] = [
+		Vector3(0.085, 0.020, -0.040),
+		Vector3(0.060, 0.022, 0.085),
+		Vector3(-0.055, 0.019, 0.095),
+		Vector3(-0.080, 0.021, -0.025),
+		Vector3(-0.010, 0.023, -0.092),
 	]
-	_add_tri_facet(st, pts[0], pts[1], pts[4])
-	_add_tri_facet(st, pts[1], pts[2], pts[4])
-	_add_tri_facet(st, pts[2], pts[3], pts[4])
-	_add_tri_facet(st, pts[3], pts[0], pts[4])
-	_add_tri_facet(st, pts[1], pts[0], pts[5])
-	_add_tri_facet(st, pts[2], pts[1], pts[5])
-	_add_tri_facet(st, pts[3], pts[2], pts[5])
-	_add_tri_facet(st, pts[0], pts[3], pts[5])
+	var bot: Array[Vector3] = [
+		Vector3(0.072, -0.020, -0.032),
+		Vector3(0.052, -0.021, 0.074),
+		Vector3(-0.048, -0.022, 0.082),
+		Vector3(-0.070, -0.019, -0.020),
+		Vector3(-0.008, -0.020, -0.080),
+	]
+	var top_c := Vector3(0.0, 0.024, 0.004)
+	var bot_c := Vector3(0.0, -0.023, 0.004)
+	var n := top.size()
+	for i: int in n:
+		var j := (i + 1) % n
+		_add_tri_facet(st, top_c, top[i], top[j])
+		_add_tri_facet(st, bot_c, bot[j], bot[i])
+		_add_tri_facet(st, top[i], bot[i], bot[j])
+		_add_tri_facet(st, top[i], bot[j], top[j])
 	return st.commit()
 
 
 static func _make_chip_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var b0 := Vector3(-0.12, -0.05, -0.11)
-	var b1 := Vector3(0.13, -0.05, -0.06)
-	var b2 := Vector3(0.09, -0.05, 0.13)
-	var b3 := Vector3(-0.11, -0.05, 0.09)
-	var t0 := Vector3(-0.09, 0.05, -0.08)
-	var t1 := Vector3(0.08, 0.06, -0.05)
-	var t2 := Vector3(0.05, 0.04, 0.10)
-	var t3 := Vector3(-0.08, 0.05, 0.07)
+	var b0 := Vector3(-0.082, -0.038, -0.076)
+	var b1 := Vector3(0.086, -0.038, -0.042)
+	var b2 := Vector3(0.062, -0.038, 0.086)
+	var b3 := Vector3(-0.074, -0.038, 0.064)
+	var t0 := Vector3(-0.062, 0.038, -0.056)
+	var t1 := Vector3(0.056, 0.042, -0.036)
+	var t2 := Vector3(0.038, 0.032, 0.068)
+	var t3 := Vector3(-0.056, 0.036, 0.048)
 	_add_tri_facet(st, t0, t1, t2)
 	_add_tri_facet(st, t0, t2, t3)
 	_add_tri_facet(st, b2, b1, b0)
@@ -141,15 +165,15 @@ static func _make_chip_mesh() -> ArrayMesh:
 static func _make_clod_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var top := Vector3(0.01, 0.095, -0.01)
-	var bot := Vector3(-0.01, -0.075, 0.01)
+	var top := Vector3(0.008, 0.068, -0.006)
+	var bot := Vector3(-0.008, -0.054, 0.006)
 	var ring: Array[Vector3] = [
-		Vector3(0.11, 0.01, 0.00),
-		Vector3(0.05, -0.02, 0.10),
-		Vector3(-0.07, 0.02, 0.09),
-		Vector3(-0.12, -0.01, -0.02),
-		Vector3(-0.04, 0.01, -0.11),
-		Vector3(0.08, -0.01, -0.08),
+		Vector3(0.078, 0.008, 0.000),
+		Vector3(0.036, -0.014, 0.072),
+		Vector3(-0.050, 0.014, 0.064),
+		Vector3(-0.084, -0.008, -0.014),
+		Vector3(-0.028, 0.008, -0.078),
+		Vector3(0.058, -0.008, -0.058),
 	]
 	for i: int in ring.size():
 		var a := ring[i]
@@ -160,14 +184,13 @@ static func _make_clod_mesh() -> ArrayMesh:
 
 
 static func _add_tri_facet(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	var n := (b - a).cross(c - a)
+	# WHY: Godot front faces wind clockwise; (c - a).cross(b - a) points strictly outward.
+	var n := (c - a).cross(b - a)
 	n = n.normalized() if n.length_squared() > 0.00001 else Vector3.UP
-	st.set_normal(n)
-	st.add_vertex(a)
-	st.set_normal(n)
-	st.add_vertex(b)
-	st.set_normal(n)
-	st.add_vertex(c)
+	for v: Vector3 in [a, b, c]:
+		st.set_normal(n)
+		st.set_uv(Vector2(v.x * 5.0 + 0.5, v.z * 5.0 + 0.5))
+		st.add_vertex(v)
 
 
 ## Builds ParticleProcessMaterial for CombatVfx smoke screens, muzzle puffs, impact puffs, and dust.

@@ -314,9 +314,12 @@ func _make_debris(assets: VfxAssets, s: float, big: bool) -> GPUParticles3D:
 	pm.angular_velocity_max = 360.0
 	pm.scale_min = 0.15 if big else 0.11
 	pm.scale_max = 0.34 if big else 0.24
+	pm.scale_curve = VfxAssets.curve_tex(
+		[Vector2(0.0, 1.0), Vector2(0.75, 0.90), Vector2(1.0, 0.05)]
+	)
 	pm.color_ramp = VfxAssets.hdr_ramp(
 		[0.0, 0.7, 1.0],
-		[Color(0.2, 0.18, 0.16, 1.0), Color(0.15, 0.13, 0.12, 1.0), Color(0.15, 0.13, 0.12, 0.0)]
+		[Color(0.46, 0.45, 0.41, 1.0), Color(0.38, 0.37, 0.34, 1.0), Color(0.32, 0.31, 0.29, 0.0)]
 	)
 	return _particles(
 		pm, assets.debris_mesh, assets.debris_mat, 36 if big else 18, 1.25 if big else 0.95, 0.95

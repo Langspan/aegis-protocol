@@ -76,7 +76,7 @@ const ROTOR_STRENGTH := {
 }
 
 const EJECTA_COLORS := {
-	Kind.ARMOR: Color(0.24, 0.24, 0.26),
+	Kind.ARMOR: Color(0.32, 0.33, 0.29),
 	Kind.ASPHALT: Color(0.30, 0.30, 0.31),
 	Kind.CONCRETE: Color(0.64, 0.62, 0.58),
 	Kind.GRAVEL: Color(0.52, 0.50, 0.47),

@@ -48,7 +48,68 @@ func test_kitbash_k1a_models_meet_budgets_and_hierarchies() -> void:
 	check(not CombatSurface.WHEELED_ROLES.has("malka"), "malka is tracked, not wheeled")
 	check(ModelRoles.BUILDING_COMPATIBLE_VEHICLE_ROLES.has("bavar373"), "bavar373 building TEL")
 	check(ModelRoles.LOITERING_ROLES.has("switchblade600"), "switchblade600 loitering role")
+	_check_malka_proportions(manifest["malka"])
 	ModelLibrary.clear_cache()
+
+
+func _check_malka_proportions(entry: Dictionary) -> void:
+	# WHY: real 2S7M hull is ~10.5 m, overall ~13.1 m (~2.6-3 m overhang), near-horizontal travel lock.
+	for key: String in ["path", "lod1"]:
+		var inst := (load(str(entry.get(key, ""))) as PackedScene).instantiate()
+		var hull := inst.find_child("Hull", true, false) as MeshInstance3D
+		var tur := inst.find_child("Turret", true, false) as MeshInstance3D
+		var gun := tur.get_node_or_null("Gun") as MeshInstance3D if tur != null else null
+		var muz := gun.get_node_or_null("Muzzle") as Node3D if gun != null else null
+		check(hull != null and gun != null and muz != null, "malka[%s] has Hull/Gun/Muzzle" % key)
+		if hull != null and gun != null and muz != null:
+			var hull_box := _node_world_aabb(inst, hull)
+			var gun_box := _node_world_aabb(inst, gun)
+			var total_box := hull_box.merge(gun_box)
+			var overhang := gun_box.end.z - hull_box.end.z
+			check(
+				hull_box.size.z >= 9.8 and hull_box.size.z <= 11.2,
+				"malka[%s] hull length %.2f m in [9.8, 11.2]" % [key, hull_box.size.z]
+			)
+			check(
+				total_box.size.z >= 12.4 and total_box.size.z <= 13.8,
+				"malka[%s] overall length %.2f m in [12.4, 13.8]" % [key, total_box.size.z]
+			)
+			check(
+				overhang >= 2.2 and overhang <= 3.2,
+				"malka[%s] barrel overhang %.2f m in [2.2, 3.2]" % [key, overhang]
+			)
+			check(
+				total_box.size.y >= 3.0 and total_box.size.y <= 4.2,
+				"malka[%s] travel height %.2f m in [3.0, 4.2]" % [key, total_box.size.y]
+			)
+			var muz_w := _world_xform(inst, muz).origin
+			check(
+				absf(muz_w.x) < 0.08 and muz_w.z >= gun_box.end.z - 0.15 and muz_w.y < 4.0,
+				"malka[%s] Muzzle %s sits at horizontal barrel tip" % [key, muz_w]
+			)
+		inst.free()
+
+
+func _world_xform(root_node: Node, target: Node3D) -> Transform3D:
+	var chain: Array[Node3D] = []
+	var cur: Node = target
+	while cur != null and cur != root_node:
+		if cur is Node3D:
+			chain.append(cur as Node3D)
+		cur = cur.get_parent()
+	var xf := Transform3D.IDENTITY
+	for i: int in range(chain.size() - 1, -1, -1):
+		xf = xf * chain[i].transform
+	return xf
+
+
+func _node_world_aabb(root_node: Node, mi: MeshInstance3D) -> AABB:
+	var xf := _world_xform(root_node, mi)
+	var lb := mi.mesh.get_aabb()
+	var out := AABB(xf * lb.get_endpoint(0), Vector3.ZERO)
+	for i: int in range(1, 8):
+		out = out.expand(xf * lb.get_endpoint(i))
+	return out
 
 
 ## Checks unit->role mappings and runtime ModelLibrary.build() hierarchy for all 12 K1A units.

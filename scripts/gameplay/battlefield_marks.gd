@@ -51,9 +51,10 @@ func setup(assets: VfxAssets) -> void:
 	_debris_mesh = BoxMesh.new()
 	_debris_mesh.size = Vector3(0.09, 0.035, 0.13)
 	_debris_mat = StandardMaterial3D.new()
-	_debris_mat.albedo_color = Color(0.20, 0.17, 0.14)
-	_debris_mat.roughness = 0.90
+	_debris_mat.albedo_color = Color(0.32, 0.30, 0.27)
+	_debris_mat.roughness = 0.84
 	_debris_mat.metallic = 0.24
+	_debris_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if assets != null and assets.wreck_mat != null and assets.wreck_mat.normal_texture != null:
 		_debris_mat.normal_enabled = true
 		_debris_mat.normal_texture = assets.wreck_mat.normal_texture
@@ -209,10 +210,10 @@ func spawn_debris_burst(
 				vel.x *= hs
 				vel.z *= hs
 			vel.y = clampf(vel.y, 1.4, HOT_SPARK_MAX_UP_VEL)
-		var size_mul := clampf(power, 0.78, 1.32)
-		var sx := randf_range(0.75, 1.35) * size_mul
-		var sy := randf_range(0.65, 1.25) * size_mul
-		var sz := randf_range(0.75, 1.40) * size_mul
+		var size_mul := clampf(power, 0.72, 1.15)
+		var sx := randf_range(0.65, 1.15) * size_mul
+		var sy := randf_range(0.65, 1.15) * size_mul
+		var sz := randf_range(0.65, 1.15) * size_mul
 		if is_spark:
 			sx = 0.68 * size_mul
 			sy = randf_range(0.68, 1.05) * size_mul

@@ -1805,11 +1805,11 @@
     "prefab": "res://assets/models/vehicles/prefabs/malka.tscn",
     "size_m": [
       3.38,
-      7.167,
-      12.68
+      3.575,
+      13.258
     ],
     "forward": "+z",
-    "notes": "Derived Russian 2S7M Malka 203mm self-propelled siege gun (kitbash: 7-roadwheel tracked running gear from ScurvyWoof T-14 Armata CC BY 4.0 + newly modelled CC0 forward crew cab, open rear 2A44 breech deck, massive rear earth-spade dozer blade & long elevated 203mm L/55 cannon): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Russian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,483 tris LOD0 / 8,647 tris LOD1 (42.2%)."
+    "notes": "Derived Russian 2S7M Malka 203mm self-propelled siege gun (kitbash: 7-roadwheel tracked running gear from ScurvyWoof T-14 Armata CC BY 4.0 + newly modelled CC0 forward crew cab, front A-frame travel lock, open rear 2A44 breech deck, rear earth-spade dozer blade & thick near-horizontal 203mm barrel with heavy muzzle overhanging hull front ~2.7 m): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Russian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,723 tris LOD0 / 8,751 tris LOD1 (42.2%)."
   },
   "krasukha": {
     "path": "res://assets/models/vehicles/krasukha_hq.glb",

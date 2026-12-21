@@ -110,12 +110,22 @@ func _build_materials() -> void:
 		Color(0.32, 0.30, 0.28, DARK_SMOKE_ALPHA_RTS), 0.75, 0.56, 1.28
 	)
 	soft_dust_mat = make_billow_smoke_mat(Color(0.60, 0.54, 0.45, 0.68), 0.48, 0.58, 1.15)
+	wreck_mat = StandardMaterial3D.new()
+	wreck_mat.albedo_color = Color(0.14, 0.12, 0.11)
+	wreck_mat.roughness = 0.90
+	wreck_mat.metallic = 0.34
+	wreck_mat.uv1_triplanar = true
+	wreck_mat.uv1_scale = Vector3.ONE * 0.65
+	var rust_norm := ModelLibrary.texture_path("rust_metal", "normal")
+	if rust_norm != "" and ResourceLoader.exists(rust_norm):
+		wreck_mat.normal_enabled = true
+		wreck_mat.normal_texture = load(rust_norm) as Texture2D
+		wreck_mat.normal_scale = 0.85
+	var rust_rough := ModelLibrary.texture_path("rust_metal", "roughness")
+	if rust_rough != "" and ResourceLoader.exists(rust_rough):
+		wreck_mat.roughness_texture = load(rust_rough) as Texture2D
 	VfxEjectaAssets.populate_materials(self)
 	spark_mat = _additive_aligned(spark_tex, Color(2.2, 1.45, 0.58, 1.0))
-	debris_mat = StandardMaterial3D.new()
-	debris_mat.albedo_color = Color(0.16, 0.14, 0.13)
-	debris_mat.roughness = 0.9
-	debris_mat.vertex_color_use_as_albedo = true
 	ring_mat = StandardMaterial3D.new()
 	ring_mat.albedo_texture = ring_tex
 	ring_mat.albedo_color = Color(1.15, 0.85, 0.5, 0.6)
@@ -134,20 +144,6 @@ func _build_materials() -> void:
 	tracer_he_mat = _additive_aligned(spark_tex, Color(3.2, 1.35, 0.36, 1.0))
 	missile_mat = _additive_aligned(spark_tex, Color(4.2, 2.6, 1.05, 1.0))
 	missile_trail_mat = _smoke_billboard(smoke_tex, Color(0.86, 0.85, 0.82, 0.62), 0.75)
-	wreck_mat = StandardMaterial3D.new()
-	wreck_mat.albedo_color = Color(0.14, 0.12, 0.11)
-	wreck_mat.roughness = 0.90
-	wreck_mat.metallic = 0.34
-	wreck_mat.uv1_triplanar = true
-	wreck_mat.uv1_scale = Vector3.ONE * 0.65
-	var rust_norm := ModelLibrary.texture_path("rust_metal", "normal")
-	if rust_norm != "" and ResourceLoader.exists(rust_norm):
-		wreck_mat.normal_enabled = true
-		wreck_mat.normal_texture = load(rust_norm) as Texture2D
-		wreck_mat.normal_scale = 0.85
-	var rust_rough := ModelLibrary.texture_path("rust_metal", "roughness")
-	if rust_rough != "" and ResourceLoader.exists(rust_rough):
-		wreck_mat.roughness_texture = load(rust_rough) as Texture2D
 
 
 ## Returns a shared surface-matched soft billow dust ShaderMaterial for `kind`.
