@@ -1066,6 +1066,138 @@
     "forward": "+z",
     "notes": "Realistic Russian modern infantry soldier (all CC0 1.0: Grab3D 800k-tri / 4K Cycles-baked tactical gear + Grab3D 24-bone cm-scaled rig + MakeHuman/MPFB2 hm08 anatomical head, 5 asymmetric facial shape keys, wet clearcoat eyeballs, eyebrow012 cards, and Mindfront/MakeHuman skins + Quaternius SWAT Death). Dark EMR/Ratnik green helmet, NVG shroud, plate carrier, pouches, fatigues, gloves, kneepads, boots. 21,270 tris LOD0 (13,498 body + 7,772 head/eyes/brows, <=22 m) / 2,800 tris LOD1 (1 material, 19-220 m); SSS skin + wet eye + woven gear shaders with per-soldier instance uniforms."
   },
+  "soldier_iran": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "Iranian IRGC infantry national uniform variant on rigged Grab3D CC0 soldier: IRGC woodland camo (camo_iran_woodland.png), olive helmet and olive-khaki carrier via NationalUniforms."
+  },
+  "soldier_basij": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "Iranian Basij Militia national uniform variant on rigged Grab3D CC0 soldier: mixed plain olive and irregular civilian jackets/trousers (camo_iran_basij.png), tan chest rig, militia headband and neck shemagh."
+  },
+  "soldier_quds": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "Iranian Quds Force Saboteur national uniform variant on rigged Grab3D CC0 soldier: dark charcoal/slate-olive spec-ops camo (camo_iran_quds.png), matte black plate carrier, and brow dual-tube NVG mount."
+  },
+  "soldier_poland": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "Polish infantry national uniform variant on rigged Grab3D CC0 soldier: Polish wz.93 Pantera camo (camo_poland_wz93.png), dark ranger-olive carrier, and helmet scrim band."
+  },
+  "soldier_ukraine": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "Ukrainian infantry national uniform variant on rigged Grab3D CC0 soldier: Ukrainian MM-14 digital pixel camo (camo_ukraine_mm14.png), olive-tan carrier, and tactical scrim band."
+  },
+  "soldier_uk": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "British infantry national uniform variant on rigged Grab3D CC0 soldier: UK MTP Multi-Terrain Pattern (camo_uk_mtp.png), Virtus light-coyote carrier, and helmet scrim band."
+  },
+  "soldier_france": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "French infantry national uniform variant on rigged Grab3D CC0 soldier: French CCE Camouflage Centre-Europe (camo_france_cce.png), earth-brown carrier, and rounded SPECTRA helmet profile."
+  },
+  "soldier_germany": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "German Bundeswehr infantry national uniform variant on rigged Grab3D CC0 soldier: 5-color Flecktarn dappled camo (camo_germany_flecktarn.png), olive carrier, and helmet foliage band."
+  },
+  "soldier_turkey": {
+    "path": "res://assets/models/infantry/soldier_us_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_us_lod1.glb",
+    "size_m": [
+      1.23,
+      1.82,
+      0.53
+    ],
+    "forward": "+z",
+    "notes": "Turkish infantry national uniform variant on rigged Grab3D CC0 soldier: Turkish M2021 arid-woodland nano-camo (camo_turkey_m2021.png) with coyote-tan plate carrier and helmet."
+  },
+  "soldier_india": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "Indian Army infantry national uniform variant on rigged Grab3D CC0 soldier: Indian digital woodland camo (camo_india_digital.png), olive-brown vest, and padded Patka helmet band."
+  },
+  "soldier_dprk": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "North Korean KPA infantry national uniform variant on rigged Grab3D CC0 soldier: plain mustard-olive drab uniform (camo_dprk_olive.png), brown canvas rig, and rounded SSh-68 steel helmet dome."
+  },
+  "soldier_belarus": {
+    "path": "res://assets/models/infantry/soldier_ru_hq.glb",
+    "lod1": "res://assets/models/infantry/soldier_ru_lod1.glb",
+    "size_m": [
+      1.23,
+      1.83,
+      0.56
+    ],
+    "forward": "+z",
+    "notes": "Belarusian infantry national uniform variant on rigged Grab3D CC0 soldier: cool pine/spruce woodland-pixel camo (camo_belarus_woodland.png) with dark pine-olive helmet and carrier."
+  },
   "guard_turret": {
     "path": "res://assets/models/structures/guard_turret_hq.glb",
     "lod1": "res://assets/models/structures/guard_turret_lod1.glb",

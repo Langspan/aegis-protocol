@@ -111,11 +111,16 @@ static func build(def: EntityDef, faction: String = "") -> Node3D:
 		root.add_child(_aircraft(def, resolved))
 	elif def.category == EntityDef.Category.INFANTRY:
 		var offsets := SquadAnimator.offsets_for(def)
-		var base_fac := Rules.base_faction_of(resolved)
-		var soldier_role := "soldier_us" if base_fac == "usa" or base_fac == "" else "soldier_ru"
+		var soldier_role := role_for_def(def.id, resolved)
+		if not manifest().has(soldier_role):
+			var base_fac := Rules.base_faction_of(resolved)
+			soldier_role = "soldier_us" if base_fac == "usa" or base_fac == "" else "soldier_ru"
 		for i: int in offsets.size():
 			var soldier := _imported(soldier_role, "y", INFANTRY_HEIGHT)
 			soldier.name = "Soldier_%d" % i
+			soldier.set_meta("uniform_role", soldier_role)
+			if NationalUniforms.is_national_role(soldier_role):
+				InfantryMaterials.apply_to_soldier(soldier, resolved, i + 1)
 			var prop_role := SquadAnimator.weapon_role_for(def.id, resolved, i, offsets.size())
 			if prop_role != "":
 				_attach_prop(soldier, prop_role)

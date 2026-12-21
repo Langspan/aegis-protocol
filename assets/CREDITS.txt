@@ -1404,6 +1404,29 @@ Required credit line:
                   fused Grab3D 800k-tri face bake + Mindfront/MakeHuman CC0 skins into shared 2K
                   face albedo/normal/ORM+stubble+SSS maps. Raw source archives not committed.
 
+  assets/textures/infantry/camo_iran_woodland.png
+  assets/textures/infantry/camo_iran_basij.png
+  assets/textures/infantry/camo_iran_quds.png
+  assets/textures/infantry/camo_poland_wz93.png
+  assets/textures/infantry/camo_ukraine_mm14.png
+  assets/textures/infantry/camo_uk_mtp.png
+  assets/textures/infantry/camo_france_cce.png
+  assets/textures/infantry/camo_germany_flecktarn.png
+  assets/textures/infantry/camo_turkey_m2021.png
+  assets/textures/infantry/camo_india_digital.png
+  assets/textures/infantry/camo_dprk_olive.png
+  assets/textures/infantry/camo_belarus_woodland.png
+  assets/textures/infantry/soldier_lod0_zones.png
+  assets/textures/infantry/soldier_lod1_zones.png
+    Original procedural seamless camouflage textures and Grab3D UV body-zone masks created for
+    Aegis Protocol via tools/generate_national_camo.py (zone masks derived from CC0 1.0 Grab3D
+    soldier_us_hq.glb and soldier_us_lod1.glb vertex geometry).
+    Author:       Aegis Protocol contributors (original procedural artwork)
+    License:      CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+                  (full legal text in assets/licenses/CC0-1.0-legalcode.txt)
+    Created:      2026-12-21
+    Changes:      Generated in-repo; zero third-party downloads.
+
 
   assets/textures/terrain/temperate_grass_{albedo,normal,roughness}.jpg
     "Aerial Grass Rock" by Rob Tuytel (Poly Haven), CC0 1.0

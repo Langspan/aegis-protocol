@@ -15,50 +15,11 @@ const LOD1_SHADOW_PROXY_END := 44.0
 const LOD_FADE_MARGIN := 3.0
 const FACE_DETAIL_END := 15.0
 
-## Deterministic 6-profile facial variation presets per faction so no two soldiers in a squad
-## look identical: [BroadJaw, LongGaunt, HeavyBrow, WeatheredAge, BroadFeatures].
-const SHAPE_PRESETS_US: Array[Array] = [
-	[0.45, 0.0, 0.25, 0.15, 0.0],
-	[0.0, 0.55, 0.10, 0.35, 0.15],
-	[0.20, 0.0, 0.50, 0.20, 0.65],
-	[0.65, 0.0, 0.35, 0.65, 0.0],
-	[0.0, 0.45, 0.55, 0.10, 0.35],
-	[0.35, 0.25, 0.0, 0.50, 0.55],
-]
-const SHAPE_PRESETS_RU: Array[Array] = [
-	[0.55, 0.0, 0.35, 0.25, 0.10],
-	[0.0, 0.60, 0.20, 0.45, 0.0],
-	[0.30, 0.0, 0.60, 0.30, 0.45],
-	[0.65, 0.0, 0.40, 0.72, 0.0],
-	[0.15, 0.35, 0.15, 0.18, 0.65],
-	[0.40, 0.40, 0.45, 0.55, 0.20],
-]
-## Skin tone & beard presets: [melanin, warmth, stubble, age_contrast].
-const SKIN_PRESETS_US: Array[Vector4] = [
-	Vector4(0.02, 0.04, 0.32, 0.22),
-	Vector4(0.28, 0.08, 0.62, 0.38),
-	Vector4(0.74, 0.04, 0.42, 0.26),
-	Vector4(-0.14, 0.10, 0.82, 0.68),
-	Vector4(0.46, 0.06, 0.14, 0.18),
-	Vector4(0.14, -0.02, 0.52, 0.48),
-]
-const SKIN_PRESETS_RU: Array[Vector4] = [
-	Vector4(-0.12, 0.08, 0.48, 0.32),
-	Vector4(-0.04, 0.04, 0.78, 0.52),
-	Vector4(0.10, 0.12, 0.30, 0.28),
-	Vector4(-0.18, 0.10, 0.88, 0.74),
-	Vector4(0.26, 0.04, 0.20, 0.22),
-	Vector4(0.04, 0.06, 0.62, 0.46),
-]
-## Realistic military iris colors: dark brown, warm brown, hazel, steel blue, green-grey, espresso.
-const EYE_COLORS: Array[Vector4] = [
-	Vector4(0.36, 0.23, 0.13, 1.0),
-	Vector4(0.48, 0.34, 0.18, 1.0),
-	Vector4(0.32, 0.42, 0.48, 1.0),
-	Vector4(0.36, 0.42, 0.28, 1.0),
-	Vector4(0.22, 0.15, 0.10, 1.0),
-	Vector4(0.42, 0.32, 0.20, 1.0),
-]
+const SHAPE_PRESETS_US := NationalUniformSpecs.SHAPE_PRESETS_US
+const SHAPE_PRESETS_RU := NationalUniformSpecs.SHAPE_PRESETS_RU
+const SKIN_PRESETS_US := NationalUniformSpecs.SKIN_PRESETS_US
+const SKIN_PRESETS_RU := NationalUniformSpecs.SKIN_PRESETS_RU
+const EYE_COLORS := NationalUniformSpecs.EYE_COLORS
 
 const DUST_COLOR_DESERT_US := Color(0.62, 0.54, 0.41)
 const DUST_COLOR_DESERT_RU := Color(0.56, 0.49, 0.37)
@@ -87,8 +48,10 @@ static func current_biome() -> String:
 	return _biome
 
 
-## Returns the uniform palette ID for a faction and biome ("us_woodland", "us_desert", "ru_emr").
+## Returns the uniform palette ID for a faction/role and biome.
 static func uniform_variant_for(faction: String, biome: String = "") -> String:
+	if NationalUniforms.is_national_role(faction):
+		return faction
 	var fac := "ru" if faction == "russia" or faction == "ru" else "us"
 	if fac == "ru":
 		return "ru_emr"
@@ -108,6 +71,7 @@ static func clear_cache() -> void:
 	_brow_mat = null
 	_shadow_proxy_mesh = null
 	_biome = "desert"
+	NationalUniforms.clear_cache()
 
 
 ## Applies shared SSS skin, wet eye, and biome-aware woven gear shaders plus deterministic
@@ -120,8 +84,10 @@ static func apply_to_soldier(
 		return
 	var skel := skels[0] as Skeleton3D
 	var fac := _detect_faction(skel, faction)
+	var uniform_role := str(soldier.get_meta("uniform_role", ""))
+	var is_nat := NationalUniforms.is_national_role(uniform_role)
 	var active_biome := _resolve_biome(biome)
-	var profile := _build_variation_profile(fac, seed_id)
+	var profile := _build_variation_profile(fac, seed_id, uniform_role)
 	var weights: Array = profile["shapes"]
 	var skin_var: Vector4 = profile["skin"]
 	var weather_var: Vector4 = profile["weather"]
@@ -134,7 +100,7 @@ static func apply_to_soldier(
 			continue
 		var nm := mi.name
 		if nm == "LOD1":
-			_configure_lod1(mi, fac, active_biome, gear_var)
+			_configure_lod1(mi, fac, active_biome, gear_var, uniform_role)
 		elif nm.ends_with("_Head"):
 			mi.set_surface_override_material(0, skin_material(fac))
 			mi.set_instance_shader_parameter("skin_variation", skin_var)
@@ -152,11 +118,24 @@ static func apply_to_soldier(
 			_configure_lod0(mi, false, FACE_DETAIL_END)
 		elif nm.ends_with("_Body"):
 			var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
-			var gmat := gear_material(fac, src, active_biome)
+			var gmat := (
+				NationalUniforms.material_for(
+					uniform_role,
+					src,
+					_load_gear_shader(),
+					_tex("fabric_weave_normal.png"),
+					active_biome,
+					false
+				)
+				if is_nat
+				else gear_material(fac, src, active_biome)
+			)
 			if gmat != null:
 				mi.set_surface_override_material(0, gmat)
 				mi.set_instance_shader_parameter("gear_variation", gear_var)
 			_configure_lod0(mi, true)
+	if is_nat:
+		NationalUniforms.ensure_headgear(soldier, skel, uniform_role)
 	_ensure_lod1_shadow_proxy(soldier)
 
 
@@ -235,33 +214,15 @@ static func gear_material(
 	var key := "%s:%s" % [fac, active_biome]
 	if _gear_mats.has(key):
 		return _gear_mats[key]
-	if src == null or src.albedo_texture == null:
+	var mat := _new_gear_mat(src, false)
+	if mat == null:
 		return null
-	if _gear_shader == null:
-		_gear_shader = load(GEAR_SHADER_PATH) as Shader
-	var mat := ShaderMaterial.new()
-	mat.shader = _gear_shader
-	mat.set_shader_parameter("albedo_tex", src.albedo_texture)
-	if src.normal_texture != null:
-		mat.set_shader_parameter("normal_tex", src.normal_texture)
-	if src.roughness_texture != null:
-		mat.set_shader_parameter("orm_tex", src.roughness_texture)
-	elif src.ao_texture != null:
-		mat.set_shader_parameter("orm_tex", src.ao_texture)
-	mat.set_shader_parameter("weave_normal_tex", _tex("fabric_weave_normal.png"))
-	mat.set_shader_parameter("weave_uv_scale", 26.0)
-	mat.set_shader_parameter("weave_strength", 0.34)
-	mat.set_shader_parameter("normal_strength", 1.0)
-	var use_woodland := fac == "us" and active_biome == "temperate"
-	mat.set_shader_parameter("woodland_mix", 1.0 if use_woodland else 0.0)
-	mat.set_shader_parameter("preserve_skin", 0.0)
 	mat.set_shader_parameter(
-		"dust_color",
-		(
-			DUST_COLOR_TEMPERATE
-			if active_biome == "temperate"
-			else (DUST_COLOR_DESERT_RU if fac == "ru" else DUST_COLOR_DESERT_US)
-		)
+		"woodland_mix", 1.0 if fac == "us" and active_biome == "temperate" else 0.0
+	)
+	var desert_dust := DUST_COLOR_DESERT_RU if fac == "ru" else DUST_COLOR_DESERT_US
+	mat.set_shader_parameter(
+		"dust_color", DUST_COLOR_TEMPERATE if active_biome == "temperate" else desert_dust
 	)
 	_gear_mats[key] = mat
 	return mat
@@ -271,27 +232,31 @@ static func _lod1_woodland_material(src: StandardMaterial3D) -> ShaderMaterial:
 	var key := "us:temperate:lod1"
 	if _lod1_mats.has(key):
 		return _lod1_mats[key]
+	var mat := _new_gear_mat(src, true)
+	if mat == null:
+		return null
+	mat.set_shader_parameter("woodland_mix", 1.0)
+	mat.set_shader_parameter("dust_color", DUST_COLOR_TEMPERATE)
+	_lod1_mats[key] = mat
+	return mat
+
+
+static func _new_gear_mat(src: StandardMaterial3D, is_lod1: bool) -> ShaderMaterial:
 	if src == null or src.albedo_texture == null:
 		return null
-	if _gear_shader == null:
-		_gear_shader = load(GEAR_SHADER_PATH) as Shader
 	var mat := ShaderMaterial.new()
-	mat.shader = _gear_shader
+	mat.shader = _load_gear_shader()
 	mat.set_shader_parameter("albedo_tex", src.albedo_texture)
 	if src.normal_texture != null:
 		mat.set_shader_parameter("normal_tex", src.normal_texture)
-	if src.roughness_texture != null:
-		mat.set_shader_parameter("orm_tex", src.roughness_texture)
-	elif src.ao_texture != null:
-		mat.set_shader_parameter("orm_tex", src.ao_texture)
+	var orm := src.roughness_texture if src.roughness_texture != null else src.ao_texture
+	if orm != null:
+		mat.set_shader_parameter("orm_tex", orm)
 	mat.set_shader_parameter("weave_normal_tex", _tex("fabric_weave_normal.png"))
-	mat.set_shader_parameter("weave_uv_scale", 12.0)
-	mat.set_shader_parameter("weave_strength", 0.0)
-	mat.set_shader_parameter("normal_strength", 0.85)
-	mat.set_shader_parameter("woodland_mix", 1.0)
-	mat.set_shader_parameter("preserve_skin", 1.0)
-	mat.set_shader_parameter("dust_color", DUST_COLOR_TEMPERATE)
-	_lod1_mats[key] = mat
+	mat.set_shader_parameter("weave_uv_scale", 12.0 if is_lod1 else 26.0)
+	mat.set_shader_parameter("weave_strength", 0.0 if is_lod1 else 0.34)
+	mat.set_shader_parameter("normal_strength", 0.85 if is_lod1 else 1.0)
+	mat.set_shader_parameter("preserve_skin", 1.0 if is_lod1 else 0.0)
 	return mat
 
 
@@ -316,10 +281,29 @@ static func _configure_lod0(
 	)
 
 
+static func _load_gear_shader() -> Shader:
+	if _gear_shader == null:
+		_gear_shader = load(GEAR_SHADER_PATH) as Shader
+	return _gear_shader
+
+
 static func _configure_lod1(
-	mi: MeshInstance3D, fac: String, active_biome: String, gear_var: Vector4
+	mi: MeshInstance3D, fac: String, active_biome: String, gear_var: Vector4, uniform_role: String
 ) -> void:
-	if fac == "us" and active_biome == "temperate":
+	if NationalUniforms.is_national_role(uniform_role):
+		var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
+		var nmat := NationalUniforms.material_for(
+			uniform_role,
+			src,
+			_load_gear_shader(),
+			_tex("fabric_weave_normal.png"),
+			active_biome,
+			true
+		)
+		mi.set_surface_override_material(0, nmat)
+		if nmat != null:
+			mi.set_instance_shader_parameter("gear_variation", gear_var)
+	elif fac == "us" and active_biome == "temperate":
 		var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
 		var wmat := _lod1_woodland_material(src)
 		mi.set_surface_override_material(0, wmat)
@@ -342,7 +326,9 @@ static func _apply_blend_shapes(mi: MeshInstance3D, weights: Array) -> void:
 		mi.set_blend_shape_value(i, float(weights[i]))
 
 
-static func _build_variation_profile(fac: String, seed_id: int) -> Dictionary:
+static func _build_variation_profile(
+	fac: String, seed_id: int, uniform_role: String = ""
+) -> Dictionary:
 	var idx := absi(seed_id) % 6
 	var h1 := _hash01(seed_id * 17 + 3)
 	var h2 := _hash01(seed_id * 31 + 11)
@@ -354,9 +340,9 @@ static func _build_variation_profile(fac: String, seed_id: int) -> Dictionary:
 	for i: int in base_shapes.size():
 		var jitter := (_hash01(seed_id * 13 + i * 7) - 0.5) * 0.14
 		shapes.append(clampf(float(base_shapes[i]) + jitter, 0.0, 0.92))
-
+	var reg: Variant = NationalUniforms.skin_preset_for(uniform_role, idx)
 	var skin_presets: Array[Vector4] = SKIN_PRESETS_RU if fac == "ru" else SKIN_PRESETS_US
-	var sv := skin_presets[idx]
+	var sv: Vector4 = reg as Vector4 if reg is Vector4 else skin_presets[idx]
 	var skin := Vector4(
 		clampf(sv.x + (h1 - 0.5) * 0.10, -0.22, 0.92),
 		clampf(sv.y + (h2 - 0.5) * 0.06, -0.12, 0.16),
