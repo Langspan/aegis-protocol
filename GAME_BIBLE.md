@@ -822,6 +822,17 @@ license and changes. License texts are in `assets/licenses/`.
   were rejected on provenance and never imported: `leopard2a4` (`MirzaArrafiERV_45`, previously
   rejected uploader with game-rip `chassis.0`/`misc_a.*` materials) and `bm21` (`lm9241221`,
   contains Arma RV Engine material name `bm21_glass_co` and `AnyConv_com__*` converted textures).
+- Sketchfab vetted real-models pass 3 — heavy ground vehicles (2026-12-21, 5 CC BY 4.0, full URLs
+  and exact `"Changes:"` in `assets/CREDITS.txt` Section 21): `altay` Turkish Altay MBT (Kellot,
+  CC BY 4.0, 2K hero PBR, parade flags removed), `leclerc` French Char Leclerc XLR MBT (andertan,
+  CC BY 4.0, 2K hero PBR, decimated 114.4k → 37.5k LOD0, mapped to `leclerc_xlr`), `oplot`
+  Ukrainian T-84 BM Oplot-M MBT (renat3846, CC BY 4.0, 2K hero PBR, mapped to `t84_oplot`),
+  `pzh2000` German Panzerhaubitze 2000 155 mm SPH (gogiart / agt14032013, CC BY 4.0, decimated
+  392.5k → 33.4k LOD0), and `buk` Buk-M2EK / Buk-MB3K 6×6 wheeled medium-range SAM TELAR with
+  rotating radar turret and 4 raised 9M317 missiles (azlan, CC BY 4.0, mapped to `buk_mb3k` and
+  stand-in `akash_sam`); verified in `tests/test_vehicle_models.gd` and `tests/test_model_roles.gd`.
+  One pass-3 download (`kirpi` by `Feraxion`) was skipped because the uploaded model is a literal
+  hedgehog animal (*kirpi* in Turkish), not a BMC Kirpi MRAP.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated

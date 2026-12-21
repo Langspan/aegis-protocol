@@ -23,6 +23,9 @@ const HERO_ROLES := {
 	"type99a": true,
 	"challenger2": true,
 	"k2": true,
+	"altay": true,
+	"leclerc": true,
+	"oplot": true,
 	"ifv": true,
 	"ifv_ru": true,
 }

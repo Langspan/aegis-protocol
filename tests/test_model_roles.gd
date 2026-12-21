@@ -156,7 +156,7 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("bmpt", "russia"), "bmpt", "BMPT Terminator")
 	check_eq(ModelLibrary.role_for_def("tor_m2", "russia"), "tor_m2", "Tor-M2")
 	check_eq(ModelLibrary.role_for_def("m109a7", "usa"), "m109a7", "M109A7 Paladin")
-	for sph_id: String in ["raad2", "as90", "firtina", "k9_vajra", "krab", "pzh2000"]:
+	for sph_id: String in ["raad2", "as90", "firtina", "k9_vajra", "krab"]:
 		var def := Rules.get_def(sph_id)
 		check(def != null, "tracked SPH def '%s' exists" % sph_id)
 		if def != null:
@@ -196,6 +196,19 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 			"attack_helicopter",
 			"%s attack_heli keeps Apache/single-rotor model" % apache_fac
 		)
+	ModelLibrary.clear_cache()
+
+
+## Verifies unit-to-role mappings for the 5 realmodels3 heavy ground vehicles.
+func test_realmodels3_heavy_vehicles_unit_to_role_mappings() -> void:
+	ModelLibrary.clear_cache()
+	check_eq(ModelLibrary.role_for_def("altay", "turkey"), "altay", "Turkey Altay MBT")
+	check_eq(ModelLibrary.role_for_def("leclerc_xlr", "france"), "leclerc", "France Leclerc XLR")
+	check_eq(ModelLibrary.role_for_def("t84_oplot", "ukraine"), "oplot", "Ukraine BM Oplot-M")
+	check_eq(ModelLibrary.role_for_def("pzh2000", "germany"), "pzh2000", "Germany PzH 2000 SPH")
+	check_eq(ModelLibrary.role_for_def("buk_mb3k", "belarus"), "buk", "Belarus Buk-MB3K SAM")
+	check_eq(ModelLibrary.role_for_def("akash_sam", "india"), "buk", "India Akash SAM stand-in")
+	check_eq(ModelLibrary.role_for_def("kirpi", "turkey"), "recon", "Turkey Kirpi keeps stand-in")
 	ModelLibrary.clear_cache()
 
 
@@ -241,8 +254,7 @@ func test_realmodels2_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("type99a", "china"), "type99a", "China Type 99A MBT")
 	check_eq(ModelLibrary.role_for_def("challenger3", "uk"), "challenger2", "UK Challenger 3 MBT")
 	check_eq(ModelLibrary.role_for_def("k2pl", "poland"), "k2", "Poland K2PL Black Panther")
-	check_eq(ModelLibrary.role_for_def("altay", "turkey"), "k2", "Turkey Altay uses K2 platform")
-	for sam_id: String in ["hq9", "bavar373", "pongae5", "sayyad_sam", "buk_mb3k"]:
+	for sam_id: String in ["hq9", "bavar373", "pongae5", "sayyad_sam"]:
 		var def := Rules.get_def(sam_id)
 		check(def != null, "truck SAM def '%s' exists" % sam_id)
 		if def != null:

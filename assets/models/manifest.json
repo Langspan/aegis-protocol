@@ -1463,6 +1463,66 @@
     "forward": "+z",
     "notes": "Russian T-14 Armata heavy MBT (ScurvyWoof on Sketchfab, CC BY 4.0): 7-roadwheel hull, rear slat cages, angular unmanned turret with RCWS, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 34,770 tris LOD0 / 14,419 tris LOD1 (41.5%)."
   },
+  "altay": {
+    "path": "res://assets/models/vehicles/altay_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/altay.tscn",
+    "size_m": [
+      4.006,
+      3.779,
+      10.3
+    ],
+    "forward": "+z",
+    "notes": "Turkish Altay main battle tank (Kellot on Sketchfab, CC BY 4.0): 7-roadwheel hull, angular turret with roof RCWS MG, commander panoramic sight and 120mm L/55 gun, parade flags removed, outward normals raycast-oriented, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 23,603 tris LOD0 / 10,145 tris LOD1 (43.0%)."
+  },
+  "leclerc": {
+    "path": "res://assets/models/vehicles/leclerc_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/leclerc_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/leclerc.tscn",
+    "size_m": [
+      3.624,
+      3.087,
+      9.87
+    ],
+    "forward": "+z",
+    "notes": "French Char Leclerc XLR main battle tank (andertan on Sketchfab, CC BY 4.0): modular composite turret with bustle basket and HL-70 panoramic sight, 120mm CN120-26 gun with MRS, decimated 74k-tri track links (114.4k -> 37.5k LOD0), separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 37,468 tris LOD0 / 15,206 tris LOD1 (40.6%)."
+  },
+  "oplot": {
+    "path": "res://assets/models/vehicles/oplot_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/oplot_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/oplot.tscn",
+    "size_m": [
+      3.867,
+      3.25,
+      9.72
+    ],
+    "forward": "+z",
+    "notes": "Ukrainian T-84 BM Oplot-M main battle tank (renat3846 on Sketchfab, CC BY 4.0): Duplet ERA glacis/skirt/turret packs, PNK-6 panoramic sight, remote 12.7mm MG, 125mm KBA-3 gun, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 28,168 tris LOD0 / 12,101 tris LOD1 (43.0%)."
+  },
+  "pzh2000": {
+    "path": "res://assets/models/vehicles/pzh2000_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/pzh2000_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/pzh2000.tscn",
+    "size_m": [
+      4.003,
+      3.501,
+      11.67
+    ],
+    "forward": "+z",
+    "notes": "German Panzerhaubitze 2000 tracked 155mm self-propelled howitzer (gogiart / agt14032013 on Sketchfab, CC BY 4.0): 7-roadwheel hull, large rear-mounted angular turret, long 155mm L/52 cannon with slotted muzzle brake, decimated 392.5k -> 33.4k LOD0 with raycast-oriented outward normals, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 33,387 tris LOD0 / 14,256 tris LOD1 (42.7%)."
+  },
+  "buk": {
+    "path": "res://assets/models/vehicles/buk_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/buk_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/buk.tscn",
+    "size_m": [
+      3.551,
+      6.905,
+      9.3
+    ],
+    "forward": "+z",
+    "notes": "Buk-M2EK / Buk-MB3K 6x6 wheeled medium-range SAM TELAR (azlan on Sketchfab, CC BY 4.0): MZKT-6922 6x6 armored chassis, rotating upper engagement-radar turret, 4 raised open-rail 9M317 SAM missiles (Hull/Turret/Gun/Muzzle), decimated tires 48.6k -> 25.2k LOD0, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 25,170 tris LOD0 / 10,469 tris LOD1 (41.6%)."
+  },
   "bmpt": {
     "path": "res://assets/models/vehicles/bmpt_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/bmpt_turret_lod1.glb",

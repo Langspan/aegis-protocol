@@ -2243,6 +2243,78 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 13.5k (42.0%)
                   1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
 
+  --- Real Models Pass 3: Heavy Ground Vehicles (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/altay_turret_hq.glb
+  assets/models/vehicles/altay_turret_lod1.glb
+  assets/models/vehicles/prefabs/altay.tscn
+    "Turkish Altay Tank" by Kellot on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/turkish-altay-tank-989a8def4b534ca2aab9cddeea41bd4b
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_vehicles.py)
+    Changes:      Rotated -90 deg Z to +Z forward, removed oversized parade flags, scaled to
+                  10.3 m (ground origin), trimmed tall rear antenna poles to 3.6 m, decimated
+                  tracks & roadwheels 59.6k -> 23.6k LOD0, split Hull/Turret/Gun/Muzzle with
+                  solid hull deck cap, oriented outward face normals via BVH raycast, assigned
+                  2K hero VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 10.1k
+                  (43.0%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/leclerc_turret_hq.glb
+  assets/models/vehicles/leclerc_turret_lod1.glb
+  assets/models/vehicles/prefabs/leclerc.tscn
+    "Char Leclerc" by andertan on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_vehicles.py)
+    Changes:      Rotated -90 deg Z to +Z forward, scaled to 9.87 m (ground origin), decimated
+                  74k-tri individual track links & running gear 114.4k -> 37.5k LOD0 preserving
+                  full composite turret, bustle basket, HL-70 sight & 120 mm CN120-26 gun, split
+                  Hull/Turret/Gun/Muzzle with solid hull deck cap, assigned French NATO 2K hero
+                  VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 15.2k (40.6%)
+                  1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/oplot_turret_hq.glb
+  assets/models/vehicles/oplot_turret_lod1.glb
+  assets/models/vehicles/prefabs/oplot.tscn
+    "T-84 Oplot main battle tank" by renat3846 on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/t-84-oplot-main-battle-tank-7042bb298b5640dab6efae98a65f42e2
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_vehicles.py)
+    Changes:      Scaled to 9.72 m (+Z forward, ground origin), clamped thin antenna tip to
+                  3.25 m, separated 125 mm KBA-3 Gun & Muzzle from Turret and added solid hull
+                  deck cap under turret ring (28.2k LOD0 untouched), assigned Ukrainian 2K hero
+                  VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 12.1k (43.0%)
+                  1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/pzh2000_turret_hq.glb
+  assets/models/vehicles/pzh2000_turret_lod1.glb
+  assets/models/vehicles/prefabs/pzh2000.tscn
+    "Panzerhaubitze 2000" by gogiart (agt14032013) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/panzerhaubitze-2000-16fd81fed1c445a6a608a14847ae44d1
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_vehicles.py)
+    Changes:      Rotated +90 deg Z to +Z forward, scaled to 11.67 m (ground origin), removed
+                  103k-tri microscopic rear whip-antenna strands, decimated tracks, fittings,
+                  hull, turret & 155 mm L/52 gun 392.5k -> 33.4k LOD0 preserving crisp PzH 2000
+                  silhouette, split Hull/Turret/Gun/Muzzle with solid inner hull tub & deck cap,
+                  oriented outward face normals via BVH raycast, assigned German NATO
+                  VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 14.3k (42.7%)
+                  1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/buk_turret_hq.glb
+  assets/models/vehicles/buk_turret_lod1.glb
+  assets/models/vehicles/prefabs/buk.tscn
+    "BUK Missile System" by azlan on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/buk-missile-system-7663f9fca2ce485da8c0fafcf2d40d10
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_vehicles.py)
+    Changes:      Rotated 180 deg Z to +Z forward, scaled to 9.30 m (ground origin), decimated
+                  6 high-poly tires 48.6k -> 25.2k LOD0 preserving full MZKT-6922 6x6 chassis,
+                  rotating engagement radar turret & 4 raised 9M317 SAM missiles, split
+                  Hull/Turret/Gun/Muzzle (rotating radar turret + raisable 4-missile cradle)
+                  with solid deck cap, assigned VehicleMaterials PBR slots, baked COLOR_0
+                  AO/wear/height, built 10.5k (41.6%) 1-surface Vehicle_LOD1_Atlas + shadow proxies.
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg
