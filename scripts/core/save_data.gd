@@ -4,10 +4,13 @@
 class_name SaveData
 extends RefCounted
 
-const VERSION := 4
+const VERSION := 5
+const DEFAULT_GRAPHICS_PRESET := "high"
+const GRAPHICS_PRESETS: Array[String] = ["low", "medium", "high", "ultra"]
 
 var best_score: int = 0
 var campaign_state: Dictionary = {}
+var graphics_preset: String = DEFAULT_GRAPHICS_PRESET
 
 
 func to_dict() -> Dictionary:
@@ -15,6 +18,7 @@ func to_dict() -> Dictionary:
 		"version": VERSION,
 		"best_score": best_score,
 		"campaign_state": campaign_state,
+		"graphics_preset": graphics_preset,
 	}
 
 
@@ -24,6 +28,7 @@ static func from_dict(raw: Dictionary) -> SaveData:
 	data.best_score = maxi(as_int(d.get("best_score"), 0), 0)
 	var camp: Variant = d.get("campaign_state", {})
 	data.campaign_state = camp.duplicate(true) if camp is Dictionary else {}
+	data.graphics_preset = normalize_graphics_preset(d.get("graphics_preset"))
 	return data
 
 
@@ -40,8 +45,19 @@ static func migrate(raw: Dictionary) -> Dictionary:
 		var camp4: Dictionary = d["campaign_state"]
 		if not camp4.is_empty() and not camp4.has("campaign_version"):
 			camp4["campaign_version"] = 2
+	if ver < 5 and not d.has("graphics_preset"):
+		d["graphics_preset"] = DEFAULT_GRAPHICS_PRESET
 	d["version"] = VERSION
 	return d
+
+
+## Normalizes a graphics preset id to one of GRAPHICS_PRESETS, defaulting to "high".
+static func normalize_graphics_preset(value: Variant) -> String:
+	if value is String:
+		var lower := (value as String).strip_edges().to_lower()
+		if GRAPHICS_PRESETS.has(lower):
+			return lower
+	return DEFAULT_GRAPHICS_PRESET
 
 
 ## Safely converts a JSON int or finite float into an int, returning fallback on junk input.

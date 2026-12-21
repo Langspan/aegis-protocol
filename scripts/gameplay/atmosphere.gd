@@ -84,14 +84,15 @@ func active_dust_particles() -> int:
 func sync_presentation() -> void:
 	var t := Presentation.blend_t()
 	var close_w := 1.0 - t
+	var gs := GraphicsSettings.vfx_scale()
 	if _dust_mat != null:
 		_dust_mat.albedo_color.a = Presentation.dust_opacity()
 	if _dust != null:
-		_dust.amount_ratio = lerpf(1.0, 0.28, t)
+		_dust.amount_ratio = clampf(lerpf(1.0, 0.28, t) * gs, 0.0, 1.0)
 	if _haze != null and _haze_mat != null:
 		var haze_active := _battle_haze > 0.02 and close_w > 0.15
 		_haze.emitting = haze_active
-		_haze.amount_ratio = clampf(_battle_haze * close_w, 0.0, 1.0)
+		_haze.amount_ratio = clampf(_battle_haze * close_w * gs, 0.0, 1.0)
 		_haze_mat.albedo_color.a = (
 			lerpf(HAZE_CLOSE_MAX_ALPHA, HAZE_STRATEGIC_MAX_ALPHA, t) * _battle_haze
 		)

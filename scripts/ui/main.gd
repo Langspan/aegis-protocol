@@ -18,6 +18,8 @@ var _campaign_battle: Dictionary = {}
 
 
 func _ready() -> void:
+	GraphicsSettings.load_from_save()
+	GraphicsSettings.bind_viewport(get_viewport())
 	var env: WorldEnvironment = $WorldEnvironment
 	WorldLook.apply(env.environment, $Sun)
 	world.bind(game)
@@ -61,6 +63,7 @@ func start(
 	_last_choice = [
 		faction, aggression, map_seed, spectate, personality, biome, resolved_diff, resolved_map
 	]
+	GraphicsSettings.bind_viewport(get_viewport())
 	var env: WorldEnvironment = $WorldEnvironment
 	WorldLook.apply(env.environment, $Sun, biome)
 	if _campaign_battle.is_empty():

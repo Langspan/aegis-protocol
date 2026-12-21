@@ -135,9 +135,10 @@ func spawn_muzzle_smoke(origin: Vector3, dir: Vector3, heavy: bool) -> void:
 	var up := Vector3.UP if absf(fdir.y) < 0.95 else Vector3.RIGHT
 	p.look_at_from_position(origin, origin + fdir, up)
 	p.scale = Vector3.ONE * (1.25 if heavy else 0.36)
-	p.amount_ratio = (
+	var base_ratio := (
 		lerpf(1.0, 0.52, Presentation.zoom_t()) if heavy else clampf(0.45 * micro_w, 0.0, 1.0)
 	)
+	p.amount_ratio = clampf(base_ratio * GraphicsSettings.vfx_scale(), 0.0, 1.0)
 	p.visible = true
 	p.emitting = false
 	p.restart()
@@ -162,7 +163,9 @@ func pulse_vehicle_dust(world_pos: Vector3, yaw: float) -> void:
 	p.emitting = true
 	vd["active"] = true
 	vd["age"] = 0.0
-	p.amount_ratio = lerpf(1.0, 0.32, Presentation.zoom_t())
+	p.amount_ratio = clampf(
+		lerpf(1.0, 0.32, Presentation.zoom_t()) * GraphicsSettings.vfx_scale(), 0.0, 1.0
+	)
 
 
 func active_particle_count() -> int:
@@ -183,14 +186,15 @@ func flare_core_info() -> Dictionary:
 func sync_presentation() -> void:
 	_flares.sync_presentation()
 	var zt := Presentation.zoom_t()
-	var screen_r := lerpf(1.0, 0.56, zt)
+	var gs := GraphicsSettings.vfx_scale()
+	var screen_r := clampf(lerpf(1.0, 0.56, zt) * gs, 0.0, 1.0)
 	for sc: Dictionary in _smoke_screens:
 		(sc["node"] as GPUParticles3D).amount_ratio = screen_r
 	if _smoke_screen_mat != null:
 		_smoke_screen_mat.set_shader_parameter(
 			"tint_color", Color(0.80, 0.79, 0.75, lerpf(0.58, 0.36, zt))
 		)
-	var dust_r := lerpf(1.0, 0.32, zt)
+	var dust_r := clampf(lerpf(1.0, 0.32, zt) * gs, 0.0, 1.0)
 	for vd: Dictionary in _veh_dusts:
 		(vd["node"] as GPUParticles3D).amount_ratio = dust_r
 	if _veh_dust_mat != null:

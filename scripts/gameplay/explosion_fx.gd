@@ -91,23 +91,26 @@ func trigger(at: Vector3, scale_mul := 1.0, emit_smoke := true) -> void:
 	_update_shimmer()
 
 
-## Syncs particle density ratios and close-only heat shimmer with Presentation blend t.
+## Syncs particle density ratios and close-only heat shimmer with Presentation blend t and preset.
 func sync_presentation() -> void:
 	var t := Presentation.blend_t()
+	var gs := GraphicsSettings.vfx_scale()
 	if _fire != null:
-		_fire.amount_ratio = lerpf(1.0, FIRE_RATIO_STRATEGIC, t)
+		_fire.amount_ratio = clampf(lerpf(1.0, FIRE_RATIO_STRATEGIC, t) * gs, 0.0, 1.0)
 	if _flash != null:
-		_flash.amount_ratio = lerpf(1.0, FLASH_RATIO_STRATEGIC, t)
+		_flash.amount_ratio = clampf(lerpf(1.0, FLASH_RATIO_STRATEGIC, t) * gs, 0.0, 1.0)
 	if _sparks != null:
 		# WHY: cull micro-sparks cleanly at 40 m strategic zoom while keeping full burst at 4 m.
-		_sparks.amount_ratio = lerpf(0.0, 1.0, Presentation.micro_vfx_weight())
+		_sparks.amount_ratio = clampf(
+			lerpf(0.0, 1.0, Presentation.micro_vfx_weight()) * gs, 0.0, 1.0
+		)
 		_sparks.emitting = _sparks.emitting and _sparks.amount_ratio > 0.02
 	if _debris != null:
-		_debris.amount_ratio = lerpf(1.0, DEBRIS_RATIO_STRATEGIC, t)
+		_debris.amount_ratio = clampf(lerpf(1.0, DEBRIS_RATIO_STRATEGIC, t) * gs, 0.0, 1.0)
 	if _dust != null:
-		_dust.amount_ratio = lerpf(1.0, DUST_RATIO_STRATEGIC, t)
+		_dust.amount_ratio = clampf(lerpf(1.0, DUST_RATIO_STRATEGIC, t) * gs, 0.0, 1.0)
 	if _smoke != null:
-		_smoke.amount_ratio = lerpf(1.0, SMOKE_RATIO_STRATEGIC, t)
+		_smoke.amount_ratio = clampf(lerpf(1.0, SMOKE_RATIO_STRATEGIC, t) * gs, 0.0, 1.0)
 	_update_shimmer()
 
 

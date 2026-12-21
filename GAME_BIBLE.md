@@ -381,6 +381,11 @@ Driven live by `WorldLook.apply_presentation(env, sun, t, battle_haze)` across s
 
 - Post-processing never hides ownership or health at the strategic camera.
 
+#### Lighting and presets (Phase C)
+
+- **One shared renderer look (`WorldLook`):** live play and trailer capture (`tools/record_trailer.gd`) share the exact same `WorldLook` lighting, shadows, aerial perspective, and ACES grade with zero trailer-only grade/sun overrides (capture may select player-accessible `time_of_day`: `Day` default or `Late Afternoon` in F1). Capping `ambient_light_sky_contribution` (`0.30` desert / `0.34` temperate) with cool sky bounce prevents HDRI sky discs from washing out shaded faces and cast shadows; side-raking world-space sun (`−38°/48°` desert `2.45`, `−30°/52°` temperate `2.05`), tightened strategic shadow bias (`0.028` / normal `0.62`, Split 0 at `0.64` covering the 40 m viewport), physical water Fresnel (`SPECULAR 0.18..0.28`, crossed ripples), and fixed ACES exposure (no auto-exposure pumping during blasts) keep armor grounded and silhouettes clear in both biomes.
+- **Player graphics presets (`GraphicsSettings`, `SaveData` v5):** **Low / Medium / High (default) / Ultra** selectable in `StartMenu` and `F1 DebugMenu`, persisted via `SaveStore` with automatic v1–v4 save migration. View-only (lockstep hash identical across all tiers). Scales shadow atlas (`1024–4096`), cascades (`1/2/4` splits), distance (`60–108 m`), AA (`FXAA` on Low, `2×/4× MSAA` on Medium–Ultra; TAA stays off to preserve motion sharpness), SSAO/SSIL (`SSIL` on Ultra only), close volumetric fog (`High`/`Ultra`), render scale (`0.80–1.00`), foliage density (`0.35–1.00`), VFX particle caps (`0.45–1.20×`), and mesh LOD bias while keeping `High` above 60 fps @ 1080p GPU budget (`11.99 ms` live Crossroads bridge / `14.12 ms` 200-unit stress test).
+
 ### LOD strategy
 
 | Level | When (`VehicleMaterials` / `BuildingMaterials` / `TerrainView`) | Budget & Fade |

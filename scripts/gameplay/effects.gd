@@ -319,7 +319,8 @@ func _all_blasts() -> Array[ExplosionFx]:
 
 
 func _debris_count(close_n: int, strategic_n: int) -> int:
-	return int(roundf(lerpf(float(close_n), float(strategic_n), Presentation.blend_t())))
+	var base := lerpf(float(close_n), float(strategic_n), Presentation.blend_t())
+	return int(roundf(base * GraphicsSettings.vfx_scale()))
 
 
 func _add_haze(at: Vector3, amount: float) -> void:
@@ -345,14 +346,15 @@ func _sync_smoke_to_camera() -> void:
 
 
 func _cap_explosion_smoke() -> void:
+	var cap := GraphicsSettings.max_explosion_smoke()
 	var active: Array[ExplosionFx] = []
 	for fx: ExplosionFx in _all_blasts():
 		if fx.is_smoking():
 			active.append(fx)
-	if active.size() < MAX_EXPLOSION_SMOKE:
+	if active.size() < cap:
 		return
 	active.sort_custom(func(a: ExplosionFx, b: ExplosionFx) -> bool: return a.age > b.age)
-	for i: int in mini(active.size() - MAX_EXPLOSION_SMOKE + 1, active.size()):
+	for i: int in mini(active.size() - cap + 1, active.size()):
 		active[i].stop_smoke()
 
 

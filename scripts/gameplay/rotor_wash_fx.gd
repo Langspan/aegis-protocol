@@ -262,12 +262,13 @@ func _find_or_alloc_slot(entity_id: int) -> Dictionary:
 
 func _sync_slot_presentation(w: Dictionary) -> void:
 	var zt := Presentation.zoom_t()
-	var scale_r := lerpf(1.0, STRATEGIC_RATIO, zt)
+	var gs := GraphicsSettings.vfx_scale()
+	var scale_r := lerpf(1.0, STRATEGIC_RATIO, zt) * gs
 	var op := float(w["opacity"])
 	(w["radial"] as GPUParticles3D).amount_ratio = clampf(
-		scale_r * float(w["intensity"]), 0.12, 1.0
+		scale_r * float(w["intensity"]), 0.08, 1.0
 	)
-	(w["billow"] as GPUParticles3D).amount_ratio = clampf(scale_r * op, 0.08, 1.0)
+	(w["billow"] as GPUParticles3D).amount_ratio = clampf(scale_r * op, 0.06, 1.0)
 	var base := _biome_dust_color()
 	(w["mat"] as ShaderMaterial).set_shader_parameter(
 		"tint_color", Color(base.r, base.g, base.b, clampf(lerpf(0.62, 0.28, zt) * op, 0.0, 0.68))

@@ -13,6 +13,8 @@ var _values: Dictionary[String, Label] = {}
 var _audio_sliders: Dictionary[StringName, HSlider] = {}
 var _fog_toggle := CheckButton.new()
 var _unit_voices_toggle := CheckButton.new()
+var _graphics_picker := OptionButton.new()
+var _tod_picker := OptionButton.new()
 var _overlay_toggles: Dictionary[String, CheckButton] = {}
 
 
@@ -61,10 +63,12 @@ func setup(game_node: Game) -> void:
 	game.match_started.connect(_sync_fog_toggle)
 	_add_button("+%d credits" % CHEAT_CREDITS, give_credits)
 	_add_button("Destroy enemy Construction Yard", destroy_enemy_yard)
+	_add_graphics_controls()
 	_add_audio_mixer()
 	_add_overlay_toggles()
 	visibility_changed.connect(_sync_audio_controls)
 	OverlayPolicy.notifier().changed.connect(_sync_overlay_toggles)
+	GraphicsSettings.notifier().changed.connect(_sync_graphics_controls)
 
 
 ## Returns the dB volume slider for `bus_name`, or null if none.
@@ -80,6 +84,16 @@ func unit_voices_toggle() -> CheckButton:
 ## Returns the F1 overlay visibility CheckButton for `layer`, or null if unknown.
 func overlay_toggle(layer: String) -> CheckButton:
 	return _overlay_toggles.get(layer)
+
+
+## Returns the F1 Graphics preset OptionButton.
+func graphics_picker() -> OptionButton:
+	return _graphics_picker
+
+
+## Returns the F1 Time of Day OptionButton.
+func time_of_day_picker() -> OptionButton:
+	return _tod_picker
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -202,6 +216,57 @@ func _sync_audio_controls() -> void:
 	if visible:
 		_unit_voices_toggle.set_pressed_no_signal(UnitVoice.is_enabled())
 		_sync_overlay_toggles()
+		_sync_graphics_controls()
+
+
+func _add_graphics_controls() -> void:
+	_rows.add_child(HSeparator.new())
+	var header := Label.new()
+	header.text = "Graphics"
+	header.add_theme_font_size_override("font_size", 16)
+	_rows.add_child(header)
+	var preset_row := HBoxContainer.new()
+	var preset_lbl := Label.new()
+	preset_lbl.text = "Preset"
+	preset_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preset_row.add_child(preset_lbl)
+	_graphics_picker.focus_mode = Control.FOCUS_NONE
+	for preset_id: String in GraphicsSettings.ORDER:
+		_graphics_picker.add_item(GraphicsSettings.display_name(preset_id))
+	_graphics_picker.item_selected.connect(_on_graphics_selected)
+	preset_row.add_child(_graphics_picker)
+	_rows.add_child(preset_row)
+	var tod_row := HBoxContainer.new()
+	var tod_lbl := Label.new()
+	tod_lbl.text = "Time of day"
+	tod_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tod_row.add_child(tod_lbl)
+	_tod_picker.focus_mode = Control.FOCUS_NONE
+	_tod_picker.add_item("Day")
+	_tod_picker.add_item("Late Afternoon")
+	_tod_picker.item_selected.connect(_on_tod_selected)
+	tod_row.add_child(_tod_picker)
+	_rows.add_child(tod_row)
+	_sync_graphics_controls()
+
+
+func _on_graphics_selected(idx: int) -> void:
+	if idx >= 0 and idx < GraphicsSettings.ORDER.size():
+		GraphicsSettings.set_preset(GraphicsSettings.ORDER[idx], true)
+
+
+func _on_tod_selected(idx: int) -> void:
+	if idx >= 0 and idx < WorldLook.TIMES_OF_DAY.size():
+		WorldLook.set_time_of_day(WorldLook.TIMES_OF_DAY[idx])
+
+
+func _sync_graphics_controls(_preset_id: String = "") -> void:
+	var p_idx := GraphicsSettings.ORDER.find(GraphicsSettings.current_preset())
+	if p_idx >= 0:
+		_graphics_picker.select(p_idx)
+	var t_idx := WorldLook.TIMES_OF_DAY.find(WorldLook.current_time_of_day())
+	if t_idx >= 0:
+		_tod_picker.select(t_idx)
 
 
 func _add_overlay_toggles() -> void:

@@ -34,6 +34,7 @@ var _difficulty := OptionButton.new()
 var _personality := OptionButton.new()
 var _biome := OptionButton.new()
 var _map := OptionButton.new()
+var _graphics := OptionButton.new()
 var _seed := SpinBox.new()
 var _spectate := CheckBox.new()
 var _unit_voices := CheckBox.new()
@@ -76,6 +77,12 @@ func _ready() -> void:
 		_map.add_item(str(m_entry[1]))
 	_map.selected = 0
 	_row(rows, "Map", _map)
+	for preset_id: String in GraphicsSettings.ORDER:
+		_graphics.add_item(GraphicsSettings.display_name(preset_id))
+	_sync_graphics_picker()
+	_graphics.item_selected.connect(_on_graphics_selected)
+	GraphicsSettings.notifier().changed.connect(_on_graphics_changed)
+	_row(rows, "Graphics", _graphics)
 	_seed.min_value = 1
 	_seed.max_value = 9999
 	_seed.value = 7
@@ -175,10 +182,37 @@ func unit_voices_toggle() -> CheckBox:
 	return _unit_voices
 
 
+## Returns the StartMenu Graphics preset OptionButton.
+func graphics_picker() -> OptionButton:
+	return _graphics
+
+
+## Selects a graphics preset in the StartMenu picker and applies/saves it.
+func select_graphics_preset(preset_id: String) -> void:
+	GraphicsSettings.set_preset(preset_id, true)
+	_sync_graphics_picker()
+
+
 ## Updates Continue Campaign button enabled state from SaveStore.
 func refresh_campaign_buttons() -> void:
 	_continue_campaign.disabled = not CampaignSerializer.has_saved_campaign()
 	_unit_voices.set_pressed_no_signal(UnitVoice.is_enabled())
+	_sync_graphics_picker()
+
+
+func _on_graphics_selected(idx: int) -> void:
+	if idx >= 0 and idx < GraphicsSettings.ORDER.size():
+		GraphicsSettings.set_preset(GraphicsSettings.ORDER[idx], true)
+
+
+func _on_graphics_changed(_preset_id: String) -> void:
+	_sync_graphics_picker()
+
+
+func _sync_graphics_picker() -> void:
+	var idx := GraphicsSettings.ORDER.find(GraphicsSettings.current_preset())
+	if idx >= 0:
+		_graphics.select(idx)
 
 
 func _on_start() -> void:

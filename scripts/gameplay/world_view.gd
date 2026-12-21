@@ -26,6 +26,7 @@ var _ghost_bad := ModelLibrary.flat(Color(1.0, 0.25, 0.2, 0.45))
 var _frame := 0
 var _last_pres_zoom := -1.0
 var _last_overlay_rev := -1
+var _last_graphics_rev := -1
 
 
 func _ready() -> void:
@@ -159,6 +160,8 @@ func _on_match_started() -> void:
 	terrain.build(game.sim.map, game.biome)
 	tactical_overlay.build(game.sim.map)
 	fog_view.setup(game.sim.map)
+	_last_graphics_rev = GraphicsSettings.revision()
+	GraphicsSettings.sync_world(terrain, _units, effects, _atmosphere)
 
 
 func _process(delta: float) -> void:
@@ -202,6 +205,9 @@ func _process(delta: float) -> void:
 		strike_fx.sync_overlay_policy()
 		order_markers.visible = OverlayPolicy.order_lines_alpha() > 0.01
 		_sync_entity_ring_visibility()
+	if GraphicsSettings.revision() != _last_graphics_rev:
+		_last_graphics_rev = GraphicsSettings.revision()
+		GraphicsSettings.sync_world(terrain, _units, effects, _atmosphere)
 	strike_fx.update_from(sim, game.alpha, delta, viewer)
 	order_markers.update_from(sim, game.alpha, delta)
 	tactical_overlay.update_from(sim, game.alpha, _selected)
@@ -269,6 +275,7 @@ func _create_view(e: Entity) -> EntityView:
 	view.position = WorldSpace.to_world(e.pos)
 	_units.add_child(view)
 	_views[e.id] = view
+	GraphicsSettings.apply_lod_bias(view)
 	view.set_selected(_selected.has(e.id))
 	view.sync_overlay_policy()
 	return view
