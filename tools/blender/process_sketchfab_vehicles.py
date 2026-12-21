@@ -739,6 +739,7 @@ def finalize_and_export(role, hq_name, lod1_name, lod1_ratio, copyright_text, no
     mesh_objs = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in mesh_objs:
         split_sharp_edges(o, 42.0)
+    mesh_objs = [o for o in bpy.data.objects if o.type == "MESH"]
     bake_cross_part_color0(mesh_objs)
 
     x0, x1, y0, y1, z0, z1 = world_aabb(mesh_objs)
@@ -777,8 +778,40 @@ def finalize_and_export(role, hq_name, lod1_name, lod1_ratio, copyright_text, no
         r = lod1_ratio
         target_t = max(40, int(cur * r))
         if no_weld_lod1:
-            # Preserve double-sided SketchUp walls by collapsing without remove_doubles!
-            decimate_obj(o, target_t, merge_thresh=0.0)
+            # Preserve large flat SketchUp armor plates (area > 0.04 m^2) 100% intact so LOD1
+            # never deletes shelter roofs or cab walls; decimate only small details & wheels!
+            orig_parent = o.parent
+            orig_children = list(o.children)
+            orig_mw = o.matrix_world.copy()
+            orig_name = o.name
+            plates_o, det_o = split_mesh_by_predicate(
+                o, lambda c, p: p.area > 0.04, orig_name + "_plates", orig_name + "_det"
+            )
+            plate_tris = count_tris(plates_o) if plates_o is not None else 0
+            det_target = max(40, target_t - plate_tris)
+            if det_o is not None:
+                for thresh in (0.004, 0.015, 0.035):
+                    if count_tris(det_o) <= int(det_target * 1.12):
+                        break
+                    decimate_obj(det_o, det_target, merge_thresh=thresh)
+                if count_tris(det_o) > int(det_target * 1.15):
+                    decimate_obj(det_o, det_target, merge_thresh=0.06)
+                orient_faces_outward_raycast(det_o)
+            if plates_o is not None:
+                orient_faces_outward_raycast(plates_o)
+            if plates_o is not None and det_o is not None:
+                o = join_objects([plates_o, det_o], orig_name)
+            elif plates_o is not None:
+                o = plates_o
+                o.name = orig_name
+            elif det_o is not None:
+                o = det_o
+                o.name = orig_name
+            o.matrix_world = orig_mw
+            if orig_parent is not None:
+                parent_keep_world(o, orig_parent)
+            for ch in orig_children:
+                parent_keep_world(ch, o)
         else:
             for thresh in (0.0001, 0.0008, 0.003, 0.012, 0.035):
                 if count_tris(o) <= int(cur * (r + 0.06)):
@@ -801,6 +834,7 @@ def finalize_and_export(role, hq_name, lod1_name, lod1_ratio, copyright_text, no
         o.data.update()
         split_sharp_edges(o, 44.0)
 
+    mesh_objs = [o for o in bpy.data.objects if o.type == "MESH"]
     bake_cross_part_color0(mesh_objs)
     proxies = encode_lod1_atlas_and_shadow_proxies(mesh_objs)
     tris_lod1 = total_tris(mesh_objs)
@@ -1579,7 +1613,7 @@ def build_pantsir():
             # Object_13: Pantsir turret + twin 6-tube SAM pods + twin 30mm guns + top search radar!
             module_parts.append(o)
         elif oz0 > 1.35 and oy0 < -3.8 and (oy1 - oy0) < 1.6:
-            # Cab front (Object_14, 2952 tris): double-side large cab panels, split windshield as Window
+            # Cab front (Object_14, 2952 tris): split windshield as Window, keep outward normals clean
             w_o, c_o = split_mesh_by_predicate(
                 o, lambda c, p: 2.05 < c.z < 2.75 and c.y < -4.4, o.name + "_win", o.name + "_cab"
             )
@@ -1587,20 +1621,6 @@ def build_pantsir():
                 if part_o is None:
                     continue
                 assign_single_mat(part_o, mname)
-                bm = bmesh.new()
-                bm.from_mesh(part_o.data)
-                bm.normal_update()
-                for f in list(bm.faces):
-                    if f.calc_area() > 0.012:
-                        n = f.normal.normalized() if f.normal.length_squared > 1e-8 else Vector((0, 0, 1))
-                        new_vs = [bm.verts.new(v.co - n * 0.004) for v in reversed(f.verts)]
-                        try:
-                            bm.faces.new(new_vs)
-                        except ValueError:
-                            pass
-                bm.to_mesh(part_o.data)
-                bm.free()
-                part_o.data.update()
                 hull_parts.append(part_o)
         elif oz0 > 1.25 and tris == 4776 and (oy1 - oy0) < 1.2:
             # Spare tire mounted behind cab (Object_3): rubber, budget to 550 tris
@@ -1614,32 +1634,17 @@ def build_pantsir():
             hull_parts.append(o)
         elif tris > 15000:
             # Main KamAZ 8x8 armored cab & combat shelter (Object_10, 24766 tris):
-            # Split large flat armor walls (area > 0.06) from tiny bolts/rails so DECIMATE never collapses walls!
+            # Split large flat armor walls (area > 0.06) from small details so DECIMATE never collapses walls.
             assign_single_mat(o, "Paint_Olive")
             walls_o, detail_o = split_mesh_by_predicate(
                 o, lambda c, p: p.area > 0.06, o.name + "_walls", o.name + "_det"
             )
             if walls_o is not None:
-                # SketchUp single-sided shelter & cab walls: duplicate flipped faces with 4mm inset so walls are 100% solid from every angle!
-                bm = bmesh.new()
-                bm.from_mesh(walls_o.data)
-                bm.normal_update()
-                orig_faces = list(bm.faces)
-                for f in orig_faces:
-                    n = f.normal.normalized() if f.normal.length_squared > 1e-8 else Vector((0, 0, 1))
-                    new_vs = [bm.verts.new(v.co - n * 0.004) for v in reversed(f.verts)]
-                    try:
-                        bm.faces.new(new_vs)
-                    except ValueError:
-                        pass
-                bm.to_mesh(walls_o.data)
-                bm.free()
-                walls_o.data.update()
                 hull_parts.append(walls_o)
             if detail_o is not None:
-                decimate_obj(detail_o, 8500, merge_thresh=0.018)
-                if count_tris(detail_o) > 9500:
-                    decimate_obj(detail_o, 8500, merge_thresh=0.04)
+                decimate_obj(detail_o, 7000, merge_thresh=0.006)
+                if count_tris(detail_o) > 8000:
+                    decimate_obj(detail_o, 7000, merge_thresh=0.014)
                 hull_parts.append(detail_o)
         else:
             # Chassis rails & supports (Object_8, 4248 tris): weld tiny rail segments cleanly
@@ -1713,20 +1718,29 @@ def build_pantsir():
             bpy.ops.object.modifier_apply(modifier=mod.name)
 
     for wo in wheel_objs:
-        decimate_obj(wo, 550, merge_thresh=0.022)
-        if count_tris(wo) > 750:
-            decimate_obj(wo, 550, merge_thresh=0.045)
+        decimate_obj(wo, 650, merge_thresh=0.022)
+        if count_tris(wo) > 850:
+            decimate_obj(wo, 650, merge_thresh=0.040)
+        fix_outward_normals(wo)
+        orient_faces_outward_raycast(wo)
     hull = join_objects(hull_parts, "Hull")
     print("PANTSIR PARTS:", [(o.name, count_tris(o)) for o in bpy.data.objects if o.type == "MESH"])
     if count_tris(hull) > 25000:
-        decimate_obj(hull, 24000, merge_thresh=0.002)
-    # Keep turret, gun, and radar_bar crisp without remove_doubles erasing thin panels!
-    if turret is not None and count_tris(turret) > 2600:
-        decimate_obj(turret, 2600, merge_thresh=0.001)
-    if gun is not None and count_tris(gun) > 2200:
-        decimate_obj(gun, 2200, merge_thresh=0.001)
-    if radar_bar is not None and count_tris(radar_bar) > 1000:
-        decimate_obj(radar_bar, 1000, merge_thresh=0.001)
+        decimate_obj(hull, 24000, merge_thresh=0.001)
+    orient_faces_outward_raycast(hull)
+    # Keep turret, gun, and radar_bar crisp with strictly outward normals!
+    if turret is not None:
+        if count_tris(turret) > 2600:
+            decimate_obj(turret, 2600, merge_thresh=0.001)
+        orient_faces_outward_raycast(turret)
+    if gun is not None:
+        if count_tris(gun) > 2200:
+            decimate_obj(gun, 2200, merge_thresh=0.001)
+        orient_faces_outward_raycast(gun)
+    if radar_bar is not None:
+        if count_tris(radar_bar) > 1000:
+            decimate_obj(radar_bar, 1000, merge_thresh=0.001)
+        orient_faces_outward_raycast(radar_bar)
 
     for w in wheel_objs:
         parent_keep_world(w, hull)
@@ -1750,9 +1764,9 @@ def build_pantsir():
         "aa_vehicle",
         "aa_vehicle_turret_hq.glb",
         "aa_vehicle_turret_lod1.glb",
-        0.37,
-        "Derived from 'Pantsir-S1' by SanderWolf (https://sketchfab.com/3d-models/pantsir-s1-3cb67b0bae10418190e7ce32142231e4, CC BY 4.0); split Hull/Turret/Gun/Muzzle/AaRadarBar and 8 Wheel_* nodes, assigned VehicleMaterials slots, decimated LOD0/LOD1, baked COLOR_0 for Aegis Protocol.",
-        no_weld_lod1=False,
+        0.42,
+        "Derived from 'Pantsir-S1' by SanderWolf (https://sketchfab.com/3d-models/pantsir-s1-3cb67b0bae10418190e7ce32142231e4, CC BY 4.0); split Hull/Turret/Gun/Muzzle/AaRadarBar and 8 Wheel_* nodes, oriented all exterior normals outward, assigned VehicleMaterials slots, decimated LOD0/LOD1, baked COLOR_0 for Aegis Protocol.",
+        no_weld_lod1=True,
     )
 
 

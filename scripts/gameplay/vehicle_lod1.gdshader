@@ -63,7 +63,8 @@ void fragment() {
 
 	vec3 varied_base = base_color * (1.0 + vehicle_var.x * vec3(0.14, 0.11, 0.07));
 	varied_base = mix(varied_base, top_dust_color * 0.88, max(vehicle_var.x, 0.0) * 0.20);
-	vec3 surface_col = varied_base * mix(0.86, 1.14, micro_norm) * macro_mod;
+	// Match LOD0 triplanar albedo & vertical weathering average luminance to avoid a 28 m pop.
+	vec3 surface_col = varied_base * 0.91 * mix(0.86, 1.14, micro_norm) * macro_mod;
 	float rough = clamp(rough_mid + (grime_rgh - 0.5) * 0.22, 0.06, 0.98);
 	float metal = clamp(metallic_base, 0.0, 0.96);
 

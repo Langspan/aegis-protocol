@@ -28,8 +28,9 @@ uniform float uv_scale = 0.85;
 uniform float normal_strength = 1.45;
 uniform float roughness_min = 0.46;
 uniform float roughness_max = 0.92;
-uniform float metallic_base = 0.06;
-uniform float metallic_tex_weight = 0.20;
+uniform float roughness_use_g = 0.0;
+uniform float metallic_base = 0.0;
+uniform float metallic_tex_weight = 0.0;
 uniform float tex_albedo_mix = 0.18;
 uniform float detail_contrast = 0.62;
 uniform float edge_wear_strength = 0.72;
@@ -120,7 +121,8 @@ void fragment() {
 	float wear_mul = clamp(1.0 + vehicle_var.y * 0.42, 0.55, 1.55);
 
 	vec3 tex_alb = sample_triplanar(albedo_tex, v_local_pos + var_off * 0.25, w, uv_scale).rgb;
-	float tex_rgh = sample_triplanar(roughness_tex, v_local_pos + var_off * 0.25, w, uv_scale).r;
+	vec4 rgh_samp = sample_triplanar(roughness_tex, v_local_pos + var_off * 0.25, w, uv_scale);
+	float tex_rgh = mix(rgh_samp.r, rgh_samp.g, roughness_use_g);
 	float tex_met = sample_triplanar(metallic_tex, v_local_pos + var_off * 0.25, w, uv_scale).r;
 
 	vec3 macro_alb = sample_triplanar(albedo_tex, v_local_pos + vec3(1.9, 0.6, 1.1) + var_off, w, uv_scale * 0.28).rgb;

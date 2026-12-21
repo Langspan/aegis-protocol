@@ -52,12 +52,12 @@
     "lod1": "res://assets/models/vehicles/aa_vehicle_turret_lod1.glb",
     "prefab": "res://assets/models/vehicles/prefabs/aa_vehicle.tscn",
     "size_m": [
-      3.12,
+      3.156,
       5.329,
-      10.804
+      10.797
     ],
     "forward": "+z",
-    "notes": "Russian Pantsir-S1 KamAZ 8x8 AA vehicle (SanderWolf_ on Sketchfab, CC BY 4.0): 8x8 KamAZ chassis with separate Hull/Turret/Gun/Muzzle/AaRadarBar and 8 Wheel_* nodes, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 38112 tris LOD0 / 13736 tris LOD1 (36.0%)."
+    "notes": "Russian Pantsir-S1 KamAZ 8x8 AA vehicle (SanderWolf_ on Sketchfab, CC BY 4.0): 8x8 KamAZ chassis with separate Hull/Turret/Gun/Muzzle/AaRadarBar and 8 Wheel_* nodes, outward-oriented normals in HQ and LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 33081 tris LOD0 / 13296 tris LOD1 (40.2%)."
   },
   "recon": {
     "path": "res://assets/models/vehicles/recon_turret_hq.glb",

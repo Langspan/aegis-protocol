@@ -277,10 +277,12 @@ static func _bind_family_textures(mat: ShaderMaterial, family: String, is_hero: 
 			mat.set_shader_parameter("albedo_tex", _tex("canvas_2k_albedo.jpg"))
 			mat.set_shader_parameter("normal_tex", _tex("canvas_2k_normal.jpg"))
 			mat.set_shader_parameter("roughness_tex", _tex("canvas_2k_roughness.jpg"))
+			mat.set_shader_parameter("roughness_use_g", 0.0)
 		else:
 			mat.set_shader_parameter("albedo_tex", _tex("canvas_1k_albedo.jpg"))
 			mat.set_shader_parameter("normal_tex", _tex("canvas_1k_normal.jpg"))
 			mat.set_shader_parameter("roughness_tex", _tex("canvas_1k_arm.jpg"))
+			mat.set_shader_parameter("roughness_use_g", 1.0)
 
 
 static func _build_accent_material(spec: Array) -> StandardMaterial3D:

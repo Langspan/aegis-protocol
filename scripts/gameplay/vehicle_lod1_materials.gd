@@ -51,7 +51,7 @@ const ACCENT_RECIPES := {
 	"Lamp": [Color(0.92, 0.89, 0.78), 0.15, 0.14, 0.50, 0.0, Color(0.95, 0.88, 0.68), 0.45],
 	"Lamp_Red": [Color(0.60, 0.06, 0.05), 0.05, 0.22, 0.50, 0.0, Color(0.75, 0.08, 0.05), 0.35],
 	"Bore": [Color(0.03, 0.03, 0.03), 0.0, 0.92, 0.20, 0.0, Color.BLACK, 0.0],
-	"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.0, 0.62, 0.35, 0.0, Color.BLACK, 0.0],
+	"Band_Yellow": [Color(0.62, 0.48, 0.14), 0.0, 0.68, 0.32, 0.0, Color.BLACK, 0.0],
 	"Charge_Black": [Color(0.07, 0.07, 0.07), 0.0, 0.78, 0.30, 0.0, Color.BLACK, 0.0],
 }
 
@@ -188,9 +188,9 @@ static func team_strength_for(mat_name: String) -> float:
 
 static func team_paint_color(owner_id: int) -> Color:
 	if owner_id == 0:
-		return Color(0.11, 0.36, 0.82)
+		return Color(0.14, 0.37, 0.78)
 	if owner_id == 1:
-		return Color(0.76, 0.13, 0.11)
+		return Color(0.76, 0.14, 0.12)
 	var c := WorldSpace.player_color(owner_id)
 	return Color.from_hsv(c.h, clampf(c.s * 1.15, 0.0, 1.0), clampf(c.v * 0.78, 0.0, 1.0))
 
@@ -209,10 +209,10 @@ static func pbr_recipes() -> Dictionary:
 		"Paint_Grey": _paint(Color(0.32, 0.34, 0.35), Color(0.42, 0.43, 0.44), 0.58, 0.46),
 		"Paint_Yellow": _paint(Color(0.68, 0.50, 0.14), Color(0.32, 0.31, 0.28), 0.62, 0.44),
 		"Paint_Block": _paint(Color(0.24, 0.27, 0.22), Color(0.38, 0.39, 0.36), 0.64, 0.48),
-		"Radar": _paint(Color(0.44, 0.45, 0.43), Color(0.30, 0.31, 0.30), 0.30, 0.15, 0.20),
-		"Jerrycan": _paint(Color(0.27, 0.30, 0.20), Color(0.34, 0.34, 0.32), 0.48, 0.30, 0.16),
-		"Rocket_White": _paint(Color(0.75, 0.74, 0.71), Color(0.48, 0.48, 0.47), 0.22, 0.12, 0.10),
-		"Shell_Olive": _paint(Color(0.24, 0.28, 0.18), Color(0.32, 0.33, 0.30), 0.32, 0.20, 0.20),
+		"Radar": _paint(Color(0.44, 0.45, 0.43), Color(0.30, 0.31, 0.30), 0.30, 0.15, 0.0),
+		"Jerrycan": _paint(Color(0.27, 0.30, 0.20), Color(0.34, 0.34, 0.32), 0.48, 0.30, 0.0),
+		"Rocket_White": _paint(Color(0.75, 0.74, 0.71), Color(0.48, 0.48, 0.47), 0.22, 0.12, 0.0),
+		"Shell_Olive": _paint(Color(0.24, 0.28, 0.18), Color(0.32, 0.33, 0.30), 0.32, 0.20, 0.0),
 		"Steel_Dark": _metal("steel", Color(0.18, 0.19, 0.20), Color(0.42, 0.43, 0.44), 0.76, 0.36),
 		"Gun_Metal": _metal("steel", Color(0.20, 0.21, 0.23), Color(0.48, 0.50, 0.52), 0.86, 0.26),
 		"Rocket_Dark":
@@ -220,7 +220,7 @@ static func pbr_recipes() -> Dictionary:
 		"Brass": _metal("steel", Color(0.68, 0.54, 0.24), Color(0.80, 0.68, 0.36), 0.90, 0.22),
 		"Copper_Band":
 		_metal("steel", Color(0.74, 0.36, 0.22), Color(0.84, 0.50, 0.34), 0.86, 0.26),
-		"Track": _metal("track", Color(0.20, 0.19, 0.17), Color(0.44, 0.42, 0.39), 0.66, 0.46),
+		"Track": _metal("track", Color(0.20, 0.19, 0.17), Color(0.46, 0.44, 0.41), 0.72, 0.34),
 		"Rubber":
 		{
 			"family": "rubber",
@@ -228,7 +228,7 @@ static func pbr_recipes() -> Dictionary:
 			"edge_color": Color(0.16, 0.16, 0.16),
 			"uv_scale": 1.65,
 			"normal_strength": 0.95,
-			"roughness_min": 0.78,
+			"roughness_min": 0.82,
 			"roughness_max": 0.96,
 			"metallic_base": 0.0,
 			"metallic_tex_weight": 0.0,
@@ -299,7 +299,7 @@ static func _get_lod1_palette() -> ImageTexture:
 
 
 static func _paint(
-	base: Color, edge: Color, wear: float, dirt: float, metallic := 0.06
+	base: Color, edge: Color, wear: float, dirt: float, metallic := 0.0
 ) -> Dictionary:
 	return {
 		"family": "armor",
@@ -307,10 +307,10 @@ static func _paint(
 		"edge_color": edge,
 		"uv_scale": 0.68,
 		"normal_strength": 0.95,
-		"roughness_min": 0.58,
+		"roughness_min": 0.62,
 		"roughness_max": 0.92,
 		"metallic_base": metallic,
-		"metallic_tex_weight": 0.14,
+		"metallic_tex_weight": 0.0,
 		"tex_albedo_mix": 0.32,
 		"detail_contrast": 0.50,
 		"edge_wear_strength": wear,
@@ -330,14 +330,14 @@ static func _metal(
 		"uv_scale": 1.15 if family == "steel" else 1.35,
 		"normal_strength": 0.90,
 		"roughness_min": r_min,
-		"roughness_max": r_min + 0.30,
+		"roughness_max": r_min + (0.42 if family == "track" else 0.30),
 		"metallic_base": metallic,
 		"metallic_tex_weight": 0.40,
 		"tex_albedo_mix": 0.44,
 		"detail_contrast": 0.40,
 		"edge_wear_strength": 0.46,
-		"dirt_height": 0.32,
-		"dirt_strength": 0.34,
+		"dirt_height": 0.52 if family == "track" else 0.32,
+		"dirt_strength": 0.54 if family == "track" else 0.34,
 		"top_dust_strength": 0.08,
 	}
 
