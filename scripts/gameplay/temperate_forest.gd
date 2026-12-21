@@ -62,6 +62,9 @@ static func _is_open(
 		return false
 	if blocked.has(cell) or occupied.has(cell):
 		return false
+	# WHY: keep trunks and 3.5 m conifer crowns strictly clear of roads and bridge approaches.
+	if not TerrainSiteMask.is_clear_of_roads_and_approaches(map, cell, maxi(pad, 1)):
+		return false
 	for dy: int in range(-pad, pad + 1):
 		for dx: int in range(-pad, pad + 1):
 			var n := cell + Vector2i(dx, dy)

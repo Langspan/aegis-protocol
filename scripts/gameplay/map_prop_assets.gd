@@ -187,3 +187,63 @@ static func shuffle_cells(arr: Array[Vector2i], rng: RandomNumberGenerator) -> v
 		var tmp := arr[i]
 		arr[i] = arr[j]
 		arr[j] = tmp
+
+
+## Appends clustered fuel-drum or stacked ammo-crate companions around an anchor supply prop.
+static func append_supply_cluster(
+	batches: Array[Array],
+	v: int,
+	mesh: Mesh,
+	cell: Vector2i,
+	sc: float,
+	yaw: float,
+	category: String,
+	rng: RandomNumberGenerator
+) -> void:
+	var aabb := mesh.get_aabb()
+	var offsets := (
+		[Vector3(0.68, 0.0, 0.18), Vector3(0.28, 0.0, -0.62)]
+		if category == "supply_drums"
+		else [Vector3(0.15, aabb.size.y * sc * 0.95, 0.08)]
+	)
+	for off: Vector3 in offsets:
+		var rot_off := Basis(Vector3.UP, yaw) * off
+		var b := Basis(Vector3.UP, yaw + rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * sc)
+		var spot := (
+			WorldSpace.cell_center(cell) + rot_off + Vector3(0.0, -aabb.position.y * sc, 0.0)
+		)
+		batches[v].append(Transform3D(b, spot))
+
+
+## Appends a companion desert boulder beside an anchor rock to form medium-scale outcrops.
+static func append_companion_boulder(
+	batches: Array[Array],
+	cols: Array[Array],
+	v: int,
+	mesh: Mesh,
+	cell: Vector2i,
+	scale_base: float,
+	val: float,
+	rng: RandomNumberGenerator
+) -> void:
+	var aabb := mesh.get_aabb()
+	var sub_s := scale_base * rng.randf_range(0.45, 0.68)
+	var sub_b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sub_s, sub_s * 0.72, sub_s))
+	var ang := rng.randf() * TAU
+	var off := Vector3(cos(ang) * 0.65, -aabb.position.y * sub_s - 0.10, sin(ang) * 0.65)
+	batches[v].append(Transform3D(sub_b, WorldSpace.cell_center(cell) + off))
+	cols[v].append(Color(val * 0.95, val * 0.91, val * 0.85))
+
+
+static func has_neighbor_terrain(map: MapData, cell: Vector2i, terrain: MapData.Terrain) -> bool:
+	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if map.terrain_at(cell + dir) == terrain:
+			return true
+	return false
+
+
+static func shoulder_yaw(map: MapData, cell: Vector2i, rng: RandomNumberGenerator) -> float:
+	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if map.terrain_at(cell + dir) != MapData.Terrain.GROUND:
+			return atan2(float(dir.x), float(dir.y))
+	return rng.randf() * TAU

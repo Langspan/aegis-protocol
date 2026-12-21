@@ -1,5 +1,5 @@
 ## Deterministic view-only battlefield props and ground cover generated from map.seed_used.
-## Populates MultiMesh grass/scrub, boulders, tactical fortifications, parked civilian cars,
+## Populates MultiMesh grass/scrub, boulders, tactical fortifications, military field supplies,
 ## lamp posts, and central ruined buildings while staying strictly off bases, oil, and paths.
 class_name MapProps
 extends Node3D
@@ -73,6 +73,8 @@ func _build_exclusion_mask() -> void:
 				MapPropAssets.mark_disc(_map, _blocked, c, 2)
 			elif _map.surface_at(c) != MapData.Surface.NATURAL:
 				MapPropAssets.mark_disc(_map, _blocked, c, 1)
+			elif BridgeView.approach_dirt_weight(_map, c) > 0.01:
+				_blocked[c] = true
 	for d_val: Vector2i in _map.derricks:
 		MapPropAssets.mark_disc(_map, _blocked, d_val, WELL_EXCLUSION_RADIUS + 2)
 	var center := Vector2i(Fx.div(_map.width, 2), Fx.div(_map.height, 2))
@@ -128,7 +130,9 @@ func _place_urban_and_fortifications() -> void:
 	var edges := _collect_shoulder_cells()
 	MapPropAssets.shuffle_cells(edges, _rng)
 	var specs := [
-		["cars", "civilian_car", 5, 2.45, "z", 120.0, true, 1],
+		["supply_drums", "fuel_drums", 7, 0.95, "y", 115.0, true, 1],
+		["supply_crates", "ammo_crates", 7, 1.35, "x", 115.0, true, 1],
+		["barriers", "concrete_barrier", 6, 2.75, "x", 115.0, true, 1],
 		["lamp_posts", "lamp_post", 6, 3.1, "y", 110.0, false, 1],
 		["fences", "fence", 6, 3.4, "x", 115.0, false, 1],
 		["sandbags", "sandbags", 6, 2.1, "xz", 115.0, false, 1],
@@ -177,14 +181,16 @@ func _scatter_role(sp: Array, candidates: Array[Vector2i]) -> void:
 		if not _is_shoulder_free(c, pad_radius):
 			continue
 		if (
-			(category == "cars" or category == "fences")
-			and _has_neighbor_terrain(c, MapData.Terrain.WATER)
+			(category == "barriers" or category == "fences")
+			and MapPropAssets.has_neighbor_terrain(_map, c, MapData.Terrain.WATER)
 		):
 			continue
 		var v := placed % meshes.size()
 		var sc := MapPropAssets.fit_scale(meshes[v], target_size, axis) * _rng.randf_range(0.9, 1.1)
-		var yaw := _shoulder_yaw(c) + _rng.randf_range(-0.35, 0.35)
+		var yaw := MapPropAssets.shoulder_yaw(_map, c, _rng) + _rng.randf_range(-0.35, 0.35)
 		_append_prop(batches, v, meshes[v], c, sc, yaw, -0.03)
+		if category == "supply_drums" or category == "supply_crates":
+			MapPropAssets.append_supply_cluster(batches, v, meshes[v], c, sc, yaw, category, _rng)
 		MapPropAssets.mark_disc(_map, _occupied, c, pad_radius)
 		_record_cell(category, c)
 		placed += 1
@@ -201,14 +207,14 @@ func _place_scatter_boulders() -> void:
 	var cols := MapPropAssets.empty_batches(meshes.size())
 	var shoulders := _collect_shoulder_cells()
 	MapPropAssets.shuffle_cells(shoulders, _rng)
-	for i in mini(shoulders.size(), 34):
+	for i in mini(shoulders.size(), 44 if _biome == "desert" else 34):
 		var c := shoulders[i]
 		if not _is_open_prop_cell(c, 0):
 			continue
 		var v := i % meshes.size()
 		var mesh: Mesh = meshes[v]
 		var aabb := mesh.get_aabb()
-		var s := _rng.randf_range(0.50, 1.02) / maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
+		var s := _rng.randf_range(0.50, 1.08) / maxf(maxf(aabb.size.x, aabb.size.z), 0.1)
 		var euler := Vector3(
 			_rng.randf_range(-0.18, 0.18), _rng.randf() * TAU, _rng.randf_range(-0.18, 0.18)
 		)
@@ -219,6 +225,8 @@ func _place_scatter_boulders() -> void:
 		batches[v].append(Transform3D(basis, WorldSpace.cell_center(c) + off))
 		var val := _rng.randf_range(0.88, 1.00)
 		cols[v].append(Color(val * 0.99, val * 0.95, val * 0.90))
+		if _biome == "desert" and i % 2 == 0:
+			MapPropAssets.append_companion_boulder(batches, cols, v, mesh, c, s, val, _rng)
 		_record_cell("boulders", c)
 	for i in meshes.size():
 		var xf: Array[Transform3D] = []
@@ -251,8 +259,8 @@ func _place_ground_cover() -> void:
 				continue
 			if _near_start_pad(c, 12) or _near_any_well(c, 4):
 				continue
-			var nw := _has_neighbor_terrain(c, MapData.Terrain.WATER)
-			var nr := _has_neighbor_terrain(c, MapData.Terrain.ROCK)
+			var nw := MapPropAssets.has_neighbor_terrain(_map, c, MapData.Terrain.WATER)
+			var nr := MapPropAssets.has_neighbor_terrain(_map, c, MapData.Terrain.ROCK)
 			var near_edge := nr or _too_close_to_ruins(c, 4)
 			var g_p := 0.34 if nw else (0.14 if near_edge else 0.014)
 			if not grass_meshes.is_empty() and _rng.randf() < g_p:
@@ -296,8 +304,8 @@ func _collect_shoulder_cells() -> Array[Vector2i]:
 			if not _is_open_prop_cell(c, 0):
 				continue
 			if (
-				_has_neighbor_terrain(c, MapData.Terrain.ROCK)
-				or _has_neighbor_terrain(c, MapData.Terrain.WATER)
+				MapPropAssets.has_neighbor_terrain(_map, c, MapData.Terrain.ROCK)
+				or MapPropAssets.has_neighbor_terrain(_map, c, MapData.Terrain.WATER)
 			):
 				out.append(c)
 	return out
@@ -329,20 +337,6 @@ func _is_open_prop_cell(cell: Vector2i, pad: int) -> bool:
 			if _map.terrain_at(n) != MapData.Terrain.GROUND or _map.is_well(n):
 				return false
 	return true
-
-
-func _shoulder_yaw(cell: Vector2i) -> float:
-	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if _map.terrain_at(cell + dir) != MapData.Terrain.GROUND:
-			return atan2(float(dir.x), float(dir.y))
-	return _rng.randf() * TAU
-
-
-func _has_neighbor_terrain(cell: Vector2i, terrain: MapData.Terrain) -> bool:
-	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if _map.terrain_at(cell + dir) == terrain:
-			return true
-	return false
 
 
 func _near_start_pad(cell: Vector2i, radius: int) -> bool:

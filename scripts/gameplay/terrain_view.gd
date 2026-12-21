@@ -83,7 +83,8 @@ func _add_ground() -> void:
 	var is_temp := _biome == "temperate"
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
-	mat.set_shader_parameter("mask", _mask_texture())
+	mat.set_shader_parameter("mask", TerrainSiteMask.build_base_mask(_map))
+	mat.set_shader_parameter("site_mask", TerrainSiteMask.build_texture(_map))
 	mat.set_shader_parameter("tiles", TEXTURE_TILES)
 	mat.set_shader_parameter("biome_temperate", 1.0 if is_temp else 0.0)
 	for slot: String in SURFACES:
@@ -94,6 +95,9 @@ func _add_ground() -> void:
 		var normal := _texture(n_slot, "normal")
 		if normal != null:
 			mat.set_shader_parameter(n_slot + "_normal", normal)
+		var rough := _texture(n_slot, "roughness")
+		if rough != null:
+			mat.set_shader_parameter(n_slot + "_rough", rough)
 	ground.material_override = mat
 	add_child(ground)
 	var outer := MeshInstance3D.new()
@@ -116,30 +120,6 @@ func _texture(slot: String, map: String) -> Texture2D:
 		if path != "" and ResourceLoader.exists(path):
 			return load(path)
 	return null
-
-
-func _mask_texture() -> ImageTexture:
-	var img := Image.create(_map.width, _map.height, false, Image.FORMAT_RGBA8)
-	for y in _map.height:
-		for x in _map.width:
-			var c := Vector2i(x, y)
-			var dirt := maxf(_well_dirt_weight(c), BridgeView.approach_dirt_weight(_map, c))
-			var rock := 1.0 if _map.terrain_at(c) == MapData.Terrain.ROCK else 0.0
-			var water_info := BridgeView.water_depth_and_bank(_map, c)
-			img.set_pixel(x, y, Color(dirt, rock, water_info.x, water_info.y))
-	return ImageTexture.create_from_image(img)
-
-
-func _well_dirt_weight(cell: Vector2i) -> float:
-	var min_d := 99.0
-	for y in range(-2, 3):
-		for x in range(-2, 3):
-			if _map.is_well(cell + Vector2i(x, y)):
-				min_d = minf(min_d, sqrt(float(x * x + y * y)))
-	if min_d > 2.4:
-		return 0.0
-	# WHY: smooth radial falloff avoids dark blocky squares around oil fields.
-	return 1.0 - smoothstep(0.65, 2.35, min_d)
 
 
 func _rock_neighbors(cell: Vector2i) -> int:
@@ -191,7 +171,12 @@ func _add_scatter() -> void:
 					_rock_xform(rock_meshes[sub_var], sub_spot, h2, neighbors, 0.52, elev)
 				)
 				rock_colors[sub_var].append(_rock_color(h2))
-			if is_temp and neighbors >= 2 and h2 % 3 == 0:
+			if (
+				is_temp
+				and neighbors >= 2
+				and h2 % 3 == 0
+				and TerrainSiteMask.is_clear_of_roads_and_approaches(_map, c, 1)
+			):
 				var cf_angle := _hash_unit(h2, 13) * TAU
 				var cf_spot := spot + Vector3(cos(cf_angle) * 0.42, 0.0, sin(cf_angle) * 0.42)
 				_add_conifer(shrub_batches, shrub_meshes, cf_spot, h2)
@@ -199,7 +184,8 @@ func _add_scatter() -> void:
 				var sh_angle := _hash_unit(h2, 11) * TAU
 				var sh_spot := spot + Vector3(cos(sh_angle) * 0.45, 0.0, sin(sh_angle) * 0.45)
 				if is_temp:
-					_add_conifer(shrub_batches, shrub_meshes, sh_spot, h2)
+					if TerrainSiteMask.is_clear_of_roads_and_approaches(_map, c, 1):
+						_add_conifer(shrub_batches, shrub_meshes, sh_spot, h2)
 				else:
 					_add_shrub(shrub_batches, shrub_meshes, sh_spot, h2)
 	for i in rock_meshes.size():
@@ -260,9 +246,10 @@ func _add_shore_shrub(
 	batches: Array[Array], meshes: Array[Mesh], cell: Vector2i, spot: Vector3, h: int
 ) -> void:
 	for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var target := cell + offset
 		if (
-			_map.terrain_at(cell + offset) == MapData.Terrain.GROUND
-			and not _map.is_bridge(cell + offset)
+			_map.terrain_at(target) == MapData.Terrain.GROUND
+			and TerrainSiteMask.is_clear_of_roads_and_approaches(_map, target, 1)
 		):
 			var edge := (
 				Vector3(float(offset.x), 0.0, float(offset.y)) * (WorldSpace.CELL_SIZE * 0.55)

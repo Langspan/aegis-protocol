@@ -126,9 +126,6 @@ func start_match(
 	)
 	OverlayPolicy.set_capture_mode(cap_mode, show_hud)
 	pi.select([])
-	# WHY: omit untextured low-poly white civilian cars from trailer close-ups until Phase D.
-	for mm: Node in world.terrain.find_children("Prop_Cars*", "MultiMeshInstance3D", true, false):
-		(mm as Node3D).visible = false
 	return {"game": game, "world": world, "cam": cam, "sidebar": sidebar, "hud": hud, "pi": pi}
 
 

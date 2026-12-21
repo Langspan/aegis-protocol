@@ -70,7 +70,9 @@ func test_map_props_and_ground_cover_are_seeded_multimeshed_and_off_paths() -> v
 		"hedgehogs",
 		"razor_wire",
 		"fences",
-		"cars",
+		"supply_drums",
+		"supply_crates",
+		"barriers",
 		"lamp_posts",
 		"ruins",
 	]
