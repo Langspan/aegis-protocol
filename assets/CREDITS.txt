@@ -2914,6 +2914,130 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   4 deployed hydraulic outriggers & 6 near-vertical square VLS canisters (2x3 bank)
                   modelled (Hull/Turret/Gun/Muzzle, 14.6k LOD0 / 6.3k LOD1 = 43.0%, Paint_Drab/Tan).
 
+  --- Derived Kitbash Pass K2B: Europe & Turkey Wheeled Vehicles & Air (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/homar_k_turret_hq.glb
+  assets/models/vehicles/homar_k_turret_lod1.glb
+  assets/models/vehicles/prefabs/homar_k.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Polish Jelcz P882.57 8x8 armored cab-over truck, stabilizer jacks & twin 6-tube K239 Chunmoo pods
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 8 heavy off-road wheels extracted from Inmate3108 Typhoon-53949 MRAP,
+                  new Polish Jelcz P882.57 8x8 armored cab-over chassis, mid equipment cabinets,
+                  4 stabilizer jacks & elevated twin 6-tube 239 mm K239 Chunmoo MLRS pods modelled
+                  (Hull/Turret/Gun/Muzzle + 8 Wheel_*, 8.8k LOD0 / 3.8k LOD1 = 42.8%, Polish Paint_Green/Forest).
+
+  assets/models/vehicles/bohdana_turret_hq.glb
+  assets/models/vehicles/bohdana_turret_lod1.glb
+  assets/models/vehicles/prefabs/bohdana.tscn
+    Donors:
+      - "Military Fuel Tanker 6x6" by vinish.dev (https://vinish.dev/free-3d-models/military-trucks-and-4x4s, CC BY 4.0)
+      - Original Blender 5.3 CC0 KrAZ-6322 armored double-cab extension, mid ammo lockers, twin rear spades & open 155 mm L/52 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 6x6 bonneted truck chassis & wheels from vinish.dev Military Fuel Tanker 6x6,
+                  new Ukrainian 2S22 Bohdana armored double-cab, mid 155 mm ammo lockers, twin rear
+                  hydraulic spades & open rear-mounted 155 mm L/52 howitzer modelled
+                  (Hull/Turret/Gun/Muzzle, 13.8k LOD0 / 5.9k LOD1 = 43.0%, Ukrainian Paint_Olive).
+
+  assets/models/aircraft/baba_yaga_hq.glb
+  assets/models/aircraft/baba_yaga_lod1.glb
+    Donors:
+      - "Combat  FPV drone" by Amaranthus_retroflexus on Sketchfab
+        (https://sketchfab.com/3d-models/combat-fpv-drone-df640a20c2af49a6af7c371b2d49d51f, CC BY 4.0)
+      - Original Blender 5.3 CC0 heavy hexacopter carbon-tube frame, dual battery deck, thermal camera, landing skids & 4-round 82 mm mortar rack
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: propeller blades from Amaranthus_retroflexus Combat FPV drone instanced
+                  into 6 spinning hexacopter rotors (LiftProp_1..6), new Ukrainian Baba Yaga heavy
+                  hexacopter carbon frame, dual battery deck, GPS dome, thermal camera, arched skids
+                  & underslung 4-round 82 mm mortar bomb rack modelled (4.1k LOD0 / 1.7k LOD1 = 42.7%).
+
+  assets/models/vehicles/vbci_turret_hq.glb
+  assets/models/vehicles/vbci_turret_lod1.glb
+  assets/models/vehicles/prefabs/vbci.tscn
+    Donors:
+      - "8x8 Armoured Carrier" by vinish.dev (https://vinish.dev/free-3d-models/military-vehicles, CC BY 4.0)
+      - Original Blender 5.3 CC0 French Nexter VBCI 8x8 sloped-glacis hull, slab appliqué armor & 1-man 25 mm Dragar turret
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 8x8 wheels from vinish.dev 8x8 Armoured Carrier, new French Nexter VBCI
+                  sloped-glacis hull, front-right louvered engine deck, bolted slab side appliqué
+                  armor & compact 1-man Dragar turret with 25 mm M811 autocannon modelled
+                  (Hull/Turret/Gun/Muzzle + 8 Wheel_*, 7.0k LOD0 / 2.6k LOD1 = 37.7%, French Paint_Drab).
+
+  assets/models/vehicles/caesar_sph_turret_hq.glb
+  assets/models/vehicles/caesar_sph_turret_lod1.glb
+  assets/models/vehicles/prefabs/caesar_sph.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Renault Sherpa 5 6x6 armored cab-over truck, wide hydraulic rear earth spade & open 155 mm L/52 TRF1 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 6 off-road truck wheels extracted from Inmate3108 Typhoon-53949 MRAP,
+                  new French Nexter CAESAR 6x6 Renault Sherpa 5 cab-over cab, mid-bed 155 mm ammo
+                  lockers, wide hydraulic rear earth recoil spade & open 155 mm L/52 gun with
+                  double-baffle muzzle brake modelled (Hull/Turret/Gun/Muzzle + 6 Wheel_*, 6.6k LOD0 / 2.8k LOD1 = 42.9%).
+
+  assets/models/vehicles/fennek_turret_hq.glb
+  assets/models/vehicles/fennek_turret_lod1.glb
+  assets/models/vehicles/prefabs/fennek.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 KMW Fennek ultra-low 1.78 m 4x4 wedge hull, 3-pane windshield, BAA sensor mast & 40 mm GMG RWS
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 4 off-road wheels extracted from Inmate3108 Typhoon-53949 MRAP,
+                  new German KMW Fennek low-profile wedge 4x4 recon hull, wrap-around 3-pane
+                  armored windshield, rear engine deck, extended telescopic BAA optical sensor mast
+                  & roof 40 mm GMG RWS modelled (Hull/Turret/Gun/Muzzle + 4 Wheel_*, 4.7k LOD0 / 2.0k LOD1 = 42.8%).
+
+  assets/models/vehicles/boxer_crv_turret_hq.glb
+  assets/models/vehicles/boxer_crv_turret_lod1.glb
+  assets/models/vehicles/prefabs/boxer_crv.tscn
+    Donors:
+      - "8x8 Armoured Carrier" by vinish.dev (https://vinish.dev/free-3d-models/military-vehicles, CC BY 4.0)
+      - Original Blender 5.3 CC0 ARTEC GTK Boxer drive & stepped rear mission modules, 30 mm RCT30 turret, MELLS pod & SEOSS sight
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 8x8 wheels from vinish.dev 8x8 Armoured Carrier, new German ARTEC GTK Boxer
+                  chisel-nose drive module, big stepped rear mission module, angular 30 mm RCT30 /
+                  Lance turret, MELLS ATGM pod & SEOSS panoramic sight modelled
+                  (Hull/Turret/Gun/Muzzle + 8 Wheel_*, 6.9k LOD0 / 2.6k LOD1 = 37.7%, Bundeswehr Paint_Forest/Olive).
+
+  assets/models/vehicles/iris_t_slm_turret_hq.glb
+  assets/models/vehicles/iris_t_slm_turret_lod1.glb
+  assets/models/vehicles/prefabs/iris_t_slm.tscn
+    Donors:
+      - "Patriot Launcher (MAN 8x8) with PAC-2 Missiles" by xFORTUNAx on Sketchfab
+        (https://sketchfab.com/3d-models/c02eb6f436074d62a6d24ac8dc79f04b, CC BY 4.0)
+      - Original Blender 5.3 CC0 IRIS-T SLM mid-hull equipment shelter, 4 deployed outriggers & 8 vertical square canisters
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: MAN 8x8 cab-over chassis & wheels from xFORTUNAx Patriot Launcher re-painted
+                  in German Bundeswehr forest green, new IRIS-T SLM mid-chassis power/datalink shelter,
+                  4 deployed outrigger jacks & 8 vertical 4.05 m square IRIS-T SL canisters (4x2 block)
+                  modelled (Hull/Turret/Gun/Muzzle, 19.4k LOD0 / 7.6k LOD1 = 39.2%).
+
+  assets/models/vehicles/kirpi_turret_hq.glb
+  assets/models/vehicles/kirpi_turret_lod1.glb
+  assets/models/vehicles/prefabs/kirpi.tscn
+    Donors:
+      - "Typhoon-53949 MRAP" by Inmate (Inmate3108) on Sketchfab
+        (https://sketchfab.com/3d-models/typhoon-53949-mrap-101f595def4f4a5b8bbb288b78175db7, CC BY 4.0)
+      - Original Blender 5.3 CC0 Turkish BMC Kirpi II 4x4 bonneted monocoque MRAP cabin, bullbar, 4-window sides & SARP 12.7 mm RCWS
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2b.py)
+    Changes:      derived: 4 off-road wheels & V-hull underbody from Inmate3108 Typhoon-53949 MRAP,
+                  new Turkish BMC Kirpi II 7.35 m bonneted monocoque armored cabin, winch bullbar,
+                  4 gun-port side windows per side, snorkel, rear spare tire & ASELSAN SARP 12.7 mm
+                  RCWS modelled (Hull/Turret/Gun/Muzzle + 4 Wheel_*, 6.7k LOD0 / 2.9k LOD1 = 42.8%, Turkish Paint_Drab).
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg

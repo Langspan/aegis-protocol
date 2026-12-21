@@ -28,6 +28,7 @@ const HELI_LOD1_BY_ROLE := {
 	"shahed129": "res://assets/models/aircraft/shahed129_lod1.glb",
 	"kowsar": "res://assets/models/aircraft/kowsar_lod1.glb",
 	"lancet3": "res://assets/models/aircraft/lancet3_lod1.glb",
+	"baba_yaga": "res://assets/models/aircraft/baba_yaga_lod1.glb",
 	"fpv_swarm": "res://assets/models/aircraft/fpv_swarm_lod1.glb",
 	"arash2": "res://assets/models/aircraft/arash2_lod1.glb",
 }

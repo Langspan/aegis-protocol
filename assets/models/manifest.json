@@ -1703,6 +1703,102 @@
     "forward": "+z",
     "notes": "Ukrainian Kozak-5 / Kozak-2M 4x4 MRAP (ROIF / ROIF9 on Sketchfab, CC BY 4.0): isolated turreted variant with front bullbar, split armored windshield, side cab windows & open-top armored roof turret with 12.7mm HMG (Hull/Turret/Gun/Muzzle) in LOD0 & LOD1, Ukrainian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 2,664 tris LOD0 / 1,145 tris LOD1 (43.0%)."
   },
+  "homar_k": {
+    "path": "res://assets/models/vehicles/homar_k_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/homar_k_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/homar_k.tscn",
+    "size_m": [
+      3.06,
+      5.071,
+      10.12
+    ],
+    "forward": "+z",
+    "notes": "Derived Polish Homar-K 8x8 MLRS (kitbash K2B: 8 off-road truck wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 Jelcz P882.57 armored 8x8 cab-over truck, stabilizer jacks & elevated twin 6-tube 239mm K239 Chunmoo rocket pods): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, Polish Paint_Green/Paint_Forest VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 8,784 tris LOD0 / 3,762 tris LOD1 (42.8%)."
+  },
+  "bohdana": {
+    "path": "res://assets/models/vehicles/bohdana_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/bohdana_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/bohdana.tscn",
+    "size_m": [
+      3.024,
+      4.709,
+      9.485
+    ],
+    "forward": "+z",
+    "notes": "Derived Ukrainian 2S22 Bohdana 155mm wheeled SPH (kitbash K2B: 6x6 bonneted truck chassis & wheels from vinish.dev Military Fuel Tanker 6x6 CC BY 4.0 + original CC0 KrAZ-6322 armored double-cab, mid ammo lockers, twin rear hydraulic spades & open rear-mounted 155mm L/52 gun): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Ukrainian Paint_Olive VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,793 tris LOD0 / 5,929 tris LOD1 (43.0%)."
+  },
+  "vbci": {
+    "path": "res://assets/models/vehicles/vbci_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/vbci_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/vbci.tscn",
+    "size_m": [
+      3.0,
+      3.09,
+      7.62
+    ],
+    "forward": "+z",
+    "notes": "Derived French Nexter VBCI 8x8 IFV (kitbash K2B: 8x8 wheels from vinish.dev 8x8 Armoured Carrier CC BY 4.0 + original CC0 sloped-glacis 8x8 hull, front-right louvered engine deck, slab appliqué side armor & 1-man 25mm M811 Dragar turret with thermal sight & Galix smoke launchers): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, French Scorpion Paint_Drab VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,984 tris LOD0 / 2,636 tris LOD1 (37.7%)."
+  },
+  "caesar_sph": {
+    "path": "res://assets/models/vehicles/caesar_sph_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/caesar_sph_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/caesar_sph.tscn",
+    "size_m": [
+      2.64,
+      5.075,
+      9.64
+    ],
+    "forward": "+z",
+    "notes": "Derived French Nexter CAESAR 6x6 155mm SPH (kitbash K2B: 6 off-road truck wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 Renault Sherpa 5 armored cab-over cab, mid-bed 155mm shell lockers, wide hydraulic rear earth recoil spade & open rear 155mm L/52 TRF1 howitzer with double-baffle muzzle brake): separate Hull/Turret/Gun/Muzzle + 6 Wheel_* in LOD0 & LOD1, French Scorpion Paint_Drab VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,636 tris LOD0 / 2,846 tris LOD1 (42.9%)."
+  },
+  "fennek": {
+    "path": "res://assets/models/vehicles/fennek_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/fennek_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/fennek.tscn",
+    "size_m": [
+      2.6,
+      3.28,
+      5.57
+    ],
+    "forward": "+z",
+    "notes": "Derived German KMW Fennek 4x4 recon vehicle (kitbash K2B: 4 off-road wheels from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 ultra-low 1.78m stealth wedge 4x4 hull, 3-pane wrap-around panoramic windshield, rear engine deck, extended telescopic BAA optical sensor mast & roof 40mm GMG RWS): separate Hull/Turret/Gun/Muzzle + 4 Wheel_* in LOD0 & LOD1, Bundeswehr Paint_Forest VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 4,680 tris LOD0 / 2,004 tris LOD1 (42.8%)."
+  },
+  "boxer_crv": {
+    "path": "res://assets/models/vehicles/boxer_crv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/boxer_crv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/boxer_crv.tscn",
+    "size_m": [
+      3.06,
+      3.7,
+      7.95
+    ],
+    "forward": "+z",
+    "notes": "Derived German ARTEC GTK Boxer CRV 8x8 (kitbash K2B: 8x8 wheels from vinish.dev 8x8 Armoured Carrier CC BY 4.0 + original CC0 chisel-nose drive module, big stepped rear mission module, angular 30mm RCT30 / Lance turret, MELLS ATGM pod & SEOSS panoramic sight): separate Hull/Turret/Gun/Muzzle + 8 Wheel_* in LOD0 & LOD1, Bundeswehr Paint_Forest/Paint_Olive VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,944 tris LOD0 / 2,618 tris LOD1 (37.7%)."
+  },
+  "iris_t_slm": {
+    "path": "res://assets/models/vehicles/iris_t_slm_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/iris_t_slm_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/iris_t_slm.tscn",
+    "size_m": [
+      3.62,
+      6.509,
+      10.652
+    ],
+    "forward": "+z",
+    "notes": "Derived German Diehl IRIS-T SLM 8x8 SAM launcher (kitbash K2B: MAN 8x8 cab-over chassis & wheels from xFORTUNAx Patriot Launcher CC BY 4.0 re-painted in Bundeswehr Paint_Forest + original CC0 mid-hull power/datalink shelter, 4 deployed outriggers & 8 vertical 4.05m square IRIS-T SL canisters in 4x2 block): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 19,354 tris LOD0 / 7,580 tris LOD1 (39.2%)."
+  },
+  "kirpi": {
+    "path": "res://assets/models/vehicles/kirpi_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/kirpi_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/kirpi.tscn",
+    "size_m": [
+      2.75,
+      3.306,
+      7.45
+    ],
+    "forward": "+z",
+    "notes": "Derived Turkish BMC Kirpi II 4x4 MRAP (kitbash K2B: 4 off-road MRAP wheels & V-hull underbody from Inmate3108 Typhoon-53949 MRAP CC BY 4.0 + original CC0 long 7.35m bonneted monocoque MRAP cabin, bullbar, 4 gun-port side windows per side, snorkel, rear spare wheel & ASELSAN SARP 12.7mm RCWS): separate Hull/Turret/Gun/Muzzle + 4 Wheel_* in LOD0 & LOD1, Turkish Paint_Drab/Paint_Olive VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,698 tris LOD0 / 2,870 tris LOD1 (42.8%)."
+  },
   "m10_booker": {
     "path": "res://assets/models/vehicles/m10_booker_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/m10_booker_turret_lod1.glb",
@@ -2281,6 +2377,17 @@
     ],
     "forward": "+z",
     "notes": "Ukrainian combat FPV quadcopter with underslung PG-7V warhead (Amaranthus_retroflexus on Sketchfab, CC BY 4.0): normalized to 0.64m +Z forward, separated 4 spinning quadcopter LiftProp_FL/FR/BL/BR nodes around motor hubs, trimmed micro-fasteners/wiring 39.7k -> 14.5k LOD0 preserving carbon X-frame, battery, camera, VTX antenna & warhead textures (single UV0, JPEG <= 1024px), added Team_Stripe battery band, single-surface vertex-colored LOD1 + ShadowProxy. 14,484 tris LOD0 / 6,203 tris LOD1 (42.8%)."
+  },
+  "baba_yaga": {
+    "path": "res://assets/models/aircraft/baba_yaga_hq.glb",
+    "lod1": "res://assets/models/aircraft/baba_yaga_lod1.glb",
+    "size_m": [
+      2.459,
+      0.834,
+      2.528
+    ],
+    "forward": "+z",
+    "notes": "Derived Ukrainian Baba Yaga heavy hexacopter bomber drone (kitbash K2B: propeller blades from Amaranthus_retroflexus Combat FPV drone CC BY 4.0 instanced into 6 spinning LiftProp_1..6 hexacopter rotors + original CC0 carbon-tube hex frame, dual-battery avionics deck, thermal nose camera, tall landing skids & 4-round 82mm mortar bomb drop rack): BabaYaga + 6 LiftProp_*, Ukrainian tactical AircraftMaterials PBR + Team_Stripe bands, single-surface LOD1 + ShadowProxy. 4,076 tris LOD0 / 1,740 tris LOD1 (42.7%)."
   },
   "arash2": {
     "path": "res://assets/models/aircraft/arash2_hq.glb",

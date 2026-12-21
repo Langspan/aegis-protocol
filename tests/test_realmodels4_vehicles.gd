@@ -51,7 +51,6 @@ func test_realmodels4_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("t72b3m_by", "belarus"), "t72", "Belarus T-72BM2 Slingshot")
 	for mlrs_id: String in [
 		"rocket_artillery",
-		"homar_k",
 		"pinaka_mlrs",
 		"phl16",
 		"polonez_m",

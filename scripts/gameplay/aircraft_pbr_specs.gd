@@ -11,6 +11,7 @@ const AIR_ROLE_CLASS := {
 	"shahed129": "drone",
 	"kowsar": "jet",
 	"lancet3": "drone",
+	"baba_yaga": "drone",
 	"fpv_swarm": "drone",
 	"arash2": "drone",
 }
@@ -217,6 +218,16 @@ static func air_paint_spec(role: String, mname: String) -> Array:
 			"Paint_DarkGrey": [Color(0.18, 0.19, 0.20), 0.64, 0.20, 0.30],
 			"Dark_Metal": [Color(0.20, 0.21, 0.23), 0.48, 0.52, 0.34],
 			"Wood_Prop": [Color(0.32, 0.18, 0.09), 0.62, 0.06, 0.26],
+		},
+		"baba_yaga":
+		{
+			"Paint_Olive": [Color(0.25, 0.30, 0.19), 0.70, 0.12, 0.28],
+			"Paint_DarkGrey": [Color(0.16, 0.17, 0.18), 0.64, 0.20, 0.30],
+			"Paint_LightGrey": [Color(0.46, 0.48, 0.49), 0.66, 0.12, 0.28],
+			"Dark_Metal": [Color(0.19, 0.20, 0.22), 0.48, 0.52, 0.34],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
 		},
 	}
 	var by_role: Dictionary = table.get(role, {})

@@ -44,7 +44,6 @@ func test_realmodels5_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("kozak", "ukraine"), "kozak", "Ukraine Kozak-2M/5")
 	for mrap_pair: Array in [
 		["cayman_scout", "belarus"],
-		["kirpi", "turkey"],
 		["kalyani_m4", "india"],
 	]:
 		var uid := str(mrap_pair[0])
@@ -56,8 +55,6 @@ func test_realmodels5_vehicles_unit_to_role_mappings() -> void:
 		)
 		check(CombatSurface.is_wheeled(Rules.get_def(uid), fac), "%s is wheeled" % uid)
 	for sph_pair: Array in [
-		["bohdana", "ukraine"],
-		["caesar_sph", "france"],
 		["pcl181", "china"],
 	]:
 		var uid := str(sph_pair[0])

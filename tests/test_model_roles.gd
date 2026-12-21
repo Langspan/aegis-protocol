@@ -165,11 +165,6 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 				"m109a7",
 				"tracked 155 mm SPH '%s' uses m109a7 model" % sph_id
 			)
-	check_eq(
-		ModelLibrary.role_for_def("caesar_sph", "france"),
-		"g6",
-		"wheeled CAESAR SPH uses wheeled g6 SPH"
-	)
 	check_eq(ModelLibrary.role_for_def("su57", "russia"), "su57", "Su-57 Felon")
 	check_eq(ModelLibrary.role_for_def("f15ex", "usa"), "f15ex", "F-15EX Eagle II")
 	check_eq(ModelLibrary.role_for_def("tb2_bayraktar", "turkey"), "tb2_bayraktar", "Bayraktar TB2")
@@ -206,11 +201,6 @@ func test_realmodels3_heavy_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("pzh2000", "germany"), "pzh2000", "Germany PzH 2000 SPH")
 	check_eq(ModelLibrary.role_for_def("buk_mb3k", "belarus"), "buk", "Belarus Buk-MB3K SAM")
 	check_eq(ModelLibrary.role_for_def("akash_sam", "india"), "buk", "India Akash SAM stand-in")
-	check_eq(
-		ModelLibrary.role_for_def("kirpi", "turkey"),
-		"typhoon_mrap",
-		"Turkey Kirpi uses typhoon_mrap MRAP stand-in"
-	)
 	ModelLibrary.clear_cache()
 
 
@@ -248,7 +238,6 @@ func test_realmodels3_b_unit_to_role_mappings() -> void:
 		"fighter_alt",
 		"India HAL Tejas stays on fighter_alt (source licence unclear)"
 	)
-	check_eq(ModelLibrary.role_for_def("vbci", "france"), "ifv_wheeled", "VBCI keeps ifv_wheeled")
 	ModelLibrary.clear_cache()
 
 

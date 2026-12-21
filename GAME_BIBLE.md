@@ -892,6 +892,18 @@ license and changes. License texts are in `assets/licenses/`.
   T-155 Firtina 155 mm L/52 SPH on K9 hull + wedge turret + SARP RCWS), and `hisar_o` (Turkish
   bonneted 6×6 Zetros SAM battery with 6 square vertical-launch canisters); verified in
   `tests/test_kitbash_k2a.gd`.
+- Derived kitbash pass K2B — Europe & Turkey wheeled vehicles & heavy bomber drone (2026-12-21,
+  built in Blender 5.3 from committed CC BY 4.0 repo donors + original CC0 geometry, full donor
+  credits in `assets/CREDITS.txt` Section 20): `homar_k` (Polish 8×8 Jelcz P882.57 MLRS + twin
+  6-tube 239 mm Chunmoo pods), `bohdana` (Ukrainian 6×6 bonneted KrAZ double-cab 155 mm L/52 open
+  SPH), `baba_yaga` (Ukrainian heavy hexacopter bomber drone with 6 spinning `LiftProp_1..6` rotors
+  & 4-round 82 mm mortar rack), `vbci` (French 8×8 slab-armored IFV + 25 mm Dragar turret),
+  `caesar_sph` (French 6×6 cab-over Renault Sherpa 5 155 mm L/52 SPH + wide rear earth spade),
+  `fennek` (German ultra-low 1.78 m 4×4 wedge scout + extended BAA sensor mast & 40 mm GMG RWS),
+  `boxer_crv` (German 8×8 drive + stepped rear mission module + 30 mm RCT30 turret & MELLS pod),
+  `iris_t_slm` (German MAN 8×8 SAM battery + 8 vertical square canisters in 4×2 block), and `kirpi`
+  (Turkish 7.35 m bonneted BMC Kirpi II 4×4 MRAP + ASELSAN SARP 12.7 mm RCWS); verified in
+  `tests/test_kitbash_k2b.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated
