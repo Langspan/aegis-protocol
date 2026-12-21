@@ -21,6 +21,24 @@ const DIRS_4: Array[Vector2i] = [
 
 var _edge_count := 0
 var _mesh_node: MeshInstance3D
+var _mat: StandardMaterial3D
+var _policy_rev := -1
+
+
+func _process(_delta: float) -> void:
+	if _mesh_node != null and OverlayPolicy.revision() != _policy_rev:
+		sync_overlay_policy()
+
+
+## Syncs rock-cover tactical border visibility and fade to OverlayPolicy range-ring layer.
+func sync_overlay_policy() -> void:
+	_policy_rev = OverlayPolicy.revision()
+	if _mesh_node == null:
+		return
+	var a := OverlayPolicy.range_rings_alpha()
+	_mesh_node.visible = a > 0.005
+	if _mat != null:
+		_mat.albedo_color.a = a
 
 
 ## Rebuilds the batched rock-cover rim mesh for `map` and `biome`.
@@ -29,6 +47,7 @@ func build(map: MapData, biome: String = "desert") -> void:
 		remove_child(child)
 		child.queue_free()
 	_mesh_node = null
+	_mat = null
 	_edge_count = 0
 	if map == null:
 		return
@@ -50,22 +69,23 @@ func build(map: MapData, biome: String = "desert") -> void:
 				_edge_count += 1
 	if _edge_count == 0:
 		return
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.vertex_color_use_as_albedo = true
-	mat.no_depth_test = false
-	mat.albedo_color = Color.WHITE
+	_mat = StandardMaterial3D.new()
+	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mat.vertex_color_use_as_albedo = true
+	_mat.no_depth_test = false
+	_mat.albedo_color = Color.WHITE
 	_mesh_node = MeshInstance3D.new()
 	_mesh_node.name = "CoverEdgeMesh"
 	_mesh_node.mesh = st.commit()
-	_mesh_node.material_override = mat
+	_mesh_node.material_override = _mat
 	_mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mesh_node.visibility_range_end = VIS_END
 	_mesh_node.visibility_range_end_margin = VIS_MARGIN
 	_mesh_node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(_mesh_node)
+	sync_overlay_policy()
 
 
 ## Number of rock-to-walkable cover border segments generated on the current map.

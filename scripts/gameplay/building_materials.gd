@@ -88,7 +88,9 @@ static func enhance_imported(model: Node3D, role: String, entry: Dictionary) -> 
 	var lod1_path := str(entry.get("lod1", ""))
 	if lod1_path == "" or not ResourceLoader.exists(lod1_path):
 		return
-	_set_visibility_range(model, 0.0, LOD0_END + LOD_FADE_HALF, 0.0, LOD_FADE_HALF * 2.0)
+	# WHY: keep full-opacity LOD0/LOD1 overlap so custom PBR shaders never hit a 30 m fade hole.
+	var margin := 2.0
+	_set_visibility_range(model, 0.0, LOD0_END + margin + 1.0, 0.0, margin)
 	if not _lod_scenes.has(lod1_path):
 		_lod_scenes[lod1_path] = load(lod1_path) as PackedScene
 	var packed: PackedScene = _lod_scenes[lod1_path]
@@ -99,7 +101,7 @@ static func enhance_imported(model: Node3D, role: String, entry: Dictionary) -> 
 		return
 	lod1.name = "LOD1"
 	apply_to(lod1, role, -1)
-	_set_visibility_range(lod1, LOD1_BEGIN - LOD_FADE_HALF, LOD1_END, LOD_FADE_HALF * 2.0, 20.0)
+	_set_visibility_range(lod1, LOD1_BEGIN - margin - 1.0, LOD1_END, margin, 20.0)
 	model.add_child(lod1)
 
 
