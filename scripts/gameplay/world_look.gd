@@ -205,8 +205,16 @@ static func apply_presentation(
 		var dist_c := float(cfg["shadow_dist_close"])
 		var dist_s := float(cfg["shadow_dist_strategic"])
 		sun.directional_shadow_max_distance = lerpf(dist_c, dist_s, t)
-		sun.shadow_bias = lerpf(0.018, 0.028, t)
-		sun.shadow_normal_bias = lerpf(0.32, 0.62, t)
+		sun.shadow_bias = lerpf(
+			float(cfg.get("shadow_bias_close", 0.018)),
+			float(cfg.get("shadow_bias_strategic", 0.028)),
+			t
+		)
+		sun.shadow_normal_bias = lerpf(
+			float(cfg.get("shadow_normal_bias_close", 0.32)),
+			float(cfg.get("shadow_normal_bias_strategic", 0.62)),
+			t
+		)
 
 
 ## Forces immediate re-application of the active GraphicsSettings preset to Environment and Sun.
