@@ -164,6 +164,25 @@ static func strategic_ru_pad(def: EntityDef, launcher: Node3D) -> Node3D:
 static func attach_ew_array(hull: Node3D) -> Node3D:
 	var root := Node3D.new()
 	root.add_child(hull)
+	var existing_dish := hull.find_child("EwDish", true, false) as Node3D
+	if existing_dish != null:
+		# WHY: derived Krasukha GLB already ships a real parabolic EwDish; add beacon only.
+		var glow := MeshInstance3D.new()
+		glow.name = "EwBeacon"
+		var gs := SphereMesh.new()
+		gs.radius = 0.36
+		gs.height = 0.72
+		glow.mesh = gs
+		glow.position = Vector3(0.0, 2.35, 0.0)
+		var gmat := StandardMaterial3D.new()
+		gmat.albedo_color = Color(0.2, 0.9, 1.0)
+		gmat.emission_enabled = true
+		gmat.emission = Color(0.2, 0.9, 1.0)
+		gmat.emission_energy_multiplier = 2.4
+		glow.material_override = gmat
+		glow.visible = false
+		existing_dish.add_child(glow)
+		return root
 	var dish_pivot := Node3D.new()
 	dish_pivot.name = "EwDish"
 	dish_pivot.position = Vector3(0.0, 1.55, -0.15)

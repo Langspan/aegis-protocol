@@ -55,8 +55,6 @@ func test_realmodels4_vehicles_unit_to_role_mappings() -> void:
 		"homar_k",
 		"pinaka_mlrs",
 		"phl16",
-		"kowsar_mlrs",
-		"fajr5",
 		"polonez_m",
 		"kn25_mlrs",
 	]:

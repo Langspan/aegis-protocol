@@ -1787,6 +1787,102 @@
     "forward": "+z",
     "notes": "Derived Iranian Toofan 4x4 MRAP (kitbash K1B: V-hull armored underbody & 4x4 off-road wheels from Inmate3108 Typhoon-53949 MRAP + original CC0 bonneted Toofan armored hood & cabin, front bullbar, desert snorkel, rear spare tire & open-top hexagonal armored roof turret with 12.7mm DShK HMG, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 6,759 tris LOD0 / 2,905 tris LOD1 (43.0%)."
   },
+  "avenger": {
+    "path": "res://assets/models/vehicles/avenger_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/avenger_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/avenger.tscn",
+    "size_m": [
+      2.263,
+      2.6,
+      4.95
+    ],
+    "forward": "+z",
+    "notes": "Derived US AN/TWQ-1 Avenger mobile SHORAD (kitbash: HMMWV 4x4 chassis from vinish.dev Tactical Utility 4x4 CC BY 4.0 + newly modelled CC0 glazed gunner cupola, twin 4-cell FIM-92 Stinger pods, FLIR sensor turret & M3P .50 cal HMG): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, US NATO Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 11,673 tris LOD0 / 5,016 tris LOD1 (43.0%)."
+  },
+  "malka": {
+    "path": "res://assets/models/vehicles/malka_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/malka_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/malka.tscn",
+    "size_m": [
+      3.38,
+      7.167,
+      12.68
+    ],
+    "forward": "+z",
+    "notes": "Derived Russian 2S7M Malka 203mm self-propelled siege gun (kitbash: 7-roadwheel tracked running gear from ScurvyWoof T-14 Armata CC BY 4.0 + newly modelled CC0 forward crew cab, open rear 2A44 breech deck, massive rear earth-spade dozer blade & long elevated 203mm L/55 cannon): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Russian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,483 tris LOD0 / 8,647 tris LOD1 (42.2%)."
+  },
+  "krasukha": {
+    "path": "res://assets/models/vehicles/krasukha_hq.glb",
+    "lod1": "res://assets/models/vehicles/krasukha_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/krasukha.tscn",
+    "size_m": [
+      3.92,
+      6.513,
+      10.797
+    ],
+    "forward": "+z",
+    "notes": "Derived Russian 1RL257 Krasukha-4 electronic warfare truck (kitbash: KamAZ-6560 8x8 chassis & wheels from SanderWolf Pantsir-S1 CC BY 4.0 + newly modelled CC0 KUNG equipment shelter, side generator bays & rotating 3-dish parabolic jamming array EwDish): Hull/EwDish + 8 Wheel_* in LOD0 & LOD1, Russian Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 29,853 tris LOD0 / 11,620 tris LOD1 (38.9%)."
+  },
+  "fajr5": {
+    "path": "res://assets/models/vehicles/fajr5_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/fajr5_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/fajr5.tscn",
+    "size_m": [
+      3.305,
+      5.376,
+      9.324
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Fajr-5 333mm heavy MLRS (kitbash: 6x6 chassis & cab from vinish.dev Military Fuel Tanker 6x6 CC BY 4.0 + newly modelled CC0 flatbed, hydraulic stabilizers & elevated 4-tube 333mm rocket launcher rack): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,669 tris LOD0 / 5,875 tris LOD1 (43.0%)."
+  },
+  "fateh110": {
+    "path": "res://assets/models/vehicles/fateh110_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/fateh110_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/fateh110.tscn",
+    "size_m": [
+      3.52,
+      8.354,
+      9.877
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Fateh-110 road-mobile SRBM TEL (kitbash: 6x6 cab & chassis from vinish.dev Military Fuel Tanker 6x6 CC BY 4.0 + newly modelled CC0 hydraulic outriggers, elevated truss launcher rail & finned Fateh-110 tactical ballistic missile): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 13,741 tris LOD0 / 5,907 tris LOD1 (43.0%)."
+  },
+  "bavar373": {
+    "path": "res://assets/models/vehicles/bavar373_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/bavar373_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/bavar373.tscn",
+    "size_m": [
+      3.64,
+      9.298,
+      13.945
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Bavar-373 strategic SAM TEL (kitbash: 8x8 chassis & twin-cab frame from Chenzoss S-400 Triumf CC BY 4.0 + newly modelled CC0 Zoljanah-style squared cab details, rear cradle & 4 near-vertical square Sayyad-4B canister boxes): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,448 tris LOD0 / 8,788 tris LOD1 (43.0%)."
+  },
+  "kowsar_mlrs": {
+    "path": "res://assets/models/vehicles/kowsar_mlrs_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/kowsar_mlrs_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/kowsar_mlrs.tscn",
+    "size_m": [
+      3.167,
+      3.893,
+      7.2
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Kowsar / HM-20 122mm light MLRS (kitbash: 4x4 bonneted truck cab & chassis from vinish.dev Covered Cargo Truck 4x4 CC BY 4.0 + newly modelled CC0 flatbed, blast shield & 40-tube 4x10 122mm rocket pack): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Iranian Paint_Sand 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 12,145 tris LOD0 / 5,219 tris LOD1 (43.0%)."
+  },
+  "sayyad_sam": {
+    "path": "res://assets/models/vehicles/sayyad_sam_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/sayyad_sam_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/sayyad_sam.tscn",
+    "size_m": [
+      3.126,
+      6.459,
+      8.4
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian Sayyad Tactical SAM / Khordad-15 TELAR (kitbash: 6x6 armored chassis from vinish.dev 6x6 APC CC BY 4.0 + newly modelled CC0 rotating launcher turret, slanted phased-array engagement radar, spinning AaRadarBar & 4 elevated Sayyad-3 canisters): separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, Iranian Paint_Sand 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 14,089 tris LOD0 / 6,057 tris LOD1 (43.0%)."
+  },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",
@@ -1999,6 +2095,50 @@
     ],
     "forward": "+z",
     "notes": "Iranian Qods Mohajer-6 armed surveillance UCAV (flightclubua on Sketchfab, CC BY 4.0): scaled to 10.0m wingspan +Z forward, separated spinning rear 3-blade PusherProp node, decimated 36.0k -> 19.8k LOD0 preserving twin-boom high tail, EO/IR nose turret, fixed tricycle gear & underwing Qaem-5 munitions, matte IRGC tactical grey AircraftMaterials PBR + flush Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 19,849 tris LOD0 / 8,530 tris LOD1 (43.0%)."
+  },
+  "switchblade600": {
+    "path": "res://assets/models/aircraft/switchblade600_hq.glb",
+    "lod1": "res://assets/models/aircraft/switchblade600_lod1.glb",
+    "size_m": [
+      1.5,
+      0.283,
+      1.333
+    ],
+    "forward": "+z",
+    "notes": "Derived US AeroVironment Switchblade 600 loitering anti-armor munition (kitbash: spinning PusherProp from RotodrelloCompamy ZALA Lancet CC BY 4.0 + newly modelled CC0 cylindrical tube fuselage, EO/IR nose seeker, staggered low-front & high-rear tandem wings and ventral stabilizers): Switchblade600/PusherProp, US tactical grey AircraftMaterials PBR + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 2,188 tris LOD0 / 936 tris LOD1 (42.8%)."
+  },
+  "ababil3": {
+    "path": "res://assets/models/aircraft/ababil3_hq.glb",
+    "lod1": "res://assets/models/aircraft/ababil3_lod1.glb",
+    "size_m": [
+      7.04,
+      1.72,
+      4.56
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian HESA Ababil-3 tactical recon UAV (kitbash: spinning PusherProp from flightclubua Mohajer-6 CC BY 4.0 + newly modelled CC0 cylindrical pod fuselage, straight high wing, twin tail booms, square H-tail, belly EO/IR turret & fixed tricycle gear): Ababil3/PusherProp, Iranian tactical grey AircraftMaterials PBR + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 2,064 tris LOD0 / 876 tris LOD1 (42.4%)."
+  },
+  "shahed129": {
+    "path": "res://assets/models/aircraft/shahed129_hq.glb",
+    "lod1": "res://assets/models/aircraft/shahed129_lod1.glb",
+    "size_m": [
+      16.0,
+      2.336,
+      8.3
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian HESA Shahed-129 heavy armed UCAV (kitbash: spinning PusherProp from TVHowell MQ-9 Reaper CC BY 4.0 + newly modelled CC0 bulbous-nose Hermes-style fuselage, 16m high-aspect straight wings, 4 underwing Sadid-345 ATGMs, ventral EO/IR ball & V-tail): Shahed129/PusherProp, Iranian low-vis grey AircraftMaterials PBR + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 2,308 tris LOD0 / 990 tris LOD1 (42.9%)."
+  },
+  "kowsar": {
+    "path": "res://assets/models/aircraft/kowsar_hq.glb",
+    "lod1": "res://assets/models/aircraft/kowsar_lod1.glb",
+    "size_m": [
+      8.74,
+      4.033,
+      15.31
+    ],
+    "forward": "+z",
+    "notes": "Derived Iranian HESA Kowsar / Saeqeh twin-tail F-5 derivative strike fighter (kitbash: retractable Wheel_Nose/Wheel_L/Wheel_R gear from manilov.ap Su-17 CC BY 4.0 + newly modelled CC0 needle-nose F-5 airframe, tandem Canopy_Glass, twin outward-canted vertical stabilizers, straight tapered wings with wingtip missiles, twin exhausts & Yasin guided bombs): IRIAF desert-sand AircraftMaterials PBR + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 4,134 tris LOD0 / 1,768 tris LOD1 (42.8%)."
   },
   "lancet3": {
     "path": "res://assets/models/aircraft/lancet3_hq.glb",

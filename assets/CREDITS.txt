@@ -2516,6 +2516,141 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   PBR slots, baked COLOR_0 AO/wear/height, built 1.1k (43.0%) 1-surface
                   Vehicle_LOD1_Atlas + voxel shadow proxies.
 
+  --- Derived Kitbash Pass K1A: US, Russia & Iran Launchers, Air Defence, Drones & Artillery (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/avenger_turret_hq.glb
+  assets/models/vehicles/avenger_turret_lod1.glb
+  assets/models/vehicles/prefabs/avenger.tscn
+    Derived from: "Tactical Utility 4x4" by vinish.dev (https://vinish.dev/free-3d-models/military-trucks-and-4x4s)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: HMMWV 4x4 hull & wheels from vinish.dev Tactical Utility 4x4,
+                  new Avenger rear glazed gunner cupola, twin 4-cell Stinger pods, FLIR sensor
+                  & M3P .50 cal HMG modelled (Hull/Turret/Gun/Muzzle, 11.7k LOD0 / 5.0k LOD1,
+                  US NATO Paint_Drab VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/vehicles/malka_turret_hq.glb
+  assets/models/vehicles/malka_turret_lod1.glb
+  assets/models/vehicles/prefabs/malka.tscn
+    Derived from: "T-14 Armata (low-poly)" by ScurvyWoof on Sketchfab (https://sketchfab.com/3d-models/1297ecea4be840dab4c1eccffa79e6f3)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: 7-roadwheel tracked running gear from ScurvyWoof T-14 Armata,
+                  new 2S7M Malka forward armored crew cab, open rear 2A44 breech mount,
+                  heavy rear earth-spade dozer blade & long 203mm L/55 cannon modelled
+                  (Hull/Turret/Gun/Muzzle, 20.5k LOD0 / 8.6k LOD1, Russian Paint_Olive
+                  VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/vehicles/krasukha_hq.glb
+  assets/models/vehicles/krasukha_lod1.glb
+  assets/models/vehicles/prefabs/krasukha.tscn
+    Derived from: "Pantsir-S1" by SanderWolf (SanderWolf_) on Sketchfab (https://sketchfab.com/3d-models/3cb67b0bae10418190e7ce32142231e4)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: KamAZ-6560 8x8 truck cab, chassis & 8 wheels from SanderWolf Pantsir-S1,
+                  new Krasukha-4 KUNG electronic-warfare shelter, side generator bays & rotating
+                  3-dish parabolic jamming array (EwDish) modelled (Hull/EwDish + 8 Wheel_*,
+                  29.9k LOD0 / 11.6k LOD1, Russian Paint_Olive VehicleMaterials PBR + LOD1
+                  atlas & shadow proxies).
+
+  assets/models/vehicles/fajr5_turret_hq.glb
+  assets/models/vehicles/fajr5_turret_lod1.glb
+  assets/models/vehicles/prefabs/fajr5.tscn
+    Derived from: "Military Fuel Tanker 6x6" by vinish.dev (https://vinish.dev/free-3d-models/military-trucks-and-4x4s)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: 6x6 truck cab, frame & wheels from vinish.dev Military Fuel Tanker 6x6,
+                  new flatbed deck, stabilizer jacks & elevated 4-tube 333mm Fajr-5 rocket
+                  launcher rack modelled (Hull/Turret/Gun/Muzzle, 13.7k LOD0 / 5.9k LOD1,
+                  Iranian Paint_Sand VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/vehicles/fateh110_turret_hq.glb
+  assets/models/vehicles/fateh110_turret_lod1.glb
+  assets/models/vehicles/prefabs/fateh110.tscn
+    Derived from: "Military Fuel Tanker 6x6" by vinish.dev (https://vinish.dev/free-3d-models/military-trucks-and-4x4s)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: 6x6 truck cab, frame & wheels from vinish.dev Military Fuel Tanker 6x6,
+                  new hydraulic outriggers, elevated lattice launch rail & exposed finned
+                  Fateh-110 SRBM modelled (Hull/Turret/Gun/Muzzle, 13.7k LOD0 / 5.9k LOD1,
+                  Iranian Paint_Sand VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/vehicles/bavar373_turret_hq.glb
+  assets/models/vehicles/bavar373_turret_lod1.glb
+  assets/models/vehicles/prefabs/bavar373.tscn
+    Derived from: "S-400 Triumf missile launcher truck" by Chenzoss on Sketchfab (https://sketchfab.com/3d-models/s-400-triumf-missile-launcher-truck-c2631f0da36b49cda7d7f849b373283f)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: 8x8 heavy TEL chassis & wheels from Chenzoss S-400 Triumf,
+                  new Zoljanah squared cab trim, equipment deck & 4 near-vertical square
+                  Sayyad-4B canister boxes modelled (Hull/Turret/Gun/Muzzle, 20.4k LOD0 /
+                  8.8k LOD1, Iranian Paint_Sand VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/vehicles/kowsar_mlrs_turret_hq.glb
+  assets/models/vehicles/kowsar_mlrs_turret_lod1.glb
+  assets/models/vehicles/prefabs/kowsar_mlrs.tscn
+    Derived from: "Covered Cargo Truck 4x4" by vinish.dev (https://vinish.dev/free-3d-models/military-trucks-and-4x4s)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: 4x4 bonneted truck cab & chassis from vinish.dev Covered Cargo Truck 4x4,
+                  new flatbed, blast shield & 40-tube 122mm Kowsar / HM-20 rocket pack modelled
+                  (Hull/Turret/Gun/Muzzle, 12.1k LOD0 / 5.2k LOD1, Iranian Paint_Sand
+                  VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/vehicles/sayyad_sam_turret_hq.glb
+  assets/models/vehicles/sayyad_sam_turret_lod1.glb
+  assets/models/vehicles/prefabs/sayyad_sam.tscn
+    Derived from: "6x6 Armored Personnel Carrier" by vinish.dev (https://vinish.dev/free-3d-models/armored-vehicles)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_vehicles.py)
+    Changes:      derived: 6x6 armored wheeled chassis from vinish.dev 6x6 Armored Personnel Carrier,
+                  new Khordad-15 / Sayyad TELAR rotating turret, slanted phased-array engagement
+                  radar, spinning AaRadarBar & 4 elevated Sayyad-3 canisters modelled
+                  (Hull/Turret/Gun/Muzzle/AaRadarBar, 14.1k LOD0 / 6.1k LOD1, Iranian Paint_Sand
+                  VehicleMaterials PBR + LOD1 atlas & shadow proxies).
+
+  assets/models/aircraft/switchblade600_hq.glb
+  assets/models/aircraft/switchblade600_lod1.glb
+    Derived from: "ZALA LANCET" by RotodrelloCompamy on Sketchfab (https://sketchfab.com/3d-models/zala-lancet-d8a934c43fd34f9c873ed54c296e2939)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_aircraft.py)
+    Changes:      derived: spinning PusherProp from RotodrelloCompamy ZALA Lancet,
+                  new Switchblade 600 cylindrical tube fuselage, EO/IR seeker dome, staggered
+                  tandem wings & ventral tail fins modelled (Switchblade600/PusherProp, 2.2k LOD0 /
+                  0.9k LOD1, US tactical grey AircraftMaterials PBR + Team_Stripe & ShadowProxy).
+
+  assets/models/aircraft/ababil3_hq.glb
+  assets/models/aircraft/ababil3_lod1.glb
+    Derived from: "Qods Mohajer-6 - Iranian Surveillance UAV drone" by flightclubua on Sketchfab (https://sketchfab.com/3d-models/qods-mohajer-6-iranian-surveillance-uav-drone-454fa50f1c95418ca25e54d44148bb33)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_aircraft.py)
+    Changes:      derived: spinning PusherProp from flightclubua Qods Mohajer-6,
+                  new Ababil-3 cylindrical pod fuselage, straight high wing, twin tail booms,
+                  square H-tail, EO/IR belly turret & tricycle landing gear modelled
+                  (Ababil3/PusherProp, 2.1k LOD0 / 0.9k LOD1, Iranian tactical grey
+                  AircraftMaterials PBR + Team_Stripe & ShadowProxy).
+
+  assets/models/aircraft/shahed129_hq.glb
+  assets/models/aircraft/shahed129_lod1.glb
+    Derived from: "MQ-9 Reaper" by Tyler V Howell (TVHowell) on Sketchfab (https://sketchfab.com/3d-models/eff549610fee4f20904f7b388a3a0830)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_aircraft.py)
+    Changes:      derived: spinning PusherProp from Tyler V Howell MQ-9 Reaper,
+                  new Shahed-129 bulbous-nose Hermes-style fuselage, 16m straight wings,
+                  4 underwing Sadid-345 ATGMs, ventral EO/IR ball & V-tail modelled
+                  (Shahed129/PusherProp, 2.3k LOD0 / 1.0k LOD1, Iranian low-vis grey
+                  AircraftMaterials PBR + Team_Stripe & ShadowProxy).
+
+  assets/models/aircraft/kowsar_hq.glb
+  assets/models/aircraft/kowsar_lod1.glb
+    Derived from: "Su17" by manilov.ap on Sketchfab (https://sketchfab.com/3d-models/su17-a5dfc3d488c8441c8468a75ffad1ab75)
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/ (+ original CC0 Blender geometry)
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k1a_aircraft.py)
+    Changes:      derived: retractable Wheel_Nose/Wheel_L/Wheel_R landing gear from manilov.ap Su17,
+                  new HESA Kowsar / Saeqeh twin-tail F-5 derivative needle-nose fuselage,
+                  tandem canopy, outward-canted twin fins, tapered wings, twin exhaust nozzles,
+                  wingtip missiles & Yasin guided bombs modelled (4.1k LOD0 / 1.8k LOD1, IRIAF
+                  desert-sand AircraftMaterials PBR + Team_Stripe & ShadowProxy).
 
   --- Derived Kitbash Pass K1B: US & Iran Armour, Trucks & Artillery (2026-12-21, CC BY 4.0) ---
 

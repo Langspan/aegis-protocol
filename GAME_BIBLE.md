@@ -859,6 +859,16 @@ license and changes. License texts are in `assets/licenses/`.
   2.7k LOD0 with turreted variant isolated and flush armored windows, mapped to `kozak`); all 5
   registered in `CombatSurface.WHEELED_ROLES` and verified in `tests/test_realmodels5_vehicles.gd`
   and `tests/test_model_roles.gd`.
+- Derived kitbash pass K1A — US, Russia & Iran launchers, air defense, drones & artillery
+  (2026-12-21, built in Blender 5.3 from committed CC BY 4.0 repo donors + original CC0 geometry,
+  full donor credits in `assets/CREDITS.txt` Section 20): `avenger` (HMMWV + Stinger pods/M3P),
+  `malka` (7-roadwheel 2S7M 203 mm siege gun + earth spade), `krasukha` (KamAZ 8×8 + KUNG shelter +
+  rotating 3-dish `EwDish`), `fajr5` (6×6 4-tube 333 mm MLRS), `fateh110` (6×6 TEL + finned SRBM),
+  `bavar373` (sand 8×8 TEL + 4 square vertical Sayyad-4B boxes), `kowsar_mlrs` (4×4 40-tube 122 mm
+  MLRS), `sayyad_sam` (6×6 Khordad-15 TELAR + phased-array radar + `AaRadarBar`), `switchblade600`
+  (tandem-wing loitering drone), `ababil3` (twin-boom H-tail drone), `shahed129` (bulbous-nose
+  V-tail UCAV), and `kowsar` (twin-tail F-5 derivative strike jet); verified in
+  `tests/test_kitbash_k1a.gd`.
 - Derived kitbash pass K1B — US & Iran armour, trucks & artillery (2026-12-21, built in Blender 5.3
   from committed CC BY 4.0 repo donors + original CC0 geometry, full donor credits in
   `assets/CREDITS.txt` Section 20): `m10_booker` (US 105 mm light tank: ASCOD-2/Ajax hull + compact

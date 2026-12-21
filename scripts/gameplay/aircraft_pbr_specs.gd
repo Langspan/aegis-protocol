@@ -6,6 +6,10 @@ extends RefCounted
 const AIR_ROLE_CLASS := {
 	"typhoon": "jet",
 	"mohajer6": "drone",
+	"switchblade600": "drone",
+	"ababil3": "drone",
+	"shahed129": "drone",
+	"kowsar": "jet",
 	"lancet3": "drone",
 	"fpv_swarm": "drone",
 	"arash2": "drone",
@@ -154,6 +158,49 @@ static func air_paint_spec(role: String, mname: String) -> Array:
 			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
 			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
 			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
+		},
+		"switchblade600":
+		{
+			"Paint_DarkGrey": [Color(0.19, 0.21, 0.23), 0.64, 0.18, 0.30],
+			"Paint_SlateGrey": [Color(0.32, 0.35, 0.38), 0.66, 0.14, 0.28],
+			"Dark_Metal": [Color(0.20, 0.21, 0.23), 0.48, 0.50, 0.34],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Optics_Blue": [Color(0.06, 0.14, 0.28), 0.10, 0.42, 0.62],
+		},
+		"ababil3":
+		{
+			"Paint_SandGrey": [Color(0.49, 0.46, 0.37), 0.70, 0.10, 0.26],
+			"Paint_LightGrey": [Color(0.45, 0.47, 0.46), 0.66, 0.12, 0.28],
+			"Paint_DarkGrey": [Color(0.18, 0.19, 0.20), 0.64, 0.20, 0.30],
+			"Paint_Ordnance": [Color(0.62, 0.63, 0.60), 0.62, 0.10, 0.28],
+			"Dark_Metal": [Color(0.19, 0.20, 0.22), 0.48, 0.52, 0.34],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
+			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
+		},
+		"shahed129":
+		{
+			"Paint_SandGrey": [Color(0.51, 0.46, 0.35), 0.70, 0.10, 0.26],
+			"Paint_DarkGrey": [Color(0.18, 0.19, 0.20), 0.64, 0.20, 0.30],
+			"Paint_Ordnance": [Color(0.62, 0.63, 0.60), 0.62, 0.10, 0.28],
+			"Dark_Metal": [Color(0.19, 0.20, 0.22), 0.48, 0.52, 0.34],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
+		},
+		"kowsar":
+		{
+			"Paint_Tan": [Color(0.52, 0.45, 0.32), 0.68, 0.12, 0.28],
+			"Paint_Olive": [Color(0.26, 0.30, 0.20), 0.68, 0.14, 0.28],
+			"Paint_LightGrey": [Color(0.46, 0.49, 0.51), 0.64, 0.14, 0.30],
+			"Paint_DarkGrey": [Color(0.20, 0.22, 0.24), 0.62, 0.20, 0.32],
+			"Paint_Ordnance": [Color(0.64, 0.65, 0.63), 0.62, 0.10, 0.28],
+			"Dark_Metal": [Color(0.18, 0.19, 0.21), 0.48, 0.54, 0.36],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Exhaust": [Color(0.15, 0.13, 0.12), 0.54, 0.56, 0.34],
+			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
+			"Canopy_Glass": [Color(0.07, 0.10, 0.14), 0.10, 0.38, 0.62],
 		},
 		"lancet3":
 		{

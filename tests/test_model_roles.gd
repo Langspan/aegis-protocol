@@ -173,7 +173,6 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("su57", "russia"), "su57", "Su-57 Felon")
 	check_eq(ModelLibrary.role_for_def("f15ex", "usa"), "f15ex", "F-15EX Eagle II")
 	check_eq(ModelLibrary.role_for_def("tb2_bayraktar", "turkey"), "tb2_bayraktar", "Bayraktar TB2")
-	check_eq(ModelLibrary.role_for_def("ababil3", "iran"), "tb2_bayraktar", "Ababil-3 Drone")
 	check_eq(
 		ModelLibrary.role_for_def("attack_heli", "russia"),
 		"attack_heli_ru",
@@ -308,7 +307,7 @@ func test_realmodels2_vehicles_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("type99a", "china"), "type99a", "China Type 99A MBT")
 	check_eq(ModelLibrary.role_for_def("challenger3", "uk"), "challenger2", "UK Challenger 3 MBT")
 	check_eq(ModelLibrary.role_for_def("k2pl", "poland"), "k2", "Poland K2PL Black Panther")
-	for sam_id: String in ["bavar373", "pongae5", "sayyad_sam"]:
+	for sam_id: String in ["pongae5"]:
 		var def := Rules.get_def(sam_id)
 		check(def != null, "truck SAM def '%s' exists" % sam_id)
 		if def != null:
