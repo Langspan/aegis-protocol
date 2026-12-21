@@ -811,12 +811,24 @@ license and changes. License texts are in `assets/licenses/`.
   variants (maddex88, CC BY 4.0; US keeps Apache), and `tb2_bayraktar` Bayraktar TB2 twin-boom UCAV
   with `PusherProp` (Kellot, CC BY 4.0, also mapped for `mohajer6`/`ababil3`); verified in
   `tests/test_vehicle_models.gd` and `tests/test_model_roles.gd`.
+- Sketchfab vetted real-models pass 2 — ground vehicles (2026-12-21, 4 CC BY 4.0, full URLs and
+  exact `"Changes:"` in `assets/CREDITS.txt` Section 21): `type99a` PLA Type 99A MBT (philano,
+  CC BY 4.0, 2K hero PBR), `challenger2` UK Challenger 2/3 MBT (buh / buh-late, CC BY 4.0, 2K hero
+  PBR, mapped to `challenger3`), `k2` K-2 Black Panther MBT (jjj0605 / pejucho, CC BY 4.0, 2K hero
+  PBR, mapped to `k2pl` and stand-in `altay`), and `s400` S-400 Triumf 8x8 4-tube SAM TEL
+  (Chenzoss, CC BY 4.0, mapped to truck-mounted long-range/tactical SAM stand-ins `hq9`, `bavar373`,
+  `pongae5`, `sayyad_sam`, `buk_mb3k`; Russia's fortified `sam_site` stays on `sam_site`); verified
+  in `tests/test_vehicle_models.gd` and `tests/test_model_roles.gd`. Two pass-2 ground downloads
+  were rejected on provenance and never imported: `leopard2a4` (`MirzaArrafiERV_45`, previously
+  rejected uploader with game-rip `chassis.0`/`misc_a.*` materials) and `bm21` (`lm9241221`,
+  contains Arma RV Engine material name `bm21_glass_co` and `AnyConv_com__*` converted textures).
 - **Provenance rule (decided 2026-12-20):** a CC BY label on Sketchfab is not enough. Before using a
   model, read its description, its uploader's other uploads, and the internal material, node and
   texture names. Game-engine names (`ussr_*`, `vehicle_generic_smallspecmap`, `SK_*_LOD0`,
-  `t_wep_*`) or "from <game>" in a description mean it was extracted from a commercial game: reject
-  it. Rejected so far: everything by Jeyhun1985, KojfDiscord, 42manako and MirzaArrafiERV_45, plus
-  the BMP-3 (scout.), TOS-1A (L_elo), B-2 (Immersive3A) and Javelin (STALKER72) uploads.
+  `t_wep_*`, `*_co` Arma textures) or "from <game>" in a description mean it was extracted from a
+  commercial game: reject it. Rejected so far: everything by Jeyhun1985, KojfDiscord, 42manako and
+  MirzaArrafiERV_45, plus the BMP-3 (scout.), TOS-1A (L_elo), B-2 (Immersive3A), Javelin (STALKER72)
+  and BM-21 Grad (lm9241221) uploads.
 - Asset quality notes & next priorities: US/Russia infantry and the 5 priority vehicles (Abrams,
   T-90M, IFV, Pantsir-S1, M-SHORAD 8x8) are upgraded with LOD0 ≤ 40k, 35–55% LOD1, 2K hero PBR,
   and separate turrets/guns/radars/wheels. Next highest-impact asset grabs: bespoke Geran-2 /

@@ -267,6 +267,36 @@ func test_realmodels1_vehicles_and_aircraft_meet_budgets_and_hierarchies() -> vo
 	ModelLibrary.clear_cache()
 
 
+func test_realmodels2_vehicles_meet_budgets_and_hierarchies() -> void:
+	ModelLibrary.clear_cache()
+	var manifest := ModelLibrary.manifest()
+	for role: String in ["type99a", "challenger2", "k2", "s400"]:
+		var entry: Dictionary = manifest.get(role, {})
+		var hq_p := str(entry.get("path", ""))
+		var l1_p := str(entry.get("lod1", ""))
+		var sz: Array = entry.get("size_m", [1.0, 1.0, 1.0])
+		var exp_v := Vector3(float(sz[0]), float(sz[1]), float(sz[2]))
+		check(ResourceLoader.exists(hq_p) and ResourceLoader.exists(l1_p), "%s GLBs" % role)
+		check(ResourceLoader.exists(str(entry.get("prefab", ""))), "%s prefab" % role)
+		var hq_t := int(_inspect_glb(role, hq_p, exp_v)["tris"])
+		var l1_t := int(_inspect_glb(role + ":lod1", l1_p, exp_v)["tris"])
+		var ratio := float(l1_t) / maxf(float(hq_t), 1.0)
+		check(hq_t > 1000 and hq_t <= MAX_LOD0_TRIS, "%s HQ %d <= 40k" % [role, hq_t])
+		check(ratio >= 0.35 and ratio <= 0.55, "%s LOD1 %.1f%%" % [role, ratio * 100.0])
+		for key: String in ["path", "lod1"]:
+			var inst := (load(str(entry.get(key, ""))) as PackedScene).instantiate()
+			var tur := inst.find_child("Turret", true, false) as MeshInstance3D
+			var gun := tur.get_node_or_null("Gun") as MeshInstance3D if tur != null else null
+			var ok_c := inst.find_child("Hull", true, false) != null and gun != null
+			check(ok_c and gun.get_node_or_null("Muzzle") != null, "%s[%s] chain" % [role, key])
+			check(key != "lod1" or inst.find_child("ShadowProxy", true, false) != null, "proxy")
+			inst.free()
+	var heroes := VehicleMaterials.HERO_ROLES
+	check(heroes.has("type99a") and heroes.has("challenger2") and heroes.has("k2"), "2K MBTs")
+	check(CombatSurface.WHEELED_ROLES.has("s400"), "s400 wheeled")
+	ModelLibrary.clear_cache()
+
+
 func test_vehicle_showcase_scene_loads_and_populates_pairs() -> void:
 	var path := "res://scenes/vehicle_showcase.tscn"
 	check(ResourceLoader.exists(path), "scenes/vehicle_showcase.tscn should exist")

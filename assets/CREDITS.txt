@@ -2187,6 +2187,62 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   muzzle brake), assigned US desert-tan VehicleMaterials PBR slots, baked COLOR_0
                   AO/wear/height, built 13.1k (40.9%) 1-surface LOD1 + voxel shadow proxies.
 
+  --- Real Models Pass 2: Ground Vehicles (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/type99a_turret_hq.glb
+  assets/models/vehicles/type99a_turret_lod1.glb
+  assets/models/vehicles/prefabs/type99a.tscn
+    "Type 99 MBT" by philano on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/type-99-mbt-7075c92c5ef1408497f1530703ff2942
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_vehicles.py)
+    Changes:      Rotated 180 deg to +Z forward, scaled to 10.8 m (ground origin), split
+                  Hull/Turret/Gun/Muzzle (125 mm barrel + bore), added solid hull deck cap under
+                  turret ring, fixed outward normals, assigned PLA 2K hero VehicleMaterials PBR
+                  slots, baked COLOR_0 AO/wear/height, built 5.5k (44.0%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies (12.5k LOD0).
+
+  assets/models/vehicles/challenger2_turret_hq.glb
+  assets/models/vehicles/challenger2_turret_lod1.glb
+  assets/models/vehicles/prefabs/challenger2.tscn
+    "Challenger II" by buh (buh-late) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/challenger-ii-f7869d0d85ff4a65b2e1333ab00b25cf
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_vehicles.py)
+    Changes:      Normalized to 11.2 m (+Z forward, ground origin), clamped whip antennas to
+                  3.45 m, decimated tracks, roadwheels, hull & turret 141.7k -> 35.1k LOD0,
+                  split Hull/Turret/Gun/Muzzle (120 mm L30A1 barrel + bore), added solid hull
+                  deck cap under turret ring, assigned UK NATO 2K hero VehicleMaterials PBR
+                  slots, baked COLOR_0 AO/wear/height, built 14.4k (41.1%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/k2_turret_hq.glb
+  assets/models/vehicles/k2_turret_lod1.glb
+  assets/models/vehicles/prefabs/k2.tscn
+    "K-2 Black Panther tank" by jjj0605 (pejucho) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/k-2-black-panther-tank-8f79997ad7e14deea07a5a60c8af5308
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_vehicles.py)
+    Changes:      Rotated 180 deg to +Z forward, scaled to 10.8 m (ground origin), trimmed tall
+                  whip antennas to 3.2 m, decimated 301k-tri track links & roadwheels 340.0k ->
+                  30.3k LOD0 while preserving full hull/turret/ERA silhouette, added snug inner
+                  lower track belt runs, split Hull/Turret/Gun/Muzzle (120 mm L/55 barrel +
+                  bore), assigned 2K hero VehicleMaterials PBR slots, baked COLOR_0 AO/wear/
+                  height, built 12.9k (42.4%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/s400_turret_hq.glb
+  assets/models/vehicles/s400_turret_lod1.glb
+  assets/models/vehicles/prefabs/s400.tscn
+    "S-400 Triumf missile launcher truck" by Chenzoss on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/s-400-triumf-missile-launcher-truck-c2631f0da36b49cda7d7f849b373283f
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels2_vehicles.py)
+    Changes:      Normalized to 12.6 m (+Z forward, ground origin), decimated 120.0k -> 32.2k
+                  LOD0, split Hull/Turret/Gun/Muzzle (4 elevated 5P85TE2 SAM canisters on rear
+                  launcher cradle), added solid rear flatbed cap under turntable, assigned
+                  VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 13.5k (42.0%)
+                  1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg

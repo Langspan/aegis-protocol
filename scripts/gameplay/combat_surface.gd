@@ -25,6 +25,7 @@ const WHEELED_ROLES := {
 	"rocket_artillery": true,
 	"ballistic_launcher": true,
 	"sam_launcher": true,
+	"s400": true,
 }
 
 const DUST_COLORS := {

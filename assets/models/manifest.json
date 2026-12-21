@@ -1499,6 +1499,54 @@
     "forward": "+z",
     "notes": "US M109A7 Paladin tracked 155mm self-propelled howitzer (Txy2u on Sketchfab, CC BY 4.0): desert-tan tracked hull, large rear bustle turret, elevated 155mm M284 cannon with muzzle brake, decimated 174k -> 32.0k LOD0, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 31,955 tris LOD0 / 13,084 tris LOD1 (40.9%)."
   },
+  "type99a": {
+    "path": "res://assets/models/vehicles/type99a_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/type99a_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/type99a.tscn",
+    "size_m": [
+      3.651,
+      2.694,
+      10.8
+    ],
+    "forward": "+z",
+    "notes": "Chinese PLA Type 99A main battle tank (philano on Sketchfab, CC BY 4.0): wedge turret front, slat bustle cages, twin rear external fuel drums, 125mm smoothbore gun, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 12,511 tris LOD0 / 5,503 tris LOD1 (44.0%)."
+  },
+  "challenger2": {
+    "path": "res://assets/models/vehicles/challenger2_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/challenger2_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/challenger2.tscn",
+    "size_m": [
+      3.56,
+      3.431,
+      11.2
+    ],
+    "forward": "+z",
+    "notes": "British Challenger 2/3 main battle tank (buh / buh-late on Sketchfab, CC BY 4.0): Dorchester angular turret with side bar-stowage rails, 120mm gun with thermal sleeve & MRS sensor, roof GPMG, decimated 141.7k -> 35.1k LOD0, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 35,072 tris LOD0 / 14,417 tris LOD1 (41.1%)."
+  },
+  "k2": {
+    "path": "res://assets/models/vehicles/k2_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/k2_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/k2.tscn",
+    "size_m": [
+      4.015,
+      3.235,
+      10.8
+    ],
+    "forward": "+z",
+    "notes": "South Korean/Polish K2 / K2PL Black Panther main battle tank (jjj0605 / pejucho on Sketchfab, CC BY 4.0): boxy composite turret with side ERA blocks, bustle basket, CITV panoramic sight, 120mm L/55 gun, decimated 301k-tri track links (340k -> 30.3k LOD0), separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 30,319 tris LOD0 / 12,867 tris LOD1 (42.4%)."
+  },
+  "s400": {
+    "path": "res://assets/models/vehicles/s400_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/s400_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/s400.tscn",
+    "size_m": [
+      2.99,
+      6.686,
+      12.6
+    ],
+    "forward": "+z",
+    "notes": "S-400 Triumf 8x8 long-range SAM launcher truck (Chenzoss on Sketchfab, CC BY 4.0): 8x8 armored cab chassis, mid-chassis power/radar shelter, 4 elevated missile canisters on rear launcher cradle (Hull/Turret/Gun/Muzzle), decimated 120.0k -> 32.2k LOD0, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 32,211 tris LOD0 / 13,526 tris LOD1 (42.0%)."
+  },
   "su57": {
     "path": "res://assets/models/aircraft/su57_hq.glb",
     "lod1": "res://assets/models/aircraft/su57_lod1.glb",

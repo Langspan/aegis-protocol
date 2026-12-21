@@ -257,11 +257,10 @@ static func _repair_depot(def: EntityDef) -> Node3D:
 	return depot
 
 
-## Integrated SAM site: US Patriot MAN 8x8 launcher or Russian/Iranian fortified battery.
+## Integrated SAM site: US Patriot MAN 8x8 launcher, Russian S-400 battery, or TEL stand-in.
 static func _sam_site(def: EntityDef, faction: String = "") -> Node3D:
 	var span := maxi(def.footprint.x, def.footprint.y) * WorldSpace.CELL_SIZE * BUILDING_FILL
-	var base := Rules.base_faction_of(faction)
-	var role := "sam_launcher" if base == "usa" else "sam_site"
+	var role := role_for_def(def.id, faction)
 	var site := _imported(role, "xz", span)
 	site.position.y = 0.06
 	return site

@@ -54,6 +54,9 @@ const ROLE_CLASS := {
 	"tank_urban": "vehicle",
 	"tank_heavy": "vehicle",
 	"t14_armata": "vehicle",
+	"type99a": "vehicle",
+	"challenger2": "vehicle",
+	"k2": "vehicle",
 	"aa_vehicle": "vehicle",
 	"aa_vehicle_us": "vehicle",
 	"aa_tracked": "vehicle",
@@ -63,6 +66,7 @@ const ROLE_CLASS := {
 	"rocket_artillery": "vehicle",
 	"tos1a": "vehicle",
 	"sam_launcher": "vehicle",
+	"s400": "vehicle",
 	"ballistic_launcher": "vehicle",
 	"attack_helicopter": "heli",
 	"attack_heli_ru": "heli",
@@ -82,6 +86,7 @@ const ROLE_CLASS := {
 ## Launcher vehicle roles also mounted on fixed base pads for SAM/ballistic structures.
 const BUILDING_COMPATIBLE_VEHICLE_ROLES := {
 	"sam_launcher": true,
+	"s400": true,
 	"ballistic_launcher": true,
 }
 
@@ -141,7 +146,7 @@ const ROLE_BY_DEF := {
 	"mohajer6": "tb2_bayraktar",
 	"ababil3": "tb2_bayraktar",
 	"kowsar": "fighter_alt",
-	"bavar373": "sam_site",
+	"bavar373": "s400",
 	"m10_booker": "tank_light",
 	"stryker_dragoon": "ifv_wheeled",
 	"m109a7": "m109a7",
@@ -158,11 +163,17 @@ const ROLE_BY_DEF := {
 	"su57": "su57",
 	"arash2": "loitering_munition",
 	"kowsar_mlrs": "rocket_artillery",
-	"sayyad_sam": "sam_launcher",
+	"sayyad_sam": "s400",
 	"raad2": "m109a7",
 	"toufan_mrap": "recon_ru",
 	"shahed129": "attack_drone",
 	"su22_ir": "fighter_alt",
+	"type99a": "type99a",
+	"hq9": "s400",
+	"k2pl": "k2",
+	"challenger3": "challenger2",
+	"altay": "k2",
+	"pongae5": "s400",
 	"krab": "m109a7",
 	"rosomak": "ifv_wheeled",
 	"btr4": "ifv_wheeled",
@@ -190,7 +201,7 @@ const ROLE_BY_DEF := {
 	"kn25_mlrs": "rocket_artillery",
 	"volat_v2": "ifv_wheeled",
 	"polonez_m": "rocket_artillery",
-	"buk_mb3k": "sam_launcher",
+	"buk_mb3k": "s400",
 }
 
 const FACTION_ROLE_BY_DEF := {
@@ -279,6 +290,9 @@ const VEHICLE_LENGTH := {
 	"pgz09": 2.3,
 	"jackal": 1.75,
 	"challenger3": 2.65,
+	"type99a": 2.65,
+	"k2pl": 2.65,
+	"altay": 2.65,
 	"stormer_hvm": 2.1,
 	"typhoon_uk": 3.55,
 	"ebrc_jaguar": 2.2,
