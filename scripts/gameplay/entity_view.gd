@@ -27,7 +27,7 @@ var _building_anim: BuildingAnimator
 var _ew_dish: Node3D
 var _ew_beacon: Node3D
 var _aa_radars: Array[Node3D] = []
-var _pusher_prop: Node3D
+var _drone_props: Array[Node3D] = []
 var _applied_unit_scale := 1.0
 var _prev_world_pos := Vector3.ZERO
 var _prev_speed := 0.0
@@ -88,9 +88,7 @@ func setup(entity: Entity, vfx_assets: VfxAssets = null, faction: String = "") -
 	for radar_n: Node in model.find_children("AaRadarBar", "Node3D", true, false):
 		_aa_radars.append(radar_n as Node3D)
 	if def.is_drone():
-		_pusher_prop = model.find_child("PusherProp", true, false) as Node3D
-		if _pusher_prop == null:
-			_pusher_prop = model.find_child("Prop", true, false) as Node3D
+		_drone_props = AircraftMaterials.find_drone_props(model)
 	set_owner_id(entity.owner)
 	if def.category == EntityDef.Category.VEHICLE or def.is_heli():
 		VehicleMaterials.apply_variation(model, entity.id)
@@ -239,8 +237,8 @@ func update_from(entity: Entity, alpha: float, delta: float, sim: Sim = null) ->
 			_ew_dish.rotation.y += delta * 2.2
 		if _ew_beacon != null:
 			_ew_beacon.visible = entity.deployed
-	if _pusher_prop != null:
-		_pusher_prop.rotation.z += delta * 28.0
+	if not _drone_props.is_empty():
+		AircraftMaterials.spin_drone_props(_drone_props, delta)
 	if entity.jammed_ticks > 0:
 		model.rotation.z = sin(float(entity.jammed_ticks) * 0.7) * 0.35
 	elif def.is_drone():

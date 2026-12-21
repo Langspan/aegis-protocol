@@ -1654,6 +1654,61 @@
     "forward": "+z",
     "notes": "Russian Sukhoi Su-57 Felon 5th-gen stealth strike fighter (mgg8 on Sketchfab, CC0 1.0): Russian digital pixel-camo albedo preserved, retractable Wheel_Nose/Wheel_L/Wheel_R, Team_Stripe wing bands, decimated 84.6k -> 31.9k LOD0, single-surface vertex-colored LOD1 + ShadowProxy. 31,870 tris LOD0 / 12,817 tris LOD1."
   },
+  "typhoon": {
+    "path": "res://assets/models/aircraft/typhoon_hq.glb",
+    "lod1": "res://assets/models/aircraft/typhoon_lod1.glb",
+    "size_m": [
+      11.13,
+      4.42,
+      15.96
+    ],
+    "forward": "+z",
+    "notes": "RAF Eurofighter Typhoon FGR4 delta-canard multirole strike fighter (andertan on Sketchfab, CC BY 4.0): rotated -90 deg Z to +Z forward, cut 7 hidden cockpit interior meshes, decimated 54.1k -> 31.0k LOD0 preserving delta-canard airframe, twin EJ200 nozzles, PIRATE IRST & underwing munitions, re-shaded in RAF Camouflage Grey AircraftMaterials PBR + Canopy_Glass + flush Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 31,024 tris LOD0 / 13,188 tris LOD1 (42.5%)."
+  },
+  "mohajer6": {
+    "path": "res://assets/models/aircraft/mohajer6_hq.glb",
+    "lod1": "res://assets/models/aircraft/mohajer6_lod1.glb",
+    "size_m": [
+      10.0,
+      3.232,
+      8.968
+    ],
+    "forward": "+z",
+    "notes": "Iranian Qods Mohajer-6 armed surveillance UCAV (flightclubua on Sketchfab, CC BY 4.0): scaled to 10.0m wingspan +Z forward, separated spinning rear 3-blade PusherProp node, decimated 36.0k -> 19.8k LOD0 preserving twin-boom high tail, EO/IR nose turret, fixed tricycle gear & underwing Qaem-5 munitions, matte IRGC tactical grey AircraftMaterials PBR + flush Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 19,849 tris LOD0 / 8,530 tris LOD1 (43.0%)."
+  },
+  "lancet3": {
+    "path": "res://assets/models/aircraft/lancet3_hq.glb",
+    "lod1": "res://assets/models/aircraft/lancet3_lod1.glb",
+    "size_m": [
+      0.85,
+      0.85,
+      1.65
+    ],
+    "forward": "+z",
+    "notes": "Russian ZALA Lancet-3 double-X-wing loitering munition (RotodrelloCompamy on Sketchfab, CC BY 4.0): rotated +90 deg Z to +Z forward, scaled to 1.65m, separated spinning rear PusherProp node, trimmed nose optics 16.0k -> 11.1k LOD0, matte tactical composite AircraftMaterials PBR + flush Team_Stripe front X-wing bands, single-surface LOD1 + ShadowProxy. 11,096 tris LOD0 / 4,760 tris LOD1 (42.9%)."
+  },
+  "fpv_swarm": {
+    "path": "res://assets/models/aircraft/fpv_swarm_hq.glb",
+    "lod1": "res://assets/models/aircraft/fpv_swarm_lod1.glb",
+    "size_m": [
+      0.559,
+      0.252,
+      0.64
+    ],
+    "forward": "+z",
+    "notes": "Ukrainian combat FPV quadcopter with underslung PG-7V warhead (Amaranthus_retroflexus on Sketchfab, CC BY 4.0): normalized to 0.64m +Z forward, separated 4 spinning quadcopter LiftProp_FL/FR/BL/BR nodes around motor hubs, trimmed micro-fasteners/wiring 39.7k -> 14.5k LOD0 preserving carbon X-frame, battery, camera, VTX antenna & warhead textures (single UV0, JPEG <= 1024px), added Team_Stripe battery band, single-surface vertex-colored LOD1 + ShadowProxy. 14,484 tris LOD0 / 6,203 tris LOD1 (42.8%)."
+  },
+  "arash2": {
+    "path": "res://assets/models/aircraft/arash2_hq.glb",
+    "lod1": "res://assets/models/aircraft/arash2_lod1.glb",
+    "size_m": [
+      2.556,
+      0.441,
+      3.5
+    ],
+    "forward": "+z",
+    "notes": "Iranian Arash-2 / Shahed-136 heavy cropped-delta long-range strike drone (faintastic on Sketchfab, CC BY 4.0): scaled to 3.50m +Z forward, separated spinning rear wooden PusherProp node, decimated dense rear piston engine 41.8k -> 7.6k LOD0 preserving full delta airframe & wingtip stabilizers, Iranian sand-grey AircraftMaterials PBR + Team_Stripe nose & wing bands, single-surface LOD1 + ShadowProxy. 7,645 tris LOD0 / 3,278 tris LOD1 (42.9%)."
+  },
   "akinci_ucav": {
     "path": "res://assets/models/aircraft/akinci_ucav_hq.glb",
     "lod1": "res://assets/models/aircraft/akinci_ucav_lod1.glb",

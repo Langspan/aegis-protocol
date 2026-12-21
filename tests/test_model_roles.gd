@@ -173,7 +173,6 @@ func test_realmodels1_unit_to_role_mappings() -> void:
 	check_eq(ModelLibrary.role_for_def("su57", "russia"), "su57", "Su-57 Felon")
 	check_eq(ModelLibrary.role_for_def("f15ex", "usa"), "f15ex", "F-15EX Eagle II")
 	check_eq(ModelLibrary.role_for_def("tb2_bayraktar", "turkey"), "tb2_bayraktar", "Bayraktar TB2")
-	check_eq(ModelLibrary.role_for_def("mohajer6", "iran"), "tb2_bayraktar", "Mohajer-6 UCAV")
 	check_eq(ModelLibrary.role_for_def("ababil3", "iran"), "tb2_bayraktar", "Ababil-3 Drone")
 	check_eq(
 		ModelLibrary.role_for_def("attack_heli", "russia"),
@@ -247,6 +246,31 @@ func test_realmodels3_b_unit_to_role_mappings() -> void:
 		"India HAL Tejas stays on fighter_alt (source licence unclear)"
 	)
 	check_eq(ModelLibrary.role_for_def("vbci", "france"), "ifv_wheeled", "VBCI keeps ifv_wheeled")
+	ModelLibrary.clear_cache()
+
+
+## Verifies unit-to-role mappings for the 5 realmodels4 aircraft and drones.
+func test_realmodels4_b_unit_to_role_mappings() -> void:
+	ModelLibrary.clear_cache()
+	check_eq(
+		ModelLibrary.role_for_def("typhoon_uk", "uk"), "typhoon", "UK Eurofighter Typhoon FGR4"
+	)
+	check_eq(ModelLibrary.role_for_def("mohajer6", "iran"), "mohajer6", "Iran Qods Mohajer-6")
+	check_eq(ModelLibrary.role_for_def("lancet3", "russia"), "lancet3", "Russia ZALA Lancet-3")
+	check_eq(
+		ModelLibrary.role_for_def("fpv_swarm", "ukraine"), "fpv_swarm", "Ukraine FPV Drone Swarm"
+	)
+	check_eq(ModelLibrary.role_for_def("arash2", "iran"), "arash2", "Iran Arash-2 Strike Drone")
+	check_eq(
+		ModelLibrary.role_for_def("geran", "russia"),
+		"loitering_munition",
+		"Russia Geran-2 keeps loitering_munition"
+	)
+	check_eq(
+		ModelLibrary.role_for_def("shahed136", "iran"),
+		"loitering_munition",
+		"Iran Shahed-136 keeps loitering_munition"
+	)
 	ModelLibrary.clear_cache()
 
 

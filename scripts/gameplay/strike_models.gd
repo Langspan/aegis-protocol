@@ -29,10 +29,9 @@ static func try_build(
 	if def.id == "b2":
 		return _imported_strike_air("stealth_bomber", "x", B2_SPAN, import_fn, scenes, b2_bomber)
 	if def.is_kamikaze:
+		var role := ModelLibrary.role_for_def(def.id, def.faction)
 		var target_len := ModelRoles.length_for_def(def)
-		return _imported_strike_air(
-			"loitering_munition", "z", target_len, import_fn, scenes, geran_drone
-		)
+		return _imported_strike_air(role, "z", target_len, import_fn, scenes, geran_drone)
 	return null
 
 

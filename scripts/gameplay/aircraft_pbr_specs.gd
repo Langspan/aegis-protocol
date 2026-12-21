@@ -2,6 +2,15 @@
 class_name AircraftPbrSpecs
 extends RefCounted
 
+## Canonical unit-class entries for pass-4 aircraft and drone roles (keeps ModelRoles <= 400 lines).
+const AIR_ROLE_CLASS := {
+	"typhoon": "jet",
+	"mohajer6": "drone",
+	"lancet3": "drone",
+	"fpv_swarm": "drone",
+	"arash2": "drone",
+}
+
 
 static func heli_pbr_spec(role: String, mname: String) -> Dictionary:
 	var dark_col := (
@@ -126,6 +135,41 @@ static func air_paint_spec(role: String, mname: String) -> Array:
 		"rafale":
 		{
 			"Canopy_Glass": [Color(0.07, 0.10, 0.13), 0.10, 0.38, 0.62],
+		},
+		"typhoon":
+		{
+			"Paint_Grey": [Color(0.43, 0.46, 0.50), 0.62, 0.16, 0.30],
+			"Paint_LightGrey": [Color(0.48, 0.51, 0.55), 0.64, 0.14, 0.30],
+			"Paint_DarkGrey": [Color(0.20, 0.22, 0.24), 0.64, 0.20, 0.32],
+			"Paint_Ordnance": [Color(0.64, 0.65, 0.63), 0.62, 0.10, 0.28],
+			"Dark_Metal": [Color(0.18, 0.20, 0.22), 0.48, 0.54, 0.36],
+			"Exhaust": [Color(0.15, 0.13, 0.12), 0.52, 0.58, 0.34],
+			"Canopy_Glass": [Color(0.07, 0.10, 0.14), 0.10, 0.38, 0.62],
+		},
+		"mohajer6":
+		{
+			"Paint_LightGrey": [Color(0.42, 0.45, 0.47), 0.66, 0.12, 0.28],
+			"Paint_DarkGrey": [Color(0.18, 0.20, 0.21), 0.64, 0.20, 0.30],
+			"Dark_Metal": [Color(0.19, 0.20, 0.22), 0.48, 0.52, 0.34],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
+			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
+		},
+		"lancet3":
+		{
+			"Paint_SlateGrey": [Color(0.30, 0.33, 0.36), 0.68, 0.12, 0.28],
+			"Paint_DarkGrey": [Color(0.16, 0.17, 0.19), 0.64, 0.20, 0.30],
+			"Dark_Metal": [Color(0.22, 0.23, 0.25), 0.48, 0.50, 0.34],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Optics_Blue": [Color(0.06, 0.14, 0.28), 0.10, 0.42, 0.62],
+			"Optics_Gold": [Color(0.46, 0.32, 0.10), 0.12, 0.48, 0.60],
+		},
+		"arash2":
+		{
+			"Paint_SandGrey": [Color(0.32, 0.36, 0.28), 0.70, 0.10, 0.26],
+			"Paint_DarkGrey": [Color(0.18, 0.19, 0.20), 0.64, 0.20, 0.30],
+			"Dark_Metal": [Color(0.20, 0.21, 0.23), 0.48, 0.52, 0.34],
+			"Wood_Prop": [Color(0.32, 0.18, 0.09), 0.62, 0.06, 0.26],
 		},
 	}
 	var by_role: Dictionary = table.get(role, {})

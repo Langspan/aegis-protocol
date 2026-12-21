@@ -21,6 +21,11 @@ const HELI_LOD1_BY_ROLE := {
 	"rafale": "res://assets/models/aircraft/rafale_lod1.glb",
 	"tiger_had": "res://assets/models/aircraft/tiger_had_lod1.glb",
 	"tejas_mk1a": "res://assets/models/aircraft/tejas_mk1a_lod1.glb",
+	"typhoon": "res://assets/models/aircraft/typhoon_lod1.glb",
+	"mohajer6": "res://assets/models/aircraft/mohajer6_lod1.glb",
+	"lancet3": "res://assets/models/aircraft/lancet3_lod1.glb",
+	"fpv_swarm": "res://assets/models/aircraft/fpv_swarm_lod1.glb",
+	"arash2": "res://assets/models/aircraft/arash2_lod1.glb",
 }
 const HELI_ROLES := {
 	"attack_helicopter": true,
@@ -109,6 +114,7 @@ static func _attach_lod1(
 			or mi.name == "MainRotorUpper"
 			or mi.name == "PusherProp"
 			or mi.name == "Prop"
+			or mi.name.begins_with("LiftProp_")
 		):
 			continue
 		mi.visibility_range_begin = 0.0
@@ -312,3 +318,31 @@ static func _is_inside_lod1(node: Node) -> bool:
 			return true
 		cur = cur.get_parent()
 	return false
+
+
+## Finds spinning drone propeller nodes (rear PusherProp/Prop and quadcopter LiftProp_*).
+static func find_drone_props(model: Node3D) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	var pusher := model.find_child("PusherProp", true, false) as Node3D
+	if pusher == null:
+		pusher = model.find_child("Prop", true, false) as Node3D
+	if pusher != null:
+		out.append(pusher)
+	for child: Node in model.find_children("LiftProp_*", "Node3D", true, false):
+		var prop := child as Node3D
+		if prop != null and not _is_inside_lod1(prop):
+			out.append(prop)
+	return out
+
+
+## Spins drone propellers: rear pusher props around local Z, multi-rotor lift props around Y.
+static func spin_drone_props(props: Array[Node3D], delta: float) -> void:
+	for i: int in props.size():
+		var prop := props[i]
+		if prop == null:
+			continue
+		if prop.name.begins_with("LiftProp_"):
+			var dir := 1.0 if (i % 2) == 0 else -1.0
+			prop.rotation.y += delta * 38.0 * dir
+		else:
+			prop.rotation.z += delta * 28.0

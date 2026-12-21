@@ -854,6 +854,19 @@ license and changes. License texts are in `assets/licenses/`.
   (88.8k → 30.6k LOD0) and spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (helijah,
   CC BY 4.0); verified in `tests/test_realmodels3_b.gd` and
   `tests/test_model_roles.gd`.
+- Sketchfab vetted real-models pass 4 — aircraft & drones (2026-12-21, 5 CC BY 4.0, full URLs and
+  exact `"Changes:"` in `assets/CREDITS.txt` Section 20): `typhoon` RAF Eurofighter Typhoon FGR4
+  delta-canard fighter mapped to `typhoon_uk` (andertan, CC BY 4.0, decimated 54.1k → 31.0k LOD0,
+  re-shaded in RAF Camouflage Grey with Luftwaffe crosses removed), `mohajer6` Iranian Qods
+  Mohajer-6 twin-boom UCAV with spinning 3-blade `PusherProp` (flightclubua, CC BY 4.0, decimated
+  36.0k → 19.8k LOD0), `lancet3` Russian ZALA Lancet-3 double-X-wing loitering munition with
+  spinning `PusherProp` (RotodrelloCompamy, CC BY 4.0, 11.1k LOD0), `fpv_swarm` Ukrainian combat
+  FPV quadcopter with underslung PG-7V warhead and 4 spinning `LiftProp_*` rotors
+  (Amaranthus_retroflexus, CC BY 4.0, decimated 39.7k → 14.5k LOD0), and `arash2` Iranian heavy
+  cropped-delta strike drone with spinning wooden `PusherProp` (faintastic, CC BY 4.0, decimated
+  41.8k → 7.6k LOD0; Russian `geran` and Iranian `shahed136` keep their existing dedicated
+  `loitering_munition` model); verified in `tests/test_realmodels4_b.gd` and
+  `tests/test_model_roles.gd`.
 - **Provenance rule (decided 2026-12-20):** a CC BY label on Sketchfab is not enough. Before using a
   model, read its description, its uploader's other uploads, and the internal material, node and
   texture names. Game-engine names (`ussr_*`, `vehicle_generic_smallspecmap`, `SK_*_LOD0`,

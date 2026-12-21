@@ -2446,6 +2446,71 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   assigned French ALAT AircraftMaterials vehicle_pbr slots, baked COLOR_0, built
                   11.9k (38.7%) 1-surface LOD1 fuselage + voxel ShadowProxy.
 
+  --- Real Models Pass 4: Aircraft & Drones (2026-12-21, CC BY 4.0) ---
+
+  assets/models/aircraft/typhoon_hq.glb
+  assets/models/aircraft/typhoon_lod1.glb
+    "Eurofighter Typhoon EF-2000" by andertan on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/eurofighter-typhoon-ef-2000-84c33660f1824d14babc9267967af865
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_b.py)
+    Changes:      Rotated -90 deg Z to +Z forward, normalized to 15.96 m, cut 7 hidden cockpit
+                  interior meshes, decimated 54.1k -> 31.0k LOD0 preserving delta-canard airframe,
+                  twin EJ200 nozzles, PIRATE IRST & underwing munitions, re-shaded in RAF
+                  Camouflage Grey AircraftMaterials PBR (removing Luftwaffe wing crosses) +
+                  Canopy_Glass + flush Team_Stripe wing bands, baked COLOR_0, built 13.2k (42.5%)
+                  1-surface LOD1 + voxel ShadowProxy.
+
+  assets/models/aircraft/mohajer6_hq.glb
+  assets/models/aircraft/mohajer6_lod1.glb
+    "Qods Mohajer-6 - Iranian Surveillance UAV drone" by flightclubua on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/qods-mohajer-6-iranian-surveillance-uav-drone-454fa50f1c95418ca25e54d44148bb33
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_b.py)
+    Changes:      Scaled to 10.0 m wingspan (+Z forward), separated spinning rear 3-blade
+                  PusherProp node, decimated 36.0k -> 19.8k LOD0 preserving twin-boom high tail,
+                  EO/IR nose turret, fixed tricycle gear & underwing Qaem-5 munitions, re-shaded
+                  in clean matte IRGC tactical grey AircraftMaterials PBR + flush Team_Stripe wing
+                  bands, baked COLOR_0, built 8.5k (43.0%) 1-surface LOD1 + voxel ShadowProxy.
+
+  assets/models/aircraft/lancet3_hq.glb
+  assets/models/aircraft/lancet3_lod1.glb
+    "ZALA LANCET" by RotodrelloCompamy on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/zala-lancet-d8a934c43fd34f9c873ed54c296e2939
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_b.py)
+    Changes:      Rotated +90 deg Z to +Z forward, scaled to 1.65 m (ground origin), dropped scene
+                  lights, separated spinning rear PusherProp node around spinner hub, trimmed dense
+                  nose optics 16.0k -> 11.1k LOD0, assigned matte tactical composite
+                  AircraftMaterials PBR + flush Team_Stripe front X-wing bands, baked COLOR_0,
+                  built 4.8k (42.9%) 1-surface LOD1 + scale-aware voxel ShadowProxy.
+
+  assets/models/aircraft/fpv_swarm_hq.glb
+  assets/models/aircraft/fpv_swarm_lod1.glb
+  assets/models/aircraft/fpv_swarm_hq_Image_*.jpg
+    "Combat  FPV drone" by Amaranthus_retroflexus on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/combat-fpv-drone-df640a20c2af49a6af7c371b2d49d51f
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_b.py)
+    Changes:      Normalized to 0.64 m (+Z forward, ground origin), separated 4 spinning quadcopter
+                  LiftProp_FL/FR/BL/BR nodes around motor hubs, dropped micro solder joints &
+                  fasteners and decimated wiring 39.7k -> 14.5k LOD0 preserving carbon X-frame,
+                  battery, FPV camera, VTX antenna & PG-7V warhead textures (single UV0,
+                  JPEG-packed <= 1024 px), added Team_Stripe battery band, built 6.2k (42.8%)
+                  1-surface vertex-colored LOD1 + scale-aware voxel ShadowProxy.
+
+  assets/models/aircraft/arash2_hq.glb
+  assets/models/aircraft/arash2_lod1.glb
+    "Shahed 136" by faintastic (faintastic18) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/shahed-136-bc8754128c9d48c48baadeff1db8f0c7
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_b.py)
+    Changes:      Scaled to 3.50 m (+Z forward, ground origin), separated spinning rear wooden
+                  PusherProp node, decimated dense rear piston engine 41.8k -> 7.6k LOD0 preserving
+                  cropped-delta airframe & wingtip stabilizers, assigned Iranian sand-grey
+                  AircraftMaterials PBR + Team_Stripe nose & wing bands, baked COLOR_0, built 3.3k
+                  (42.9%) 1-surface LOD1 + scale-aware voxel ShadowProxy.
+
 ------------------------------------------------------------------------------
 22. SKETCHFAB REAL MODELS PASS 2 - AIRCRAFT (CC BY 4.0 / CC0 1.0)
 ------------------------------------------------------------------------------

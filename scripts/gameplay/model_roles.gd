@@ -109,6 +109,9 @@ const BUILDING_COMPATIBLE_VEHICLE_ROLES := {
 const LOITERING_ROLES := {
 	"loitering_munition": true,
 	"vtol_drone": true,
+	"lancet3": true,
+	"fpv_swarm": true,
+	"arash2": true,
 }
 
 const ROLE_BY_DEF := {
@@ -160,7 +163,7 @@ const ROLE_BY_DEF := {
 	"leclerc_xlr": "leclerc",
 	"fajr5": "rocket_artillery",
 	"fateh110": "ballistic_launcher",
-	"mohajer6": "tb2_bayraktar",
+	"mohajer6": "mohajer6",
 	"ababil3": "tb2_bayraktar",
 	"kowsar": "fighter_alt",
 	"bavar373": "s400",
@@ -175,10 +178,10 @@ const ROLE_BY_DEF := {
 	"bmpt": "bmpt",
 	"malka": "howitzer_sp",
 	"tor_m2": "tor_m2",
-	"lancet3": "loitering_munition",
+	"lancet3": "lancet3",
 	"mi28nm": "mi28nm",
 	"su57": "su57",
-	"arash2": "loitering_munition",
+	"arash2": "arash2",
 	"kowsar_mlrs": "rocket_artillery",
 	"sayyad_sam": "s400",
 	"raad2": "m109a7",
@@ -196,10 +199,11 @@ const ROLE_BY_DEF := {
 	"rosomak": "rosomak",
 	"btr4": "btr4",
 	"baba_yaga": "vtol_drone",
+	"fpv_swarm": "fpv_swarm",
 	"pgz09": "aa_tracked",
 	"as90": "m109a7",
 	"stormer_hvm": "aa_tracked",
-	"typhoon_uk": "fighter_alt",
+	"typhoon_uk": "typhoon",
 	"ebrc_jaguar": "ifv_wheeled",
 	"vbci": "ifv_wheeled",
 	"caesar_sph": "howitzer_sp",
@@ -273,17 +277,17 @@ const VEHICLE_LENGTH := {
 	"transport_heli": 4.4,
 	"geran": 1.05,
 	"shahed136": 1.05,
-	"arash2": 1.15,
+	"arash2": 1.18,
 	"switchblade600": 0.80,
-	"lancet3": 0.85,
-	"fpv_swarm": 0.70,
+	"lancet3": 1.05,
+	"fpv_swarm": 0.92,
 	"zu23_technical": 1.8,
 	"boragh_ifv": 2.0,
 	"zulfiqar": 2.4,
 	"karrar": 2.6,
 	"fajr5": 2.6,
 	"fateh110": 2.8,
-	"mohajer6": 1.5,
+	"mohajer6": 1.80,
 	"ababil3": 1.3,
 	"kowsar": 3.2,
 	"m10_booker": 2.3,
@@ -358,9 +362,7 @@ static func unit_class_of(def: EntityDef) -> String:
 		return "heli"
 	if def.is_jet() or def.is_super_bomber:
 		return "jet"
-	if def.is_drone():
-		return "drone"
-	return "vehicle"
+	return "drone" if def.is_drone() else "vehicle"
 
 
 ## True when `def` is a small loitering / batch attack munition rather than a full aircraft.
@@ -370,20 +372,16 @@ static func is_loitering_munition(def: EntityDef) -> bool:
 
 ## Canonical class of a manifest model role (empty string if unknown).
 static func role_class_of(role: String) -> String:
-	return str(ROLE_CLASS.get(role, ""))
+	return str(ROLE_CLASS.get(role, AircraftPbrSpecs.AIR_ROLE_CLASS.get(role, "")))
 
 
 ## True when `role`'s class is compatible with `def`'s simulation data class.
 static func role_matches_unit_class(role: String, def: EntityDef) -> bool:
 	var want := unit_class_of(def)
 	var got := role_class_of(role)
-	if got == "":
-		return false
 	if got == want:
-		return true
-	if want == "building" and BUILDING_COMPATIBLE_VEHICLE_ROLES.has(role):
-		return true
-	return false
+		return got != ""
+	return want == "building" and BUILDING_COMPATIBLE_VEHICLE_ROLES.has(role)
 
 
 ## Target rendered Z-length (m) for a mobile unit or aircraft def.
@@ -392,6 +390,4 @@ static func length_for_def(def: EntityDef) -> float:
 		return float(VEHICLE_LENGTH[def.id])
 	if def.base_def_id != "" and VEHICLE_LENGTH.has(def.base_def_id):
 		return float(VEHICLE_LENGTH[def.base_def_id])
-	if is_loitering_munition(def):
-		return DEFAULT_LOITERING_LENGTH
-	return 2.0
+	return DEFAULT_LOITERING_LENGTH if is_loitering_munition(def) else 2.0
