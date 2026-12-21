@@ -17,12 +17,17 @@ const HELI_LOD1_BY_ROLE := {
 	"mi28nm": "res://assets/models/aircraft/mi28nm_lod1.glb",
 	"j20": "res://assets/models/aircraft/j20_lod1.glb",
 	"su22": "res://assets/models/aircraft/su22_lod1.glb",
+	"akinci_ucav": "res://assets/models/aircraft/akinci_ucav_lod1.glb",
+	"rafale": "res://assets/models/aircraft/rafale_lod1.glb",
+	"tiger_had": "res://assets/models/aircraft/tiger_had_lod1.glb",
+	"tejas_mk1a": "res://assets/models/aircraft/tejas_mk1a_lod1.glb",
 }
 const HELI_ROLES := {
 	"attack_helicopter": true,
 	"attack_heli_ru": true,
 	"ah1z": true,
 	"mi28nm": true,
+	"tiger_had": true,
 	"transport_helicopter": true,
 	"transport_heli_ru": true,
 }

@@ -1535,6 +1535,42 @@
     "forward": "+z",
     "notes": "Russian BMPT Terminator 2 tank-chassis fire-support vehicle (SanderWolf_ on Sketchfab, CC BY 4.0): T-72/T-90 ERA hull, combat module with quad Ataka pods and twin 30mm 2A42 barrels, outward normals fixed, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 29,416 tris LOD0 / 12,441 tris LOD1 (42.3%)."
   },
+  "stryker_dragoon": {
+    "path": "res://assets/models/vehicles/stryker_dragoon_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/stryker_dragoon_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/stryker_dragoon.tscn",
+    "size_m": [
+      3.066,
+      3.25,
+      7.02
+    ],
+    "forward": "+z",
+    "notes": "US Stryker Dragoon 8x8 30mm IFV (ScurvyWoof M1126 Stryker on Sketchfab, CC BY 4.0 + original CC0 Kongsberg MCT-30 30mm unmanned turret & XM813 autocannon): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, US NATO drab VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 23,893 tris LOD0 / 10,405 tris LOD1 (43.5%)."
+  },
+  "rosomak": {
+    "path": "res://assets/models/vehicles/rosomak_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/rosomak_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/rosomak.tscn",
+    "size_m": [
+      3.216,
+      3.65,
+      7.77
+    ],
+    "forward": "+z",
+    "notes": "Polish KTO Rosomak 8x8 IFV with Hitfist-30P turret (Stachwel on Sketchfab, CC BY 4.0): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Polish green VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 21,510 tris LOD0 / 9,029 tris LOD1 (42.0%)."
+  },
+  "btr4": {
+    "path": "res://assets/models/vehicles/btr4_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/btr4_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/btr4.tscn",
+    "size_m": [
+      2.912,
+      3.189,
+      7.65
+    ],
+    "forward": "+z",
+    "notes": "Ukrainian BTR-4 Bucephalus 8x8 IFV with BM-7 Parus turret (Taher.Maknine on Sketchfab, CC BY 4.0): decimated 102.2k -> 31.3k LOD0, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 30mm ZTM-1 barrel and Barrier ATGM pods, VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 31,284 tris LOD0 / 13,116 tris LOD1 (41.9%)."
+  },
   "tor_m2": {
     "path": "res://assets/models/vehicles/tor_m2_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/tor_m2_turret_lod1.glb",
@@ -1617,6 +1653,39 @@
     ],
     "forward": "+z",
     "notes": "Russian Sukhoi Su-57 Felon 5th-gen stealth strike fighter (mgg8 on Sketchfab, CC0 1.0): Russian digital pixel-camo albedo preserved, retractable Wheel_Nose/Wheel_L/Wheel_R, Team_Stripe wing bands, decimated 84.6k -> 31.9k LOD0, single-surface vertex-colored LOD1 + ShadowProxy. 31,870 tris LOD0 / 12,817 tris LOD1."
+  },
+  "akinci_ucav": {
+    "path": "res://assets/models/aircraft/akinci_ucav_hq.glb",
+    "lod1": "res://assets/models/aircraft/akinci_ucav_lod1.glb",
+    "size_m": [
+      19.998,
+      3.963,
+      11.071
+    ],
+    "forward": "+z",
+    "notes": "Turkish Bayraktar Akinci heavy twin-turboprop UCAV (Kellot on Sketchfab, CC BY 4.0): 20m twisted gull wings with twin 5-blade props, EO/IR turret, underwing MAM-T/SOM munitions, retracted gear, decimated 101.7k -> 21.3k LOD0, tactical grey AircraftMaterials PBR + Team_Stripe wing bands, single-surface LOD1 + ShadowProxy. 21,274 tris LOD0 / 9,359 tris LOD1 (44.0%)."
+  },
+  "rafale": {
+    "path": "res://assets/models/aircraft/rafale_hq.glb",
+    "lod1": "res://assets/models/aircraft/rafale_lod1.glb",
+    "size_m": [
+      10.919,
+      4.678,
+      15.27
+    ],
+    "forward": "+z",
+    "notes": "French Dassault Rafale delta-canard multirole strike fighter (quick_loop / so_O on Sketchfab, CC BY 4.0): leveled 23.5 deg banked pose to exact horizontal +Z forward, Substance Painter camo preserved, Canopy_Glass, Team_Stripe wing bands, decimated 64.5k -> 31.5k LOD0, single-surface vertex-colored LOD1 + ShadowProxy. 31,524 tris LOD0 / 13,239 tris LOD1 (42.0%)."
+  },
+  "tiger_had": {
+    "path": "res://assets/models/aircraft/tiger_had_hq.glb",
+    "lod1": "res://assets/models/aircraft/tiger_had_lod1.glb",
+    "size_m": [
+      13.157,
+      4.341,
+      15.801
+    ],
+    "forward": "+z",
+    "notes": "French Eurocopter EC665 Tiger HAD attack helicopter (helijah on Sketchfab, CC BY 4.0): cut 41 hidden cockpit interior meshes (88.8k -> 30.6k LOD0), separate leveled Main_Rotor and Tail_Rotor nodes with HeliAnimator rotor discs, French ALAT olive/dark-grey AircraftMaterials vehicle_pbr + single-surface LOD1 + ShadowProxy. 30,640 tris LOD0 / 11,854 tris LOD1 (38.7%)."
   },
   "f15ex": {
     "path": "res://assets/models/aircraft/f15ex_hq.glb",

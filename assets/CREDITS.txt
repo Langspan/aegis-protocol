@@ -2162,6 +2162,49 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   assigned VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 12.4k
                   (42.3%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies (29.4k LOD0).
 
+  --- Real Models Pass 3: Wheeled Combat Vehicles (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/stryker_dragoon_turret_hq.glb
+  assets/models/vehicles/stryker_dragoon_turret_lod1.glb
+  assets/models/vehicles/prefabs/stryker_dragoon.tscn
+    "M1126 Stryker (low-poly)" by ScurvyWoof on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/m1126-stryker-low-poly-66eef8e96a3f477eba57e656ce8ac7a0
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_b.py)
+    Changes:      Normalized to 6.95 m hull (+Z forward, ground origin), clamped whip antennas to
+                  3.25 m, replaced offset .50 cal RWS with original CC0 Kongsberg MCT-30 30 mm
+                  unmanned Dragoon turret & XM813 autocannon (Hull/Turret/Gun/Muzzle) + hull deck
+                  cap, fixed outward normals, assigned US NATO drab VehicleMaterials PBR slots,
+                  baked COLOR_0 AO/wear/height, built 10.4k (43.5%) 1-surface Vehicle_LOD1_Atlas
+                  + voxel shadow proxies (23.9k LOD0).
+
+  assets/models/vehicles/rosomak_turret_hq.glb
+  assets/models/vehicles/rosomak_turret_lod1.glb
+  assets/models/vehicles/prefabs/rosomak.tscn
+    "KTO Rosomak" by Stachwel on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/kto-rosomak-34d3c61ce8a04ab099037cdcf8c7bd68
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_b.py)
+    Changes:      Extracted single Camo rig into static meshes (dropped duplicate Green copy and
+                  bone widgets), normalized to 7.77 m (+Z forward, ground origin), clamped whip
+                  antennas to 3.65 m, decimated high-poly wheels, separated Hull/Turret/Gun/Muzzle
+                  from vertex groups + solid deck cap under turret ring, assigned Polish green
+                  VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 9.0k (42.0%)
+                  1-surface Vehicle_LOD1_Atlas + voxel shadow proxies (21.5k LOD0).
+
+  assets/models/vehicles/btr4_turret_hq.glb
+  assets/models/vehicles/btr4_turret_lod1.glb
+  assets/models/vehicles/prefabs/btr4.tscn
+    "BTR-4 vehicle" by Taher.Maknine on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/btr-4-vehicle-0653ced66d2f49cebdc4edfd0f0db04a
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_b.py)
+    Changes:      Normalized to 7.65 m (+Z forward, ground origin), decimated 102.2k -> 31.3k LOD0
+                  preserving 8x8 sloped cab hull and BM-7 Parus turret with 30 mm ZTM-1 cannon &
+                  Barrier ATGM pods, split Hull/Turret/Gun/Muzzle + solid deck cap, assigned
+                  Ukrainian VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 13.1k
+                  (41.9%) 1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
   assets/models/vehicles/tor_m2_turret_hq.glb
   assets/models/vehicles/tor_m2_turret_lod1.glb
   assets/models/vehicles/prefabs/tor_m2.tscn
@@ -2363,6 +2406,45 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   fixed outward normals, decimated 30.6k -> 15.8k LOD0, assigned tactical grey
                   AircraftMaterials PBR + Team_Stripe wing bands, baked COLOR_0, built 6.3k
                   1-surface LOD1 + voxel ShadowProxy.
+
+  --- Real Models Pass 3: Aircraft & UCAVs (2026-12-21, CC BY 4.0) ---
+
+  assets/models/aircraft/akinci_ucav_hq.glb
+  assets/models/aircraft/akinci_ucav_lod1.glb
+    "Bayraktar Akinci" by Kellot on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/bayraktar-akinci-6888b15081a8436f83baf35f5e0d50ed
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_b.py)
+    Changes:      Scaled to 20.0 m wingspan (+Z forward), removed dangling landing gear for clean
+                  flight profile, decimated 101.7k -> 21.3k LOD0 preserving twisted gull wings,
+                  twin 5-blade turboprops, EO/IR sensor & underwing munitions, assigned Turkish
+                  Air Force AircraftMaterials PBR + dihedral-matched Team_Stripe wing bands,
+                  baked COLOR_0, built 9.4k (44.0%) 1-surface LOD1 + voxel ShadowProxy.
+
+  assets/models/aircraft/rafale_hq.glb
+  assets/models/aircraft/rafale_lod1.glb
+  assets/models/aircraft/rafale_hq_Image_*.jpg
+    "Dassault Rafale" by quick_loop (so_O) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/dassault-rafale-d8bbfb0970ca4128b73e7e5364828fd3
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_b.py)
+    Changes:      Leveled 23.5 deg banked/pitched flight pose to exact horizontal +Z forward,
+                  normalized to 15.27 m, decimated 64.5k -> 31.5k LOD0 preserving Substance
+                  Painter textures (single UV0, JPEG-packed <= 1024 px), tuned Canopy_Glass,
+                  added flush Team_Stripe delta-wing bands, built 13.2k (42.0%) 1-surface
+                  vertex-colored LOD1 + voxel ShadowProxy.
+
+  assets/models/aircraft/tiger_had_hq.glb
+  assets/models/aircraft/tiger_had_lod1.glb
+    "Eurocopter EC665 \"Tigre\"" by helijah on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/eurocopter-ec665-tigre-71a9db4048f6488fbad922812041d0e6
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels3_b.py)
+    Changes:      Cut all 41 hidden FlightGear cockpit interior/instrument meshes (88.8k -> 30.6k
+                  LOD0), rotated +90 deg Z to +Z forward, scaled to 15.8 m, separated leveled
+                  Main_Rotor and Tail_Rotor around hub pivots for HeliAnimator rotor discs,
+                  assigned French ALAT AircraftMaterials vehicle_pbr slots, baked COLOR_0, built
+                  11.9k (38.7%) 1-surface LOD1 fuselage + voxel ShadowProxy.
 
 ------------------------------------------------------------------------------
 22. SKETCHFAB REAL MODELS PASS 2 - AIRCRAFT (CC BY 4.0 / CC0 1.0)

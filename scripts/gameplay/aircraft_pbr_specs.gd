@@ -114,6 +114,19 @@ static func air_paint_spec(role: String, mname: String) -> Array:
 			"Tyre": [Color(0.10, 0.105, 0.11), 0.86, 0.04, 0.24],
 			"Canopy_Glass": [Color(0.07, 0.10, 0.14), 0.10, 0.38, 0.62],
 		},
+		"akinci_ucav":
+		{
+			"Paint_Grey": [Color(0.56, 0.58, 0.61), 0.66, 0.12, 0.30],
+			"Paint_DarkGrey": [Color(0.18, 0.19, 0.21), 0.62, 0.22, 0.32],
+			"Dark_Metal": [Color(0.18, 0.19, 0.21), 0.48, 0.52, 0.36],
+			"Blade": [Color(0.11, 0.12, 0.13), 0.68, 0.18, 0.28],
+			"Band_Yellow": [Color(0.76, 0.62, 0.14), 0.58, 0.08, 0.32],
+			"Glass": [Color(0.07, 0.11, 0.15), 0.10, 0.40, 0.60],
+		},
+		"rafale":
+		{
+			"Canopy_Glass": [Color(0.07, 0.10, 0.13), 0.10, 0.38, 0.62],
+		},
 	}
 	var by_role: Dictionary = table.get(role, {})
 	return by_role.get(mname, [])

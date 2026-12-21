@@ -842,13 +842,26 @@ license and changes. License texts are in `assets/licenses/`.
   Su-17/Su-22 Fitter for IRGC `su22_ir` with two-tone olive/tan camo and retractable gear
   (manilov.ap, CC BY 4.0); verified in `tests/test_realmodels2_aircraft.gd` and
   `tests/test_model_roles.gd`.
+- Sketchfab vetted real-models pass 3 — wheeled combat vehicles & aircraft (2026-12-21, 7 CC BY 4.0,
+  full URLs and exact `"Changes:"` in `assets/CREDITS.txt` Section 20): `stryker_dragoon` US M1126
+  Stryker with custom CC0 Kongsberg MCT-30 30 mm unmanned Dragoon turret (ScurvyWoof, CC BY 4.0),
+  `rosomak` Polish KTO Rosomak 8×8 Hitfist-30P IFV (Stachwel, CC BY 4.0), `btr4` Ukrainian BTR-4
+  Bucephalus 8×8 with BM-7 Parus turret (Taher.Maknine, CC BY 4.0, decimated 102.2k → 31.3k LOD0),
+  `akinci_ucav` Turkish Bayraktar Akinci twin-turboprop heavy UCAV (Kellot, CC BY 4.0, decimated
+  101.7k → 21.3k LOD0), `rafale` French Dassault Rafale delta-canard strike fighter (quick_loop /
+  so_O, CC BY 4.0, leveled from 23.5° banked pose, decimated 64.5k → 31.5k LOD0), `tiger_had`
+  French Eurocopter EC665 Tiger HAD attack helicopter with 41 hidden cockpit interior meshes cut
+  (88.8k → 30.6k LOD0) and spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (helijah,
+  CC BY 4.0); verified in `tests/test_realmodels3_b.gd` and
+  `tests/test_model_roles.gd`.
 - **Provenance rule (decided 2026-12-20):** a CC BY label on Sketchfab is not enough. Before using a
   model, read its description, its uploader's other uploads, and the internal material, node and
   texture names. Game-engine names (`ussr_*`, `vehicle_generic_smallspecmap`, `SK_*_LOD0`,
   `t_wep_*`, `*_co` Arma textures) or "from <game>" in a description mean it was extracted from a
   commercial game: reject it. Rejected so far: everything by Jeyhun1985, KojfDiscord, 42manako and
   MirzaArrafiERV_45, plus the BMP-3 (scout.), TOS-1A (L_elo), B-2 (Immersive3A), Javelin (STALKER72)
-  and BM-21 Grad (lm9241221) uploads.
+  and BM-21 Grad (lm9241221) uploads, and the HAL Tejas (dimal965: made to order for a
+  commercial mobile game, so the artist's CC BY grant is unclear).
 - Asset quality notes & next priorities: US/Russia infantry and the 5 priority vehicles (Abrams,
   T-90M, IFV, Pantsir-S1, M-SHORAD 8x8) are upgraded with LOD0 ≤ 40k, 35–55% LOD1, 2K hero PBR,
   and separate turrets/guns/radars/wheels. Next highest-impact asset grabs: bespoke Geran-2 /

@@ -224,6 +224,32 @@ func test_realmodels2_aircraft_unit_to_role_mappings() -> void:
 	ModelLibrary.clear_cache()
 
 
+## Verifies unit-to-role mappings for the 7 realmodels3 wheeled vehicles and aircraft.
+func test_realmodels3_b_unit_to_role_mappings() -> void:
+	ModelLibrary.clear_cache()
+	check_eq(
+		ModelLibrary.role_for_def("stryker_dragoon", "usa"), "stryker_dragoon", "US Stryker Dragoon"
+	)
+	check_eq(ModelLibrary.role_for_def("rosomak", "poland"), "rosomak", "Poland KTO Rosomak")
+	check_eq(ModelLibrary.role_for_def("btr4", "ukraine"), "btr4", "Ukraine BTR-4 Bucephalus")
+	check_eq(
+		ModelLibrary.role_for_def("akinci_ucav", "turkey"),
+		"akinci_ucav",
+		"Turkey Bayraktar Akinci UCAV"
+	)
+	check_eq(ModelLibrary.role_for_def("rafale", "france"), "rafale", "France Dassault Rafale")
+	check_eq(
+		ModelLibrary.role_for_def("tiger_had", "france"), "tiger_had", "France Eurocopter Tiger HAD"
+	)
+	check_eq(
+		ModelLibrary.role_for_def("tejas_mk1a", "india"),
+		"fighter_alt",
+		"India HAL Tejas stays on fighter_alt (source licence unclear)"
+	)
+	check_eq(ModelLibrary.role_for_def("vbci", "france"), "ifv_wheeled", "VBCI keeps ifv_wheeled")
+	ModelLibrary.clear_cache()
+
+
 func _measure_world_aabb(root_node: Node3D) -> AABB:
 	var has_box := false
 	var world_box := AABB()
