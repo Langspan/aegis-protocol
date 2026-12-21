@@ -1883,6 +1883,126 @@
     "forward": "+z",
     "notes": "Derived Iranian Sayyad Tactical SAM / Khordad-15 TELAR (kitbash: 6x6 armored chassis from vinish.dev 6x6 APC CC BY 4.0 + newly modelled CC0 rotating launcher turret, slanted phased-array engagement radar, spinning AaRadarBar & 4 elevated Sayyad-3 canisters): separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, Iranian Paint_Sand 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 14,089 tris LOD0 / 6,057 tris LOD1 (43.0%)."
   },
+  "borsuk": {
+    "path": "res://assets/models/vehicles/borsuk_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/borsuk_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/borsuk.tscn",
+    "size_m": [
+      3.38,
+      3.02,
+      7.78
+    ],
+    "forward": "+z",
+    "notes": "Derived Polish BWP Borsuk amphibious IFV (kitbash K2A: 6-roadwheel running gear from mansoorsajidp M3 Bradley CC BY 4.0 + original CC0 boat-nose amphibious hull, buoyant side sponsons, rear waterjets, ZSSW-30 unmanned turret, 30mm Mk44S Bushmaster II & twin Spike-LR ATGM pod): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Polish Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,971 tris LOD0 / 9,017 tris LOD1 (43.0%)."
+  },
+  "krab": {
+    "path": "res://assets/models/vehicles/krab_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/krab_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/krab.tscn",
+    "size_m": [
+      3.64,
+      3.438,
+      12.333
+    ],
+    "forward": "+z",
+    "notes": "Derived Polish AHS Krab 155mm L/52 SPH (kitbash K2A: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 K9-style 7.44m sloped hull, travel lock, rear spades, wide AS-90 Braveheart rear turret, WKM-B 12.7mm MG & 155mm L/52 cannon): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Polish Paint_Green/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 10,169 tris LOD0 / 4,300 tris LOD1 (42.3%)."
+  },
+  "ajax_ifv": {
+    "path": "res://assets/models/vehicles/ajax_ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/ajax_ifv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/ajax_ifv.tscn",
+    "size_m": [
+      3.54,
+      3.42,
+      7.7
+    ],
+    "forward": "+z",
+    "notes": "Derived British Ajax Armored Recon IFV (kitbash K2A: 7-roadwheel tracked running gear from Kellot Altay MBT CC BY 4.0 + original CC0 heavy boxy slab-sided ASCOD-2 hull, segmented modular skirts, faceted Lockheed Martin turret, shrouded 40mm CT40 autocannon, tall Orion panoramic sight & Protector RWS): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, UK Paint_Drab/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 14,808 tris LOD0 / 6,352 tris LOD1 (42.9%)."
+  },
+  "as90": {
+    "path": "res://assets/models/vehicles/as90_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/as90_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/as90.tscn",
+    "size_m": [
+      3.58,
+      3.338,
+      9.146
+    ],
+    "forward": "+z",
+    "notes": "Derived British AS-90 155mm L/39 SPH (kitbash K2A: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 flat slab-sided 7.20m AS-90 hull, massive blocky rear turret with side stowage cages & stocky 155mm L/39 L31 howitzer): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, UK Paint_Drab/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 9,893 tris LOD0 / 4,183 tris LOD1 (42.3%)."
+  },
+  "stormer_hvm": {
+    "path": "res://assets/models/vehicles/stormer_hvm_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/stormer_hvm_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/stormer_hvm.tscn",
+    "size_m": [
+      2.82,
+      3.44,
+      5.311
+    ],
+    "forward": "+z",
+    "notes": "Derived British Alvis Stormer HVM Starstreak mobile AA (kitbash K2A: compact tracked running gear from vinish.dev Tracked Armored Carrier CC BY 4.0 + original CC0 5.27m CVR(T) sloped hull, central ADAD passive IR sensor dome & twin 4-tube elevated Starstreak HVM missile pods): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, UK Paint_Drab/Paint_Olive 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 22,090 tris LOD0 / 9,496 tris LOD1 (43.0%)."
+  },
+  "puma_ifv": {
+    "path": "res://assets/models/vehicles/puma_ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/puma_ifv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/puma_ifv.tscn",
+    "size_m": [
+      3.672,
+      3.06,
+      7.66
+    ],
+    "forward": "+z",
+    "notes": "Derived German SPz Puma IFV (kitbash K2A: 6-roadwheel running gear from mansoorsajidp M3 Bradley CC BY 4.0 + original CC0 sharp beak-nose hull with wide Level-C flared composite wedge side armor, offset remote unmanned turret, 30mm MK30-2/ABM cannon, left-side twin MELLS Spike-LR pod, PERI RTWL sight & MUSS IR jammer): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Bundeswehr Paint_Olive/Paint_Forest 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,731 tris LOD0 / 8,910 tris LOD1 (43.0%)."
+  },
+  "tulpar_ifv": {
+    "path": "res://assets/models/vehicles/tulpar_ifv_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/tulpar_ifv_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/tulpar_ifv.tscn",
+    "size_m": [
+      3.52,
+      3.0,
+      7.41
+    ],
+    "forward": "+z",
+    "notes": "Derived Turkish Otokar Tulpar IFV (kitbash K2A: 7-roadwheel tracked running gear from Kellot Altay MBT CC BY 4.0 + original CC0 sloped Tulpar hull with bolted modular side skirts, angular hexagonal Mizrak-30 unmanned turret, 30mm autocannon & right-side twin OMTAS ATGM pod): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Turkish Paint_Tan/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 14,748 tris LOD0 / 6,327 tris LOD1 (42.9%)."
+  },
+  "korkut_aa": {
+    "path": "res://assets/models/vehicles/korkut_aa_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/korkut_aa_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/korkut_aa.tscn",
+    "size_m": [
+      3.22,
+      3.54,
+      7.661
+    ],
+    "forward": "+z",
+    "notes": "Derived Turkish ASELSAN Korkut twin-35mm SPAAG (kitbash K2A: 6-roadwheel running gear from mansoorsajidp M3 Bradley CC BY 4.0 + original CC0 amphibious FNSS ACV-30 hull with bow trim vane & waterjets, compact central unmanned turret with closely-spaced central twin 35mm KDC-02 ATOM airburst cannons & spinning roof 3D fire-control radar AaRadarBar): separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, Turkish Paint_Drab/Paint_Tan 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 20,767 tris LOD0 / 8,927 tris LOD1 (43.0%)."
+  },
+  "firtina": {
+    "path": "res://assets/models/vehicles/firtina_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/firtina_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/firtina.tscn",
+    "size_m": [
+      3.48,
+      3.336,
+      12.282
+    ],
+    "forward": "+z",
+    "notes": "Derived Turkish T-155 Firtina 155mm L/52 SPH (kitbash K2A: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther CC BY 4.0 + original CC0 K9-derived 7.44m hull, angular wedge-nosed K9/Firtina rear turret, ASELSAN SARP 12.7mm RCWS & 155mm L/52 MKE cannon): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Turkish Paint_Tan/Paint_Drab 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 10,081 tris LOD0 / 4,261 tris LOD1 (42.3%)."
+  },
+  "hisar_o": {
+    "path": "res://assets/models/vehicles/hisar_o_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/hisar_o_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/hisar_o.tscn",
+    "size_m": [
+      3.48,
+      6.929,
+      9.711
+    ],
+    "forward": "+z",
+    "notes": "Derived Turkish ASELSAN HISAR-O+ SAM Battery TEL (kitbash K2A: bonneted 6x6 truck cab & chassis from vinish.dev Military Fuel Tanker 6x6 CC BY 4.0 + original CC0 Zetros bumper trim, mid-chassis fire-control shelter, 4 deployed hydraulic outriggers & 6 near-vertical square HISAR-O+ VLS canisters in 2x3 bank): separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, Turkish Paint_Drab/Paint_Tan 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 14,637 tris LOD0 / 6,291 tris LOD1 (43.0%)."
+  },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",

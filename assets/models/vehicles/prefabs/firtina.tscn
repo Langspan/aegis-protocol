@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/vehicle_prefab.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/firtina_turret_hq.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/vehicles/firtina_turret_lod1.glb" id="3"]
+
+[node name="firtina" type="Node3D"]
+script = ExtResource("1")
+role = "firtina"
+
+[node name="LOD0" parent="." instance=ExtResource("2")]
+
+[node name="LOD1" parent="." instance=ExtResource("3")]

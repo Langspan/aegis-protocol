@@ -2770,6 +2770,150 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   snorkel, rear spare tire & open-top hexagonal armored roof turret with 12.7 mm
                   DShK HMG (Hull/Turret/Gun/Muzzle, 6.8k LOD0 / 2.9k LOD1 = 43.0%, Paint_Sand).
 
+  --- Derived Kitbash Pass K2A: Europe & Turkey Tracked Vehicles & HISAR-O+ (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/borsuk_turret_hq.glb
+  assets/models/vehicles/borsuk_turret_lod1.glb
+  assets/models/vehicles/prefabs/borsuk.tscn
+    Donors:
+      - "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+        (https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d, CC BY 4.0)
+      - Original Blender 5.3 CC0 amphibious boat-nose hull, buoyant sponsons, waterjets, ZSSW-30 turret & Spike-LR pod
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from mansoorsajidp M3 Bradley,
+                  new Polish BWP Borsuk amphibious boat-nose hull, buoyant side sponsons, rear
+                  waterjets, ZSSW-30 unmanned turret, 30mm Mk44S Bushmaster II & right-side twin
+                  Spike-LR ATGM pod modelled (Hull/Turret/Gun/Muzzle, 21.0k LOD0 / 9.0k LOD1 =
+                  43.0%, Polish Paint_Green/Paint_Forest VehicleMaterials PBR + ShadowProxy).
+
+  assets/models/vehicles/krab_turret_hq.glb
+  assets/models/vehicles/krab_turret_lod1.glb
+  assets/models/vehicles/prefabs/krab.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 K9-style hull, travel lock, spades, AS-90 Braveheart turret & 155mm L/52 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther,
+                  new Polish AHS Krab K9-type 7.44m sloped hull, front travel lock, rear spades,
+                  wide AS-90 Braveheart turret, WKM-B 12.7mm MG & 155mm L/52 barrel modelled
+                  (Hull/Turret/Gun/Muzzle, 10.2k LOD0 / 4.3k LOD1 = 42.3%, Polish Paint_Green PBR).
+
+  assets/models/vehicles/ajax_ifv_turret_hq.glb
+  assets/models/vehicles/ajax_ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/ajax_ifv.tscn
+    Donors:
+      - "Altay MBT" by Kellot on Sketchfab
+        (https://sketchfab.com/3d-models/altay-mbt-7bc07521d7b14b34a846fb2e75d1d4ee, CC BY 4.0)
+      - Original Blender 5.3 CC0 heavy boxy ASCOD-2 hull, modular skirts, Lockheed turret, 40mm CT40 & Orion sight
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 7-roadwheel tracked running gear from Kellot Altay MBT,
+                  new British Ajax heavy boxy slab-sided ASCOD-2 hull, segmented composite skirts,
+                  faceted Lockheed Martin turret, shrouded 40mm CT40 cannon, tall Orion panoramic
+                  sight & Protector RWS modelled (Hull/Turret/Gun/Muzzle, 14.8k LOD0 / 6.4k LOD1 =
+                  42.9%, British Paint_Drab/Paint_Olive VehicleMaterials PBR + ShadowProxy).
+
+  assets/models/vehicles/as90_turret_hq.glb
+  assets/models/vehicles/as90_turret_lod1.glb
+  assets/models/vehicles/prefabs/as90.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 slab-sided AS-90 hull, massive blocky rear turret & stocky 155mm L/39 L31 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther,
+                  new British AS-90 7.20m slab-sided hull, massive blocky rear turret with side
+                  stowage cages, twin cupolas & stocky 155mm L/39 L31 cannon modelled
+                  (Hull/Turret/Gun/Muzzle, 9.9k LOD0 / 4.2k LOD1 = 42.3%, UK Paint_Drab/Paint_Olive).
+
+  assets/models/vehicles/stormer_hvm_turret_hq.glb
+  assets/models/vehicles/stormer_hvm_turret_lod1.glb
+  assets/models/vehicles/prefabs/stormer_hvm.tscn
+    Donors:
+      - "Tracked Armored Carrier" by vinish.dev (https://vinish.dev/free-3d-models/armored-vehicles, CC BY 4.0)
+      - Original Blender 5.3 CC0 compact CVR(T) Stormer hull, ADAD passive IR dome & twin 4-tube Starstreak pods
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: compact tracked running gear from vinish.dev Tracked Armored Carrier,
+                  new British Alvis Stormer HVM 5.27m sloped CVR(T) hull, central ADAD passive IR
+                  dome & elevated twin 4-tube Starstreak HVM missile launcher pods modelled
+                  (Hull/Turret/Gun/Muzzle, 22.0k LOD0 / 9.5k LOD1 = 43.0%, UK Paint_Drab/Paint_Olive).
+
+  assets/models/vehicles/puma_ifv_turret_hq.glb
+  assets/models/vehicles/puma_ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/puma_ifv.tscn
+    Donors:
+      - "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+        (https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d, CC BY 4.0)
+      - Original Blender 5.3 CC0 Level-C wedge hull, remote turret, 30mm MK30-2/ABM, MELLS pod & MUSS jammer
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from mansoorsajidp M3 Bradley,
+                  new German SPz Puma sharp beak-nose hull with wide Level-C flared wedge composite
+                  side skirts, asymmetric remote unmanned turret, 30mm MK30-2/ABM cannon, left-side
+                  twin MELLS Spike-LR pod, PERI RTWL sight & MUSS jammer modelled
+                  (Hull/Turret/Gun/Muzzle, 20.7k LOD0 / 8.9k LOD1 = 43.0%, Bundeswehr Paint_Olive).
+
+  assets/models/vehicles/tulpar_ifv_turret_hq.glb
+  assets/models/vehicles/tulpar_ifv_turret_lod1.glb
+  assets/models/vehicles/prefabs/tulpar_ifv.tscn
+    Donors:
+      - "Altay MBT" by Kellot on Sketchfab
+        (https://sketchfab.com/3d-models/altay-mbt-7bc07521d7b14b34a846fb2e75d1d4ee, CC BY 4.0)
+      - Original Blender 5.3 CC0 Tulpar sloped hull, bolted skirts, Mizrak-30 turret & twin OMTAS pod
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 7-roadwheel tracked running gear from Kellot Altay MBT,
+                  new Turkish Otokar Tulpar sloped hull with bolted modular side skirts, angular
+                  Mizrak-30 unmanned turret, 30mm autocannon & right-side twin OMTAS ATGM pod
+                  modelled (Hull/Turret/Gun/Muzzle, 14.7k LOD0 / 6.3k LOD1 = 42.9%, Turkish Paint_Tan).
+
+  assets/models/vehicles/korkut_aa_turret_hq.glb
+  assets/models/vehicles/korkut_aa_turret_lod1.glb
+  assets/models/vehicles/prefabs/korkut_aa.tscn
+    Donors:
+      - "M3 BRADLEY US infantry fighting vehicle" by DerpDude (mansoorsajidp) on Sketchfab
+        (https://sketchfab.com/3d-models/99ab5c2396784da49e26adac2626548d, CC BY 4.0)
+      - Original Blender 5.3 CC0 amphibious ACV-30 hull, central twin-35mm ATOM turret & roof 3D radar
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from mansoorsajidp M3 Bradley,
+                  new Turkish ASELSAN Korkut amphibious FNSS ACV-30 hull with bow trim vane & rear
+                  waterjets, compact central unmanned turret with closely-spaced twin 35mm KDC-02
+                  ATOM airburst barrels & spinning roof 3D fire-control radar (AaRadarBar) modelled
+                  (Hull/Turret/Gun/Muzzle/AaRadarBar, 20.8k LOD0 / 8.9k LOD1 = 43.0%, Paint_Drab/Tan).
+
+  assets/models/vehicles/firtina_turret_hq.glb
+  assets/models/vehicles/firtina_turret_lod1.glb
+  assets/models/vehicles/prefabs/firtina.tscn
+    Donors:
+      - "K-2 Black Panther" by jjj0605 (pejucho) on Sketchfab
+        (https://sketchfab.com/3d-models/k-2-black-panther-d9f38b6b64c640ccba86e09e82112a57, CC BY 4.0)
+      - Original Blender 5.3 CC0 K9-derived hull, angular wedge K9/Firtina turret, SARP RCWS & 155mm L/52 gun
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: 6-roadwheel tracked running gear from jjj0605 K-2 Black Panther,
+                  new Turkish T-155 Firtina 7.44m K9-derived hull, angular wedge-nosed rear turret,
+                  ASELSAN SARP 12.7mm RCWS & 155mm L/52 MKE cannon modelled
+                  (Hull/Turret/Gun/Muzzle, 10.1k LOD0 / 4.3k LOD1 = 42.3%, Turkish Paint_Tan/Drab).
+
+  assets/models/vehicles/hisar_o_turret_hq.glb
+  assets/models/vehicles/hisar_o_turret_lod1.glb
+  assets/models/vehicles/prefabs/hisar_o.tscn
+    Donors:
+      - "Military Fuel Tanker 6x6" by vinish.dev (https://vinish.dev/free-3d-models/military-trucks-and-4x4s, CC BY 4.0)
+      - Original Blender 5.3 CC0 Zetros bumper trim, fire-control shelter, outriggers & 6 square VLS canisters
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/build_kitbash_k2a.py)
+    Changes:      derived: bonneted 6x6 truck cab & chassis from vinish.dev Military Fuel Tanker 6x6,
+                  new Turkish ASELSAN HISAR-O+ Zetros bumper guard, mid-chassis C2/power shelter,
+                  4 deployed hydraulic outriggers & 6 near-vertical square VLS canisters (2x3 bank)
+                  modelled (Hull/Turret/Gun/Muzzle, 14.6k LOD0 / 6.3k LOD1 = 43.0%, Paint_Drab/Tan).
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg

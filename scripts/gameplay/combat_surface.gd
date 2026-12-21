@@ -42,6 +42,7 @@ const WHEELED_ROLES := {
 	"sam_launcher": true,
 	"s400": true,
 	"bavar373": true,
+	"hisar_o": true,
 	"sayyad_sam": true,
 	"hq9": true,
 	"buk": true,

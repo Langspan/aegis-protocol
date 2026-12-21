@@ -880,6 +880,18 @@ license and changes. License texts are in `assets/licenses/`.
   extracted twin 23 mm ZU-23-2 autocannon), `boragh_ifv` (BMP-1-profile tracked IFV + 1-man 23 mm
   turret & side Toophan ATGM pod), and `toufan_mrap` (bonneted 4×4 V-hull MRAP + hexagonal open-top
   12.7 mm DShK turret); verified in `tests/test_kitbash_k1b.gd`.
+- Derived kitbash pass K2A — Europe & Turkey tracked vehicles & HISAR-O+ (2026-12-21, built in
+  Blender 5.3 from committed CC BY 4.0 repo donors + original CC0 geometry, full donor credits in
+  `assets/CREDITS.txt` Section 20): `borsuk` (Polish amphibious BWP Borsuk IFV + ZSSW-30 + Spike-LR),
+  `krab` (Polish AHS Krab 155 mm L/52 SPH on K9 hull + AS-90 Braveheart turret), `ajax_ifv`
+  (British heavy boxy 7-wheel Ajax + shrouded 40 mm CT40 + Orion sight), `as90` (British AS-90
+  155 mm L/39 SPH), `stormer_hvm` (British compact tracked Stormer HVM + twin 4-tube Starstreak pods
+  + ADAD IR dome), `puma_ifv` (German Level-C wedge-armored SPz Puma + offset remote 30 mm + MELLS),
+  `tulpar_ifv` (Turkish 7-wheel Otokar Tulpar + Mizrak-30 + OMTAS), `korkut_aa` (Turkish ACV-30
+  amphibious hull + central twin-35 mm ATOM turret + spinning `AaRadarBar`), `firtina` (Turkish
+  T-155 Firtina 155 mm L/52 SPH on K9 hull + wedge turret + SARP RCWS), and `hisar_o` (Turkish
+  bonneted 6×6 Zetros SAM battery with 6 square vertical-launch canisters); verified in
+  `tests/test_kitbash_k2a.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated
