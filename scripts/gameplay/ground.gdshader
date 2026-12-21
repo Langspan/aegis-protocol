@@ -95,36 +95,46 @@ void fragment() {
 
 	// Steep riverbank mud/gravel rim + shallow-to-deep river depth gradient (never implies a ford).
 	float bank_w = smoothstep(0.06, 0.32, m.b) * (1.0 - smoothstep(0.36, 0.52, m.b));
-	vec3 bank_col = mix(vec3(0.46, 0.40, 0.31), vec3(0.26, 0.24, 0.19), biome_temperate);
+	float wet_rim = smoothstep(0.22, 0.42, m.b) * (1.0 - smoothstep(0.44, 0.56, m.b));
+	vec3 bank_col = mix(vec3(0.44, 0.38, 0.29), vec3(0.23, 0.21, 0.17), biome_temperate);
 	bank_col *= mix(0.78, 1.08, n_detail);
-	col = mix(col, bank_col, clamp(bank_w * 0.88 + m.a * 0.42, 0.0, 0.90));
-	col *= mix(1.0, 0.74, m.a * (1.0 - smoothstep(0.42, 0.62, m.b)));
+	bank_col *= mix(1.0, 0.68, wet_rim);
+	col = mix(col, bank_col, clamp(bank_w * 0.88 + m.a * 0.46, 0.0, 0.92));
+	col *= mix(1.0, 0.70, m.a * (1.0 - smoothstep(0.42, 0.62, m.b)));
 
 	float water = smoothstep(0.36, 0.54, m.b);
-	float depth_t = smoothstep(0.52, 0.92, m.b);
-	vec3 shallow_col = mix(vec3(0.11, 0.24, 0.23), vec3(0.09, 0.15, 0.14), biome_temperate);
-	vec3 deep_col = mix(vec3(0.03, 0.12, 0.16), vec3(0.03, 0.07, 0.09), biome_temperate);
-	vec3 water_col = mix(shallow_col, deep_col, depth_t) * mix(0.90, 1.08, n_mid);
+	float depth_t = smoothstep(0.50, 0.90, m.b);
+	vec3 shallow_col = mix(vec3(0.08, 0.19, 0.18), vec3(0.055, 0.105, 0.095), biome_temperate);
+	vec3 deep_col = mix(vec3(0.022, 0.085, 0.115), vec3(0.018, 0.048, 0.065), biome_temperate);
+	vec3 water_col = mix(shallow_col, deep_col, depth_t) * mix(0.88, 1.08, n_mid);
 	col = mix(col, water_col, water);
 
 	// Grounded military desaturation so HDR VFX and saturated tactical markers read first.
 	float luma = dot(col, vec3(0.299, 0.587, 0.114));
-	float sat = mix(0.76, 0.72, biome_temperate);
-	col = mix(vec3(luma), col, mix(sat, 0.86, water));
+	float sat = mix(0.78, 0.76, biome_temperate);
+	col = mix(vec3(luma), col, mix(sat, 0.92, water));
 
-	// Blended surface normal across grass/sand, packed dirt, gravel, and subtle river ripples.
+	// Blended surface normal across grass/sand, packed dirt, gravel, and crossed river ripples.
 	vec3 n_base = texture(base_normal, tuv * mix(1.0, 1.12, biome_temperate)).rgb;
 	vec3 n_patch = texture(patch_normal, tuv * 1.35).rgb;
 	vec3 n_gravel = texture(gravel_normal, tuv * 1.85).rgb;
 	float grv_n_w = clamp(gravel_field * biome_temperate + (pad_mask * 0.48 + bank_w * 0.55) * biome_temperate, 0.0, 0.80);
 	vec3 n_mix = mix(n_base, n_patch, clamp(pad_mask * 0.65 + dirt_field * biome_temperate + bank_w * 0.45, 0.0, 0.85));
 	n_mix = mix(n_mix, n_gravel, grv_n_w);
-	vec3 n_water = texture(base_normal, tuv * 2.8 + vec2(TIME * 0.025, -TIME * 0.018)).rgb;
-	n_mix = mix(n_mix, mix(vec3(0.5, 0.5, 1.0), n_water, 0.24), water);
+	vec3 n_water_a = texture(base_normal, tuv * 2.6 + vec2(TIME * 0.024, -TIME * 0.016)).rgb;
+	vec3 n_water_b = texture(base_normal, rot_uv(tuv * 3.9, 0.92) + vec2(-TIME * 0.018, TIME * 0.022)).rgb;
+	vec3 n_water = mix(n_water_a, n_water_b, 0.5);
+	n_mix = mix(n_mix, mix(vec3(0.5, 0.5, 1.0), n_water, 0.42), water);
+
+	// Physical water F0 (~0.02 -> SPECULAR ~0.24) and wind-chopped roughness prevent milky low-angle sky wash.
+	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float land_rough = mix(mix(0.93, 0.94, biome_temperate), 0.62, wet_rim);
+	float water_rough = mix(0.36, 0.22, depth_t) + (1.0 - ndotv) * 0.14;
+	float water_spec = mix(0.18, 0.28, depth_t) * mix(0.68, 1.0, ndotv);
 
 	ALBEDO = col;
 	NORMAL_MAP = n_mix;
-	NORMAL_MAP_DEPTH = mix(mix(0.95, 1.05, biome_temperate), 0.35, water);
-	ROUGHNESS = mix(mix(0.93, 0.94, biome_temperate), mix(0.22, 0.09, depth_t), water);
-	SPECULAR = mix(mix(0.32, 0.20, biome_temperate), mix(0.68, 0.90, depth_t), water);
+	NORMAL_MAP_DEPTH = mix(mix(0.95, 1.05, biome_temperate), 0.52, water);
+	ROUGHNESS = mix(land_rough, clamp(water_rough, 0.18, 0.55), water);
+	SPECULAR = mix(mix(0.32, 0.20, biome_temperate), water_spec, water);
 }

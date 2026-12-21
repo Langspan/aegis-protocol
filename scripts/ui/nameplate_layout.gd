@@ -98,7 +98,8 @@ static func compute(
 		return []
 	var grouped := _group_background(raw, commander_only)
 	grouped.sort_custom(_sort_priority)
-	var placed_rects: Array[Rect2] = []
+	var placed_padded: Array[Rect2] = []
+	var half_pad := PAD_PX * 0.5
 	var full_budget := MAX_FULL_PLATES
 	var zoom_m := Presentation.zoom()
 	var bg_fade := 1.0 - smoothstep(48.0, 78.0, zoom_m) * 0.42
@@ -117,13 +118,13 @@ static func compute(
 		var lift := (28.0 if bool(item["is_air"]) else 22.0) if want_full else 14.0
 		var screen: Vector2 = item["screen"]
 		var pref := Vector2(roundf(screen.x - sz.x * 0.5), roundf(screen.y - lift - sz.y))
-		var placed := _place_non_overlapping(pref, sz, screen, clamped_vp, placed_rects)
+		var placed := _place_non_overlapping(pref, sz, screen, clamped_vp, placed_padded, want_full)
 		item["top"] = placed.position
 		item["w"] = sz.x
 		item["h"] = sz.y
 		item["rect"] = placed
 		item["fade"] = 1.0 if must_full else bg_fade
-		placed_rects.append(placed)
+		placed_padded.append(placed.grow(half_pad))
 	return grouped
 
 
@@ -230,44 +231,40 @@ static func _gather_candidates(
 ## Groups tightly clustered unselected, untargeted, unhovered identical units into one marker.
 static func _group_background(raw: Array[Dictionary], commander_only: bool) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
-	var used: Array[bool] = []
-	used.resize(raw.size())
-	used.fill(false)
-	for i: int in raw.size():
-		if used[i]:
-			continue
-		var a: Dictionary = raw[i]
+	var buckets: Dictionary = {}
+	var r_sq := GROUP_RADIUS_PX * GROUP_RADIUS_PX
+	for a: Dictionary in raw:
 		if bool(a["must_full"]):
 			kept.append(a)
-			used[i] = true
 			continue
 		if commander_only:
 			# WHY: commander capture keeps focus on selected units, active targets, and alerts.
-			used[i] = true
 			continue
-		var sum_s: Vector2 = a["screen"]
-		var sum_hp := float(a["frac"])
-		var cnt := 1
-		used[i] = true
-		for j: int in range(i + 1, raw.size()):
-			if used[j]:
-				continue
-			var b: Dictionary = raw[j]
-			if bool(b["must_full"]):
-				continue
-			if int(b["owner"]) != int(a["owner"]) or str(b["def_id"]) != str(a["def_id"]):
-				continue
-			if (a["screen"] as Vector2).distance_to(b["screen"] as Vector2) <= GROUP_RADIUS_PX:
-				used[j] = true
-				sum_s += b["screen"] as Vector2
-				sum_hp += float(b["frac"])
-				cnt += 1
+		var key := "%d:%s" % [int(a["owner"]), str(a["def_id"])]
+		var bucket: Array = buckets.get(key, [])
+		var s: Vector2 = a["screen"]
+		var merged := false
+		for grp: Dictionary in bucket:
+			if (grp["anchor_s"] as Vector2).distance_squared_to(s) <= r_sq:
+				var cnt := int(grp["group_count"]) + 1
+				grp["group_count"] = cnt
+				grp["sum_s"] = (grp["sum_s"] as Vector2) + s
+				grp["sum_hp"] = float(grp["sum_hp"]) + float(a["frac"])
+				merged = true
+				break
+		if not merged:
+			a["anchor_s"] = s
+			a["sum_s"] = s
+			a["sum_hp"] = float(a["frac"])
+			bucket.append(a)
+			buckets[key] = bucket
+			kept.append(a)
+	for item: Dictionary in kept:
+		var cnt := int(item["group_count"])
 		if cnt > 1:
-			a["screen"] = sum_s / float(cnt)
-			a["frac"] = sum_hp / float(cnt)
-			a["group_count"] = cnt
-			a["want_full"] = true
-		kept.append(a)
+			item["screen"] = (item["sum_s"] as Vector2) / float(cnt)
+			item["frac"] = float(item["sum_hp"]) / float(cnt)
+			item["want_full"] = true
 	return kept
 
 
@@ -283,7 +280,12 @@ static func _plate_size(item: Dictionary, full: bool) -> Vector2:
 
 
 static func _place_non_overlapping(
-	pref: Vector2, sz: Vector2, anchor: Vector2, vp: Rect2, placed: Array[Rect2]
+	pref: Vector2,
+	sz: Vector2,
+	anchor: Vector2,
+	vp: Rect2,
+	placed_padded: Array[Rect2],
+	is_full: bool
 ) -> Rect2:
 	var step_y := sz.y + PAD_PX + 1.0
 	var dx_s := sz.x * 0.52
@@ -292,28 +294,37 @@ static func _place_non_overlapping(
 		Vector2(dx_s, 0.0),
 		Vector2(-dx_s, 0.0),
 		Vector2(0.0, -step_y),
-		Vector2(dx_s, -step_y),
-		Vector2(-dx_s, -step_y),
-		Vector2(dx_s * 1.9, 0.0),
-		Vector2(-dx_s * 1.9, 0.0),
-		Vector2(0.0, -step_y * 2.0),
-		Vector2(dx_s, -step_y * 2.0),
-		Vector2(-dx_s, -step_y * 2.0),
-		Vector2(0.0, anchor.y - pref.y + 14.0),
-		Vector2(dx_s, anchor.y - pref.y + 14.0),
-		Vector2(-dx_s, anchor.y - pref.y + 14.0),
-		Vector2(0.0, -step_y * 3.0),
-		Vector2(dx_s * 1.5, -step_y * 3.0),
-		Vector2(-dx_s * 1.5, -step_y * 3.0),
+		Vector2(0.0, anchor.y - pref.y + 12.0),
 	]
+	if is_full:
+		offsets = [
+			Vector2(0.0, 0.0),
+			Vector2(dx_s, 0.0),
+			Vector2(-dx_s, 0.0),
+			Vector2(0.0, -step_y),
+			Vector2(dx_s, -step_y),
+			Vector2(-dx_s, -step_y),
+			Vector2(dx_s * 1.9, 0.0),
+			Vector2(-dx_s * 1.9, 0.0),
+			Vector2(0.0, -step_y * 2.0),
+			Vector2(dx_s, -step_y * 2.0),
+			Vector2(-dx_s, -step_y * 2.0),
+			Vector2(0.0, anchor.y - pref.y + 14.0),
+			Vector2(dx_s, anchor.y - pref.y + 14.0),
+			Vector2(-dx_s, anchor.y - pref.y + 14.0),
+			Vector2(0.0, -step_y * 3.0),
+			Vector2(dx_s * 1.5, -step_y * 3.0),
+			Vector2(-dx_s * 1.5, -step_y * 3.0),
+		]
 	for off: Vector2 in offsets:
 		var cand := _clamp_rect(Rect2(pref + off, sz), vp)
-		if not _collides(cand, placed):
+		if not _collides(cand, placed_padded):
 			return cand
 	var cur := _clamp_rect(Rect2(pref, sz), vp)
-	for _step: int in 14:
+	var steps := 14 if is_full else 4
+	for _step: int in steps:
 		cur.position.y -= step_y
-		if not _collides(cur, placed):
+		if not _collides(cur, placed_padded):
 			return cur
 	return cur
 
@@ -324,10 +335,19 @@ static func _clamp_rect(r: Rect2, vp: Rect2) -> Rect2:
 	return Rect2(Vector2(x, y), r.size)
 
 
-static func _collides(cand: Rect2, placed: Array[Rect2]) -> bool:
-	var padded := cand.grow(PAD_PX * 0.5)
-	for other: Rect2 in placed:
-		if padded.intersects(other.grow(PAD_PX * 0.5)):
+static func _collides(cand: Rect2, placed_padded: Array[Rect2]) -> bool:
+	var half_pad := PAD_PX * 0.5
+	var x0 := cand.position.x - half_pad
+	var y0 := cand.position.y - half_pad
+	var x1 := cand.end.x + half_pad
+	var y1 := cand.end.y + half_pad
+	for other: Rect2 in placed_padded:
+		if (
+			x0 < other.end.x
+			and x1 > other.position.x
+			and y0 < other.end.y
+			and y1 > other.position.y
+		):
 			return true
 	return false
 
