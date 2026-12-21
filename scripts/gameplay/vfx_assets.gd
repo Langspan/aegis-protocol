@@ -29,8 +29,12 @@ var dark_smoke_mat: StandardMaterial3D
 var soft_smoke_mat: ShaderMaterial
 var soft_dark_smoke_mat: ShaderMaterial
 var soft_dust_mat: ShaderMaterial
+var soft_dust_mats: Dictionary[int, ShaderMaterial] = {}
 var spark_mat: StandardMaterial3D
 var debris_mat: StandardMaterial3D
+var frag_mats: Dictionary[int, StandardMaterial3D] = {}
+var frag_spark_mat: StandardMaterial3D
+var impact_core_mat: StandardMaterial3D
 var ring_mat: StandardMaterial3D
 var dust_mat: StandardMaterial3D
 var muzzle_mat: StandardMaterial3D
@@ -45,6 +49,11 @@ var wreck_mat: StandardMaterial3D
 var quad_mesh: QuadMesh
 var spark_mesh: ArrayMesh
 var debris_mesh: BoxMesh
+var frag_shard_mesh: ArrayMesh
+var frag_chip_mesh: ArrayMesh
+var frag_clod_mesh: ArrayMesh
+var frag_spark_mesh: ArrayMesh
+var impact_core_mesh: SphereMesh
 var ring_mesh: PlaneMesh
 var muzzle_mesh: ArrayMesh
 var tracer_mesh: ArrayMesh
@@ -61,7 +70,7 @@ func _init() -> void:
 	ring_tex = _make_ring_tex(128)
 	scorch_tex = SmokeBillowAssets.make_scorch_tex(128)
 	scorch_normal_tex = WreckageFx.make_crater_normal_tex(128)
-	muzzle_tex = _make_muzzle_tex(64)
+	muzzle_tex = VfxEjectaAssets.make_muzzle_tex(64)
 	dust_tex = SmokeBillowAssets.make_dust_tex(128)
 	_billow_shader = load(SmokeBillowAssets.SHADER_PATH) as Shader
 	_build_meshes()
@@ -71,9 +80,11 @@ func _init() -> void:
 func _build_meshes() -> void:
 	quad_mesh = QuadMesh.new()
 	quad_mesh.size = Vector2.ONE
-	spark_mesh = _crossed_quad(0.065, 0.58)
+	spark_mesh = _crossed_quad(0.11, 0.62)
 	debris_mesh = BoxMesh.new()
-	debris_mesh.size = Vector3(0.11, 0.05, 0.16)
+	debris_mesh.size = Vector3(0.15, 0.08, 0.22)
+	frag_spark_mesh = _crossed_quad(0.085, 0.42)
+	VfxEjectaAssets.populate_meshes(self)
 	ring_mesh = PlaneMesh.new()
 	ring_mesh.size = Vector2.ONE
 	muzzle_mesh = _star_mesh(0.85)
@@ -99,7 +110,8 @@ func _build_materials() -> void:
 		Color(0.32, 0.30, 0.28, DARK_SMOKE_ALPHA_RTS), 0.75, 0.56, 1.28
 	)
 	soft_dust_mat = make_billow_smoke_mat(Color(0.60, 0.54, 0.45, 0.68), 0.48, 0.58, 1.15)
-	spark_mat = _additive_aligned(spark_tex, Color(2.4, 1.85, 0.95, 1.0))
+	VfxEjectaAssets.populate_materials(self)
+	spark_mat = _additive_aligned(spark_tex, Color(3.2, 2.35, 1.15, 1.0))
 	debris_mat = StandardMaterial3D.new()
 	debris_mat.albedo_color = Color(0.16, 0.14, 0.13)
 	debris_mat.roughness = 0.9
@@ -136,6 +148,21 @@ func _build_materials() -> void:
 	var rust_rough := ModelLibrary.texture_path("rust_metal", "roughness")
 	if rust_rough != "" and ResourceLoader.exists(rust_rough):
 		wreck_mat.roughness_texture = load(rust_rough) as Texture2D
+
+
+## Returns a shared surface-matched soft billow dust ShaderMaterial for `kind`.
+func surface_dust_mat(kind: CombatSurface.Kind) -> ShaderMaterial:
+	return soft_dust_mats.get(int(kind), soft_dust_mat) as ShaderMaterial
+
+
+## Returns a shared opaque ejecta material matched to `kind`.
+func surface_frag_mat(kind: CombatSurface.Kind) -> StandardMaterial3D:
+	return frag_mats.get(int(kind), debris_mat) as StandardMaterial3D
+
+
+## Returns a distinct procedural mesh shape suited to `kind` (metal shard, concrete chip, clod).
+func surface_frag_mesh(kind: CombatSurface.Kind, variant: int = 0) -> Mesh:
+	return VfxEjectaAssets.mesh_for_surface(self, kind, variant)
 
 
 ## Builds a soft volumetric billowing smoke/dust ShaderMaterial with depth proximity fade.
@@ -262,9 +289,9 @@ func _make_spark_tex(size: int) -> ImageTexture:
 		for x in size:
 			var dx := absf((float(x) + 0.5 - half) / half)
 			var dy := absf((float(y) + 0.5 - half) / half)
-			var gx := clampf(1.0 - dx * 2.2, 0.0, 1.0)
-			var gy := clampf(1.0 - dy * 1.05, 0.0, 1.0)
-			var a := pow(gx, 1.5) * pow(gy, 1.2)
+			var gx := clampf(1.0 - dx * 1.35, 0.0, 1.0)
+			var gy := clampf(1.0 - dy * 1.02, 0.0, 1.0)
+			var a := pow(gx, 1.2) * pow(gy, 1.1)
 			img.set_pixel(x, y, Color(1.0, 0.96, 0.88, a))
 	return ImageTexture.create_from_image(img)
 
@@ -284,25 +311,6 @@ func _make_ring_tex(size: int) -> ImageTexture:
 			var band := 1.0 - clampf(absf(dist - 0.74 + n) / 0.22, 0.0, 1.0)
 			var a := pow(band, 2.0) * (1.0 - smoothstep(0.9, 1.0, dist))
 			img.set_pixel(x, y, Color(1.0, 0.9, 0.75, a))
-	return ImageTexture.create_from_image(img)
-
-
-func _make_muzzle_tex(size: int) -> ImageTexture:
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var half := float(size) * 0.5
-	for y in size:
-		for x in size:
-			var dx := (float(x) + 0.5 - half) / half
-			var dy := (float(y) + 0.5 - half) / half
-			var dist := sqrt(dx * dx + dy * dy)
-			var angle := atan2(dy, dx)
-			var sp_a := pow(maxf(cos(angle * 2.0), 0.0), 3.0)
-			var sp_b := pow(maxf(sin(angle * 2.0), 0.0), 3.0)
-			var spike := sp_a + sp_b
-			var core := pow(clampf(1.0 - dist * 1.6, 0.0, 1.0), 1.5)
-			var star := clampf(1.0 - dist, 0.0, 1.0) * spike * 0.75
-			var a := clampf(core + star, 0.0, 1.0)
-			img.set_pixel(x, y, Color(1.0, 0.92, 0.7, a))
 	return ImageTexture.create_from_image(img)
 
 

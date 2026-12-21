@@ -265,8 +265,9 @@ func _step_flare(
 		var curl_x := sin(a_k * 3.5 + float(k) * 0.55 + float(sub["phase"])) * curl_amp
 		var curl_z := cos(a_k * 2.9 + float(k) * 0.43 + float(sub["phase"]) * 0.7) * curl_amp
 		var curl_y := sin(a_k * 2.1 + float(k) * 0.38) * 0.04
+		var wind := CombatSurface.wind_drift(-0.03, 0.50)
 		var p_next := (
-			(pts[k] as Vector3) + Vector3(0.42 + curl_x, -0.03 + curl_y, 0.20 + curl_z) * delta
+			(pts[k] as Vector3) + Vector3(wind.x + curl_x, wind.y + curl_y, wind.z + curl_z) * delta
 		)
 		pts[k] = p_next
 		fc["max_apex_y"] = maxf(float(fc["max_apex_y"]), p_next.y)

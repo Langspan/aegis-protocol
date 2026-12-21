@@ -84,7 +84,9 @@ func _add_ground() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
 	mat.set_shader_parameter("mask", TerrainSiteMask.build_base_mask(_map))
-	mat.set_shader_parameter("site_mask", TerrainSiteMask.build_texture(_map))
+	var site_tex := TerrainSiteMask.build_texture(_map)
+	CombatSurface.bind_site_mask(_map, site_tex)
+	mat.set_shader_parameter("site_mask", site_tex)
 	mat.set_shader_parameter("tiles", TEXTURE_TILES)
 	mat.set_shader_parameter("biome_temperate", 1.0 if is_temp else 0.0)
 	for slot: String in SURFACES:

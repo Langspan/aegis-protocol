@@ -8,7 +8,7 @@ const MAX_WRECKS := 24
 const MAX_RUINS := 24
 const MAX_SMOKING_WRECKS := 4
 const WRECK_ACTIVE_SMOKE_TIME := 6.0
-const WRECK_SMOKE_TIME := 16.0
+const WRECK_SMOKE_TIME := 24.0
 const WRECK_FADE_TIME := 3.0
 
 var _assets: VfxAssets
@@ -262,7 +262,7 @@ func _make_wreck_smoke() -> GPUParticles3D:
 		pm.initial_velocity_max = 1.9
 		pm.damping_min = 0.35
 		pm.damping_max = 0.60
-		pm.gravity = Vector3(0.85, 0.72, 0.35)
+		pm.gravity = CombatSurface.wind_drift(0.72, 1.0)
 		pm.angle_min = -180.0
 		pm.angle_max = 180.0
 		pm.angular_velocity_min = -16.0
@@ -301,7 +301,7 @@ func _make_wreck_glow() -> GPUParticles3D:
 		pm.spread = 25.0
 		pm.initial_velocity_min = 0.7
 		pm.initial_velocity_max = 1.5
-		pm.gravity = Vector3(0.3, 1.2, 0.15)
+		pm.gravity = CombatSurface.wind_drift(1.2, 0.35)
 		pm.angle_min = -180.0
 		pm.angle_max = 180.0
 		pm.scale_min = 0.65

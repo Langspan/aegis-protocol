@@ -130,11 +130,13 @@ func _make_dust(assets: VfxAssets) -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(36.0, 1.0, 36.0)
-	pm.direction = Vector3(1.0, 0.06, 0.4)
+	pm.direction = (
+		Vector3(CombatSurface.SCENE_WIND.x, 0.06, CombatSurface.SCENE_WIND.z).normalized()
+	)
 	pm.spread = 14.0
 	pm.initial_velocity_min = 2.4
 	pm.initial_velocity_max = 5.2
-	pm.gravity = Vector3(0.5, 0.04, 0.2)
+	pm.gravity = CombatSurface.wind_drift(0.04, 0.60)
 	pm.angle_min = -25.0
 	pm.angle_max = 25.0
 	pm.scale_min = 4.5
@@ -162,11 +164,13 @@ func _make_battle_haze(assets: VfxAssets) -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(16.0, 1.4, 16.0)
-	pm.direction = Vector3(0.7, 0.15, 0.3)
+	pm.direction = (
+		Vector3(CombatSurface.SCENE_WIND.x, 0.15, CombatSurface.SCENE_WIND.z).normalized()
+	)
 	pm.spread = 22.0
 	pm.initial_velocity_min = 0.8
 	pm.initial_velocity_max = 2.0
-	pm.gravity = Vector3(0.25, 0.12, 0.12)
+	pm.gravity = CombatSurface.wind_drift(0.12, 0.35)
 	pm.angle_min = -40.0
 	pm.angle_max = 40.0
 	pm.scale_min = 5.5

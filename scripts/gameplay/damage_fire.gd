@@ -154,7 +154,7 @@ func _make_fire(assets: VfxAssets, ext: Vector3) -> GPUParticles3D:
 	pm.spread = 22.0
 	pm.initial_velocity_min = 1.4
 	pm.initial_velocity_max = 3.0
-	pm.gravity = Vector3(0.45, 1.8, 0.2)
+	pm.gravity = CombatSurface.wind_drift(1.8, 0.52)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -45.0
@@ -185,7 +185,7 @@ func _make_smoke(assets: VfxAssets, ext: Vector3, heavy: bool) -> GPUParticles3D
 	pm.initial_velocity_max = 2.8 if heavy else 2.0
 	pm.damping_min = 0.35
 	pm.damping_max = 0.6
-	pm.gravity = Vector3(0.9, 0.85, 0.35)
+	pm.gravity = CombatSurface.wind_drift(0.85, 1.0)
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -18.0
@@ -217,7 +217,7 @@ func _make_embers(assets: VfxAssets, ext: Vector3) -> GPUParticles3D:
 	pm.spread = 35.0
 	pm.initial_velocity_min = 2.8
 	pm.initial_velocity_max = 6.0
-	pm.gravity = Vector3(1.2, 0.6, 0.5)
+	pm.gravity = CombatSurface.wind_drift(0.6, 1.25)
 	pm.scale_min = 0.25
 	pm.scale_max = 0.55
 	pm.color_ramp = VfxAssets.hdr_ramp(

@@ -46,6 +46,11 @@ const PRESETS := {
 		"foliage_density": 0.35,
 		"vfx_scale": 0.45,
 		"max_explosion_smoke": 1,
+		"max_vfx_lights": 2,
+		"max_debris_chunks": 20,
+		"debris_lifetime_sec": 6.0,
+		"fragment_scale": 0.45,
+		"secondary_vfx_dist": 32.0,
 		"mesh_lod_threshold": 2.5,
 		"lod_range_scale": 0.72,
 		"infantry_lod1_shadows": false,
@@ -72,6 +77,11 @@ const PRESETS := {
 		"foliage_density": 0.65,
 		"vfx_scale": 0.72,
 		"max_explosion_smoke": 2,
+		"max_vfx_lights": 4,
+		"max_debris_chunks": 36,
+		"debris_lifetime_sec": 12.0,
+		"fragment_scale": 0.72,
+		"secondary_vfx_dist": 42.0,
 		"mesh_lod_threshold": 1.5,
 		"lod_range_scale": 0.88,
 		"infantry_lod1_shadows": true,
@@ -98,6 +108,11 @@ const PRESETS := {
 		"foliage_density": 1.0,
 		"vfx_scale": 1.0,
 		"max_explosion_smoke": 3,
+		"max_vfx_lights": 6,
+		"max_debris_chunks": 48,
+		"debris_lifetime_sec": 22.0,
+		"fragment_scale": 1.0,
+		"secondary_vfx_dist": 54.0,
 		"mesh_lod_threshold": 1.0,
 		"lod_range_scale": 1.0,
 		"infantry_lod1_shadows": true,
@@ -124,6 +139,11 @@ const PRESETS := {
 		"foliage_density": 1.0,
 		"vfx_scale": 1.20,
 		"max_explosion_smoke": 4,
+		"max_vfx_lights": 8,
+		"max_debris_chunks": 72,
+		"debris_lifetime_sec": 32.0,
+		"fragment_scale": 1.20,
+		"secondary_vfx_dist": 76.0,
 		"mesh_lod_threshold": 0.6,
 		"lod_range_scale": 1.0,
 		"infantry_lod1_shadows": true,
@@ -179,6 +199,18 @@ static func vfx_scale() -> float:
 ## Active concurrent explosion smoke cap for the current preset.
 static func max_explosion_smoke() -> int:
 	return int(config()["max_explosion_smoke"])
+
+
+## Returns VFX scalability caps (lights, debris, debris_life, fragment_scale, secondary_dist).
+static func vfx_caps(preset_id: String = "") -> Dictionary:
+	var cfg := config(preset_id)
+	return {
+		"lights": int(cfg.get("max_vfx_lights", 6)),
+		"debris": int(cfg.get("max_debris_chunks", 64)),
+		"debris_life": float(cfg.get("debris_lifetime_sec", 22.0)),
+		"fragment_scale": float(cfg.get("fragment_scale", 1.0)),
+		"secondary_dist": float(cfg.get("secondary_vfx_dist", 62.0)),
+	}
 
 
 ## Active foliage visible instance ratio in [0, 1].

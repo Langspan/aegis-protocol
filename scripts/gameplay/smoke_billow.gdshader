@@ -65,11 +65,12 @@ void fragment() {
 	float radial = pow(clamp(1.0 - smoothstep(0.04, 0.94, dist_w), 0.0, 1.0), 1.35);
 	float edge_guard = 1.0 - smoothstep(0.70, 0.98, dist);
 
-	// Drifting erosion carves holes and feathery wisps as the puff ages.
-	float age_erode = mix(0.16, 0.56, smoothstep(0.26, 1.0, v_age));
-	float shaped = radial * mix(0.42, 1.34, billow) + (wisp - 0.50) * edge_softness * radial;
-	float edge_alpha = smoothstep(age_erode, age_erode + 0.68, shaped) * edge_guard;
-	edge_alpha = pow(edge_alpha, 1.15);
+	// Drifting erosion carves holes and feathery wisps with per-puff density variation inside the plume.
+	float puff_density = mix(0.68, 1.26, fract(v_seed * 11.17 + 0.37));
+	float age_erode = mix(0.14, 0.58, smoothstep(0.22, 1.0, v_age));
+	float shaped = radial * mix(0.38, 1.38, billow) + (wisp - 0.50) * edge_softness * radial;
+	float edge_alpha = smoothstep(age_erode, age_erode + 0.62, shaped) * edge_guard * puff_density;
+	edge_alpha = clamp(pow(max(edge_alpha, 0.0), 1.15), 0.0, 1.0);
 
 	// True depth-buffer proximity fade eliminates hard clipping against terrain & vehicle hulls.
 	float raw_depth = texture(depth_tex, SCREEN_UV).r;
@@ -105,5 +106,5 @@ void fragment() {
 	lit += sun_color * base_rgb * rim;
 
 	ALBEDO = lit;
-	ALPHA = clamp(alpha, 0.0, 0.60);
+	ALPHA = clamp(alpha, 0.0, 0.54);
 }

@@ -56,17 +56,18 @@ static func append_sampled(
 		ages.pop_front()
 
 
-## Advances ages, applies gentle wind drift, and prunes expired samples older than `life_sec`.
+## Advances ages, applies scene-wind drift, and prunes samples older than `life_sec`.
 static func age_and_prune(
 	pts: Array[Vector3],
 	ages: Array[float],
 	delta: float,
 	life_sec: float = DEFAULT_LIFE_SEC,
-	drift: Vector3 = Vector3(0.24, 0.22, 0.12)
+	drift: Vector3 = Vector3.INF
 ) -> void:
+	var eff_drift := CombatSurface.wind_drift(0.22, 0.40) if drift == Vector3.INF else drift
 	for k: int in ages.size():
 		ages[k] = ages[k] + delta
-		pts[k] = pts[k] + drift * delta
+		pts[k] = pts[k] + eff_drift * delta
 	while not ages.is_empty() and ages[0] >= life_sec:
 		ages.pop_front()
 		pts.pop_front()
