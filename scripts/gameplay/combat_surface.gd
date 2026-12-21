@@ -29,6 +29,7 @@ const WHEELED_ROLES := {
 	"ballistic_launcher": true,
 	"sam_launcher": true,
 	"s400": true,
+	"hq9": true,
 	"buk": true,
 }
 

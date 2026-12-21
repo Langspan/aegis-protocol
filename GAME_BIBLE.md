@@ -833,6 +833,19 @@ license and changes. License texts are in `assets/licenses/`.
   stand-in `akash_sam`); verified in `tests/test_vehicle_models.gd` and `tests/test_model_roles.gd`.
   One pass-3 download (`kirpi` by `Feraxion`) was skipped because the uploaded model is a literal
   hedgehog animal (*kirpi* in Turkish), not a BMC Kirpi MRAP.
+- Sketchfab vetted real-models pass 4 — ground vehicles (2026-12-21, 4 CC BY 4.0, full URLs and
+  exact `"Changes:"` in `assets/CREDITS.txt` Section 20): `leopard2` German/Polish Leopard 2A8 /
+  2PL MBT (dannzjs, CC BY 4.0, 2K hero PBR, decimated 255.9k → 34.6k LOD0, mapped to `leopard_2pl`
+  and `leopard_2a8`), `gepard` German Flakpanzer Gepard tracked twin-35 mm SPAAG with spinning rear
+  search radar `AaRadarBar` (S1Priv, CC BY 4.0, 21.4k LOD0, mapped to `gepard` and twin-35 mm SPAAG
+  stand-in `korkut_aa`), `hq9` Chinese PLA HQ-9B 8×8 SAM TEL with 4 elevated cylindrical launch
+  canisters (Chenzoss, CC BY 4.0, decimated 120.0k → 31.8k LOD0, mapped to `hq9`), and `t72`
+  classic cast-turret T-72 MBT (jorasketch, CC BY 4.0, 2K hero PBR, decimated 138.4k → 32.8k LOD0,
+  mapped to `t72b3m_by` and turreted MBT stand-in `zulfiqar`); `sf_dl4/himars` (`Denys.Cherkasov`,
+  Sketchfab `9335f45a54e74ffea9301acf17615630`) is already shipped as `rocket_artillery` and already
+  serves the US M142 HIMARS plus all 7 wheeled truck-MLRS stand-ins (`homar_k`, `pinaka_mlrs`,
+  `phl16`, `kowsar_mlrs`, `fajr5`, `polonez_m`, `kn25_mlrs`); verified in
+  `tests/test_realmodels4_vehicles.gd` and `tests/test_model_roles.gd`.
 - Sketchfab vetted real-models pass 2 — aircraft (2026-12-21, 3 CC BY 4.0 + 1 CC0 1.0, full URLs
   and exact `"Changes:"` in `assets/CREDITS.txt` Section 22): `ah1z` USMC Bell AH-1Z Viper with
   spinning `Main_Rotor`/`Tail_Rotor` + `HeliAnimator` rotor discs (DevPoly3D, CC BY 4.0, decimated

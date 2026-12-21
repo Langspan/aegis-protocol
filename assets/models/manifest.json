@@ -1463,6 +1463,54 @@
     "forward": "+z",
     "notes": "Russian T-14 Armata heavy MBT (ScurvyWoof on Sketchfab, CC BY 4.0): 7-roadwheel hull, rear slat cages, angular unmanned turret with RCWS, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 34,770 tris LOD0 / 14,419 tris LOD1 (41.5%)."
   },
+  "leopard2": {
+    "path": "res://assets/models/vehicles/leopard2_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/leopard2_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/leopard2.tscn",
+    "size_m": [
+      4.282,
+      3.603,
+      10.884
+    ],
+    "forward": "+z",
+    "notes": "German/Polish Leopard 2A8 / 2PL main battle tank (dannzjs on Sketchfab, CC BY 4.0): arrowhead composite turret cheeks, ballistic side skirts, roof RCWS MG & PERI sight, 120mm L/55 smoothbore gun, decimated 149k-tri tracks/wheels & dense fittings (255.9k -> 34.6k LOD0), separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 34,563 tris LOD0 / 12,626 tris LOD1 (36.5%)."
+  },
+  "gepard": {
+    "path": "res://assets/models/vehicles/gepard_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/gepard_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/gepard.tscn",
+    "size_m": [
+      4.297,
+      3.738,
+      7.76
+    ],
+    "forward": "+z",
+    "notes": "German Flakpanzer Gepard tracked twin-35mm SPAAG (S1Priv on Sketchfab, CC BY 4.0): Leopard-1 7-roadwheel chassis, twin side-mounted 35mm Oerlikon KDA autocannons, front tracking radar dish, spinning rear parabolic search radar AaRadarBar, separate Hull/Turret/Gun/Muzzle/AaRadarBar in LOD0 & LOD1, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 21,433 tris LOD0 / 9,422 tris LOD1 (44.0%)."
+  },
+  "hq9": {
+    "path": "res://assets/models/vehicles/hq9_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/hq9_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/hq9.tscn",
+    "size_m": [
+      4.211,
+      7.48,
+      13.384
+    ],
+    "forward": "+z",
+    "notes": "Chinese PLA HQ-9B 8x8 long-range SAM TEL (Chenzoss on Sketchfab, CC BY 4.0): Taian TAS5380 8x8 flat-front armored cab, angled mid-hull equipment house, 4 elevated ribbed cylindrical HQ-9 launch canisters on rear cradle with hydraulic struts (Hull/Turret/Gun/Muzzle), decimated 120.0k -> 31.8k LOD0, 1K VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 31,794 tris LOD0 / 13,357 tris LOD1 (42.0%)."
+  },
+  "t72": {
+    "path": "res://assets/models/vehicles/t72_turret_hq.glb",
+    "lod1": "res://assets/models/vehicles/t72_turret_lod1.glb",
+    "prefab": "res://assets/models/vehicles/prefabs/t72.tscn",
+    "size_m": [
+      3.801,
+      3.25,
+      9.53
+    ],
+    "forward": "+z",
+    "notes": "Belarusian T-72 / T-72BM2 Slingshot main battle tank (jorasketch on Sketchfab, CC BY 4.0): classic low-profile cast dome turret with smoke launchers, IR searchlight & roof 12.7mm MG, 125mm 2A46 smoothbore gun, glacis V-splash plate & tow cables, decimated 138.4k -> 32.8k LOD0, separate Hull/Turret/Gun/Muzzle in LOD0 & LOD1, 2K hero VehicleMaterials PBR + 1-surface LOD1 atlas & shadow proxies. 32,764 tris LOD0 / 13,747 tris LOD1 (42.0%)."
+  },
   "altay": {
     "path": "res://assets/models/vehicles/altay_turret_hq.glb",
     "lod1": "res://assets/models/vehicles/altay_turret_lod1.glb",

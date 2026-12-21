@@ -7,8 +7,7 @@ const DEFAULT_LOITERING_LENGTH := 1.05
 ## Maximum rendered length (m) for batch/kamikaze loitering munitions so they read as small drones.
 const MAX_LOITERING_LENGTH := 1.25
 
-## Canonical class for every unit/building model role in manifest.json (plus procedural "b2").
-## Classes: infantry, vehicle, heli, jet, drone, building.
+## Canonical class (infantry/vehicle/heli/jet/drone/building) for manifest roles (plus "b2").
 const ROLE_CLASS := {
 	"construction_yard": "building",
 	"power_plant": "building",
@@ -57,6 +56,10 @@ const ROLE_CLASS := {
 	"tank_urban": "vehicle",
 	"tank_heavy": "vehicle",
 	"t14_armata": "vehicle",
+	"leopard2": "vehicle",
+	"t72": "vehicle",
+	"gepard": "vehicle",
+	"hq9": "vehicle",
 	"type99a": "vehicle",
 	"challenger2": "vehicle",
 	"k2": "vehicle",
@@ -102,6 +105,7 @@ const ROLE_CLASS := {
 const BUILDING_COMPATIBLE_VEHICLE_ROLES := {
 	"sam_launcher": true,
 	"s400": true,
+	"hq9": true,
 	"ballistic_launcher": true,
 }
 
@@ -121,10 +125,8 @@ const ROLE_BY_DEF := {
 	"tanker": "fuel_tanker",
 	"f35": "stealth_fighter",
 	"su34": "fighter_alt",
-	"helipad": "helipad",
 	"attack_heli": "attack_helicopter",
 	"transport_heli": "transport_helicopter",
-	"repair_depot": "repair_depot",
 	"reaper": "attack_drone",
 	"scout_car": "recon",
 	"rifleman": "soldier_us",
@@ -141,8 +143,6 @@ const ROLE_BY_DEF := {
 	"sam_site": "sam_site",
 	"guard_turret": "guard_turret",
 	"point_defense": "point_defense_us",
-	"oil_derrick": "oil_derrick",
-	"tech_center": "tech_center",
 	"delta": "soldier_us",
 	"spetsnaz": "soldier_ru",
 	"strategic_us": "command_center",
@@ -157,7 +157,7 @@ const ROLE_BY_DEF := {
 	"quds_commando": "soldier_ru",
 	"zu23_technical": "recon_ru",
 	"boragh_ifv": "apc_tracked",
-	"zulfiqar": "tank_light",
+	"zulfiqar": "t72",
 	"karrar": "tank_heavy",
 	"t84_oplot": "oplot",
 	"leclerc_xlr": "leclerc",
@@ -190,8 +190,10 @@ const ROLE_BY_DEF := {
 	"su22_ir": "su22",
 	"j20": "j20",
 	"type99a": "type99a",
-	"hq9": "s400",
+	"hq9": "hq9",
 	"k2pl": "k2",
+	"leopard_2pl": "leopard2",
+	"leopard_2a8": "leopard2",
 	"challenger3": "challenger2",
 	"altay": "altay",
 	"pongae5": "s400",
@@ -210,9 +212,9 @@ const ROLE_BY_DEF := {
 	"tiger_had": "tiger_had",
 	"rafale": "rafale",
 	"boxer_crv": "ifv_wheeled",
-	"gepard": "aa_tracked",
+	"gepard": "gepard",
 	"pzh2000": "pzh2000",
-	"korkut_aa": "aa_tracked",
+	"korkut_aa": "gepard",
 	"firtina": "m109a7",
 	"tb2_bayraktar": "tb2_bayraktar",
 	"akinci_ucav": "akinci_ucav",
@@ -226,6 +228,7 @@ const ROLE_BY_DEF := {
 	"volat_v2": "ifv_wheeled",
 	"polonez_m": "rocket_artillery",
 	"buk_mb3k": "buk",
+	"t72b3m_by": "t72",
 }
 
 const FACTION_ROLE_BY_DEF := {

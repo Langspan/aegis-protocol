@@ -26,6 +26,8 @@ const HERO_ROLES := {
 	"altay": true,
 	"leclerc": true,
 	"oplot": true,
+	"leopard2": true,
+	"t72": true,
 	"ifv": true,
 	"ifv_ru": true,
 }

@@ -2358,6 +2358,67 @@ Note:        Raw Sketchfab downloads are never committed. Only processed game-re
                   with solid deck cap, assigned VehicleMaterials PBR slots, baked COLOR_0
                   AO/wear/height, built 10.5k (41.6%) 1-surface Vehicle_LOD1_Atlas + shadow proxies.
 
+  --- Real Models Pass 4: Ground Vehicles (2026-12-21, CC BY 4.0) ---
+
+  assets/models/vehicles/leopard2_turret_hq.glb
+  assets/models/vehicles/leopard2_turret_lod1.glb
+  assets/models/vehicles/prefabs/leopard2.tscn
+    "LEOPARD 2" by dannzjs on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/leopard-2-eb6f5560198740269507e9948376414c
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_vehicles.py)
+    Changes:      Normalized to 10.90 m (+Z forward, ground origin), dropped 7.5k microscopic
+                  screw heads, trimmed tall rear antennas/EW masts cleanly at 3.20 m, decimated
+                  149k-tri tracks/roadwheels & dense turret fittings 255.9k -> 34.6k LOD0 while
+                  preserving 100% of arrowhead Leopard 2 turret & 120 mm L/55 gun silhouette,
+                  added snug inner lower track pads & solid hull deck cap, split
+                  Hull/Turret/Gun/Muzzle, assigned 2K hero VehicleMaterials PBR slots, baked
+                  COLOR_0 AO/wear/height, built 12.6k (36.5%) 1-surface Vehicle_LOD1_Atlas +
+                  voxel shadow proxies.
+
+  assets/models/vehicles/gepard_turret_hq.glb
+  assets/models/vehicles/gepard_turret_lod1.glb
+  assets/models/vehicles/prefabs/gepard.tscn
+    "Low poly Flakpanzer gepard" by SIpriv (S1Priv) on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/low-poly-flakpanzer-gepard-43d276c929184ad6822d9b868e1dbd26
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_vehicles.py)
+    Changes:      Rotated 180 deg Z to +Z forward, scaled to 7.76 m (ground origin), solidified
+                  thin rear parabolic search radar dish (0.06 m), added snug inner track pads &
+                  solid hull deck cap, oriented outward normals via BVH raycast, split
+                  Hull/Turret/Gun/Muzzle (twin 35 mm Oerlikon KDA autocannons) & spinning rear
+                  search radar AaRadarBar (21.4k LOD0 preserved intact), assigned German NATO
+                  VehicleMaterials PBR slots, baked COLOR_0 AO/wear/height, built 9.4k (44.0%)
+                  1-surface Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/hq9_turret_hq.glb
+  assets/models/vehicles/hq9_turret_lod1.glb
+  assets/models/vehicles/prefabs/hq9.tscn
+    "china hq 9 defence system" by Chenzoss on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/china-hq-9-defence-system-cc99a75021604283b6ecc2289d8b6a4e
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_vehicles.py)
+    Changes:      Normalized to 12.50 m (+Z forward, ground origin), decimated 120.0k -> 31.8k
+                  LOD0, separated 4 cylindrical HQ-9 launch canisters above flatbed and elevated
+                  +62 deg onto rear launch cradle with twin hydraulic struts & solid flatbed cap
+                  (Hull/Turret/Gun/Muzzle), fixed outward normals, assigned PLA VehicleMaterials
+                  PBR slots, baked COLOR_0 AO/wear/height, built 13.4k (42.0%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies.
+
+  assets/models/vehicles/t72_turret_hq.glb
+  assets/models/vehicles/t72_turret_lod1.glb
+  assets/models/vehicles/prefabs/t72.tscn
+    "T-72" by jorasketch on Sketchfab
+    Source page:  https://sketchfab.com/3d-models/t-72-44642db0628240a89c205e9a4c1e334b
+    License:      CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+    Processed:    2026-12-21 (Blender 5.3.1 via tools/blender/process_realmodels4_vehicles.py)
+    Changes:      Normalized to 9.53 m (+Z forward, ground origin), clamped whip antenna to 3.25 m,
+                  decimated tracks, roadwheels, hull & cast dome turret 138.4k -> 32.8k LOD0,
+                  split Hull/Turret/Gun/Muzzle (125 mm 2A46 smoothbore) within turret ring with
+                  solid hull deck cap, fixed outward normals, assigned 2K hero VehicleMaterials
+                  PBR slots, baked COLOR_0 AO/wear/height, built 13.7k (42.0%) 1-surface
+                  Vehicle_LOD1_Atlas + voxel shadow proxies.
+
   assets/models/aircraft/su57_hq.glb
   assets/models/aircraft/su57_lod1.glb
   assets/models/aircraft/su57_hq_Image_*.jpg
